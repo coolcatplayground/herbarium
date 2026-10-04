@@ -57,6 +57,7 @@ export function draw() {
   }
 
   // ── fig. 2: a walnut in its husk, and a tomato seedling wilting ───────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const figFrom = out.length;
   defs.push(`<radialGradient id="wn" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#c8d888"/><stop offset="0.6" stop-color="#7a9a44"/><stop offset="1" stop-color="#4e6a2a"/></radialGradient>`);
   out.push(`<circle cx="630" cy="736" r="30" fill="url(#wn)" stroke="${INK}" stroke-width="1.4"/>`);
@@ -66,5 +67,5 @@ export function draw() {
   out.push(`<g transform="translate(672 766) scale(1.3) translate(-700 -766)">${out.splice(figFrom).join("")}</g>`);
   contact(out, 684, 768, 120, 5, 0.18);
 
-  return { size: SIZE, view: [0, 440, SIZE, 350], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

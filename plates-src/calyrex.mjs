@@ -48,6 +48,7 @@ export function draw() {
   void rand; void smooth;
 
   // ── fig. 2: a carrot, and a potato sprouting from its eyes ────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   out.push(`<path d="M600,690 C600,670 640,666 646,690 L630,770 Z" fill="#e8843a" stroke="${INK}" stroke-width="1.4"/>`);
   for (let k = 0; k < 4; k++) out.push(`<path d="M${606 + k * 2},${706 + k * 16} l${14 - k * 2},0" stroke="#b8541e" stroke-width="1"/>`);
   out.push(`<path d="M612,672 l-8,-40 M622,670 l0,-44 M632,672 l8,-38" stroke="#4e9a4e" stroke-width="3" stroke-linecap="round"/>`);
@@ -58,5 +59,5 @@ export function draw() {
   }
   contact(out, 680, 770, 110, 5, 0.18);
 
-  return { size: SIZE, view: [0, 320, SIZE, 470], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

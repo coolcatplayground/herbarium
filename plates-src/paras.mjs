@@ -96,6 +96,7 @@ export function draw() {
   out.push(`<g transform="translate(330 752) scale(1.16) translate(-330 -752)">${out.splice(mainFrom).join("\n")}</g>`);
 
   // ── fig. 2: a cap cut through ─────────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 704;
   const capTop = [];
   for (let i = 0; i <= 30; i++) {
@@ -122,5 +123,5 @@ export function draw() {
   out.push(`<path d="${capD}" fill="none" stroke="${INK}" stroke-width="2.2" filter="url(#pen)"/>`);
   contact(out, fx, fy + 58, 60, 6, 0.24);
 
-  return { size: SIZE, view: [0, 370, SIZE, 420], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

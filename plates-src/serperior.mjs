@@ -61,6 +61,7 @@ export function draw() {
   }
 
   // ── fig. 2: a bristlecone pine, mostly dead, one strip alive ──────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   const trunk = `M${fx - 40},766 C${fx - 50},700 ${fx - 10},660 ${fx - 30},600 C${fx - 44},560 ${fx - 10},520 ${fx + 6},500 L${fx + 20},508 C${fx + 4},540 ${fx - 14},570 ${fx},610 C${fx + 14},660 ${fx - 4},710 ${fx + 30},766 Z`;
   out.push(`<path d="${trunk}" fill="#d8d4c8" stroke="${INK}" stroke-width="1.6"/>`);
@@ -73,5 +74,5 @@ export function draw() {
   out.push(`<path d="${tuft.join(" ")}" stroke="#2e5a44" stroke-width="2.2" stroke-linecap="round"/>`);
   contact(out, fx, 768, 70, 5, 0.2);
 
-  return { size: SIZE, view: [0, 370, SIZE, 420], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

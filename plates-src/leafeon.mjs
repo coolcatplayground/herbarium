@@ -61,6 +61,7 @@ export function draw() {
   defs.push(`<clipPath id="lfclip"><path d="${lf.d}"/></clipPath>`);
 
   // ── fig. 2: a thin leaf and a thick one, cut across ───────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const section = (x, y, w, t, fill, cells) => {
     out.push(`<path d="M${x - w},${y} C${x - w * 0.5},${y - t} ${x + w * 0.5},${y - t} ${x + w},${y} C${x + w * 0.5},${y + t * 0.6} ${x - w * 0.5},${y + t * 0.6} ${x - w},${y} Z" fill="${fill}" stroke="${INK}" stroke-width="1.4"/>`);
     const c = [];
@@ -78,5 +79,5 @@ export function draw() {
   section(744, 730, 40, 30, "#6e9454", 5);
   contact(out, 690, 760, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 360, SIZE, 430], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

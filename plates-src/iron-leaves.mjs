@@ -53,6 +53,7 @@ export function draw() {
   void rand;
 
   // ── fig. 2: a pine cone, wet and shut, dry and open ───────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const cone = (x, open) => {
     const g = 766;
     out.push(`<path d="M${x},${g - 110} l0,-14" stroke="${INK}" stroke-width="3"/>`);
@@ -71,5 +72,5 @@ export function draw() {
   out.push(`<circle cx="760" cy="626" r="10" fill="#f2cf3e" stroke="${INK}" stroke-width="1"/>`);
   contact(out, 690, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 310, SIZE, 480], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

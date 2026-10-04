@@ -54,6 +54,7 @@ export function draw() {
   out.push(`<ellipse cx="${cx}" cy="${cy}" rx="20" ry="11" fill="#c8841c" stroke="${INK}" stroke-width="1"/>`);
 
   // ── fig. 2: a thin stem and a thick one at midday ─────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const therm = (x, level, col) => out.push(`<rect x="${x - 4}" y="640" width="8" height="70" rx="4" fill="#fbfaf2" stroke="${INK}" stroke-width="1"/><circle cx="${x}" cy="714" r="7" fill="${col}" stroke="${INK}" stroke-width="1"/><rect x="${x - 2}" y="${710 - level}" width="4" height="${level}" fill="${col}"/>`);
   out.push(`<rect x="596" y="660" width="18" height="106" fill="#9aaa88" stroke="${INK}" stroke-width="1.3"/>`);
   therm(580, 60, "#d8434e");
@@ -62,5 +63,5 @@ export function draw() {
   out.push(`<circle cx="680" cy="600" r="12" fill="#f2cf3e" stroke="${INK}" stroke-width="1.1"/>`);
   contact(out, 670, 768, 110, 5, 0.18);
 
-  return { size: SIZE, view: [0, 350, SIZE, 440], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -47,6 +47,7 @@ export function draw() {
   out.push(`<ellipse cx="${cx + 20}" cy="${cy - R + 14}" rx="30" ry="10" fill="#b8744a" stroke="${INK}" stroke-width="1.5"/><circle cx="${cx + 20}" cy="${cy - R + 12}" r="4" fill="#6e3a1e"/>`);
 
   // ── fig. 2: two touches, a timer, the trap shutting on the second ─────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const trap = (x, shut) => {
     const y = 730;
     if (shut) out.push(`<path d="M${x - 32},${y} C${x - 20},${y - 30} ${x + 20},${y - 30} ${x + 32},${y} C${x + 20},${y - 8} ${x - 20},${y - 8} ${x - 32},${y} Z" fill="#8ac86a" stroke="${INK}" stroke-width="1.3"/>`);
@@ -61,5 +62,5 @@ export function draw() {
   out.push(`<path d="M650,680 L664,676 M704,676 L718,680" stroke="${INK}" stroke-width="1" stroke-dasharray="3 3"/>`);
   contact(out, 684, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 380, SIZE, 410], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

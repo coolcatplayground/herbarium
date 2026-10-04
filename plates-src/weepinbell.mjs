@@ -3,9 +3,10 @@
 // What the morphology says, and what each observation became:
 //
 //   1. The bell has become a pitcher: a hanging, pear-shaped trap, yellow,
-//      freckled brown, with a wide mouth open on its face and a thick pink
-//      lip round it — the peristome, slippery when wet, which is how the prey
-//      goes in.
+//      freckled brown, open at its top under the hook, with a thick pink lip
+//      round the opening — the peristome, slippery when wet, which is how the
+//      prey goes in. (Opened as a wide oval on its face, between the two
+//      leaves, it read as a mouth in a face.)
 //   2. It hangs from a woody hook at its crown: a pitcher is a leaf's tip,
 //      and the hook is the tendril it hangs by.
 //   3. Two broad leaves spread from its shoulders like wings.
@@ -56,29 +57,24 @@ export function draw() {
   const freck = spotsOn(P, { rand, count: 26, t: [0.08, 0.9], theta: [-1.4, 1.4], size: [3, 7] })
     .filter(() => true);
   out.push(`<g clip-path="url(#pc)" fill="#a08a3e" fill-opacity="0.85">${freck.map((q) => `<path d="${q}"/>`).join("")}</g>`);
-  // the mouth: a wide oval on its face, dark inside, with a thick pink lip
+  // the opening: the whole top of the pitcher, seen from the side as a thin
+  // band of dark throat inside a pink rim, the way a jug's mouth is seen. A
+  // smaller oval set into its face, ribbed round the lip, still read as a mouth.
   const mouth = [];
   for (let i = 0; i < 40; i++) {
     const ph = (i / 40) * Math.PI * 2;
-    mouth.push(P.surface(0.62 * Math.cos(ph), 0.46 + 0.17 * Math.sin(ph), 1.004));
+    mouth.push(P.surface(1.12 * Math.cos(ph), 0.9 + 0.032 * Math.sin(ph), 1.004));
   }
   const md = smooth(mouth, true);
   defs.push(`<radialGradient id="throat" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#2a0e10"/><stop offset="1" stop-color="#7a3036"/></radialGradient>`);
   out.push(`<path d="${md}" fill="url(#throat)"/>`);
-  out.push(`<path d="${md}" fill="none" stroke="#e79aa2" stroke-width="13"/>`);
-  out.push(`<path d="${md}" fill="none" stroke="#f6c8cd" stroke-width="4" transform="translate(-2 -2)"/>`);
-  // the lip's ribs
-  const ribs = [];
-  for (let i = 0; i < 40; i += 1) {
-    const ph = (i / 40) * Math.PI * 2;
-    const [ax, ay] = P.surface(0.56 * Math.cos(ph), 0.46 + 0.145 * Math.sin(ph), 1.006), [bx, by] = P.surface(0.69 * Math.cos(ph), 0.46 + 0.195 * Math.sin(ph), 1.006);
-    ribs.push(`M${r1(ax)},${r1(ay)} L${r1(bx)},${r1(by)}`);
-  }
-  out.push(`<path d="${ribs.join(" ")}" stroke="#b86470" stroke-width="1" stroke-opacity="0.7"/>`);
+  out.push(`<path d="${md}" fill="none" stroke="#e79aa2" stroke-width="7"/>`);
+  out.push(`<path d="${md}" fill="none" stroke="#f6c8cd" stroke-width="2.6" transform="translate(-1 -1.5)"/>`);
   out.push(`<path d="${md}" fill="none" stroke="${INK}" stroke-width="1.6"/>`);
   out.push(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="2.2" filter="url(#pen)"/>`);
 
   // ── fig. 2: the trap in section ───────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fb = 770, fs = 0.46;
   const right = [], left = [];
   for (let i = 0; i <= 40; i++) {
@@ -115,5 +111,5 @@ export function draw() {
   out.push(`<path d="${outline}" fill="none" stroke="${INK}" stroke-width="2.2" filter="url(#pen)"/>`);
   contact(out, fx, fb + 4, 56, 6, 0.24);
 
-  return { size: SIZE, view: [0, 250, SIZE, 540], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

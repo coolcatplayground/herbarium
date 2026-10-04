@@ -63,6 +63,7 @@ export function draw() {
   for (const [, , [x, y]] of V) spikyBall(out, x, y, 22, rand);
 
   // ── fig. 2: two twigs after the same browsing ─────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const twig = (x, thorny) => {
     const g = 766;
     out.push(`<path d="M${x},${g} L${x},${g - 150}" stroke="${INK}" stroke-width="5"/><path d="M${x},${g} L${x},${g - 150}" stroke="#7a6040" stroke-width="3"/>`);
@@ -80,5 +81,5 @@ export function draw() {
   contact(out, 690, 768, 90, 5, 0.18);
   void smooth;
 
-  return { size: SIZE, view: [0, 330, SIZE, 460], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

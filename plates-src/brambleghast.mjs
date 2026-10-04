@@ -66,6 +66,7 @@ export function draw() {
   }
 
   // ── fig. 2: a coiled embryo, and the same one unrolled after rain ─────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const coil = [];
   for (let k = 0; k <= 60; k++) { const a = k * 0.26, r = 30 * (1 - k / 70); coil.push([630 + Math.cos(a) * r, 720 + Math.sin(a) * r]); }
   out.push(`<circle cx="630" cy="720" r="36" fill="#e8dcb8" fill-opacity="0.6" stroke="${INK}" stroke-width="1"/><path d="${smooth(coil)}" fill="none" stroke="#6ea456" stroke-width="5" stroke-linecap="round"/>`);
@@ -73,5 +74,5 @@ export function draw() {
   for (const [x, y] of [[700, 640], [760, 630], [746, 668]]) out.push(`<path d="M${x},${y} q-3,6 0,9 q3,-3 0,-9 Z" fill="#8ab8e0" stroke="${INK}" stroke-width="0.6"/>`);
   contact(out, 690, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 300, SIZE, 490], defs: defs.filter(Boolean).join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.filter(Boolean).join("\n"), body: out.join("\n") };
 }

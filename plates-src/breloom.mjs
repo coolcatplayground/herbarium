@@ -68,6 +68,7 @@ export function draw() {
   for (const [dx, dy, r] of [[8, -30, 20], [30, -6, 19], [2, 8, 18]]) out.push(`<circle cx="${bx + dx}" cy="${by + dy}" r="${r}" fill="url(#ball)" stroke="${INK}" stroke-width="1.5" filter="url(#pen)"/>`);
 
   // ── fig. 2: an ear of rye, ergot among the grain ──────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, base = 770;
   const figFrom = out.length;
   const culm = `M${fx - 10},${base} C${fx - 6},${base - 80} ${fx},${base - 140} ${fx + 6},${base - 170}`;
@@ -87,5 +88,5 @@ export function draw() {
   out.push(`<g transform="translate(${fx} ${base}) scale(1.4) translate(${-fx} ${-base})">${out.splice(figFrom).join("\n")}</g>`);
   contact(out, fx, base + 2, 54, 5, 0.2);
 
-  return { size: SIZE, view: [0, 340, SIZE, 450], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

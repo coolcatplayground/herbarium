@@ -120,8 +120,9 @@ export function draw() {
     veins: [-0.5, -0.2, 0.2, 0.5], silClip: "sil",
   });
 
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   out.push(...section(defs, rand));
-  return { size: SIZE, view: [0, 290, SIZE, 508], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }
 
 // ── fig. 2: the bud cut open ─────────────────────────────────────────────────

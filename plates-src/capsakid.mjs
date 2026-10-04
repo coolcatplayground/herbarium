@@ -56,6 +56,7 @@ export function draw() {
   out.push(`<circle cx="200" cy="600" r="3.6" fill="#e8d44a"/><path d="M200,600 Q220,590 262,560" fill="none" stroke="#5e9a4a" stroke-width="2.4"/>`);
 
   // ── fig. 2: a chilli cut across — the ribs, the seeds, the glands ─────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 690, R = 70;
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="#4e9a3e" stroke="${INK}" stroke-width="1.6"/><circle cx="${fx}" cy="${fy}" r="${R - 8}" fill="#e2f0c0"/>`);
   for (let k = 0; k < 3; k++) {
@@ -67,5 +68,5 @@ export function draw() {
   out.push(`<circle cx="${fx}" cy="${fy}" r="12" fill="#f4f0d0" stroke="#c8c0a0" stroke-width="1"/>`);
   contact(out, fx, fy + R + 6, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 380, SIZE, 410], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -61,6 +61,7 @@ export function draw() {
   out.push(`<path d="${silk.join(" ")}" fill="none" stroke="#c8864a" stroke-width="1.4"/>`);
 
   // ── fig. 2: a teosinte spike, beside one kernel of maize ─────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const tx = 640;
   for (let j = 0; j < 8; j++) {
     const y = 760 - j * 16, x = tx + (j % 2 ? 4 : -4);
@@ -70,5 +71,5 @@ export function draw() {
   out.push(`<ellipse cx="740" cy="748" rx="12" ry="16" fill="#f2c63e" stroke="${INK}" stroke-width="1.3"/>`);
   contact(out, 690, 768, 90, 5, 0.18);
 
-  return { size: SIZE, view: [0, 300, SIZE, 490], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

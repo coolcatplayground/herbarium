@@ -59,6 +59,7 @@ export function draw() {
   out.push(`<path d="${silk.join(" ")}" stroke="#fbfaf2" stroke-width="1.6"/><path d="${silk.join(" ")}" stroke="${INK}" stroke-width="0.4"/>`);
 
   // ── fig. 2: a domatium in a vein angle, and its tenant ────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 690;
   out.push(`<circle cx="${fx}" cy="${fy}" r="72" fill="${UNDER.base}" stroke="${INK}" stroke-width="1.6"/>`);
   out.push(`<path d="M${fx - 60},${fy + 40} L${fx + 10},${fy - 8} M${fx + 10},${fy - 8} L${fx + 60},${fy - 50} M${fx + 10},${fy - 8} L${fx + 52},${fy + 46}" stroke="#86b06a" stroke-width="7" stroke-linecap="round"/>`);
@@ -71,5 +72,5 @@ export function draw() {
   for (const s of [-1, 1]) out.push(`<path d="M${fx + 22},${fy - 4} l-4,${s * 7} M${fx + 26},${fy - 4} l0,${s * 8} M${fx + 30},${fy - 4} l4,${s * 7}" stroke="${INK}" stroke-width="0.8"/>`);
   contact(out, fx, fy + 76, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 240, SIZE, 550], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

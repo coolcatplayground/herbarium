@@ -47,6 +47,7 @@ export function draw() {
   });
 
   // ── fig. 2: a thin bitter leaf, and a thick tannic one ────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const thin = blade([[630, 766], [626, 700], [634, 630]], { width: (u) => 26 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.05 + u * 0.95)), 0.7), sideVeins: 4, rand });
   paintBlade(thin, { id: "thin", palette: { light: "#d8f0b8", base: "#8ccc6a", deep: "#5a9a4a", shade: "#2e5a26", edge: "#2e5a26" }, defs, out, margin: 3 });
   for (const [x, y] of [[628, 720], [636, 690], [624, 668], [632, 650]]) out.push(`<circle cx="${x}" cy="${y}" r="2.6" fill="#6a2a5a"/>`);
@@ -55,5 +56,5 @@ export function draw() {
   out.push(`<path d="${thick.d}" fill="#7a4a2a" fill-opacity="0.35"/>`);
   contact(out, 688, 768, 90, 5, 0.18);
 
-  return { size: SIZE, view: [0, 300, SIZE, 490], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -75,6 +75,7 @@ export function draw() {
   out.push(`<path d="${trunk}" fill="none" stroke="${INK}" stroke-width="2.2" filter="url(#pen)"/>`);
 
   // ── fig. 2: the trunk cut across — heartwood, sapwood, bark ───────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 690, R = 78;
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="#5a3a24" stroke="${INK}" stroke-width="1.6"/>`);
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R - 8}" fill="#e8d4a8"/>`);
@@ -82,5 +83,5 @@ export function draw() {
   for (let k = 1; k <= 8; k++) out.push(`<circle cx="${fx}" cy="${fy}" r="${(R - 10) * (k / 9)}" fill="none" stroke="#6e3e1e" stroke-width="0.8" stroke-opacity="0.6"/>`);
   contact(out, fx, fy + R + 6, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 210, SIZE, 580], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

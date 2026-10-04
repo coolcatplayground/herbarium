@@ -47,6 +47,7 @@ export function draw() {
   }
 
   // ── fig. 2: a ghost orchid on bark ─────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   out.push(`<path d="M${fx - 70},766 L${fx - 60},560 L${fx + 50},556 L${fx + 64},766 Z" fill="#8a6e4a" stroke="${INK}" stroke-width="1.6"/>`);
   for (const dx of [-40, -10, 20, 44]) out.push(`<path d="M${fx + dx},566 C${fx + dx + 4},640 ${fx + dx - 4},700 ${fx + dx + 2},760" fill="none" stroke="#5e4a30" stroke-width="1.4"/>`);
@@ -66,5 +67,5 @@ export function draw() {
   out.push(`<ellipse cx="${w[0]}" cy="${w[1] + 4}" rx="8" ry="6" fill="#fbfaf2" stroke="${INK}" stroke-width="0.9"/>`);
   contact(out, fx, 768, 80, 6, 0.2);
 
-  return { size: SIZE, view: [0, 290, SIZE, 500], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

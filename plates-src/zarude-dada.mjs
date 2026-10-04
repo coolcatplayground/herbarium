@@ -56,6 +56,7 @@ export function draw() {
   }
 
   // ── fig. 2: a small seed and a large one, cut ─────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const cut = (x, rx, ry) => {
     const y = 760 - ry;
     out.push(`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#8a6a44" stroke="${INK}" stroke-width="1.4"/><ellipse cx="${x}" cy="${y}" rx="${rx - 5}" ry="${ry - 5}" fill="#f4e8c0"/>`);
@@ -65,5 +66,5 @@ export function draw() {
   cut(730, 56, 44);
   contact(out, 690, 764, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 430, SIZE, 360], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

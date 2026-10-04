@@ -83,6 +83,7 @@ export function draw() {
   }
 
   // ── fig. 2: a bladderwort bladder, its door and trigger hairs ─────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 660, fy = 690;
   out.push(`<path d="M${fx - 60},${fy + 40} C${fx - 80},${fy - 20} ${fx - 30},${fy - 60} ${fx + 20},${fy - 50} C${fx + 70},${fy - 40} ${fx + 80},${fy + 20} ${fx + 40},${fy + 50} C${fx},${fy + 70} ${fx - 40},${fy + 64} ${fx - 60},${fy + 40} Z" fill="#dcecc8" fill-opacity="0.8" stroke="${INK}" stroke-width="1.6"/>`);
   // the walls drawn in, and the door at its mouth
@@ -94,5 +95,5 @@ export function draw() {
   out.push(`<path d="M${fx - 60},${fy + 40} C${fx - 70},${fy + 60} ${fx - 90},${fy + 70} ${fx - 100},${fy + 74}" fill="none" stroke="${INK}" stroke-width="3"/>`);
   contact(out, fx, fy + 80, 80, 5, 0.18);
 
-  return { size: SIZE, view: [0, 420, SIZE, 370], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

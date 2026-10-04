@@ -60,6 +60,7 @@ export function draw() {
   out.push(`<path d="${sp.map(([x, y], i) => `${i ? "L" : "M"}${r1(x)},${r1(y)}`).join(" ")}" fill="none" stroke="${INNER.shade}" stroke-width="1.4"/>`);
 
   // ── fig. 2: carbon against nitrogen, on a balance ─────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 668, by = 660;
   out.push(`<path d="M${fx},768 L${fx},${by}" stroke="${INK}" stroke-width="3"/><path d="M${fx - 14},768 L${fx + 14},768" stroke="${INK}" stroke-width="3"/>`);
   // the beam, tipped down under the carbon
@@ -74,5 +75,5 @@ export function draw() {
   out.push(`<path d="M${fx - 80},${by + 18} L${fx - 80},${by + 30} M${fx + 80},${by - 18} L${fx + 80},${by - 6}" stroke="${INK}" stroke-width="1.4"/>`);
   contact(out, fx, 770, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 520, SIZE, 270], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

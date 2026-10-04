@@ -91,6 +91,7 @@ export function draw() {
   flower(out, defs, "fb", F2[0], F2[1], 90, 0.4, rand);
 
   // ── fig. 2: a day of tracking ─────────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 662, fy = 720;
   out.push(`<path d="M${fx - 80},${fy - 110} Q${fx},${fy - 190} ${fx + 80},${fy - 110}" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="4 4" stroke-opacity="0.7"/>`);
   out.push(`<circle cx="${fx}" cy="${fy - 150}" r="10" fill="#f2cf3e" stroke="${INK}" stroke-width="1.2"/>`);
@@ -102,5 +103,5 @@ export function draw() {
   }
   contact(out, fx, fy + 6, 90, 6, 0.2);
 
-  return { size: SIZE, view: [0, 330, SIZE, 456], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

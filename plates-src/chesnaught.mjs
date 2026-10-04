@@ -65,6 +65,7 @@ export function draw() {
   spines(cx - 100, cy + 10, cx + 100, cy + 56, 60);
 
   // ── fig. 2: a tagua nut cut, and a button turned from it ──────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 660, fy = 710;
   out.push(`<path d="M${fx - 46},${fy + 30} C${fx - 56},${fy - 20} ${fx - 30},${fy - 56} ${fx},${fy - 58} C${fx + 30},${fy - 56} ${fx + 56},${fy - 20} ${fx + 46},${fy + 30} C${fx + 20},${fy + 50} ${fx - 20},${fy + 50} ${fx - 46},${fy + 30} Z" fill="#6e4a2a" stroke="${INK}" stroke-width="1.6"/>`);
   out.push(`<path d="M${fx - 40},${fy + 10} C${fx - 40},${fy - 30} ${fx + 40},${fy - 30} ${fx + 40},${fy + 10} C${fx + 20},${fy + 28} ${fx - 20},${fy + 28} ${fx - 40},${fy + 10} Z" fill="#fbf6e6" stroke="${INK}" stroke-width="1.2"/>`);
@@ -73,5 +74,5 @@ export function draw() {
   for (const [dx, dy] of [[-5, -5], [5, -5], [-5, 5], [5, 5]]) out.push(`<circle cx="${bx + dx}" cy="${by + dy}" r="2.4" fill="#8a7a54"/>`);
   contact(out, 704, 758, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 440, SIZE, 350], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

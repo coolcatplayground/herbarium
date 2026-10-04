@@ -100,6 +100,7 @@ export function draw() {
   out.push(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="2.3" filter="url(#pen)"/>`);
 
   // ── fig. 2: the band, and the column harvesting it ────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 590, fy = 676, fw = 200, fh = 84;
   out.push(`<path d="M${fx},${fy} L${fx + fw},${fy - 8} L${fx + fw},${fy + fh - 8} L${fx},${fy + fh} Z" fill="${PITCH.base}" stroke="${INK}" stroke-width="1.4"/>`);
   out.push(`<path d="M${fx},${fy + 20} L${fx + fw},${fy + 12} L${fx + fw},${fy + 50} L${fx},${fy + 58} Z" fill="#f7f3e6"/>`);
@@ -114,5 +115,5 @@ export function draw() {
   }
   contact(out, fx + fw / 2, fy + fh + 6, fw / 2, 6, 0.2);
   void rand;
-  return { size: SIZE, view: [0, 150, SIZE, 636], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

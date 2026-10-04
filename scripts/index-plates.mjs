@@ -15,21 +15,26 @@
 //
 // Generated, never hand-edited. `npm run build` regenerates it, so a plate
 // dropped into the folder is live at the next deploy with nothing else to do.
+//
+// The shiny plates in public/plates/shiny/ get a list of their own,
+// src/data/shinyPlates.json, rather than a second key in this one: a count of
+// plates is a count of specimens drawn, and a shiny is the same drawing again.
 import { readdir, writeFile, mkdir } from "node:fs/promises";
 
 const PLATES = new URL("../public/plates/", import.meta.url);
 const OUT = new URL("../src/data/plates.json", import.meta.url);
+const SHINY = new URL("../public/plates/shiny/", import.meta.url);
+const SHINY_OUT = new URL("../src/data/shinyPlates.json", import.meta.url);
 
 // Whatever a browser will decode. WebP first because that is what these should
 // be; the rest are here so a working file is never ignored for its extension.
 const ALLOWED = /\.(webp|png|jpg|jpeg|avif|svg)$/i;
 
-async function run() {
-  await mkdir(PLATES, { recursive: true });
-
+// slug -> file name, for every image in one folder.
+async function index(folder) {
   let files = [];
   try {
-    files = await readdir(PLATES);
+    files = await readdir(folder);
   } catch {
     // An absent folder means no plates yet, which is a valid state.
   }
@@ -46,14 +51,26 @@ async function run() {
     }
     plates[name] = file;
   }
+  return plates;
+}
+
+async function run() {
+  await mkdir(PLATES, { recursive: true });
+  const plates = await index(PLATES);
+  const shiny = await index(SHINY);
+  // A shiny with no plain plate beside it would be a recolouring of nothing
+  // the gallery shows, so it is not listed.
+  for (const name of Object.keys(shiny)) if (!plates[name]) delete shiny[name];
 
   const names = Object.keys(plates);
   await writeFile(OUT, JSON.stringify(plates, null, 2) + "\n");
+  await writeFile(SHINY_OUT, JSON.stringify(shiny, null, 2) + "\n");
   console.log(
     names.length
       ? `plates: ${names.length} indexed — ${names.slice(0, 6).join(", ")}${names.length > 6 ? " …" : ""}`
       : "plates: none yet, the site falls back to sprites throughout",
   );
+  console.log(`shiny plates: ${Object.keys(shiny).length} indexed`);
 }
 
 run();

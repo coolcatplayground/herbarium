@@ -55,6 +55,7 @@ export function draw() {
   for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; out.push(`<circle cx="${r1(fx + Math.cos(a) * 9)}" cy="${r1(fy + Math.sin(a) * 9)}" r="2.2" fill="#f2cf3e"/>`); }
 
   // ── fig. 2: a fig cut in half, and the wasp at its door ───────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const gx = 690, gy = 690;
   out.push(`<path d="M${gx},${gy - 74} C${gx + 20},${gy - 70} ${gx + 70},${gy - 30} ${gx + 70},${gy + 20} C${gx + 70},${gy + 60} ${gx + 36},${gy + 76} ${gx},${gy + 76} C${gx - 36},${gy + 76} ${gx - 70},${gy + 60} ${gx - 70},${gy + 20} C${gx - 70},${gy - 30} ${gx - 20},${gy - 70} ${gx},${gy - 74} Z" fill="#7a4a6a" stroke="${INK}" stroke-width="1.6"/>`);
   out.push(`<path d="M${gx},${gy - 56} C${gx + 14},${gy - 52} ${gx + 54},${gy - 24} ${gx + 54},${gy + 16} C${gx + 54},${gy + 48} ${gx + 28},${gy + 60} ${gx},${gy + 60} C${gx - 28},${gy + 60} ${gx - 54},${gy + 48} ${gx - 54},${gy + 16} C${gx - 54},${gy - 24} ${gx - 14},${gy - 52} ${gx},${gy - 56} Z" fill="#f4d8c8"/>`);
@@ -68,5 +69,5 @@ export function draw() {
   out.push(`<ellipse cx="${gx}" cy="${gy - 80}" rx="4" ry="8" fill="#2e2418"/><ellipse cx="${gx - 6}" cy="${gy - 86}" rx="6" ry="2.6" fill="#e8eef0" fill-opacity="0.8" stroke="${INK}" stroke-width="0.5"/><ellipse cx="${gx + 6}" cy="${gy - 86}" rx="6" ry="2.6" fill="#e8eef0" fill-opacity="0.8" stroke="${INK}" stroke-width="0.5"/>`);
   contact(out, gx, gy + 78, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 380, SIZE, 410], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

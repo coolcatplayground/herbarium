@@ -68,6 +68,7 @@ export function draw() {
   out.push(`<path d="${stalk}" fill="none" stroke="${INK}" stroke-width="2" filter="url(#pen)"/>`);
 
   // ── fig. 2: the pseudoflower ──────────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 680, fy = 680;
   out.push(`<path d="M${fx - 6},${fy + 74} L${fx - 5},${fy + 4} L${fx + 5},${fy + 4} L${fx + 6},${fy + 74} Z" fill="#7da35e" stroke="${INK}" stroke-width="1.2"/>`);
   const leaves = [];
@@ -87,5 +88,5 @@ export function draw() {
   out.push(`<circle cx="${fx}" cy="${fy}" r="5" fill="#e0a62a" stroke="${INK}" stroke-width="0.8"/>`);
   contact(out, fx, fy + 76, 50, 6, 0.24);
 
-  return { size: SIZE, view: [0, 296, SIZE, 482], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

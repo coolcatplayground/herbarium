@@ -55,6 +55,7 @@ export function draw() {
   along(320, 620, 340, 500, 2, 1, "c");
 
   // ── fig. 2: an olive leaf's underside, its shield scales ──────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 690, R = 82;
   defs.push(`<clipPath id="lens"><circle cx="${fx}" cy="${fy}" r="${R}"/></clipPath>`);
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="#d8e0d0"/>`);
@@ -69,5 +70,5 @@ export function draw() {
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="none" stroke="${INK}" stroke-width="2" filter="url(#pen)"/>`);
   contact(out, fx, fy + R + 6, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 430, SIZE, 360], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

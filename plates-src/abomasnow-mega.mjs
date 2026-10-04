@@ -60,6 +60,7 @@ export function draw() {
   out.push(`<g transform="translate(340 758) scale(1.12) translate(-325 -740)">${out.splice(from).join("\n")}</g>`);
 
   // ── fig. 2: two logs of one size, wide pale rings and tight dark ones ─────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const log = (x, rings, wood, line) => {
     out.push(`<path d="M${x - 36},766 L${x - 36},712 A36,13 0 0 1 ${x + 36},712 L${x + 36},766 A36,13 0 0 1 ${x - 36},766 Z" fill="#7a5a3a" stroke="${INK}" stroke-width="1.3"/>`);
     out.push(`<ellipse cx="${x}" cy="712" rx="36" ry="13" fill="${wood}" stroke="${INK}" stroke-width="1.3"/>`);
@@ -69,5 +70,5 @@ export function draw() {
   log(752, 14, "#b8824e", "#6a4424");
   contact(out, 710, 770, 90, 5, 0.18);
 
-  return { size: SIZE, view: [0, 480, SIZE, 310], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

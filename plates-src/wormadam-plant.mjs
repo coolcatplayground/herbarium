@@ -60,6 +60,7 @@ export function draw() {
   }
 
   // ── fig. 2: open light, and under a leaf ─────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const seedling = (x, h, spread) => {
     const g = 768;
     out.push(`<path d="M${x},${g} L${x},${g - h}" stroke="${INK}" stroke-width="4"/><path d="M${x},${g} L${x},${g - h}" stroke="#86b262" stroke-width="2.4"/>`);
@@ -77,5 +78,5 @@ export function draw() {
   out.push(`<path d="M610,640 L620,670 M636,636 L636,670 M660,640 L652,670" stroke="#e8b84b" stroke-width="1.6" stroke-dasharray="3 3"/>`);
   contact(out, 684, 770, 100, 6, 0.2);
 
-  return { size: SIZE, view: [0, 330, SIZE, 460], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

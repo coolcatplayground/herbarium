@@ -55,6 +55,7 @@ export function draw() {
   }
 
   // ── fig. 2: a crabapple, a sweet wild apple, and a bear's print ───────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   out.push(`<circle cx="612" cy="746" r="16" fill="#b8c43a" stroke="${INK}" stroke-width="1.2"/><path d="M612,730 l2,-10" stroke="${INK}" stroke-width="2"/>`);
   defs.push(`<radialGradient id="wa" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="#f8e080"/><stop offset="0.6" stop-color="#e0703a"/><stop offset="1" stop-color="#a83a24"/></radialGradient>`);
   out.push(`<circle cx="690" cy="722" r="42" fill="url(#wa)" stroke="${INK}" stroke-width="1.5"/><path d="M690,680 l3,-12" stroke="${INK}" stroke-width="2.4"/>`);
@@ -64,5 +65,5 @@ export function draw() {
   void r1;
   contact(out, 690, 766, 110, 5, 0.18);
 
-  return { size: SIZE, view: [0, 400, SIZE, 390], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

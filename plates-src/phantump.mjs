@@ -59,6 +59,7 @@ export function draw() {
   });
 
   // ── fig. 2: two roots grown into one where they cross ─────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 690;
   out.push(`<rect x="${fx - 96}" y="${fy - 70}" width="192" height="140" rx="3" fill="#b8966a" fill-opacity="0.55" stroke="${INK}" stroke-width="1.2"/>`);
   for (const [x0, y0, x1, y1] of [[fx - 96, fy - 40, fx + 96, fy + 40], [fx - 96, fy + 40, fx + 96, fy - 40]]) {
@@ -68,5 +69,5 @@ export function draw() {
   out.push(`<ellipse cx="${fx}" cy="${fy}" rx="26" ry="18" fill="#e8d4b0" stroke="${INK}" stroke-width="1.4"/><path d="M${fx - 18},${fy} C${fx - 8},${fy - 8} ${fx + 8},${fy + 8} ${fx + 18},${fy}" fill="none" stroke="#a8845a" stroke-width="1.2"/>`);
   contact(out, fx, fy + 72, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 400, SIZE, 390], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

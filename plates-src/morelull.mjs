@@ -49,6 +49,7 @@ export function draw() {
   for (let k = 0; k < 18; k++) out.push(`<circle cx="${r1(200 + rand() * 240)}" cy="${r1(380 + rand() * 200)}" r="${r1(1.4 + rand() * 1.4)}" fill="#e8fcb0"/>`);
 
   // ── fig. 2: the glowing tobacco, in the dark ──────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, g = 766;
   out.push(`<rect x="${fx - 90}" y="${g - 190}" width="180" height="190" rx="4" fill="#1e2a26" stroke="${INK}" stroke-width="1.4"/>`);
   defs.push(`<radialGradient id="tg" cx="0.5" cy="0.4" r="0.6"><stop offset="0" stop-color="#d8ffb0"/><stop offset="1" stop-color="#6ab84a"/></radialGradient>`);
@@ -57,5 +58,5 @@ export function draw() {
   for (const dx of [-8, 8]) out.push(`<circle cx="${fx + dx}" cy="${g - 160}" r="6" fill="#f4ffd8"/><circle cx="${fx + dx}" cy="${g - 160}" r="2.4" fill="#b8e88a"/>`);
   contact(out, fx, g + 2, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 360, SIZE, 430], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

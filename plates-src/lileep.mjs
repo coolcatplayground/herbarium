@@ -91,6 +91,7 @@ export function draw() {
   ARMS.filter((q) => q.z >= 0).forEach(arm);
 
   // ── fig. 2: the beads a stalk breaks into ─────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const bead = (x, y, r, star) => {
     let d;
     if (star) {
@@ -115,5 +116,5 @@ export function draw() {
   for (let k = 0; k < 5; k++) out.push(`<rect x="${650 + k * 12}" y="${664 - k * 3}" width="11" height="24" rx="3" transform="rotate(-14 ${656 + k * 12} ${676 - k * 3})" fill="#cfc6b2" stroke="${INK}" stroke-width="1"/>`);
   contact(out, 690, 762, 100, 6, 0.18);
 
-  return { size: SIZE, view: [0, 300, SIZE, 490], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -53,6 +53,7 @@ export function draw() {
   out.push(`<ellipse cx="520" cy="750" rx="40" ry="12" fill="#b8744a" stroke="${INK}" stroke-width="1.5"/><ellipse cx="520" cy="746" rx="30" ry="7" fill="#d8a878"/>`);
 
   // ── fig. 2: a storksbill seed, dry and coiled; wet and straight ───────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   // dry: the seed on the ground, its awn wound into a tight spiral
   const sd = [];
   for (let k = 0; k <= 60; k++) { const t = k / 60; sd.push([640 + Math.cos(t * Math.PI * 8) * 10, 740 - t * 70 + Math.sin(t * Math.PI * 8) * 3]); }
@@ -63,5 +64,5 @@ export function draw() {
   for (const [x, y] of [[766, 690], [720, 676], [778, 710]]) out.push(`<path d="M${x},${y} q-3,6 0,9 q3,-3 0,-9 Z" fill="#8ab8e0" stroke="${INK}" stroke-width="0.6"/>`);
   contact(out, 700, 770, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 380, SIZE, 410], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

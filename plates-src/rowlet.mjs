@@ -41,6 +41,7 @@ export function draw() {
   out.push(`<ellipse cx="320" cy="700" rx="18" ry="14" fill="${LEAF.deep}" stroke="${INK}" stroke-width="1.5"/>`);
 
   // ── fig. 2: a canopy gap, its fleck of light, a leaf caught in it ─────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   out.push(`<path d="M${fx - 100},560 C${fx - 60},540 ${fx - 30},556 ${fx - 16},570 L${fx + 16},570 C${fx + 30},556 ${fx + 60},540 ${fx + 100},560 L${fx + 100},600 L${fx - 100},600 Z" fill="#2e6a44" stroke="${INK}" stroke-width="1.3"/>`);
   out.push(`<path d="M${fx - 16},600 L${fx - 40},764 L${fx + 40},764 L${fx + 16},600 Z" fill="#fbeaa0" fill-opacity="0.55"/>`);
@@ -49,5 +50,5 @@ export function draw() {
   paintBlade(lf, { id: "fl", palette: LEAF, defs, out, margin: 2, ink: 1.1 });
   contact(out, fx, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 520, SIZE, 270], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

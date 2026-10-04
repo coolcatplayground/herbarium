@@ -58,6 +58,7 @@ export function draw() {
   paintBlade(heart, { id: "lh", palette: GREEN, defs, out, margin: 0, ink: 0, veinOpacity: 0 });
 
   // ── fig. 2: a small pitcher and a large one cut open, against a scale ─────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 640;
   out.push(`<path d="M${fx - 70},766 C${fx - 76},740 ${fx - 74},724 ${fx - 62},716 L${fx - 62},704 L${fx - 48},704 L${fx - 48},716 C${fx - 36},724 ${fx - 34},740 ${fx - 40},766 Z" fill="#f4f0c8" stroke="${INK}" stroke-width="1.2"/>`);
   out.push(`<path d="M${fx - 72},766 C${fx - 74},752 ${fx - 72},748 ${fx - 70},746 L${fx - 40},746 C${fx - 38},748 ${fx - 36},752 ${fx - 38},766 Z" fill="#c8b870" fill-opacity="0.8"/>`);
@@ -67,5 +68,5 @@ export function draw() {
   for (let k = 0; k <= 6; k++) out.push(`<path d="M${fx + 110},${766 - k * 26} l${k % 2 ? 6 : 10},0" stroke="${INK}" stroke-width="1.1"/>`);
   contact(out, fx + 20, 768, 110, 5, 0.18);
 
-  return { size: SIZE, view: [0, 290, SIZE, 500], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

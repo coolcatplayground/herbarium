@@ -58,6 +58,7 @@ export function draw() {
   out.push(`<path d="${smooth(inner.slice(3, -3))}" fill="none" stroke="${LEAF.deep}" stroke-width="1" stroke-opacity="0.6" transform="translate(-2 0)"/>`);
 
   // ── fig. 2: a Boston ivy tendril, its tips pressed to a stone as pads ──────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 668;
   const stone = `M${fx - 96},764 C${fx - 100},720 ${fx - 96},660 ${fx - 82},620 C${fx - 40},608 ${fx + 50},606 ${fx + 90},618 C${fx + 100},670 ${fx + 102},724 ${fx + 98},764 Z`;
   defs.push(`<linearGradient id="st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${STONE.light}"/><stop offset="0.6" stop-color="${STONE.base}"/><stop offset="1" stop-color="${STONE.deep}"/></linearGradient>`);
@@ -76,5 +77,5 @@ export function draw() {
   for (const [tx, ty] of TIPS) out.push(`<ellipse cx="${tx}" cy="${ty + 2}" rx="9" ry="7.4" fill="${PADS.base}" stroke="${INK}" stroke-width="1.2"/><ellipse cx="${tx - 2.4}" cy="${ty}" rx="3.2" ry="2" fill="#f1f6c8" fill-opacity="0.8"/>`);
   contact(out, fx, 766, 110, 6, 0.2);
 
-  return { size: SIZE, view: [0, 290, SIZE, 500], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

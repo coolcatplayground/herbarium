@@ -51,6 +51,7 @@ export function draw() {
   paintScales(B, bracts, { id: "br", palette: BRACT, rand, defs, out, gradient: [-120, -200, 120, 0], sheen: false, margin: 3, veins: [-0.4, 0.4], midrib: true });
 
   // ── fig. 2: the rubber root, cut ──────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 684, fy = 596;
   const figFrom = out.length;
   const root = `M${fx - 34},${fy} C${fx - 36},${fy + 60} ${fx - 20},${fy + 120} ${fx - 2},${fy + 172} C${fx + 18},${fy + 120} ${fx + 34},${fy + 60} ${fx + 34},${fy} Z`;
@@ -70,5 +71,5 @@ export function draw() {
   contact(out, fx, 772, 50, 5, 0.2);
   out.push(`<g transform="translate(${fx} 772) scale(1.3) translate(${-fx} -772)">${out.splice(figFrom).join("\n")}</g>`);
   void smooth;
-  return { size: SIZE, view: [0, 270, SIZE, 520], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -61,6 +61,7 @@ export function draw() {
   out.push(`<g clip-path="url(#cc)">${kern.join("")}</g>`);
 
   // ── fig. 2: one kernel, close ─────────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 690;
   out.push(`<path d="M${fx - 50},${fy - 50} C${fx - 20},${fy - 66} ${fx + 20},${fy - 66} ${fx + 50},${fy - 50} C${fx + 60},${fy} ${fx + 30},${fy + 66} ${fx},${fy + 70} C${fx - 30},${fy + 66} ${fx - 60},${fy} ${fx - 50},${fy - 50} Z" fill="#f2c63e" stroke="${INK}" stroke-width="1.6"/>`);
   for (let k = 0; k < 14; k++) {
@@ -69,5 +70,5 @@ export function draw() {
   }
   contact(out, fx, fy + 76, 60, 5, 0.18);
 
-  return { size: SIZE, view: [0, 470, SIZE, 320], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

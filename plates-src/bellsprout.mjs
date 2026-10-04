@@ -61,5 +61,5 @@ export function draw() {
   paintBell(out, defs, bell, "a", S);
   out.push(`<g transform="rotate(24 ${r1(top[0])} ${r1(top[1])})">${out.splice(bellFrom).join("\n")}</g>`);
 
-  return { size: SIZE, view: [150, 410, 480, 380], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -68,6 +68,7 @@ export function draw() {
   out.unshift(...cone);
 
   // ── fig. 2: two blocks of one size in water, one floats and one sinks ─────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 680;
   out.push(`<rect x="${fx - 90}" y="640" width="180" height="126" fill="#dcecf4" fill-opacity="0.6" stroke="${INK}" stroke-width="1.3"/>`);
   out.push(`<path d="M${fx - 90},668 L${fx + 90},668" stroke="#6a9ad8" stroke-width="1.6"/>`);
@@ -76,5 +77,5 @@ export function draw() {
   for (let k = 0; k < 8; k++) out.push(`<path d="M${fx + 20},${737 + k * 3.4} l44,0" stroke="#2a1a0e" stroke-width="0.8"/>`);
   contact(out, fx, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 420, SIZE, 370], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

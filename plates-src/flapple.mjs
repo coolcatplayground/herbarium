@@ -59,6 +59,7 @@ export function draw() {
   void rand;
 
   // ── fig. 2: one key spinning down, its vortex ─────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   const helix = [];
   for (let k = 0; k <= 60; k++) { const t = k / 60; helix.push(`${k ? "L" : "M"}${r1(fx + Math.sin(t * Math.PI * 6) * 30)},${r1(580 + t * 150)}`); }
@@ -68,5 +69,5 @@ export function draw() {
   for (let k = 0; k < 4; k++) { const x = fx + 6 + k * 18, y = 736 - k * 4; out.push(`<path d="M${x - 6},${y} a6,6 0 1,1 6,6" fill="none" stroke="#5a8ed4" stroke-width="1.6"/>`); }
   contact(out, fx + 30, 768, 80, 5, 0.18);
 
-  return { size: SIZE, view: [0, 470, SIZE, 320], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

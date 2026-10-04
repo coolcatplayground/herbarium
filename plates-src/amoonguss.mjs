@@ -48,6 +48,7 @@ export function draw() {
   void rand;
 
   // ── fig. 2: a death cap, and the cup it grew from ─────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, g = 766;
   out.push(`<path d="M${fx - 30},${g} C${fx - 36},${g - 30} ${fx - 24},${g - 40} ${fx},${g - 42} C${fx + 24},${g - 40} ${fx + 36},${g - 30} ${fx + 30},${g} Z" fill="#fbfaf0" stroke="${INK}" stroke-width="1.4"/>`);
   out.push(`<path d="M${fx - 12},${g - 30} L${fx - 10},${g - 150} L${fx + 10},${g - 150} L${fx + 12},${g - 30} Z" fill="#f4f2e6" stroke="${INK}" stroke-width="1.3"/>`);
@@ -56,5 +57,5 @@ export function draw() {
   out.push(`<path d="M${fx - 70},${g - 150} L${fx + 70},${g - 150}" stroke="#fbfaf0" stroke-width="5"/>`);
   contact(out, fx, g + 2, 60, 5, 0.18);
 
-  return { size: SIZE, view: [0, 380, SIZE, 410], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

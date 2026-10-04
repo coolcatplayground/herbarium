@@ -85,6 +85,7 @@ export function draw() {
   out.push(`<path d="M${hx - 26},${hy - 14} l6,-12 m4,12 l4,-12 m4,12 l3,-11" stroke="${FRUIT.base}" stroke-width="3" stroke-linecap="round"/>`);
 
   // ── fig. 2: two bananas cut across ────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const slice = (x, y, wild) => {
     out.push(`<circle cx="${x}" cy="${y}" r="38" fill="${FRUIT.base}" stroke="${INK}" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="32" fill="#fbf2d0" stroke="${FRUIT.deep}" stroke-width="1"/>`);
     for (let k = 0; k < 3; k++) {
@@ -99,5 +100,5 @@ export function draw() {
   slice(752, 716, true);
   contact(out, 706, 758, 96, 6, 0.2);
 
-  return { size: SIZE, view: [0, 380, SIZE, 410], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -54,6 +54,7 @@ export function draw() {
   }
 
   // ── fig. 2: a nectary on the leaf's midrib, and an ant at it ──────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 690;
   const lf = blade([[fx - 90, fy + 60], [fx - 20, fy + 20], [fx + 50, fy - 30], [fx + 90, fy - 70]], { width: (u) => 50 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.04 + u * 0.96)), 0.7), sideVeins: 5, rand });
   paintBlade(lf, { id: "lf", palette: { light: "#dcefc4", base: "#9cc884", deep: "#6a9a5a", shade: "#3a6036", edge: "#3a6036" }, defs, out, margin: 4 });
@@ -64,5 +65,5 @@ export function draw() {
   out.push(`<path d="M${r1(ax)},${r1(ay)} l-4,10 M${r1(ax)},${r1(ay)} l6,10 M${r1(ax + 2)},${r1(ay)} l10,6 M${r1(ax - 12)},${r1(ay + 6)} l-4,4" stroke="#3a2418" stroke-width="1.2"/>`);
   contact(out, fx, fy + 70, 90, 5, 0.18);
 
-  return { size: SIZE, view: [0, 470, SIZE, 320], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

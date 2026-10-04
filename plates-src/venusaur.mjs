@@ -222,8 +222,12 @@ export function draw() {
   out.push(`<path d="M${F.x - 22},470 C${F.x - 24},560 ${F.x - 28},640 ${F.x - 32},700 L${F.x + 32},700 C${F.x + 28},640 ${F.x + 24},560 ${F.x + 22},470 Z" fill="url(#stalk)" stroke="${INK}" stroke-width="1.6"/>`);
 
   // the spent corm, on the plate it was lifted from
+  // fig. 2 sits between the back and front fronds, so it is closed again:
+  // shiny plates leave the diagram in its own colours
+  out.push("<!-- fig. 2 -->");
   const corm = spentCorm(defs, out, rand);
   void corm;
+  out.push("<!-- /fig. 2 -->");
 
   fore.forEach((f, i) => paintFrond(f, `ff${i}`, defs, out));
 
@@ -282,7 +286,7 @@ export function draw() {
   order.filter((p) => p.y >= 0).forEach(paintPetal);
 
   out.push(...section(defs, rand));
-  return { size: SIZE, view: [0, 196, SIZE, 602], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }
 
 // ── the spent corm ───────────────────────────────────────────────────────────

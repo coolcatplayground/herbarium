@@ -85,6 +85,7 @@ export function draw() {
   NUTS.forEach(([x, y, na, nb, ang], i) => coconut(out, defs, `n${i}`, x, y, na, nb, ang));
 
   // ── fig. 2: two nuts, two populations ─────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const nutShape = (x, y, w, h, angular) => {
     const pts = [];
     for (let i = 0; i < 36; i++) {
@@ -105,5 +106,5 @@ export function draw() {
   }
   contact(out, 686, 770, 90, 7, 0.22);
 
-  return { size: SIZE, view: [0, 320, SIZE, 470], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

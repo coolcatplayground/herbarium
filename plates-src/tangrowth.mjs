@@ -75,6 +75,7 @@ export function draw() {
   }
 
   // ── fig. 2: a tree's stem and a liana's, cut across ───────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const disc = (x, y, R, pores, rmin, rmax) => {
     out.push(`<circle cx="${x}" cy="${y}" r="${R}" fill="#e8d6b0" stroke="${INK}" stroke-width="1.6"/>`);
     const p = [];
@@ -88,5 +89,5 @@ export function draw() {
   disc(744, 712, 48, 14, 4, 7);
   contact(out, 688, 764, 110, 6, 0.18);
 
-  return { size: SIZE, view: [0, 380, SIZE, 410], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -56,6 +56,7 @@ export function draw() {
   paintBlade(sp, { id: "sp", palette: FROND, defs, out, margin: 2, ink: 1.1 });
 
   // ── fig. 2: a vessel, its water column, the pull from the leaf ────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   out.push(`<rect x="${fx - 10}" y="560" width="20" height="206" rx="4" fill="#dcecf4" stroke="${INK}" stroke-width="1.3"/>`);
   out.push(`<rect x="${fx - 5}" y="566" width="10" height="196" fill="#6a9ad8" fill-opacity="0.6"/>`);
@@ -65,5 +66,5 @@ export function draw() {
   for (const dx of [30, 50, 66]) out.push(`<path d="M${fx + dx},512 q-4,-10 0,-20" fill="none" stroke="#8ab8e0" stroke-width="1.4" stroke-dasharray="3 3"/>`);
   contact(out, fx, 768, 50, 5, 0.18);
 
-  return { size: SIZE, view: [0, 20, SIZE, 770], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

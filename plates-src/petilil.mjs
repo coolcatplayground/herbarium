@@ -60,6 +60,7 @@ export function draw() {
   out.push(`<ellipse cx="322" cy="748" rx="44" ry="8" fill="#b8a27a" stroke="${INK}" stroke-width="1.3"/>`);
 
   // ── fig. 2: a wild gourd, and a garden cucumber ───────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const figFrom = out.length;
   defs.push(`<radialGradient id="wg" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#e8f0b8"/><stop offset="0.6" stop-color="#9ab85a"/><stop offset="1" stop-color="#5e7a34"/></radialGradient>`);
   out.push(`<ellipse cx="636" cy="724" rx="34" ry="30" fill="url(#wg)" stroke="${INK}" stroke-width="1.5"/>`);
@@ -70,5 +71,5 @@ export function draw() {
   out.push(`<g transform="translate(660 760) scale(1.3) translate(-712 -760)">${out.splice(figFrom).join("\n")}</g>`);
   contact(out, 660, 762, 130, 5, 0.18);
 
-  return { size: SIZE, view: [0, 286, SIZE, 504], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

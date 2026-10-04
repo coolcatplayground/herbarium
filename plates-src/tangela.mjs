@@ -96,6 +96,7 @@ export function draw() {
   }
 
   // ── fig. 2: the trace on the glass ────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const gx = 650, gy = 690;
   out.push(`<path d="M${gx - 80},${gy + 50} L${gx + 70},${gy + 50} L${gx + 100},${gy - 30} L${gx - 50},${gy - 30} Z" fill="#e8f1f2" fill-opacity="0.7" stroke="${INK}" stroke-width="1.4"/>`);
   out.push(`<path d="M${gx - 42},${gy - 24} L${gx + 90},${gy - 24}" stroke="#ffffff" stroke-width="2" stroke-opacity="0.8"/>`);
@@ -112,5 +113,5 @@ export function draw() {
   out.push(`<path d="M${r1(px)},${r1(py)} l7,-3 l-3,6 Z" fill="${INK}"/>`);
   contact(out, gx + 10, gy + 58, 90, 6, 0.2);
 
-  return { size: SIZE, view: [0, 240, SIZE, 546], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

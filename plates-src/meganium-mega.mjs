@@ -63,6 +63,7 @@ export function draw() {
   for (const s of [-1, 1]) out.push(`<path d="M${cx + s * 6},${cy - 14} C${cx + s * 10},${cy - 90} ${cx + s * 30},${cy - 150} ${cx + s * 40},${cy - 190}" fill="none" stroke="${INK}" stroke-width="3.4"/><path d="M${cx + s * 6},${cy - 14} C${cx + s * 10},${cy - 90} ${cx + s * 30},${cy - 150} ${cx + s * 40},${cy - 190}" fill="none" stroke="#e8d86a" stroke-width="1.8"/><ellipse cx="${cx + s * 42}" cy="${cy - 196}" rx="6" ry="9" transform="rotate(${s * 20} ${cx + s * 42} ${cy - 196})" fill="#f2cf3e" stroke="${INK}" stroke-width="1.1"/>`);
 
   // ── fig. 2: the corm across four years, then spent under the flower ───────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   out.push(`<path d="M560,716 L790,716" stroke="#8a6a4a" stroke-width="1.2" stroke-dasharray="5 4"/>`);
   [[580, 8], [630, 13], [690, 19], [760, 7]].forEach(([x, r], k) => {
     out.push(`<ellipse cx="${x}" cy="${716 + r + 6}" rx="${r * 1.4}" ry="${r}" fill="#c8a878" stroke="${INK}" stroke-width="1.2"/>`);
@@ -75,5 +76,5 @@ export function draw() {
   });
   contact(out, 675, 768, 110, 4, 0.12);
 
-  return { size: SIZE, view: [0, 360, SIZE, 430], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

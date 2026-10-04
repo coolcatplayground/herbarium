@@ -55,6 +55,7 @@ export function draw() {
   void rand;
 
   // ── fig. 2: one nettle hair, its tip snapped away ─────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, g = 766;
   out.push(`<path d="M${fx - 70},${g} L${fx + 70},${g}" stroke="#6ea456" stroke-width="10"/>`);
   out.push(`<path d="M${fx - 22},${g - 4} C${fx - 30},${g - 40} ${fx - 10},${g - 60} ${fx - 6},${g - 64} L${fx - 3},${g - 170} L${fx + 3},${g - 170} L${fx + 6},${g - 64} C${fx + 10},${g - 60} ${fx + 30},${g - 40} ${fx + 22},${g - 4} Z" fill="#f4f8fa" fill-opacity="0.85" stroke="${INK}" stroke-width="1.4"/>`);
@@ -64,5 +65,5 @@ export function draw() {
   out.push(`<path d="M${fx + 20},${g - 190} l4,-16 l4,0 l-2,14 Z" fill="#f4f8fa" stroke="${INK}" stroke-width="1"/>`);
   contact(out, fx, g + 2, 80, 5, 0.18);
 
-  return { size: SIZE, view: [0, 280, SIZE, 510], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

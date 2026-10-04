@@ -123,6 +123,7 @@ export function draw() {
   out.push(`<g transform="translate(318 760) scale(1.22) translate(-318 -760)">${out.splice(mainFrom).join("\n")}</g>`);
 
   // ── fig. 2: a blowfly, landed on a petal ──────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 692, fy = 720;
   const piece = lobe(fx, fy, 62, 30, -0.1, rand);
   paintLobe(piece, { id: "f", cx: fx, cy: fy, rx: 62, ry: 30, rot: -0.1, defs, out, rand, centre: [fx - 70, fy + 20] });
@@ -145,5 +146,5 @@ export function draw() {
   contact(out, fx, fy + 34, 66, 7, 0.26);
 
   void mix;
-  return { size: SIZE, view: [0, 276, SIZE, 512], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

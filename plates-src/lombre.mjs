@@ -76,6 +76,7 @@ export function draw() {
   out.push(`<path d="${face}" fill="none" stroke="${INK}" stroke-width="2" filter="url(#pen)"/>`);
 
   // ── fig. 2: water crowfoot — one stem, two kinds of leaf ──────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 684, wl = 640, bed = 764;
   out.push(`<rect x="${fx - 96}" y="${wl}" width="192" height="${bed - wl}" fill="${WATER.base}" fill-opacity="0.6" stroke="${INK}" stroke-width="1.1"/>`);
   out.push(`<path d="M${fx - 96},${wl} L${fx + 96},${wl}" stroke="${WATER.deep}" stroke-width="2"/>`);
@@ -103,5 +104,5 @@ export function draw() {
   out.push(`<circle cx="${fwx}" cy="${fwy}" r="3.4" fill="#f2cf3e" stroke="${INK}" stroke-width="0.7"/>`);
   contact(out, fx, bed + 4, 104, 6, 0.2);
 
-  return { size: SIZE, view: [0, 400, SIZE, 390], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

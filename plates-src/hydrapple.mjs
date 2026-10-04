@@ -54,6 +54,7 @@ export function draw() {
   }
 
   // ── fig. 2: one variety on three rootstocks ───────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const tree = (x, h, w) => {
     const g = 766;
     out.push(`<path d="M${x - 3},${g} L${x - 2},${g - h * 0.4} L${x + 2},${g - h * 0.4} L${x + 3},${g} Z" fill="#7a6048" stroke="${INK}" stroke-width="1"/>`);
@@ -65,5 +66,5 @@ export function draw() {
   tree(766, 64, 18);
   contact(out, 690, 768, 110, 5, 0.18);
 
-  return { size: SIZE, view: [0, 300, SIZE, 490], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

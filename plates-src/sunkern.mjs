@@ -66,6 +66,7 @@ export function draw() {
   }
 
   // ── fig. 2: Beal's bottle ─────────────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const bx = 692, by = 768;
   const bottle = `M${bx - 44},${by} L${bx - 44},${by - 110} C${bx - 44},${by - 134} ${bx - 14},${by - 140} ${bx - 14},${by - 160} L${bx - 14},${by - 186} L${bx + 14},${by - 186} L${bx + 14},${by - 160} C${bx + 14},${by - 140} ${bx + 44},${by - 134} ${bx + 44},${by - 110} L${bx + 44},${by} Z`;
   defs.push(`<clipPath id="btl"><path d="${bottle}"/></clipPath>`);
@@ -81,5 +82,5 @@ export function draw() {
   out.push(`<rect x="${bx - 15}" y="${by - 204}" width="30" height="24" rx="3" fill="#b8905c" stroke="${INK}" stroke-width="1.4"/>`);
   contact(out, bx, by + 4, 60, 6, 0.22);
 
-  return { size: SIZE, view: [0, 268, SIZE, 520], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

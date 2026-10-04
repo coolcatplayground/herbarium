@@ -56,6 +56,7 @@ export function draw() {
   out.push(`<path d="${st}" fill="none" stroke="${INK}" stroke-width="26" stroke-linecap="round"/><path d="${st}" fill="none" stroke="#4e3a2a" stroke-width="22" stroke-linecap="round"/><path d="${st}" fill="none" stroke="#7a6048" stroke-width="5" stroke-linecap="round" transform="translate(-3 -2)"/>`);
 
   // ── fig. 2: an ordinary pumpkin, and a giant slumped under its weight ─────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const figFrom = out.length;
   pumpkin(out, defs, "sm", 588, 766, 30, 34, 0);
   pumpkin(out, defs, "gt", 686, 766, 84, 96, 1);
@@ -64,5 +65,5 @@ export function draw() {
   void figFrom;
   contact(out, 676, 768, 110, 5, 0.18);
 
-  return { size: SIZE, view: [0, 380, SIZE, 410], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

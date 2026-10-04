@@ -58,6 +58,7 @@ export function draw() {
   paintBlade(leaf, { id: "lf", palette: LEAF, defs, out, margin: 6 });
 
   // ── fig. 2: a leader left alone, and one taken off ─────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const sapling = (x, cut) => {
     const g = 760;
     const top = cut ? g - 150 : g - 200;
@@ -89,5 +90,5 @@ export function draw() {
   sapling(730, true);
   contact(out, 680, 764, 90, 6, 0.2);
 
-  return { size: SIZE, view: [0, 226, SIZE, 564], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

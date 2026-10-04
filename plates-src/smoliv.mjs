@@ -42,6 +42,7 @@ export function draw() {
   }
 
   // ── fig. 2: olive flesh through a lens, its cells packed with oil ──────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 680, R = 84;
   defs.push(`<clipPath id="lens"><circle cx="${fx}" cy="${fy}" r="${R}"/></clipPath>`);
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="#e2ecb0"/>`);
@@ -54,5 +55,5 @@ export function draw() {
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="none" stroke="${INK}" stroke-width="2" filter="url(#pen)"/>`);
   contact(out, fx, fy + R + 6, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 360, SIZE, 430], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

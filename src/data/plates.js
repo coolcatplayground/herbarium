@@ -1,4 +1,5 @@
 import manifest from "./plates.json";
+import shinyManifest from "./shinyPlates.json";
 
 // The curator's own specimen plates, and the rule for when to use one.
 //
@@ -24,6 +25,14 @@ export function hasPlate(name) {
 export function plateUrl(name) {
   if (!hasPlate(name)) return null;
   return `${import.meta.env.BASE_URL}plates/${manifest[name.toLowerCase()]}`;
+}
+
+// The same plate in the specimen's shiny colours, where one has been rendered
+// (see plates-src/shiny.mjs), or null — in which case the caller shows the
+// shiny artwork, as it did before any shiny plate existed.
+export function shinyPlateUrl(name) {
+  if (!hasPlate(name) || !Object.hasOwn(shinyManifest, name.toLowerCase())) return null;
+  return `${import.meta.env.BASE_URL}plates/shiny/${shinyManifest[name.toLowerCase()]}`;
 }
 
 // How far through the set the collection is. The Curator's Note can say so

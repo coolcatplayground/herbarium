@@ -45,6 +45,7 @@ export function draw() {
   }
 
   // ── fig. 2: one leaf in summer, and in autumn ─────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const leaf = (x, pal, id) => {
     const b = blade([[x, 766], [x - 2, 700], [x + 2, 630], [x + 6, 590]], { width: (u) => 34 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.05 + u * 0.95) ** 0.85), 0.68), sideVeins: 5, rand });
     paintBlade(b, { id, palette: pal, defs, out, margin: 4 });
@@ -54,5 +55,5 @@ export function draw() {
   out.push(`<path d="M670,650 L706,650" stroke="${INK}" stroke-width="1.4"/><path d="M700,645 L706,650 L700,655" fill="none" stroke="${INK}" stroke-width="1.4"/>`);
   contact(out, 690, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 460, SIZE, 330], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

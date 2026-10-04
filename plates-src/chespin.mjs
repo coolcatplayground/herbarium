@@ -61,6 +61,7 @@ export function draw() {
   }
 
   // ── fig. 2: a red-oak acorn whole, a white-oak acorn with its tip bitten ──
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const acorn = (x, y, bitten) => {
     out.push(`<path d="M${x - 20},${y - 20} C${x - 24},${y + 10} ${x - 12},${y + 34} ${x},${y + 38} C${x + 12},${y + 34} ${x + 24},${y + 10} ${x + 20},${y - 20} Z" fill="#b8844a" stroke="${INK}" stroke-width="1.3"/>`);
     if (bitten) out.push(`<path d="M${x - 14},${y + 24} C${x - 8},${y + 16} ${x + 8},${y + 16} ${x + 14},${y + 24} L${x + 10},${y + 34} L${x - 10},${y + 34} Z" fill="#f4ead0" stroke="${INK}" stroke-width="1"/>`);
@@ -71,5 +72,5 @@ export function draw() {
   acorn(740, 720, true);
   contact(out, 690, 762, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 360, SIZE, 430], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -47,6 +47,7 @@ export function draw() {
   void rand;
 
   // ── fig. 2: Indian pipe — white nodding stems without chlorophyll ─────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   for (const [x, h, lean] of [[640, 130, -0.3], [672, 150, 0.1], [704, 120, 0.4], [728, 104, 0.6]]) {
     const tx = x + lean * 30, ty = 766 - h;
     out.push(`<path d="M${x},766 C${x},${766 - h * 0.6} ${tx - 4},${ty + 20} ${tx},${ty}" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M${x},766 C${x},${766 - h * 0.6} ${tx - 4},${ty + 20} ${tx},${ty}" fill="none" stroke="#fbfaf2" stroke-width="6" stroke-linecap="round"/>`);
@@ -56,5 +57,5 @@ export function draw() {
   }
   contact(out, 686, 768, 90, 5, 0.18);
 
-  return { size: SIZE, view: [0, 520, SIZE, 270], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

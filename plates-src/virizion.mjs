@@ -52,6 +52,7 @@ export function draw() {
   });
 
   // ── fig. 2: a grass blade under a lens, its silica bodies ─────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 670, R = 90;
   defs.push(`<clipPath id="lens"><circle cx="${fx}" cy="${fy}" r="${R}"/></clipPath>`);
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="#d8f0c0"/>`);
@@ -68,5 +69,5 @@ export function draw() {
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="none" stroke="${INK}" stroke-width="2" filter="url(#pen)"/>`);
   contact(out, fx, fy + R + 6, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 280, SIZE, 510], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -64,6 +64,7 @@ export function draw() {
   });
 
   // ── fig. 2: a tall tree, its lightning scar spiralling down ───────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 700;
   out.push(`<path d="M${fx - 14},766 L${fx - 8},560 L${fx + 8},560 L${fx + 14},766 Z" fill="#8a6a4a" stroke="${INK}" stroke-width="1.3"/>`);
   out.push(`<ellipse cx="${fx}" cy="560" rx="44" ry="40" fill="#3e7a44" stroke="${INK}" stroke-width="1.3"/>`);
@@ -73,5 +74,5 @@ export function draw() {
   out.push(`<path d="M${fx - 40},470 L${fx - 20},500 L${fx - 30},504 L${fx - 4},530" fill="none" stroke="#e8c84a" stroke-width="3" stroke-linejoin="round"/>`);
   contact(out, fx, 768, 60, 5, 0.18);
 
-  return { size: SIZE, view: [0, 240, SIZE, 550], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

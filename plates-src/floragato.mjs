@@ -57,6 +57,7 @@ export function draw() {
   }
 
   // ── fig. 2: scree, a green plant plain on it and a grey one nearly lost ───
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 664;
   const figFrom = out.length;
   out.push(`<path d="M${fx - 100},766 C${fx - 80},700 ${fx + 80},690 ${fx + 100},766 Z" fill="#b8b0a4" stroke="${INK}" stroke-width="1.2"/>`);
@@ -69,5 +70,5 @@ export function draw() {
   out.push(`<g transform="translate(${fx} 766) scale(1.2) translate(${-fx} -766)">${out.splice(figFrom).join("")}</g>`);
   contact(out, fx, 768, 120, 5, 0.18);
 
-  return { size: SIZE, view: [0, 330, SIZE, 460], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

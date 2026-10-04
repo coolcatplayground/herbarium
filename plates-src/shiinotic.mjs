@@ -50,11 +50,12 @@ export function draw() {
   out.push(`<g clip-path="url(#cc)">${sp.join("")}</g>`);
 
   // ── fig. 2: a compass card, marked in foxfire ─────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 690, R = 70;
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R + 8}" fill="#6e5438" stroke="${INK}" stroke-width="1.6"/><circle cx="${fx}" cy="${fy}" r="${R}" fill="#1e2a26"/>`);
   for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; out.push(`<path d="M${r1(fx + Math.cos(a) * (R - 14))},${r1(fy + Math.sin(a) * (R - 14))} L${r1(fx + Math.cos(a) * (R - 4))},${r1(fy + Math.sin(a) * (R - 4))}" stroke="#d8fcb0" stroke-width="${k % 2 ? 1.4 : 3}"/>`); }
   out.push(`<path d="M${fx},${fy - 50} L${fx + 8},${fy} L${fx},${fy + 50} L${fx - 8},${fy} Z" fill="#d8fcb0"/><circle cx="${fx}" cy="${fy}" r="4" fill="#6e5438"/>`);
   contact(out, fx, fy + R + 12, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 290, SIZE, 500], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

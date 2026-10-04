@@ -72,6 +72,7 @@ export function draw() {
   }
 
   // ── fig. 2: a mistletoe clump on a branch, its leaves fallen beneath ──────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   out.push(`<path d="M${fx - 90},600 L${fx + 90},584" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M${fx - 90},600 L${fx + 90},584" stroke="#6e5a44" stroke-width="7" stroke-linecap="round"/>`);
   const tuft = [];
@@ -82,5 +83,5 @@ export function draw() {
   for (let k = 0; k < 7; k++) { const x = fx - 70 + k * 22 + rand() * 8; out.push(`<ellipse cx="${r1(x)}" cy="764" rx="9" ry="3.4" transform="rotate(${r1((rand() - 0.5) * 50)} ${r1(x)} 764)" fill="#c8b46a" stroke="${INK}" stroke-width="0.7"/>`); }
   contact(out, fx, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 440, SIZE, 350], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

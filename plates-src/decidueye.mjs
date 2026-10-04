@@ -54,6 +54,7 @@ export function draw() {
   out.push(`<path d="M250,580 q-10,20 4,36 q12,14 0,30" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="3 4"/>`);
 
   // ── fig. 2: an apple spur after the June drop ─────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   out.push(`<path d="M${fx - 80},600 L${fx + 60},590" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${fx - 80},600 L${fx + 60},590" stroke="#6e5438" stroke-width="3.6" stroke-linecap="round"/>`);
   out.push(`<path d="M${fx},596 L${fx},620" stroke="${INK}" stroke-width="2"/>`);
@@ -62,5 +63,5 @@ export function draw() {
   for (const [x, y, r] of [[fx - 50, 758, 8], [fx - 24, 762, 7], [fx + 30, 760, 9], [fx + 56, 762, 6], [fx + 6, 764, 7]]) out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#ap)" stroke="${INK}" stroke-width="1"/>`);
   contact(out, fx, 768, 90, 5, 0.18);
 
-  return { size: SIZE, view: [0, 470, SIZE, 320], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

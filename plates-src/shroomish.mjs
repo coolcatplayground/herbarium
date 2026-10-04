@@ -61,6 +61,7 @@ export function draw() {
   out.push(`<path d="${ld}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round" filter="url(#pen)"/>`);
 
   // ── fig. 2: a cap cut through, and the air it moves ───────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 688, fy = 700;
   const half = `M${fx - 80},${fy} C${fx - 80},${fy - 70} ${fx + 80},${fy - 70} ${fx + 80},${fy} Z`;
   out.push(`<path d="${half}" fill="#f4ecd6" stroke="${INK}" stroke-width="1.6"/>`);
@@ -84,5 +85,5 @@ export function draw() {
   }
   contact(out, fx, fy + 60, 70, 5, 0.2);
 
-  return { size: SIZE, view: [0, 470, SIZE, 320], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

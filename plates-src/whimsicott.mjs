@@ -65,6 +65,7 @@ export function draw() {
   out.push(seeds.join(""));
 
   // ── fig. 2: an orchid capsule, split, pouring seed like smoke ─────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 680, fy = 690;
   out.push(`<path d="M${fx},${fy + 70} L${fx},${fy + 36}" stroke="${INK}" stroke-width="3"/><path d="M${fx},${fy + 70} L${fx},${fy + 36}" stroke="#7a9a4a" stroke-width="1.6"/>`);
   for (const s of [-1, 1]) out.push(`<path d="M${fx},${fy + 38} C${fx + s * 30},${fy + 20} ${fx + s * 30},${fy - 40} ${fx + s * 8},${fy - 64} C${fx + s * 16},${fy - 30} ${fx + s * 14},${fy + 10} ${fx},${fy + 38} Z" fill="#b8a46a" stroke="${INK}" stroke-width="1.3"/>`);
@@ -73,5 +74,5 @@ export function draw() {
   out.push(dust.join(""));
   contact(out, fx, fy + 72, 50, 5, 0.18);
 
-  return { size: SIZE, view: [0, 250, SIZE, 540], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

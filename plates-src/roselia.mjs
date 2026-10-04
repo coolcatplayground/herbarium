@@ -110,6 +110,7 @@ export function draw() {
   rose(out, defs, "b", 424, 484, 96, BLUE, rand);
 
   // ── fig. 2: one hydrangea, two soils ──────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const pot = (x, P) => {
     const y = 768;
     out.push(`<path d="M${x - 34},${y - 60} L${x + 34},${y - 60} L${x + 26},${y} L${x - 26},${y} Z" fill="#c07a52" stroke="${INK}" stroke-width="1.4"/>`);
@@ -131,5 +132,5 @@ export function draw() {
   pot(740, { base: "#e08aa8", light: "#f4bccc" });
   contact(out, 688, 770, 110, 6, 0.2);
 
-  return { size: SIZE, view: [0, 330, SIZE, 460], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

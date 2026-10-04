@@ -48,6 +48,7 @@ export function draw() {
   }
 
   // ── fig. 2: a Boquila vine across two hosts, copying each ──────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   // the two host twigs, one with long narrow leaves, one with round ones
   const host = (x, round) => {
@@ -68,5 +69,5 @@ export function draw() {
   }
   contact(out, fx, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 400, SIZE, 390], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

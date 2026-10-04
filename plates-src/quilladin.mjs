@@ -43,21 +43,29 @@ export function draw() {
     sp.push(`M${r1(x)},${r1(y)} l${r1(Math.cos(a) * L)},${r1(Math.sin(a) * L)}`);
   }
   out.push(`<path d="${sp.join(" ")}" stroke="#4e6a2e" stroke-width="1.6" stroke-linecap="round"/>`);
-  // the opening at the crown: four valves peeled back from a cross-shaped
-  // split, their pale insides up, the nuts packed between them
-  const top = [cx, cy - R * 0.7];
-  out.push(`<ellipse cx="${top[0]}" cy="${top[1]}" rx="70" ry="30" fill="#e8dcb8" stroke="${INK}" stroke-width="1.3"/>`);
-  for (const [dx, dy, rot] of [[-24, -4, -18], [22, -6, 16], [0, 8, 0]]) {
-    const x = top[0] + dx, y = top[1] + dy;
-    out.push(`<g transform="rotate(${rot} ${x} ${y})"><path d="M${x - 20},${y + 12} C${x - 22},${y - 10} ${x - 8},${y - 24} ${x},${y - 26} C${x + 8},${y - 24} ${x + 22},${y - 10} ${x + 20},${y + 12} Q${x},${y + 16} ${x - 20},${y + 12} Z" fill="#6e3e1e" stroke="${INK}" stroke-width="1.2"/><ellipse cx="${x - 6}" cy="${y - 8}" rx="4" ry="8" fill="#ffffff" fill-opacity="0.4"/><path d="M${x},${y - 26} l0,-7" stroke="#d8c49a" stroke-width="2"/></g>`);
+  // the opening at the crown: the husk burst along its cross-shaped suture,
+  // two valves splayed up and out behind with their pale insides showing, two
+  // curled down and out in front, and the chestnuts standing in a row between.
+  // (A pale almond round a single glossy nut, as first drawn, read as an eye.)
+  const tx = cx, ty = cy - R * 0.8;
+  const spines = (pts) => pts.map(([x, y, a]) => `M${r1(x)},${r1(y)} l${r1(Math.cos(a) * 11)},${r1(Math.sin(a) * 11)}`).join(" ");
+  for (const s of [-1, 1]) {
+    const tip = [tx + s * 96, ty - 54];
+    out.push(`<path d="M${tx + s * 12},${ty + 12} C${tx + s * 30},${ty - 20} ${tx + s * 62},${ty - 46} ${tip[0]},${tip[1]} C${tx + s * 92},${ty - 22} ${tx + s * 80},${ty + 4} ${tx + s * 62},${ty + 20} Z" fill="#e8dcb0" stroke="${INK}" stroke-width="1.4"/>`);
+    out.push(`<path d="${spines([0.25, 0.45, 0.65, 0.82].map((u) => [tx + s * (30 + u * 64), ty - 6 - u * 46, -Math.PI / 2 - s * (0.9 - u * 0.4)]))}" stroke="#4e6a2e" stroke-width="1.6" stroke-linecap="round"/>`);
   }
-  for (const a of [-2.36, -0.78, 0.78, 2.36]) {
-    const tx = top[0] + Math.cos(a) * 118, ty = top[1] + Math.sin(a) * 40 + 4;
-    const nx = -Math.sin(a) * 24, ny = Math.cos(a) * 10;
-    out.push(`<path d="M${r1(top[0] + Math.cos(a) * 30 + nx)},${r1(top[1] + Math.sin(a) * 14 + ny)} Q${r1((top[0] + tx) / 2 + nx)},${r1((top[1] + ty) / 2 + ny - 14)} ${r1(tx)},${r1(ty)} Q${r1((top[0] + tx) / 2 - nx)},${r1((top[1] + ty) / 2 - ny - 4)} ${r1(top[0] + Math.cos(a) * 30 - nx)},${r1(top[1] + Math.sin(a) * 14 - ny)} Z" fill="${a > 0 ? "#7aa84e" : "#e8dcb0"}" stroke="${INK}" stroke-width="1.4"/>`);
+  for (const [dx, h, rot] of [[-38, 40, -16], [0, 50, 0], [38, 40, 16]]) {
+    const x = tx + dx, y = ty + 12;
+    out.push(`<g transform="rotate(${rot} ${x} ${y})"><path d="M${x - 18},${y + 10} C${x - 20},${y - 12} ${x - 9},${y - h + 10} ${x},${y - h} C${x + 9},${y - h + 10} ${x + 20},${y - 12} ${x + 18},${y + 10} Z" fill="#6e3e1e" stroke="${INK}" stroke-width="1.3"/><path d="M${x - 11},${y + 2} C${x - 12},${y - 14} ${x - 7},${y - h + 18} ${x - 2},${y - h + 8}" fill="none" stroke="#c08a5a" stroke-width="2.6" stroke-opacity="0.55" stroke-linecap="round"/><path d="M${x},${y - h} l0,-7" stroke="#d8c49a" stroke-width="2" stroke-linecap="round"/></g>`);
+  }
+  for (const s of [-1, 1]) {
+    const tip = [tx + s * 124, ty + 6];
+    out.push(`<path d="M${tx + s * 6},${ty + 26} C${tx + s * 40},${ty + 6} ${tx + s * 90},${ty - 8} ${tip[0]},${tip[1]} C${tx + s * 96},${ty + 24} ${tx + s * 60},${ty + 36} ${tx + s * 20},${ty + 38} Z" fill="#7aa84e" stroke="${INK}" stroke-width="1.4"/>`);
+    out.push(`<path d="${spines([0.3, 0.5, 0.7, 0.88].map((u) => [tx + s * (24 + u * 96), ty + 18 - u * 18, -Math.PI / 2 + s * (0.2 + u * 0.5)]))}" stroke="#4e6a2e" stroke-width="1.6" stroke-linecap="round"/>`);
   }
 
   // ── fig. 2: the husk wall cut across, and the suture ──────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 690;
   out.push(`<rect x="${fx - 90}" y="${fy - 60}" width="180" height="120" rx="4" fill="#f4ead0" stroke="${INK}" stroke-width="1.4"/>`);
   for (let row = 0; row < 5; row++) {
@@ -71,5 +79,5 @@ export function draw() {
   out.push(`<path d="M${fx},${fy - 76} L${fx},${fy - 64} M${fx},${fy + 64} L${fx},${fy + 76}" stroke="#c8402e" stroke-width="2"/>`);
   contact(out, fx, fy + 66, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 380, SIZE, 410], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -99,6 +99,7 @@ export function draw() {
   });
 
   // ── fig. 2: one seed, cut, with several embryos in it ─────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 690;
   const seed = [];
   for (let i = 0; i < 40; i++) {
@@ -122,5 +123,5 @@ export function draw() {
   out.push(`<path d="${sd}" fill="none" stroke="${INK}" stroke-width="2.2" filter="url(#pen)"/>`);
   contact(out, fx, fy + 58, 70, 6, 0.22);
 
-  return { size: SIZE, view: [0, 370, SIZE, 418], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

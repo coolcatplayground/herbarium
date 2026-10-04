@@ -52,6 +52,7 @@ export function draw() {
   out.push(`<ellipse cx="240" cy="410" rx="50" ry="14" transform="rotate(-8 240 410)" fill="#ffffff" fill-opacity="0.25" filter="url(#sheen)"/>`);
 
   // ── fig. 2: the reconstructed first flower, parts in rings of three ───────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 680;
   for (let ring = 0; ring < 3; ring++) {
     for (let k = 0; k < 6; k++) {
@@ -65,5 +66,5 @@ export function draw() {
   out.push(`<path d="M${fx},${fy + 30} L${fx},766" stroke="#6a8a4a" stroke-width="4"/>`);
   contact(out, fx, 768, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 350, SIZE, 440], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

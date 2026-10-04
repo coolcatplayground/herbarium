@@ -63,6 +63,7 @@ export function draw() {
   void rand;
 
   // ── fig. 2: a plain tulip, and a broken one ───────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const tulip = (x, broken) => {
     const g = 766;
     out.push(`<path d="M${x},${g} L${x},${g - 110}" stroke="${INK}" stroke-width="4"/><path d="M${x},${g} L${x},${g - 110}" stroke="#5a9a4a" stroke-width="2.4"/>`);
@@ -78,5 +79,5 @@ export function draw() {
   tulip(740, true);
   contact(out, 690, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 340, SIZE, 450], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

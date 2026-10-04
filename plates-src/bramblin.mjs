@@ -65,6 +65,7 @@ export function draw() {
   out.push(`<path d="M320,738 l-6,20 l12,0 Z" fill="#a87840" stroke="${INK}" stroke-width="1.2"/>`);
 
   // ── fig. 2: dry and rolling; wet and opened flat ──────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   ball(out, rand, 630, 722, 40, 26);
   out.push(`<path d="M580,700 a50,50 0 0,0 0,40" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="3 3"/>`);
   const flat = [];
@@ -73,5 +74,5 @@ export function draw() {
   for (const [x, y] of [[730, 700], [744, 712], [758, 698]]) out.push(`<path d="M${x},${y} q-3,6 0,9 q3,-3 0,-9 Z" fill="#8ab8e0" stroke="${INK}" stroke-width="0.6"/>`);
   contact(out, 690, 766, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 380, SIZE, 410], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

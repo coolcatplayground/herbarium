@@ -54,6 +54,7 @@ export function draw() {
   });
 
   // ── fig. 2: a seagrass rhizome, a shoot at every few nodes ────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, g = 766;
   out.push(`<rect x="${fx - 100}" y="${g - 22}" width="200" height="22" fill="#e2d4a8" fill-opacity="0.8" stroke="${INK}" stroke-width="1"/>`);
   out.push(`<path d="M${fx - 96},${g - 12} L${fx + 96},${g - 12}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M${fx - 96},${g - 12} L${fx + 96},${g - 12}" stroke="#8a6a44" stroke-width="5" stroke-linecap="round"/>`);
@@ -67,5 +68,5 @@ export function draw() {
   }
   contact(out, fx, g + 2, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 440, SIZE, 350], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

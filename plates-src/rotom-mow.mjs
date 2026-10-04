@@ -48,6 +48,7 @@ export function draw() {
   out.push(`<path d="${sp.join(" ")}" fill="none" stroke="#4e9a44" stroke-width="3"/>`);
 
   // ── fig. 2: a grass blade, cut, growing back from its base ────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   out.push(`<rect x="${fx - 70}" y="740" width="140" height="26" fill="#b8966a" fill-opacity="0.55" stroke="${INK}" stroke-width="1"/>`);
   out.push(`<path d="M${fx - 8},744 L${fx - 6},640 L${fx + 6},640 L${fx + 8},744 Z" fill="#5aa84e" stroke="${INK}" stroke-width="1.3"/>`);
@@ -57,5 +58,5 @@ export function draw() {
   out.push(`<path d="M${fx + 22},736 L${fx + 22},676" stroke="${INK}" stroke-width="1.3"/><path d="M${fx + 17},684 L${fx + 22},676 L${fx + 27},684" fill="none" stroke="${INK}" stroke-width="1.3"/>`);
   contact(out, fx, 768, 80, 5, 0.18);
 
-  return { size: SIZE, view: [0, 560, SIZE, 230], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

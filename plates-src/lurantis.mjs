@@ -59,6 +59,7 @@ export function draw() {
   void rand;
 
   // ── fig. 2: a hammer orchid, its decoy on a hinged arm ────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 650, g = 766;
   const figFrom = out.length;
   out.push(`<path d="M${fx},${g} L${fx},${g - 150}" stroke="${INK}" stroke-width="3"/><path d="M${fx},${g} L${fx},${g - 150}" stroke="#8a8a4a" stroke-width="1.6"/>`);
@@ -74,5 +75,5 @@ export function draw() {
   out.push(`<g transform="translate(${fx + 20} ${g}) scale(1.5) translate(${-(fx + 20)} ${-g})">${out.splice(figFrom).join("\n")}</g>`);
   contact(out, fx + 20, g + 2, 110, 5, 0.18);
 
-  return { size: SIZE, view: [0, 360, SIZE, 430], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

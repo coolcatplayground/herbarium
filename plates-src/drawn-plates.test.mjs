@@ -8,8 +8,8 @@ import { parseFieldNotes } from "../src/data/fieldNotesLoader";
 // only as source is a drawing nobody sees.
 
 const here = new URL("./", import.meta.url);
-// shared modules (lib, organ, parts) sit beside the plates; a plate is a module named for its specimen
-const SHARED = new Set(["lib.mjs", "organ.mjs", "parts.mjs", "kit.mjs"]);
+// shared modules (lib, organ, parts, kit, shiny, mount) sit beside the plates; a plate is a module named for its specimen
+const SHARED = new Set(["lib.mjs", "organ.mjs", "parts.mjs", "kit.mjs", "shiny.mjs", "mount.mjs"]);
 const isPlate = (f) => f.endsWith(".mjs") && !SHARED.has(f) && !f.endsWith(".test.mjs");
 const modules = readdirSync(here).filter(isPlate);
 const notes = parseFieldNotes(readFileSync(new URL("../public/field-notes.txt", import.meta.url), "utf8"));
@@ -44,13 +44,10 @@ describe("drawn plates", () => {
         expect(body + defs).not.toMatch(/undefined|NaN/);
       });
 
-      it("stays on its board, cropped to something inside it", () => {
-        const { size, view = [0, 0, size, size] } = plate.draw();
-        const [x, y, w, h] = view;
-        expect(x).toBeGreaterThanOrEqual(0);
-        expect(y).toBeGreaterThanOrEqual(0);
-        expect(x + w).toBeLessThanOrEqual(size);
-        expect(y + h).toBeLessThanOrEqual(size);
+      // The mount frames every plate the same way (mount.mjs); a crop of a
+      // plate's own would be silently ignored, and so would mislead.
+      it("leaves its framing to the mount", () => {
+        expect(plate.draw()).not.toHaveProperty("view");
       });
 
       it("has been rendered to public/plates", () => {

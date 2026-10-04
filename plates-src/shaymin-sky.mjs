@@ -32,21 +32,23 @@ export function draw() {
   out.push(`<path d="M320,760 C318,700 322,640 320,590" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M320,760 C318,700 322,640 320,590" fill="none" stroke="#6ea456" stroke-width="8" stroke-linecap="round"/>`);
   // the plumes, flaring out and up from the head like wings, back ones first
   const plumes = [];
-  for (let k = 0; k < 60; k++) {
+  // Fewer and bolder than at first: sixty hairline plumes merged into a grey
+  // haze at the size the case shows them.
+  for (let k = 0; k < 34; k++) {
     const a = -Math.PI / 2 + (rand() - 0.5) * 2.6, L = 170 + rand() * 90;
     const pts = [];
     for (let j = 0; j <= 8; j++) { const u = j / 8, aa = a + Math.sign(a + Math.PI / 2) * u * u * 0.4; pts.push([320 + Math.cos(aa) * L * u, 560 + Math.sin(aa) * L * u * 0.8]); }
     plumes.push(pts);
   }
   // a soft pale halo behind the spray, so the white reads against the paper
-  defs.push(`<radialGradient id="halo" cx="0.5" cy="0.6" r="0.55"><stop offset="0" stop-color="#d8d4c4" stop-opacity="0.7"/><stop offset="1" stop-color="#d8d4c4" stop-opacity="0"/></radialGradient>`);
+  defs.push(`<radialGradient id="halo" cx="0.5" cy="0.6" r="0.55"><stop offset="0" stop-color="#cfcab8" stop-opacity="0.8"/><stop offset="1" stop-color="#d8d4c4" stop-opacity="0"/></radialGradient>`);
   out.push(`<ellipse cx="320" cy="470" rx="260" ry="150" fill="url(#halo)"/>`);
   for (const pts of plumes) {
     const d = smooth(pts);
-    out.push(`<path d="${d}" fill="none" stroke="#8a8474" stroke-width="5.4" stroke-opacity="0.5"/><path d="${d}" fill="none" stroke="#fbfaf4" stroke-width="3.6"/>`);
+    out.push(`<path d="${d}" fill="none" stroke="#6e6858" stroke-width="6.4" stroke-opacity="0.7"/><path d="${d}" fill="none" stroke="#fdfcf6" stroke-width="4.4"/>`);
     const barbs = [];
-    for (let j = 2; j < pts.length; j++) { const [x, y] = pts[j], [px, py] = pts[j - 1], a = Math.atan2(y - py, x - px); for (const s of [-1, 1]) barbs.push(`M${r1(x)},${r1(y)} l${r1(Math.cos(a + s * 2.4) * 10)},${r1(Math.sin(a + s * 2.4) * 10)}`); }
-    out.push(`<path d="${barbs.join(" ")}" stroke="#a8a494" stroke-width="1"/>`);
+    for (let j = 2; j < pts.length; j++) { const [x, y] = pts[j], [px, py] = pts[j - 1], a = Math.atan2(y - py, x - px); for (const s of [-1, 1]) barbs.push(`M${r1(x)},${r1(y)} l${r1(Math.cos(a + s * 2.4) * 13)},${r1(Math.sin(a + s * 2.4) * 13)}`); }
+    out.push(`<path d="${barbs.join(" ")}" stroke="#8a8474" stroke-width="1.3"/>`);
     out.push(`<path d="${d}" fill="none" stroke="#8a8474" stroke-width="0.8"/>`);
   }
   defs.push(`<radialGradient id="hd" cx="0.4" cy="0.3" r="0.8"><stop offset="0" stop-color="#b8e0a0"/><stop offset="0.6" stop-color="#5a9a4a"/><stop offset="1" stop-color="#2e6a2e"/></radialGradient>`);
@@ -56,6 +58,7 @@ export function draw() {
   out.push(`<path d="M360,576 C390,570 420,590 440,580 C428,600 398,604 360,592 Z" fill="#d83a3a" stroke="${INK}" stroke-width="1.2"/><path d="M360,586 C384,600 404,620 400,640 C388,626 370,606 356,596 Z" fill="#b82a2a" stroke="${INK}" stroke-width="1.2"/>`);
 
   // ── fig. 2: a plumed seed and a heavy one on a balance ───────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, by = 700;
   out.push(`<path d="M${fx},768 L${fx},${by}" stroke="${INK}" stroke-width="3"/><path d="M${fx - 12},768 L${fx + 12},768" stroke="${INK}" stroke-width="3"/>`);
   out.push(`<path d="M${fx - 80},${by - 18} L${fx + 80},${by + 18}" stroke="${INK}" stroke-width="3"/>`);
@@ -69,5 +72,5 @@ export function draw() {
   out.push(`<ellipse cx="${fx + 80}" cy="${by + 20}" rx="18" ry="13" fill="#5a3e24" stroke="${INK}" stroke-width="1.4"/><ellipse cx="${fx + 80}" cy="${by + 20}" rx="11" ry="7" fill="none" stroke="#8a6a44" stroke-width="2"/>`);
   contact(out, fx, 770, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 320, SIZE, 470], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

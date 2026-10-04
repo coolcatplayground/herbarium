@@ -62,6 +62,7 @@ export function draw() {
   paintBlade(b, { id: "st", palette: COLLAR, defs, out, margin: 3, ink: 1.2 });
 
   // ── fig. 2: a drop on a waxed leaf, picking up the dust ───────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 720;
   out.push(`<path d="M${fx - 100},${fy + 20} C${fx - 40},${fy} ${fx + 40},${fy} ${fx + 100},${fy + 20} L${fx + 100},${fy + 36} C${fx + 40},${fy + 16} ${fx - 40},${fy + 16} ${fx - 100},${fy + 36} Z" fill="${LEAF.base}" stroke="${INK}" stroke-width="1.4"/>`);
   // the wax film, and dust ahead of the drop, cleared behind it
@@ -75,5 +76,5 @@ export function draw() {
   out.push(`<path d="M${fx + 6},${fy - 30} l24,-4" stroke="${INK}" stroke-width="1.2"/><path d="M${fx + 24},${fy - 38} l6,4 l-6,4" fill="none" stroke="${INK}" stroke-width="1.2"/>`);
   contact(out, fx, fy + 40, 104, 5, 0.18);
 
-  return { size: SIZE, view: [0, 380, SIZE, 410], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

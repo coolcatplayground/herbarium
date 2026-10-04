@@ -77,6 +77,7 @@ export function draw() {
   posy(out, defs, "blue", 440, 600, BLUE, rand);
 
   // ── fig. 2: a pistil, and two pollen grains on it ─────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, top = 560;
   const pistil = `M${fx - 16},${top} C${fx - 20},${top - 12} ${fx + 20},${top - 12} ${fx + 16},${top} L${fx + 5},${top + 18} L${fx + 5},${top + 130} C${fx + 40},${top + 140} ${fx + 44},${top + 196} ${fx},${top + 204} C${fx - 44},${top + 196} ${fx - 40},${top + 140} ${fx - 5},${top + 130} L${fx - 5},${top + 18} Z`;
   out.push(`<path d="${pistil}" fill="#d8ecb8" stroke="${INK}" stroke-width="1.6"/>`);
@@ -89,5 +90,5 @@ export function draw() {
   out.push(`<path d="M${fx + 9},${top - 5} C${fx + 4},${top + 30} ${fx + 2},${top + 110} ${fx + 2},${top + 150} C${fx + 4},${top + 160} ${fx + 8},${top + 162} ${fx + 8},${top + 164}" fill="none" stroke="#5a8ed4" stroke-width="2"/>`);
   contact(out, fx, top + 206, 60, 5, 0.2);
 
-  return { size: SIZE, view: [0, 470, SIZE, 320], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

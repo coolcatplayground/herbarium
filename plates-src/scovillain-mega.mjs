@@ -62,6 +62,7 @@ export function draw() {
   out.push(`<path d="M376,530 C384,516 400,516 408,530 C400,526 384,526 376,530 Z" fill="#2e5a2e" stroke="${INK}" stroke-width="1.2"/>`);
 
   // ── fig. 2: a crushed seed, and a seed passed whole and sprouting ─────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   out.push(`<path d="M592,760 l10,-8 l6,10 z M606,748 l12,-4 l-2,12 z M616,762 l10,-10 l4,10 z" fill="#f2e2a8" stroke="${INK}" stroke-width="1.1"/>`);
   out.push(`<path d="M598,720 l30,24 M628,720 l-30,24" stroke="#b8342a" stroke-width="2.4" stroke-linecap="round"/>`);
   out.push(`<ellipse cx="720" cy="756" rx="16" ry="11" fill="#f2e2a8" stroke="${INK}" stroke-width="1.2"/>`);
@@ -72,5 +73,5 @@ export function draw() {
   }
   contact(out, 670, 768, 90, 5, 0.18);
 
-  return { size: SIZE, view: [0, 400, SIZE, 390], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

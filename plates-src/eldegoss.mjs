@@ -50,6 +50,7 @@ export function draw() {
   for (let k = 0; k < 11; k++) { const a = rand() * Math.PI * 2, r = Math.sqrt(rand()) * R * 0.8; const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.9; out.push(`<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="6" ry="4" transform="rotate(${r1(rand() * 180)} ${r1(x)} ${r1(y)})" fill="#6e4a2a" fill-opacity="0.8"/>`); }
 
   // ── fig. 2: the hooked hairs of a bean leaf, holding a leg ────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 690, Rl = 80;
   defs.push(`<clipPath id="lens"><circle cx="${fx}" cy="${fy}" r="${Rl}"/></clipPath>`);
   out.push(`<circle cx="${fx}" cy="${fy}" r="${Rl}" fill="#e2f0c8"/>`);
@@ -60,5 +61,5 @@ export function draw() {
   out.push(`<circle cx="${fx}" cy="${fy}" r="${Rl}" fill="none" stroke="${INK}" stroke-width="2" filter="url(#pen)"/>`);
   contact(out, fx, fy + Rl + 6, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 320, SIZE, 470], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

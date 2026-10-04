@@ -47,6 +47,7 @@ export function draw() {
   out.push(`<path d="M${roll.map(([x, y]) => `${r1(x)},${r1(y)}`).join(" L")}" fill="none" stroke="${LEAF.light}" stroke-width="10" stroke-opacity="0.6" stroke-linecap="round"/>`);
 
   // ── fig. 2: a smooth leaf where it is warm, a toothed one where it is cold ──
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const therm = (x, level, col) => {
     out.push(`<rect x="${x - 6}" y="600" width="12" height="120" rx="6" fill="#fbfaf2" stroke="${INK}" stroke-width="1.2"/><circle cx="${x}" cy="726" r="11" fill="${col}" stroke="${INK}" stroke-width="1.2"/><rect x="${x - 3}" y="${720 - level}" width="6" height="${level}" fill="${col}"/>`);
   };
@@ -58,5 +59,5 @@ export function draw() {
   paintBlade(cold, { id: "cd", palette: LEAF, defs, out, margin: 3 });
   contact(out, 680, 768, 110, 5, 0.18);
 
-  return { size: SIZE, view: [0, 370, SIZE, 420], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

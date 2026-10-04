@@ -71,6 +71,7 @@ export function draw() {
   out.push(`<g transform="translate(320 756) scale(1.15) translate(-320 -756)">${out.splice(mainFrom).join("")}</g>`);
 
   // ── fig. 2: a stipe at rest, and stretched, with a spring ─────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const stipe = (x, len) => {
     out.push(`<path d="M${x},766 L${x},${766 - len}" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M${x},766 L${x},${766 - len}" stroke="#4a8e82" stroke-width="9" stroke-linecap="round"/>`);
     for (let k = 1; k < 6; k++) out.push(`<path d="M${x - 5},${766 - (len * k) / 6} l10,0" stroke="#2e5a52" stroke-width="1"/>`);
@@ -82,5 +83,5 @@ export function draw() {
   out.push(`<path d="${smooth(coil)}" fill="none" stroke="${INK}" stroke-width="2"/>`);
   contact(out, 690, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 500, SIZE, 290], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -94,6 +94,7 @@ export function draw() {
   });
 
   // ── fig. 2: wood through a lens ───────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 684, fy = 668, R = 92;
   defs.push(`<clipPath id="lens"><circle cx="${fx}" cy="${fy}" r="${R}"/></clipPath>`);
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="#8a5a2e"/>`);
@@ -113,5 +114,5 @@ export function draw() {
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="none" stroke="${INK}" stroke-width="2.2" filter="url(#pen)"/>`);
   contact(out, fx, fy + R + 8, 74, 6, 0.18);
 
-  return { size: SIZE, view: [0, 250, SIZE, 540], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

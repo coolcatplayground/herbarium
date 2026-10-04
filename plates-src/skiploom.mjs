@@ -93,6 +93,7 @@ export function draw() {
   out.push(`<g fill="#a9c26e" stroke="${INK}" stroke-width="0.4">${fl.join("")}</g>`);
 
   // ── fig. 2: shut, and lifted ──────────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   const stalk = `M${fx - 3},772 C${fx - 6},680 ${fx + 4},600 ${fx},480`;
   out.push(`<path d="${stalk}" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="${stalk}" fill="none" stroke="#86b85e" stroke-width="5.4" stroke-linecap="round"/>`);
@@ -108,5 +109,5 @@ export function draw() {
   const [px, py] = bud.surface(0, 0.97);
   out.push(`<path d="M${r1(px - 8)},${r1(py + 6)} L${r1(px - 3)},${r1(py - 6)} L${r1(px + 1)},${r1(py + 4)} L${r1(px + 5)},${r1(py - 7)} L${r1(px + 9)},${r1(py + 6)} Z" fill="${YELLOW.deep}" stroke="${INK}" stroke-width="1"/>`);
   contact(out, fx, 774, 36, 5, 0.2);
-  return { size: SIZE, view: [0, 380, SIZE, 410], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

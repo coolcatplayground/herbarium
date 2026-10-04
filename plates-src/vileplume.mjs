@@ -115,6 +115,7 @@ export function draw() {
   }
 
   // ── fig. 2: its pollen, and grass pollen, at one magnification ────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const grain = (gx, gy, R, id) => {
     defs.push(`<radialGradient id="${id}" cx="${gx - R * 0.35}" cy="${gy - R * 0.35}" r="${R * 1.3}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fbe39a"/><stop offset="0.6" stop-color="#eeb84a"/><stop offset="1" stop-color="#b8822a"/></radialGradient>`);
     const spikes = [];
@@ -141,5 +142,5 @@ export function draw() {
   out.push(`<circle cx="760" cy="720" r="7" fill="#f3e9c2" stroke="${INK}" stroke-width="1.2"/><circle cx="762.5" cy="717.5" r="1.8" fill="none" stroke="${INK}" stroke-width="0.8"/>`);
   contact(out, 690, 764, 80, 7, 0.22);
 
-  return { size: SIZE, view: [0, 196, SIZE, 590], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

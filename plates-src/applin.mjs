@@ -47,6 +47,7 @@ export function draw() {
   }
 
   // ── fig. 2: an osage orange, whole and halved ─────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const whole = (x, y, r) => {
     out.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="#a8c44a" stroke="${INK}" stroke-width="1.5"/>`);
     const w = [];
@@ -58,5 +59,5 @@ export function draw() {
   for (let k = 0; k < 14; k++) { const a = Math.PI + (k / 13) * Math.PI; out.push(`<path d="M744,760 L${r1(744 + Math.cos(a) * 34)},${r1(760 + Math.sin(a) * 34)}" stroke="#c8c07a" stroke-width="1"/>`); }
   contact(out, 700, 764, 110, 5, 0.18);
 
-  return { size: SIZE, view: [0, 320, SIZE, 470], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -53,6 +53,7 @@ export function draw() {
   out.push(`<circle cx="${cx}" cy="${cy}" r="6" fill="#f2cf3e"/>`);
 
   // ── fig. 2: a leaf defended by chemistry, and one by structure ────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const chem = blade([[636, 766], [632, 700], [640, 636]], { width: (u) => 26 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.05 + u * 0.95)), 0.7), sideVeins: 4, rand });
   paintBlade(chem, { id: "chem", palette: { light: "#d8f0b8", base: "#86c464", deep: "#5a9a4a", shade: "#2e5a26", edge: "#2e5a26" }, defs, out, margin: 3 });
   for (let k = 0; k < 10; k++) out.push(`<circle cx="${r1(624 + rand() * 24)}" cy="${r1(660 + rand() * 90)}" r="2.2" fill="#8a3a6a"/>`);
@@ -60,5 +61,5 @@ export function draw() {
   paintBlade(tough, { id: "tough", palette: { light: "#a8b890", base: "#4e6a3e", deep: "#2e4424", shade: "#1a2a14", edge: "#1a2a14" }, defs, out, margin: 5, ink: 2.4 });
   contact(out, 690, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 330, SIZE, 460], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

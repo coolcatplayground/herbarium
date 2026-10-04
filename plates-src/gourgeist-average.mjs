@@ -62,6 +62,7 @@ export function draw() {
   out.push(`<path d="M330,454 C326,430 334,414 346,404" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M330,454 C326,430 334,414 346,404" fill="none" stroke="#8a7a54" stroke-width="7" stroke-linecap="round"/>`);
 
   // ── fig. 2: a water vessel, braced in a spiral, hollow ────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   out.push(`<rect x="${fx - 26}" y="590" width="52" height="170" rx="8" fill="#f4ecd0" fill-opacity="0.7" stroke="${INK}" stroke-width="1.4"/>`);
   const sp = [];
@@ -70,5 +71,5 @@ export function draw() {
   for (const y of [590, 760]) out.push(`<ellipse cx="${fx}" cy="${y}" rx="26" ry="6" fill="#fbf6e4" stroke="${INK}" stroke-width="1.2"/>`);
   contact(out, fx, 764, 60, 5, 0.18);
 
-  return { size: SIZE, view: [0, 300, SIZE, 490], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

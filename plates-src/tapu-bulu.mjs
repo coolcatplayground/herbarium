@@ -59,6 +59,7 @@ export function draw() {
   out.push(`<circle cx="${hub[0]}" cy="${hub[1]}" r="14" fill="#6e3a24" stroke="${INK}" stroke-width="1.4"/>`);
 
   // ── fig. 2: a ginkgo leaf, veins forking again and again ──────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 720;
   const fan = `M${fx},${fy} L${fx - 88},${fy - 110} C${fx - 60},${fy - 150} ${fx - 10},${fy - 156} ${fx - 4},${fy - 130} L${fx},${fy - 118} L${fx + 4},${fy - 130} C${fx + 10},${fy - 156} ${fx + 60},${fy - 150} ${fx + 88},${fy - 110} Z`;
   out.push(`<path d="${fan}" fill="#e8c84a" stroke="${INK}" stroke-width="1.6" filter="url(#pen)"/>`);
@@ -74,5 +75,5 @@ export function draw() {
   out.push(`<path d="M${fx},${fy} L${fx + 2},${fy + 40}" stroke="${INK}" stroke-width="4"/><path d="M${fx},${fy} L${fx + 2},${fy + 40}" stroke="#a88a3a" stroke-width="2.4"/>`);
   contact(out, fx, fy + 42, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 480, SIZE, 310], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

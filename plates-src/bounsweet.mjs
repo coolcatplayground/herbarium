@@ -45,6 +45,7 @@ export function draw() {
   }
 
   // ── fig. 2: a leaf making sugar, the stalk carrying it, the fruit filling ──
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   const lf = blade([[fx - 90, 620], [fx - 40, 590], [fx + 10, 596]], { width: (u) => 22 * Math.sin(Math.PI * Math.min(1, 0.05 + u * 0.95)), sideVeins: 3, rand });
   paintBlade(lf, { id: "lf", palette: SEPAL, defs, out, margin: 2, ink: 1.1 });
@@ -55,5 +56,5 @@ export function draw() {
   out.push(`<path d="M${fx + 76},630 L${fx + 76},676" stroke="${INK}" stroke-width="1.2"/><path d="M${fx + 71},668 L${fx + 76},676 L${fx + 81},668" fill="none" stroke="${INK}" stroke-width="1.2"/>`);
   contact(out, fx + 30, 746, 90, 5, 0.18);
 
-  return { size: SIZE, view: [0, 400, SIZE, 390], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

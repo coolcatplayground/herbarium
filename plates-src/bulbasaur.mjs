@@ -116,9 +116,10 @@ export function draw() {
   // the point itself, finished with a single stroke
   out.push(`<circle cx="${r1(tipX)}" cy="${r1(tipY)}" r="1.6" fill="${INK}"/>`);
 
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   out.push(...section(defs, rand));
   // cropped to the subject: the bulb is squat, and the board above it empty
-  return { size: SIZE, view: [0, 262, SIZE, 536], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }
 
 // ── fig. 2: the organ cut in half ────────────────────────────────────────────

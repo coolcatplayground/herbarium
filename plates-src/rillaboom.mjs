@@ -58,6 +58,7 @@ export function draw() {
   for (const x of [cx - RX - 10, cx + RX + 10]) tuft(out, defs, x, g - 4, x < cx ? -1 : 1, rand, `g${x}`);
 
   // ── fig. 2: a length of bamboo split at a node ────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   defs.push(`<linearGradient id="bb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d8e8a0"/><stop offset="0.5" stop-color="#9ac45a"/><stop offset="1" stop-color="#5e8a34"/></linearGradient>`);
   out.push(`<rect x="${fx - 40}" y="580" width="80" height="186" rx="6" fill="url(#bb)" stroke="${INK}" stroke-width="1.6"/>`);
@@ -67,5 +68,5 @@ export function draw() {
   out.push(`<path d="M${fx - 44},674 L${fx + 44},674" stroke="#5e8a34" stroke-width="5"/>`);
   contact(out, fx, 768, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 440, SIZE, 350], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

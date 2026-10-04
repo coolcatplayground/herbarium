@@ -47,6 +47,7 @@ export function draw() {
   out.push(`<ellipse cx="${cx}" cy="${cy}" rx="${RX * 0.66}" ry="${RY * 0.62}" fill="#6e5438" fill-opacity="0.18"/>`);
 
   // ── fig. 2: a sloth hair through a lens, green in its cracks ──────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 680, R = 88;
   defs.push(`<clipPath id="lens"><circle cx="${fx}" cy="${fy}" r="${R}"/></clipPath>`);
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="#f4f0e4"/>`);
@@ -61,5 +62,5 @@ export function draw() {
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="none" stroke="${INK}" stroke-width="2" filter="url(#pen)"/>`);
   contact(out, fx, fy + R + 6, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 440, SIZE, 350], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -58,6 +58,7 @@ export function draw() {
   ring.filter((q) => q.z >= 0).sort((p, q) => p.z - q.z).forEach(bud);
 
   // ── fig. 2: the lancewood's two leaves on one stem ─────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 560;
   const figFrom = out.length;
   out.push(`<path d="M${fx},${fy + 200} L${fx},${fy}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${fx},${fy + 200} L${fx},${fy}" stroke="#8a7650" stroke-width="3.6" stroke-linecap="round"/>`);
@@ -78,5 +79,5 @@ export function draw() {
   contact(out, fx, fy + 202, 30, 5, 0.2);
   out.push(`<g transform="translate(${fx} ${fy + 204}) scale(1.35) translate(${-fx} ${-(fy + 204)})">${out.splice(figFrom).join("\n")}</g>`);
 
-  return { size: SIZE, view: [0, 300, SIZE, 480], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

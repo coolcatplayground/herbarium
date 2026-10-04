@@ -46,6 +46,7 @@ export function draw() {
   }
 
   // ── fig. 2: one olive cut at three moments ────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const cut = (x, rx, ry, stoneHard) => {
     const y = 740;
     out.push(`<ellipse cx="${x}" cy="${y - ry}" rx="${rx}" ry="${ry}" fill="#b8cc5a" stroke="${INK}" stroke-width="1.3"/><ellipse cx="${x}" cy="${y - ry}" rx="${rx - 4}" ry="${ry - 4}" fill="#eef2c0"/>`);
@@ -56,5 +57,5 @@ export function draw() {
   cut(754, 36, 42, true);
   contact(out, 684, 744, 110, 5, 0.18);
 
-  return { size: SIZE, view: [0, 360, SIZE, 430], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

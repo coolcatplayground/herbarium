@@ -54,6 +54,7 @@ export function draw() {
   out.push(`<circle cx="320" cy="530" r="16" fill="#c8841c" stroke="${INK}" stroke-width="1.2"/>`);
 
   // ── fig. 2: a head cut through, and its two seeds ─────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 680, fy = 700;
   const figFrom = out.length;
   out.push(`<path d="M${fx - 70},${fy} C${fx - 60},${fy - 50} ${fx + 60},${fy - 50} ${fx + 70},${fy} Z" fill="#f2e2a0" stroke="${INK}" stroke-width="1.4"/>`);
@@ -65,5 +66,5 @@ export function draw() {
   out.push(`<g transform="translate(${fx} 762) scale(1.45) translate(${-fx} -762)">${out.splice(figFrom).join("")}</g>`);
   contact(out, fx, 764, 120, 5, 0.18);
 
-  return { size: SIZE, view: [0, 420, SIZE, 370], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

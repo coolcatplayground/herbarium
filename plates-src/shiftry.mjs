@@ -70,6 +70,7 @@ export function draw() {
   out.push(`<ellipse cx="${hub[0]}" cy="${hub[1] + 4}" rx="16" ry="12" fill="${FAN.deep}" stroke="${INK}" stroke-width="1.4"/>`);
 
   // ── fig. 2: the same leaf in a gale ───────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 580, fy = 650;
   const figFrom = out.length;
   // the wind, coming from the left
@@ -88,5 +89,5 @@ export function draw() {
   out.push(`<g transform="translate(${fx + 10} 770) scale(1.1) translate(${-(fx + 10)} -770)">${out.splice(figFrom).join("\n")}</g>`);
   contact(out, fx + 30, 770, 70, 6, 0.2);
 
-  return { size: SIZE, view: [0, 176, SIZE, 614], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -75,6 +75,7 @@ export function draw() {
   });
 
   // ── fig. 2: by night ───────────────────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   // the same plant, its leaves folded up and pressed together to sleep
   const N = tuber(684, 742, 0.36);
   contact(out, 684, 766, 62, 8, 0.28);
@@ -89,5 +90,5 @@ export function draw() {
   out.push(`<path d="M${mx + 6},${my - 30} A30,30 0 1,0 ${mx + 6},${my + 30} A22,26 0 1,1 ${mx + 6},${my - 30} Z" fill="#f4e7b4" stroke="${INK}" stroke-width="1.5" filter="url(#pen)"/>`);
 
   void smooth;
-  return { size: SIZE, view: [0, 252, SIZE, 534], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

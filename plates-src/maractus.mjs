@@ -68,6 +68,7 @@ export function draw() {
   flower(out, 338, 402, 30);
 
   // ── fig. 2: a poppy capsule, bent over, shaking out its seed ──────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 630, g = 766;
   out.push(`<path d="M${fx},${g} C${fx + 4},${g - 70} ${fx + 30},${g - 130} ${fx + 70},${g - 140}" fill="none" stroke="${INK}" stroke-width="4"/><path d="M${fx},${g} C${fx + 4},${g - 70} ${fx + 30},${g - 130} ${fx + 70},${g - 140}" fill="none" stroke="#9aaa6a" stroke-width="2.4"/>`);
   const cx2 = fx + 82, cy2 = g - 132;
@@ -80,5 +81,5 @@ export function draw() {
   out.push(`<path d="M${fx + 40},${g - 170} q20,-6 32,6" fill="none" stroke="${INK}" stroke-width="1.2" stroke-dasharray="3 3"/>`);
   contact(out, fx + 20, g + 2, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 340, SIZE, 450], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -87,6 +87,7 @@ export function draw() {
   void rand; void inRing; void mix;
 
   // ── fig. 2: the air's way round ───────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 684, wy = 610, my = 712, bot = 770;
   out.push(`<rect x="${fx - 104}" y="${wy}" width="208" height="${my - wy}" fill="${WATER.base}" fill-opacity="0.7" stroke="${INK}" stroke-width="1.1"/>`);
   out.push(`<rect x="${fx - 104}" y="${my}" width="208" height="${bot - my}" fill="#b89a74" fill-opacity="0.7" stroke="${INK}" stroke-width="1.1"/>`);
@@ -109,5 +110,5 @@ export function draw() {
   arrow(`M${fx + 52},${wy - 12} L${fx + 52},${wy - 40}`, [fx + 52, wy - 40], -Math.PI / 2);
   contact(out, fx, bot + 2, 110, 6, 0.2);
 
-  return { size: SIZE, view: [0, 494, SIZE, 298], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

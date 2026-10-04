@@ -59,6 +59,7 @@ export function draw() {
   leaf(T[3][0], T[3][1], -1.05, 200, "tip");
 
   // ── fig. 2: crown shyness, looking straight up ────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 684, fy = 650, R = 104;
   defs.push(`<clipPath id="lens"><circle cx="${fx}" cy="${fy}" r="${R}"/></clipPath>`);
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="#e2eef4"/>`);
@@ -87,5 +88,5 @@ export function draw() {
   out.push(`<circle cx="${fx}" cy="${fy}" r="${R}" fill="none" stroke="${INK}" stroke-width="2" filter="url(#pen)"/>`);
   contact(out, fx, fy + R + 8, 80, 6, 0.18);
 
-  return { size: SIZE, view: [0, 260, SIZE, 530], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

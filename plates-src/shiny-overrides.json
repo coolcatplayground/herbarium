@@ -1,0 +1,24 @@
+{
+ "_about": "Curator's corrections to shiny-palettes.json, which is derived from the artwork and rewritten by npm run plates:shiny. `add` pairs [plate colour, shiny colour, weight] for a part the artwork's colours do not reach; `keep` lists colours that must not move. See plates-src/shiny.mjs.",
+ "treecko": {
+  "add": [
+   ["#27602c", "#8a2a26", 0.3],
+   ["#5ea155", "#c85650", 0.3],
+   ["#a8d88c", "#eca098", 0.2]
+  ]
+ },
+ "grovyle": {
+  "add": [
+   ["#265e2f", "#6e2a24", 0.3],
+   ["#469a4c", "#b04a42", 0.3],
+   ["#8ec97f", "#e0958a", 0.2]
+  ]
+ },
+ "shaymin-land": {
+  "add": [
+   ["#3e8a3e", "#2a8078", 0.2],
+   ["#5aa650", "#3aa8a0", 0.3],
+   ["#7cc46a", "#68c9c0", 0.3]
+  ]
+ }
+}

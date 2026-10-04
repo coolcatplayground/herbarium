@@ -65,6 +65,7 @@ export function draw() {
   shrub(out, rand, 410, 688, 130, 170);
 
   // ── fig. 2: Dittmer's rye — the shoot, the soil line, the roots ────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 700, soil = 620;
   out.push(`<rect x="${fx - 84}" y="${soil}" width="168" height="146" rx="3" fill="#b8966a" fill-opacity="0.5" stroke="${INK}" stroke-width="1.2"/>`);
   out.push(`<path d="M${fx - 84},${soil} L${fx + 84},${soil}" stroke="#6e5436" stroke-width="2"/>`);
@@ -76,5 +77,5 @@ export function draw() {
   void smooth;
   contact(out, fx, 768, 96, 6, 0.18);
 
-  return { size: SIZE, view: [0, 340, SIZE, 450], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

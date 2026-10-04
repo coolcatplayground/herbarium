@@ -67,6 +67,7 @@ export function draw() {
   for (const [hx, hy, R] of heads) clock(out, hx, hy, R);
 
   // ── fig. 2: mainland and island ───────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const seed = (x, y, len, sw, sh, pap) => {
     out.push(`<path d="M${x},${y} L${x},${y - len}" stroke="${INK}" stroke-width="1.2"/>`);
     for (let h = 0; h < 13; h++) {
@@ -82,5 +83,5 @@ export function draw() {
   out.push(`<g transform="translate(690 768) scale(1.5) translate(-690 -768)">${out.splice(figFrom).join("\n")}</g>`);
   contact(out, 690, 768, 100, 6, 0.2);
 
-  return { size: SIZE, view: [0, 240, SIZE, 548], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

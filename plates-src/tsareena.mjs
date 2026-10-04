@@ -53,6 +53,7 @@ export function draw() {
   void rand;
 
   // ── fig. 2: a tomato kept warm, and one kept cold ─────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const tom = (x, warm) => {
     out.push(`<circle cx="${x}" cy="726" r="34" fill="#d8342e" stroke="${INK}" stroke-width="1.5"/><ellipse cx="${x - 12}" cy="712" rx="8" ry="5" fill="#ffffff" fill-opacity="0.4"/>`);
     out.push(`<path d="M${x - 14},694 l14,6 l14,-6 M${x},700 l0,-10" fill="none" stroke="#4a8e3e" stroke-width="3" stroke-linecap="round"/>`);
@@ -67,5 +68,5 @@ export function draw() {
   tom(740, false);
   contact(out, 686, 762, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 420, SIZE, 370], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

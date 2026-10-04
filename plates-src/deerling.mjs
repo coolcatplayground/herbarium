@@ -52,6 +52,7 @@ export function draw() {
   out.push(`<circle cx="${fx0}" cy="${fy0}" r="9" fill="#e8a02a" stroke="${INK}" stroke-width="1.1"/>`);
 
   // ── fig. 2: a young beech twig in winter, its dead leaves held ────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const gx = 690;
   const tw = `M${gx - 40},766 C${gx - 30},700 ${gx},640 ${gx + 20},580`;
   out.push(`<path d="${tw}" fill="none" stroke="${INK}" stroke-width="5"/><path d="${tw}" fill="none" stroke="#6a5a4a" stroke-width="3"/>`);
@@ -66,5 +67,5 @@ export function draw() {
   out.push(`<path d="M${gx - 90},766 C${gx - 50},756 ${gx + 50},756 ${gx + 90},766 Z" fill="#eef4f6" stroke="${INK}" stroke-width="1"/>`);
   contact(out, gx, 768, 90, 5, 0.18);
 
-  return { size: SIZE, view: [0, 370, SIZE, 420], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

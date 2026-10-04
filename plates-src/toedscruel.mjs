@@ -58,6 +58,7 @@ export function draw() {
   void rand;
 
   // ── fig. 2: a block, half sound and half white-rotted ─────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   out.push(`<rect x="${fx - 80}" y="660" width="160" height="104" fill="#8a6a4a" stroke="${INK}" stroke-width="1.4"/>`);
   out.push(`<path d="M${fx},660 C${fx - 16},690 ${fx + 16},730 ${fx},764 L${fx + 80},764 L${fx + 80},660 Z" fill="#ece4d0"/>`);
@@ -66,5 +67,5 @@ export function draw() {
   out.push(`<rect x="${fx - 80}" y="660" width="160" height="104" fill="none" stroke="${INK}" stroke-width="1.4"/>`);
   contact(out, fx, 768, 90, 5, 0.18);
 
-  return { size: SIZE, view: [0, 490, SIZE, 300], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -55,6 +55,7 @@ export function draw() {
   }
 
   // ── fig. 2: the open flower as we see it, and as a bee does ───────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const face = (x, y, bee) => {
     for (let k = 0; k < 5; k++) {
       const a = -Math.PI / 2 + (k / 5) * Math.PI * 2;
@@ -71,5 +72,5 @@ export function draw() {
   face(744, 700, true);
   contact(out, 688, 760, 110, 6, 0.18);
 
-  return { size: SIZE, view: [0, 300, SIZE, 490], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -69,6 +69,7 @@ export function draw() {
   for (const [cx, cy, rx, ry] of [[240, 430, 90, 62], [390, 420, 100, 66], [316, 380, 110, 70], [200, 470, 70, 46], [430, 468, 76, 48], [316, 450, 90, 54]]) lobe(out, rand, cx, cy, rx, ry);
 
   // ── fig. 2: a cushion plant, and what grows up out of it ──────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 760;
   const cushion = `M${fx - 86},${fy} C${fx - 84},${fy - 60} ${fx + 84},${fy - 60} ${fx + 86},${fy} Z`;
   out.push(`<path d="${cushion}" fill="#9ab86a" stroke="${INK}" stroke-width="1.6" filter="url(#pen)"/>`);
@@ -85,5 +86,5 @@ export function draw() {
   out.push(`<path d="M${fx - 60},${fy - 2} C${fx - 56},${fy - 38} ${fx + 56},${fy - 38} ${fx + 60},${fy - 2}" fill="none" stroke="#c8402e" stroke-width="1.2" stroke-dasharray="4 3"/>`);
   contact(out, fx, fy + 2, 96, 6, 0.2);
 
-  return { size: SIZE, view: [0, 290, SIZE, 500], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

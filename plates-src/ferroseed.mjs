@@ -56,11 +56,12 @@ export function draw() {
   void rand;
 
   // ── fig. 2: one hook, and the loop of hair it has caught ──────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 690;
   out.push(`<circle cx="${fx}" cy="${fy}" r="80" fill="#f4f0e4" stroke="${INK}" stroke-width="1.6"/>`);
   out.push(`<path d="M${fx - 20},${fy + 76} L${fx - 6},${fy - 30} C${fx - 2},${fy - 56} ${fx + 30},${fy - 56} ${fx + 30},${fy - 30} C${fx + 30},${fy - 16} ${fx + 18},${fy - 12} ${fx + 12},${fy - 20}" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M${fx - 20},${fy + 76} L${fx - 6},${fy - 30} C${fx - 2},${fy - 56} ${fx + 30},${fy - 56} ${fx + 30},${fy - 30} C${fx + 30},${fy - 16} ${fx + 18},${fy - 12} ${fx + 12},${fy - 20}" fill="none" stroke="#4e9a5a" stroke-width="7" stroke-linecap="round"/>`);
   out.push(`<path d="M${fx - 76},${fy + 10} C${fx - 20},${fy - 6} ${fx + 10},${fy - 50} ${fx + 20},${fy - 40} C${fx + 30},${fy - 30} ${fx + 40},${fy + 20} ${fx + 76},${fy + 26}" fill="none" stroke="#8a6a44" stroke-width="3"/>`);
   contact(out, fx, fy + 88, 70, 5, 0.18);
 
-  return { size: SIZE, view: [0, 360, SIZE, 430], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

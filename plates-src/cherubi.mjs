@@ -58,6 +58,7 @@ export function draw() {
   cherry(out, defs, "c2", 430, 668, 64, "#f49aa0", "#d23c50", "#8e1c30", true);
 
   // ── fig. 2: a gas street-lamp, and the tree beside it ─────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const lx = 650;
   out.push(`<path d="M${lx - 3},766 L${lx - 2},560 L${lx + 2},560 L${lx + 3},766 Z" fill="#3a3a36" stroke="${INK}" stroke-width="1"/>`);
   out.push(`<path d="M${lx - 14},560 L${lx + 14},560 L${lx + 10},528 L${lx - 10},528 Z" fill="#f4e7b4" stroke="${INK}" stroke-width="1.4"/><path d="M${lx - 16},528 L${lx + 16},528 L${lx},514 Z" fill="#3a3a36" stroke="${INK}" stroke-width="1"/>`);
@@ -69,5 +70,5 @@ export function draw() {
   for (const [x, y, a] of [[702, 760, 20], [724, 764, -30], [770, 762, 50], [752, 700, 10], [716, 726, -60]]) out.push(`<ellipse cx="${x}" cy="${y}" rx="7" ry="4" transform="rotate(${a} ${x} ${y})" fill="#b8a04a" stroke="${INK}" stroke-width="0.8"/>`);
   contact(out, 696, 768, 90, 6, 0.2);
 
-  return { size: SIZE, view: [0, 214, SIZE, 576], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

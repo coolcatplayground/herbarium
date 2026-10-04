@@ -90,6 +90,7 @@ export function draw() {
   out.push(`<path d="${bud}" fill="none" stroke="${INK}" stroke-width="1.8" filter="url(#pen)"/>`);
 
   // ── fig. 2: one pore, by night and by day ─────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const stoma = (x, y, open) => {
     const gap = open ? 7 : 0.8;
     for (const s of [-1, 1]) {
@@ -111,5 +112,5 @@ export function draw() {
   out.push(`<g transform="translate(686 740) scale(1.3) translate(-686 -740)">${out.splice(figFrom).join("\n")}</g>`);
   contact(out, 686, 744, 110, 5, 0.16);
 
-  return { size: SIZE, view: [0, 220, SIZE, 570], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

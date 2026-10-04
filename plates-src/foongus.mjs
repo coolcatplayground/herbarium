@@ -49,6 +49,7 @@ export function draw() {
   void rand;
 
   // ── fig. 2: a rosary-pea pod split open, its seeds scarlet and black ──────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 680, fy = 720;
   const figFrom = out.length;
   for (const s of [-1, 1]) {
@@ -61,5 +62,5 @@ export function draw() {
   out.push(`<g transform="translate(${fx} ${fy + 30}) scale(1.4) translate(${-fx} ${-(fy + 30)})">${out.splice(figFrom).join("\n")}</g>`);
   contact(out, fx, fy + 34, 130, 5, 0.18);
 
-  return { size: SIZE, view: [0, 360, SIZE, 430], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

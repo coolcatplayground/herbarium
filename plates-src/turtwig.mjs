@@ -60,6 +60,7 @@ export function draw() {
   }
 
   // ── fig. 2: a root tip in the soil it feeds ───────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, fy = 650;
   out.push(`<rect x="${fx - 90}" y="${fy - 60}" width="180" height="176" rx="3" fill="#a88a64" fill-opacity="0.5" stroke="${INK}" stroke-width="1.2"/>`);
   // the halo of what the root leaks
@@ -81,5 +82,5 @@ export function draw() {
   out.push(mic.join(""));
   contact(out, fx, fy + 118, 100, 6, 0.18);
 
-  return { size: SIZE, view: [0, 400, SIZE, 390], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

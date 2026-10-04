@@ -63,10 +63,11 @@ export function draw() {
   }
 
   // ── fig. 2: a berry with every pip, and one with a band stripped ──────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   berry(out, defs, "f1", 636, 640, 40, 110, false, rand);
   berry(out, defs, "f2", 744, 640, 40, 110, true, rand);
   for (const x of [636, 744]) out.push(`<path d="M${x - 24},640 l24,-12 l24,12 M${x},628 l0,-16" fill="none" stroke="#4a8e3e" stroke-width="3" stroke-linecap="round"/>`);
   contact(out, 690, 756, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 350, SIZE, 440], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

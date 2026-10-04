@@ -68,6 +68,7 @@ export function draw() {
   for (const [y, L] of [[480, 90], [546, 120]]) out.push(`<path d="M206,${y - 6} C${206 + L * 0.4},${y - 14} ${206 + L * 0.7},${y - 6} ${201 + L},${y + 2} L${201 + L},${y + 6} C${206 + L * 0.6},${y + 2} ${206 + L * 0.3},${y - 2} 206,${y} Z" fill="${SNOW.base}" stroke="${INK}" stroke-width="1"/>`);
 
   // ── fig. 2: the mat cut through, the snow line, the wind above ────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, g = 764;
   out.push(`<path d="M${fx - 90},${g} C${fx - 84},${g - 40} ${fx + 84},${g - 40} ${fx + 90},${g} Z" fill="${NEEDLE[1]}" stroke="${INK}" stroke-width="1.4"/>`);
   out.push(`<rect x="${fx - 96}" y="${g - 50}" width="192" height="50" fill="${SNOW.base}" fill-opacity="0.55"/>`);
@@ -77,5 +78,5 @@ export function draw() {
   out.push(`<path d="M${fx + 30},${g - 36} L${fx + 34},${g - 80}" stroke="${INK}" stroke-width="3"/><path d="M${fx + 34},${g - 80} l-6,-6 M${fx + 32},${g - 66} l-7,-3" stroke="${INK}" stroke-width="1.2"/>`);
   contact(out, fx, g + 2, 100, 6, 0.18);
 
-  return { size: SIZE, view: [0, 400, SIZE, 390], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

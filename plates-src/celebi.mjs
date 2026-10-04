@@ -63,6 +63,7 @@ export function draw() {
   void d;
 
   // ── fig. 2: one accession — a vial of seed, sealed, tagged ────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 680, fy = 766;
   const vial = `M${fx - 26},${fy - 150} L${fx - 26},${fy - 20} C${fx - 26},${fy + 2} ${fx + 26},${fy + 2} ${fx + 26},${fy - 20} L${fx + 26},${fy - 150} Z`;
   defs.push(`<clipPath id="vc"><path d="${vial}"/></clipPath>`);
@@ -82,5 +83,5 @@ export function draw() {
   out.push(`<circle cx="${fx + 58}" cy="${fy - 98}" r="2.4" fill="none" stroke="${INK}" stroke-width="1" transform="rotate(12 ${fx + 58} ${fy - 104})"/>`);
   contact(out, fx, fy + 2, 50, 5, 0.2);
 
-  return { size: SIZE, view: [0, 250, SIZE, 540], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

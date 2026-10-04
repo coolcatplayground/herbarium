@@ -112,9 +112,8 @@ export const blur = (id, sd) =>
 
 export const INK = "#3f3226";
 
-// A plate is drawn on a square board but may be cropped to its subject with
-// `view: [x, y, w, h]` — the case shows it contained, so empty board above a
-// squat specimen only makes the specimen smaller in its case.
+// A plate is drawn on a square board; the renderer mounts it (mount.mjs),
+// which sets `view` to the one standard frame every plate is shown in.
 export function svgDocument({ size, view, defs, body }) {
   const [x, y, w, h] = view || [0, 0, size, size];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}">

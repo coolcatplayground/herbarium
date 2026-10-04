@@ -115,6 +115,7 @@ export function draw() {
   void rand;
 
   // ── fig. 2: jack-in-the-pulpit, small corm and large ──────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 664, soil = 700;
   const figFrom = out.length;
   out.push(`<rect x="${fx - 90}" y="${soil}" width="180" height="70" fill="#c9a77a" fill-opacity="0.55" stroke="${INK}" stroke-width="1.1"/>`);
@@ -136,5 +137,5 @@ export function draw() {
   out.push(`<g transform="translate(${fx} ${soil + 70}) scale(1.28) translate(${-fx} ${-(soil + 70)})">${out.splice(figFrom).join("\n")}</g>`);
   contact(out, fx, soil + 72, 124, 6, 0.2);
 
-  return { size: SIZE, view: [0, 360, SIZE, 430], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -49,6 +49,7 @@ export function draw() {
   out.push(st.join(""));
 
   // ── fig. 2: a row of tea bushes under a shade cloth ───────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   for (const x of [fx - 90, fx, fx + 90]) out.push(`<path d="M${x},766 L${x},640" stroke="${INK}" stroke-width="3"/><path d="M${x},766 L${x},640" stroke="#8a7a5a" stroke-width="1.6"/>`);
   out.push(`<path d="M${fx - 100},640 L${fx + 100},640 L${fx + 100},650 L${fx - 100},650 Z" fill="#1e1e1c" stroke="${INK}" stroke-width="1"/>`);
@@ -57,5 +58,5 @@ export function draw() {
   for (let k = 0; k < 30; k++) out.push(`<circle cx="${r1(fx - 88 + rand() * 176)}" cy="${r1(738 + rand() * 24)}" r="2" fill="#6ab84a"/>`);
   contact(out, fx, 768, 104, 5, 0.18);
 
-  return { size: SIZE, view: [0, 290, SIZE, 500], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

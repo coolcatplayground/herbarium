@@ -59,7 +59,8 @@ export function draw() {
   ring.filter((l) => l.z >= 0).forEach((l, i) => leaf(l, i + 1));
   for (const [dx, a] of [[-14, -2.1], [0, -1.57], [14, -1.0]]) ivy(out, cx + dx, cy + RY - 4, a, 1.1, "#f2a02a");
   extra(out, INK, rand, r1);
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   fig(out, INK, rand, r1);
   contact(out, 690, 768, 100, 5, 0.18);
-  return { size: SIZE, view: [0, 520, SIZE, 270], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

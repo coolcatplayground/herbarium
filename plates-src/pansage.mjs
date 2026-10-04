@@ -52,6 +52,7 @@ export function draw() {
   for (const [x, y] of [[270, 456], [320, 440], [370, 458]]) out.push(`<ellipse cx="${x}" cy="${y}" rx="9" ry="12" fill="#f2cf3e" stroke="${INK}" stroke-width="1.2"/><ellipse cx="${x - 3}" cy="${y - 4}" rx="3" ry="4" fill="#fff4b0"/>`);
 
   // ── fig. 2: a mined leaf, and a leaf painted to look mined ────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const leaf = (x, id) => {
     const b = blade([[x, 766], [x - 4, 700], [x, 630], [x + 6, 590]], { width: (u) => 38 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.05 + u * 0.95) ** 0.8), 0.7), sideVeins: 4, rand });
     paintBlade(b, { id, palette: LEAF, defs, out, margin: 4 });
@@ -66,5 +67,5 @@ export function draw() {
   out.push(`<path d="${smooth(forged)}" fill="none" stroke="#dce8b0" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 0"/>`);
   contact(out, 686, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 390, SIZE, 400], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

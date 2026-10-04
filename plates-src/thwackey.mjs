@@ -51,6 +51,7 @@ export function draw() {
   }
 
   // ── fig. 2: a young stem and an old trunk, the last ring of each shaded ────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const disc = (x, y, R, rings) => {
     out.push(`<circle cx="${x}" cy="${y}" r="${R + 4}" fill="#6e5438" stroke="${INK}" stroke-width="1.4"/>`);
     out.push(`<circle cx="${x}" cy="${y}" r="${R}" fill="#c88a4a"/>`);
@@ -62,5 +63,5 @@ export function draw() {
   disc(730, 706, 60, 14);
   contact(out, 690, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 490, SIZE, 300], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -80,6 +80,7 @@ export function draw() {
   disc(out, cx, cy, 114, ky, 620);
 
   // ── fig. 2: the rule ──────────────────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   // a small disc by the same angle, with one spiral of each family picked out:
   // every 13th floret winds one way, every 21st the other
   const fx = 690, fy = 684;
@@ -87,5 +88,5 @@ export function draw() {
   disc(out, fx, fy, 72, 1, 240, [[13, "#f6d23c"], [21, "#fbf3dc"]]);
   contact(out, fx, 768, 80, 6, 0.2);
 
-  return { size: SIZE, view: [0, 140, SIZE, 640], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

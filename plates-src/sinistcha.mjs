@@ -46,6 +46,7 @@ export function draw() {
   }
 
   // ── fig. 2: one leaf four ways ────────────────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const COLS = [
     { light: "#f4f4e0", base: "#d8dcb8", deep: "#a8ac88", shade: "#6a6e52", edge: "#6a6e52" },
     { light: "#c8e8a0", base: "#5aaa4a", deep: "#347a36", shade: "#1e5024", edge: "#1e5024" },
@@ -59,5 +60,5 @@ export function draw() {
   });
   contact(out, 688, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 540, SIZE, 250], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

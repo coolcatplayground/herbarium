@@ -119,6 +119,7 @@ export function draw() {
   stamen(-0.9, 12, 160, 30, true);
 
   // ── fig. 2: a dipterocarp fruit, spinning down ────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 688, fy = 668;
   const g = [];
   const wing = (ang, len, w) => {
@@ -144,5 +145,5 @@ export function draw() {
   out.push(`<path d="M${fx - 40},${fy + 60} A46,14 0 1,0 ${fx + 44},${fy + 58}" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="4 4" stroke-opacity="0.6"/>`);
   contact(out, fx, 764, 60, 6, 0.18);
 
-  return { size: SIZE, view: [0, 180, SIZE, 600], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

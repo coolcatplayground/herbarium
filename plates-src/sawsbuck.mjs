@@ -62,6 +62,7 @@ export function draw() {
   }
 
   // ── fig. 2: a slice of the bough, and one ring close up ───────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 640, fy = 700;
   out.push(`<ellipse cx="${fx}" cy="${fy}" rx="56" ry="50" fill="#e8d0a8" stroke="${INK}" stroke-width="1.6"/>`);
   for (let k = 1; k <= 7; k++) out.push(`<ellipse cx="${fx + k * 0.6}" cy="${fy + k * 0.3}" rx="${56 - k * 7}" ry="${50 - k * 6.3}" fill="none" stroke="#a8784a" stroke-width="${k % 2 ? 1.6 : 1}"/>`);
@@ -77,5 +78,5 @@ export function draw() {
   out.push(`<path d="M${fx + 40},${fy - 12} L${zx - 30},${zy - 30}" stroke="${INK}" stroke-width="0.8" stroke-dasharray="3 3"/>`);
   contact(out, 690, 760, 110, 5, 0.18);
 
-  return { size: SIZE, view: [0, 290, SIZE, 500], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

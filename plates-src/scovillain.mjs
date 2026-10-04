@@ -55,6 +55,7 @@ export function draw() {
   pepper(out, defs, "grn", 430, 506, 190, 42, ["#b8e080", "#4e9a3e", "#1e5a24"], rand);
 
   // ── fig. 2: a chilli and a bell, and the one gene under each ──────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   out.push(`<path d="M620,640 C612,680 624,720 640,738 C652,720 660,680 650,640 Z" fill="#d8342e" stroke="${INK}" stroke-width="1.3"/>`);
   out.push(`<path d="M716,650 C700,650 698,700 712,716 C724,726 752,726 764,716 C778,700 776,650 760,650 C750,640 726,640 716,650 Z" fill="#e8842e" stroke="${INK}" stroke-width="1.3"/>`);
   for (const [x, cut] of [[636, false], [738, true]]) {
@@ -63,5 +64,5 @@ export function draw() {
   }
   contact(out, 690, 770, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 430, SIZE, 360], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

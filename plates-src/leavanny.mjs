@@ -65,6 +65,7 @@ export function draw() {
   }
 
   // ── fig. 2: a seed with its elaiosome, and an ant carrying one ────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const figFrom = out.length;
   const sx = 640, sy = 720;
   out.push(`<ellipse cx="${sx}" cy="${sy}" rx="20" ry="13" fill="#5a3e24" stroke="${INK}" stroke-width="1.2"/><ellipse cx="${sx - 6}" cy="${sy - 4}" rx="6" ry="3" fill="#8a6a44"/>`);
@@ -80,5 +81,5 @@ export function draw() {
   out.push(`<g transform="translate(700 744) scale(1.4) translate(-690 -744)">${out.splice(figFrom).join("\n")}</g>`);
   contact(out, 690, 750, 130, 5, 0.18);
 
-  return { size: SIZE, view: [0, 360, SIZE, 430], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

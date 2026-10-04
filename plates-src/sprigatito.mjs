@@ -53,6 +53,7 @@ export function draw() {
   }
 
   // ── fig. 2: ridges fading into blue haze ──────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690;
   out.push(`<rect x="${fx - 100}" y="620" width="200" height="146" rx="4" fill="#eef2f4" stroke="${INK}" stroke-width="1.2"/>`);
   const RIDGES = [["#c8d4e8", 660], ["#a8b8d8", 684], ["#8a9cc8", 708], ["#5e7a8a", 732], ["#3e6a4a", 752]];
@@ -64,5 +65,5 @@ export function draw() {
   out.push(`<rect x="${fx - 100}" y="620" width="200" height="146" rx="4" fill="none" stroke="${INK}" stroke-width="1.2"/>`);
   contact(out, fx, 768, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 330, SIZE, 460], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

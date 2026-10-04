@@ -98,6 +98,7 @@ export function draw() {
   }
 
   // ── fig. 2: dry and pleated, then after rain ──────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const section = (x, y, R, depth, id) => {
     const pts = [];
     for (let j = 0; j < 14 * 8; j++) {
@@ -115,5 +116,5 @@ export function draw() {
   out.push(`<path d="M658,700 L680,700" stroke="${INK}" stroke-width="1.4"/><path d="M674,695 L680,700 L674,705" fill="none" stroke="${INK}" stroke-width="1.4"/>`);
   contact(out, 672, 760, 100, 6, 0.18);
 
-  return { size: SIZE, view: [0, 400, SIZE, 390], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

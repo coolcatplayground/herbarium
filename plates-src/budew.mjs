@@ -63,6 +63,7 @@ export function draw() {
   out.push(`<path d="${d}" fill="none" stroke="${INK}" stroke-width="2.2" filter="url(#pen)"/>`);
 
   // ── fig. 2: cut in November, cut in February ──────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const twig = (x, open) => {
     const g = 766;
     out.push(`<path d="M${x},${g} C${x - 2},${g - 60} ${x + 6},${g - 120} ${x + 2},${g - 170}" fill="none" stroke="${INK}" stroke-width="5"/><path d="M${x},${g} C${x - 2},${g - 60} ${x + 6},${g - 120} ${x + 2},${g - 170}" fill="none" stroke="#7a6040" stroke-width="3"/>`);
@@ -82,5 +83,5 @@ export function draw() {
   out.push(`<path d="${sf.join(" ")}" stroke="#6a90c8" stroke-width="2.4" stroke-linecap="round"/>`);
   contact(out, 686, 768, 100, 6, 0.2);
 
-  return { size: SIZE, view: [0, 320, SIZE, 470], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

@@ -14,7 +14,36 @@ vi.mock("./plates.json", () => ({
   },
 }));
 
-const { hasPlate, plateUrl, plateCount } = await import("./plates");
+vi.mock("./shinyPlates.json", () => ({
+  default: {
+    bulbasaur: "bulbasaur.webp",
+    // listed, but with no plain plate beside it
+    oddish: "oddish.webp",
+  },
+}));
+
+const { hasPlate, plateUrl, plateCount, shinyPlateUrl } = await import("./plates");
+
+describe("shiny plates", () => {
+  it("gives the recoloured plate where one has been rendered", () => {
+    expect(shinyPlateUrl("bulbasaur")).toContain("plates/shiny/bulbasaur.webp");
+    expect(shinyPlateUrl("Bulbasaur")).toContain("plates/shiny/bulbasaur.webp");
+  });
+
+  it("returns null where there is none, so the shiny artwork stands in", () => {
+    expect(shinyPlateUrl("venusaur-mega")).toBeNull();
+    expect(shinyPlateUrl(undefined)).toBeNull();
+    expect(shinyPlateUrl("constructor")).toBeNull();
+  });
+
+  it("never offers a shiny of a specimen that has no plain plate", () => {
+    expect(shinyPlateUrl("oddish")).toBeNull();
+  });
+
+  it("does not count shinies as plates drawn", () => {
+    expect(plateCount()).toBe(2);
+  });
+});
 
 describe("plates", () => {
   it("knows which specimens have been drawn", () => {

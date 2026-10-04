@@ -53,6 +53,7 @@ export function draw() {
   void rand;
 
   // ── fig. 2: toadflax, ordinary and peloric ────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   // ordinary: two-lipped, one spur
   const ox = 630, oy = 700;
   out.push(`<path d="M${ox},${oy + 60} L${ox},${oy + 20}" stroke="#6a8a4a" stroke-width="3"/>`);
@@ -69,5 +70,5 @@ export function draw() {
   out.push(`<circle cx="${px}" cy="${py}" r="18" fill="#f2d84a" stroke="${INK}" stroke-width="1.2"/><circle cx="${px}" cy="${py}" r="7" fill="#e8843a"/>`);
   contact(out, 686, 764, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 520, SIZE, 270], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

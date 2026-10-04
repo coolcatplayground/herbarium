@@ -84,6 +84,7 @@ export function draw() {
   acorn(out, defs, "a", 330, 738, 1);
 
   // ── fig. 2: the forgotten one, in a slice of soil ─────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 680, soil = 612;
   const figFrom = out.length;
   out.push(`<rect x="${fx - 92}" y="${soil}" width="184" height="152" rx="3" fill="#c9a77a" fill-opacity="0.55" stroke="${INK}" stroke-width="1.2"/>`);
@@ -98,5 +99,5 @@ export function draw() {
   out.push(`<g transform="translate(${fx} 766) scale(1.2) translate(${-fx} -766)">${out.splice(figFrom).join("\n")}</g>`);
   contact(out, fx, 770, 116, 6, 0.2);
 
-  return { size: SIZE, view: [0, 380, SIZE, 410], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

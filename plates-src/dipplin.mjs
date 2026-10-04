@@ -53,6 +53,7 @@ export function draw() {
   }
 
   // ── fig. 2: after months in store — untreated and treated ─────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   defs.push(`<radialGradient id="ap2" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#f8b08a"/><stop offset="0.6" stop-color="#d8484a"/><stop offset="1" stop-color="#8a1e24"/></radialGradient>`);
   // the untreated one: shrunk, soft, wrinkled lengthwise from stalk to base
   out.push(`<path d="M630,760 C600,760 594,734 600,716 C606,700 620,700 630,704 C640,700 656,700 662,716 C668,734 662,760 630,760 Z" fill="#b8784a" stroke="${INK}" stroke-width="1.4"/>`);
@@ -61,5 +62,5 @@ export function draw() {
   out.push(`<circle cx="740" cy="728" r="34" fill="url(#ap2)" stroke="${INK}" stroke-width="1.5"/><path d="M740,694 l3,-10" stroke="${INK}" stroke-width="2.4"/>`);
   contact(out, 690, 764, 110, 5, 0.18);
 
-  return { size: SIZE, view: [0, 350, SIZE, 440], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

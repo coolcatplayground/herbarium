@@ -37,8 +37,9 @@ export function draw() {
     const b = blade(pts, { width: (u) => 30 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.04 + u * 0.96) ** 0.9), 0.7), sideVeins: 4, rand });
     paintBlade(b, { id: `c${r1(a * 10)}`, palette: LEAF, defs, out, shade: 0.1, margin: 4 });
   }
-  // the fine pale stem, almost invisible
-  out.push(`<path d="M320,740 C322,640 318,560 322,470" fill="none" stroke="#c8d8c8" stroke-width="2" stroke-opacity="0.8"/>`);
+  // the fine pale stem — fine enough to nearly vanish, as the record says,
+  // but inked, so the flower is held up by something rather than floating
+  out.push(`<path d="M320,740 C322,640 318,560 322,470" fill="none" stroke="${INK}" stroke-width="3.6" stroke-opacity="0.55"/><path d="M320,740 C322,640 318,560 322,470" fill="none" stroke="#d4e2cc" stroke-width="2.2"/>`);
   // the flower: a cup of pink petals, seen from a little below its side
   const cx = 322, cy = 430;
   defs.push(`<linearGradient id="pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${PINK.light}"/><stop offset="0.5" stop-color="${PINK.base}"/><stop offset="1" stop-color="${PINK.deep}"/></linearGradient>`);
@@ -51,6 +52,7 @@ export function draw() {
   for (const a of [2.4, 1.57, 0.74]) out.push(`<path d="M${cx},${cy + 40} l${r1(Math.cos(a) * 30)},${r1(Math.sin(a) * 24)} l${r1(-Math.cos(a) * 14 + 6)},${r1(-Math.sin(a) * 6)} Z" fill="#2e7a4a" stroke="${INK}" stroke-width="1"/>`);
 
   // ── fig. 2: an alfalfa flower before and after it trips ───────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const flower = (x, tripped) => {
     const y = 730;
     out.push(`<path d="M${x - 20},${y - 50} C${x - 26},${y - 80} ${x + 26},${y - 80} ${x + 20},${y - 50} Z" fill="#b8a0d8" stroke="${INK}" stroke-width="1.2"/>`);
@@ -63,5 +65,5 @@ export function draw() {
   flower(740, true);
   contact(out, 690, 764, 100, 5, 0.18);
 
-  return { size: SIZE, view: [0, 330, SIZE, 460], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

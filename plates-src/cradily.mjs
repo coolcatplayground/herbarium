@@ -78,6 +78,7 @@ export function draw() {
   });
 
   // ── fig. 2: two sieve cells end to end, the plate between ──────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 690, top = 590, bot = 764;
   const mid = (top + bot) / 2;
   for (const [y0, y1] of [[top, mid - 3], [mid + 3, bot]]) out.push(`<rect x="${fx - 30}" y="${y0}" width="60" height="${y1 - y0}" rx="10" fill="#e8f0d4" stroke="${INK}" stroke-width="1.5"/>`);
@@ -91,5 +92,5 @@ export function draw() {
   out.push(`<path d="M${fx + 46},${top + 20} L${fx + 46},${bot - 20}" stroke="${INK}" stroke-width="1.4"/><path d="M${fx + 40},${bot - 28} L${fx + 46},${bot - 20} L${fx + 52},${bot - 28}" fill="none" stroke="${INK}" stroke-width="1.4"/>`);
   contact(out, fx, bot + 2, 50, 5, 0.18);
 
-  return { size: SIZE, view: [0, 300, SIZE, 490], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }

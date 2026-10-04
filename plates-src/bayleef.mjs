@@ -95,6 +95,7 @@ export function draw() {
   wisp(out, nx + 100, ny - 100, 70, rand);
 
   // ── fig. 2: chewed, and calling for help ──────────────────────────────────
+  out.push("<!-- fig. 2 -->"); // shiny plates leave the diagram in its own colours
   const fx = 680, fy = 700;
   const figFrom = out.length;
   const lf = blade([[fx - 80, fy + 40], [fx - 20, fy + 10], [fx + 40, fy - 10], [fx + 90, fy - 40]], {
@@ -120,5 +121,5 @@ export function draw() {
   // scaled about its right end, so it grows into the room on the left
   out.push(`<g transform="translate(${fx + 96} ${fy + 60}) scale(1.3) translate(${-(fx + 96)} ${-(fy + 60)})">${out.splice(figFrom).join("\n")}</g>`);
 
-  return { size: SIZE, view: [0, 250, SIZE, 536], defs: defs.join("\n"), body: out.join("\n") };
+  return { size: SIZE, defs: defs.join("\n"), body: out.join("\n") };
 }
