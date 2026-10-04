@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { FRAME, GROUND, ZONES, easeInk, mount, place, splitFig, volumeFilter } from "./mount.mjs";
+import { FRAME, GROUND, ZONES, easeInk, mount, place, soften, softenPath, splitFig, volumeFilter } from "./mount.mjs";
 
 // Every plate is set out the same way: the frame is the case's shape, the
 // specimen fills one zone left of centre, the fig. 2 a smaller one on the
@@ -52,6 +52,42 @@ describe("placing a part", () => {
   });
 });
 
+describe("softening a specimen", () => {
+  it("bows a straight stroke very slightly, the same way every run", () => {
+    const d = softenPath("M10,10 l20,0");
+    // bowed by 8% of its 20-unit length, to one side or the other
+    expect(d).toMatch(/^M10,10 Q20,(8\.4|11\.6) 30,10$/);
+    expect(softenPath("M10,10 l20,0")).toBe(d);
+  });
+
+  it("rounds a polygon's corners and keeps it closed", () => {
+    const d = softenPath("M0,0 L100,0 L50,80 Z");
+    expect(d.match(/Q/g)).toHaveLength(3);
+    expect(d.trim().endsWith("Z")).toBe(true);
+  });
+
+  it("rounds a corner by no more than its limit, so a point stays a point", () => {
+    // a long thin spike: its tip is rounded by at most 11 units down each side
+    const d = softenPath("M0,0 L5,-200 L10,0");
+    const [, y] = d.match(/L([\d.-]+),([\d.-]+) Q5,-200/).slice(1).map(Number);
+    expect(y).toBeLessThan(-188);
+  });
+
+  it("leaves a path drawn with curves exactly as drawn", () => {
+    expect(softenPath("M0,0 C10,10 20,20 30,30")).toBe("M0,0 C10,10 20,20 30,30");
+  });
+
+  it("gives a stroke it bows no fill, so the sliver it now encloses is not painted black", () => {
+    const out = soften('<path d="M0,0 L40,0" stroke="#000"/><path d="M0,0 L40,0 L20,30 Z" fill="#4e9a44"/>');
+    expect(out).toContain('<path fill="none" d="M0,0 Q');
+    expect(out).not.toMatch(/fill="none"[^>]*fill="#4e9a44"/);
+  });
+
+  it("joins and ends every line round", () => {
+    expect(soften("<path/>")).toMatch(/^<g stroke-linejoin="round" stroke-linecap="round">/);
+  });
+});
+
 describe("mounting a plate", () => {
   const doc = { size: 800, view: [0, 300, 800, 300], defs: "", body: '<path fill="#4e9a44"/><!-- fig. 2 --><path fill="#6a90d8"/>' };
   const boxes = {
@@ -97,6 +133,13 @@ describe("mounting a plate", () => {
     // after the mount's scale it lands the same size on every plate
     expect(blur(2) * 2).toBeCloseTo(blur(1), 1);
     expect(depth(0.5) * 0.5).toBeCloseTo(depth(1), 1);
+  });
+
+  it("softens the specimen and leaves the fig. 2's ruled lines straight", () => {
+    const ruled = { ...doc, body: '<path d="M0,0 L100,0 L50,80 Z"/><!-- fig. 2 --><path d="M600,700 L760,700"/>' };
+    const [specGroup, figGroup] = mount(ruled, boxes).body.split("\n");
+    expect(specGroup).toContain("Q");
+    expect(figGroup).toContain('d="M600,700 L760,700"');
   });
 
   it("centres a plate that has no fig. 2", () => {

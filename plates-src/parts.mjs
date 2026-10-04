@@ -53,16 +53,38 @@ export function blade(spinePts, { width, lobes = 0, depth = 0.45, lean = 0.9, st
       : frac < 0.78 ? Math.pow(frac / 0.78, 0.75) : Math.pow((1 - frac) / 0.22, 1.3);
     return 1 - depth + depth * pr;
   };
+  // A leaf's tip is pointed but never a needle: the two edges meet round a
+  // tip a few units across rather than at a mathematical point, which is
+  // what made every leaf in the collection look cut from tin. The rounding
+  // is a circle of radius TIP at the very end, eased back into the drawn
+  // width over the next two radii.
+  const TIP = Math.max(1.5, Math.min(5, length * 0.016));
+  const tipCap = (u) => {
+    const s = (1 - u) * length;
+    if (s < TIP) return Math.sqrt(TIP * TIP - (TIP - s) * (TIP - s));
+    return TIP * Math.max(0, 1 - (s - TIP) / (2 * TIP));
+  };
   const side = (sgn) =>
     frames.map(({ p, t, n: nn }, i) => {
       const u = i / (frames.length - 1);
-      const w = width(u);
+      const w = Math.max(width(u), tipCap(u));
       const m = w * tooth(u);
       const jit = rand ? (rand() - 0.5) * 0.6 : 0;
       const push = (m - w * (1 - depth)) * lean * (lobes ? 1 : 0);
       return [p[0] + nn[0] * m * sgn + t[0] * push + jit, p[1] + nn[1] * m * sgn + t[1] * push + jit];
     });
-  const left = side(1), right = side(-1);
+  // And no tooth or lobe ends in a corner: the edge is eased by a short
+  // moving average, which rounds every peak and sinus by a few hundredths of
+  // a lobe and leaves the outline otherwise where it was drawn.
+  const ease = (pts) =>
+    pts.map((q, i) => {
+      if (i < 3 || i > pts.length - 4) return q;
+      const w = [1, 2, 3, 4, 3, 2, 1];
+      let x = 0, y = 0;
+      for (let k = -3; k <= 3; k++) { x += pts[i + k][0] * w[k + 3]; y += pts[i + k][1] * w[k + 3]; }
+      return [x / 16, y / 16];
+    });
+  const left = ease(side(1)), right = ease(side(-1));
   const d = smooth(left) + smooth([...right].reverse(), false, { move: false }) + " Z";
   // a vein from the midrib out to each lobe tip
   const veins = [];

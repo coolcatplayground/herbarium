@@ -83,6 +83,101 @@ export function easeInk(part, k) {
     .join("");
 }
 
+// Nothing that grows is ruled. Drawn in code, a specimen came out stiff: a
+// spine, a hair or a vein was a dead-straight stroke, a leaflet or a scale a
+// polygon with knife-point corners, and an outline met itself at a mitred
+// spike. So before it is lit, every specimen is softened:
+//
+//   - a single straight stroke is bowed very slightly, one way or the other
+//     as its own position decides, the way a hair or a spine is never ruled;
+//   - a run of straight strokes — a polygon, a zigzag — has each corner
+//     rounded into a curve, by a share of its shorter side, so a point stays
+//     a point but is no longer a needle;
+//   - every outline joins and ends round.
+//
+// Paths drawn with curves are left as drawn: their curves were meant. The
+// fig. 2 is not softened at all, since a diagram's straight lines are rulers
+// and axes, and nor is anything inside a mask, clip path or pattern, where a
+// shape is geometry that something else has to line up with.
+const BOW = 0.08; // a straight stroke bows by this share of its length
+const ROUND = 0.32; // a corner is rounded by this share of its shorter side…
+const ROUND_MAX = 11; // …and by no more than this, in the drawing's units
+
+const fmt = (n) => String(Math.round(n * 10) / 10);
+const pt = ([x, y]) => `${fmt(x)},${fmt(y)}`;
+const toward = (v, a, t) => [v[0] + (a[0] - v[0]) * t, v[1] + (a[1] - v[1]) * t];
+// which way a stroke bows, decided by where it is, so it is the same every run
+const side = ([x, y], [u, v]) => (((Math.round(x * 7 + u * 13) ^ Math.round(y * 11 + v * 17)) & 1) === 0 ? 1 : -1);
+
+function softenSubpath(pts, closed) {
+  pts = pts.filter((p, i) => i === 0 || p[0] !== pts[i - 1][0] || p[1] !== pts[i - 1][1]);
+  if (closed && pts.length > 1 && pts[0][0] === pts.at(-1)[0] && pts[0][1] === pts.at(-1)[1]) pts.pop();
+  if (pts.length === 1) return `M${pt(pts[0])}`;
+  if (pts.length === 2 && !closed) {
+    const [a, b] = pts, dx = b[0] - a[0], dy = b[1] - a[1];
+    const s = side(a, b) * BOW;
+    return `M${pt(a)} Q${pt([(a[0] + b[0]) / 2 - dy * s, (a[1] + b[1]) / 2 + dx * s])} ${pt(b)}`;
+  }
+  const n = pts.length;
+  const corner = (i) => {
+    const v = pts[i], a = pts[(i - 1 + n) % n], b = pts[(i + 1) % n];
+    const la = Math.hypot(a[0] - v[0], a[1] - v[1]), lb = Math.hypot(b[0] - v[0], b[1] - v[1]);
+    const r = Math.min(ROUND * Math.min(la, lb), ROUND_MAX);
+    return { v, pin: toward(v, a, r / la), pout: toward(v, b, r / lb) };
+  };
+  if (closed) {
+    const cs = pts.map((_, i) => corner(i));
+    return `M${pt(cs[0].pout)} ` + cs.slice(1).map((c) => `L${pt(c.pin)} Q${pt(c.v)} ${pt(c.pout)}`).join(" ") + ` L${pt(cs[0].pin)} Q${pt(cs[0].v)} ${pt(cs[0].pout)} Z`;
+  }
+  const inner = pts.slice(1, -1).map((_, j) => corner(j + 1));
+  return `M${pt(pts[0])} ` + inner.map((c) => `L${pt(c.pin)} Q${pt(c.v)} ${pt(c.pout)}`).join(" ") + ` L${pt(pts.at(-1))}`;
+}
+
+// One path's data, softened — if it is made of straight strokes only.
+export function softenPath(d) {
+  if (/[^MLZlz\d\s,.eE+-]/.test(d)) return d; // drawn with curves: as drawn
+  const toks = d.match(/[MLZlz]|[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi) || [];
+  const subs = [];
+  let sp = null, cmd = null, cur = [0, 0];
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (t === "M") { sp = { pts: [], closed: false }; subs.push(sp); cmd = "M"; continue; }
+    if (t === "L" || t === "l") { cmd = t; continue; }
+    if (t === "Z" || t === "z") { if (sp) sp.closed = true; continue; }
+    if (!sp) return d;
+    let x = +t, y = +toks[++i];
+    if (Number.isNaN(x) || Number.isNaN(y)) return d;
+    if (cmd === "l") { x += cur[0]; y += cur[1]; }
+    cur = [x, y];
+    sp.pts.push(cur);
+    if (cmd === "M") cmd = "L";
+  }
+  return subs.map((s) => softenSubpath(s.pts, s.closed)).join(" ");
+}
+
+// A straight stroke drawn with no fill of its own encloses nothing, so the
+// default black fill never shows; bowed, it encloses a sliver, and the black
+// would. A path the softener opens up therefore gets fill="none" — unless it
+// set a fill itself, in which case it was meant to be filled.
+const hasOpenSubpath = (d) => d.split(/(?=M)/).some((s) => s.trim() && !/Z\s*$/i.test(s.trim()));
+
+export function soften(part) {
+  const ease = (s) =>
+    s.replace(/<path\b[^>]*>/g, (tag) => {
+      const m = tag.match(/\bd="([^"]*)"/);
+      if (!m) return tag;
+      const d = softenPath(m[1]);
+      if (d === m[1]) return tag;
+      const out = tag.replace(m[0], `d="${d}"`);
+      return hasOpenSubpath(d) && !/\bfill\s*[=:]/.test(out) ? out.replace(/^<path\b/, '<path fill="none"') : out;
+    });
+  const body = part
+    .split(/(<mask\b[\s\S]*?<\/mask>|<clipPath\b[\s\S]*?<\/clipPath>|<pattern\b[\s\S]*?<\/pattern>)/)
+    .map((p, i) => (i % 2 ? p : ease(p)))
+    .join("");
+  return `<g stroke-linejoin="round" stroke-linecap="round">${body}</g>`;
+}
+
 // One light for the whole collection, from the upper left, laid over every
 // specimen so it stands as a solid thing rather than a flat cut-out: the
 // surface that turns toward the light is lifted, the side that turns away
@@ -99,27 +194,34 @@ export function easeInk(part, k) {
 // so its blurs and depth are divided by k: every plate is lit the same,
 // whatever size it was drawn at. (The renderer evaluates lighting in user
 // units, so the look is also the same at any output resolution.)
-export const LIGHT = { broad: 34, fine: 5, mix: 0.82, depth: 10, azimuth: 225, elevation: 50, shade: 1.45, glow: 1.25, smooth: 2.5 };
+//
+// Before it is lit, the specimen is swayed very slightly by a slow, smooth
+// noise (`wobble` is its frequency, `sway` how far it moves a line): enough
+// that no line is quite ruler-straight and no curve quite perfect, the way a
+// drawing from life never is, and far too little to move a part out of place.
+export const LIGHT = { broad: 34, fine: 5, mix: 0.82, depth: 10, azimuth: 225, elevation: 50, shade: 1.45, glow: 1.25, smooth: 2.5, wobble: 0.012, sway: 6 };
 
 export function volumeFilter(id, k, L = LIGHT) {
   const flat = Math.sin((L.elevation * Math.PI) / 180); // how a level surface is lit
   const u = (v) => r2(v / k);
   return `<filter id="${id}" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
-<feGaussianBlur in="SourceAlpha" stdDeviation="${u(L.broad)}" result="broad"/>
-<feGaussianBlur in="SourceAlpha" stdDeviation="${u(L.fine)}" result="fine"/>
+<feTurbulence type="fractalNoise" baseFrequency="${r2(L.wobble * k * 1000) / 1000}" numOctaves="2" seed="7" result="noise"/>
+<feDisplacementMap in="SourceGraphic" in2="noise" scale="${u(L.sway)}" xChannelSelector="R" yChannelSelector="G" result="drawn"/>
+<feGaussianBlur in="drawn" stdDeviation="${u(L.broad)}" result="broad"/>
+<feGaussianBlur in="drawn" stdDeviation="${u(L.fine)}" result="fine"/>
 <feComposite in="broad" in2="fine" operator="arithmetic" k1="0" k2="${L.mix}" k3="${r2(1 - L.mix)}" k4="0" result="height"/>
 <feDiffuseLighting in="height" surfaceScale="${u(L.depth)}" diffuseConstant="1" lighting-color="#ffffff" result="lit0"><feDistantLight azimuth="${L.azimuth}" elevation="${L.elevation}"/></feDiffuseLighting>
 <feGaussianBlur in="lit0" stdDeviation="${u(L.smooth)}" result="lit"/>
 <feColorMatrix in="lit" type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0 0.05  ${-L.shade} 0 0 0 ${r2(L.shade * flat)}" result="shade"/>
 <feColorMatrix in="lit" type="matrix" values="0 0 0 0 1  0 0 0 0 0.98  0 0 0 0 0.9  ${L.glow} 0 0 0 ${r2(-L.glow * flat)}" result="glow"/>
-<feComposite in="shade" in2="SourceAlpha" operator="in" result="shadeIn"/>
-<feComposite in="glow" in2="SourceAlpha" operator="in" result="glowIn"/>
-<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shadeIn"/><feMergeNode in="glowIn"/></feMerge>
+<feComposite in="shade" in2="drawn" operator="in" result="shadeIn"/>
+<feComposite in="glow" in2="drawn" operator="in" result="glowIn"/>
+<feMerge><feMergeNode in="drawn"/><feMergeNode in="shadeIn"/><feMergeNode in="glowIn"/></feMerge>
 </filter>`;
 }
 
 const LIT = "mount-volume";
-const lit = (part, k) => `<g filter="url(#${LIT})">${easeInk(part, k)}</g>`;
+const lit = (part, k) => `<g filter="url(#${LIT})">${soften(easeInk(part, k))}</g>`;
 
 // The mounted document, given the measured boxes of the specimen and fig. 2.
 export function mount(doc, { spec, fig }) {
