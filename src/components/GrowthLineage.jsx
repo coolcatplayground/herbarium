@@ -66,7 +66,7 @@ export default function GrowthLineage({ lineage, currentSpecies }) {
   return (
     <div>
       <p className="eyebrow" style={{ marginBottom: "2px" }}>Line of Descent</p>
-      <p className="mono" style={{ fontSize: "0.66rem", color: "var(--ink-soft)", margin: "0 0 12px" }}>
+      <p className="mono" style={{ fontSize: "0.7rem", color: "var(--ink-soft)", margin: "0 0 12px" }}>
         This specimen&rsquo;s own line, root to mature form.
       </p>
 
@@ -121,12 +121,12 @@ export default function GrowthLineage({ lineage, currentSpecies }) {
                   </span>
                 )}
 
-                <p className="mono" style={{ fontSize: "0.64rem", color: "var(--ink-soft)", margin: "1px 0 0" }}>
+                <p className="mono" style={{ fontSize: "0.7rem", color: "var(--ink-soft)", margin: "1px 0 0" }}>
                   {node.inCollection ? stageLabel(i, lineage.length) : "Not held here — not a Grass-type"}
                 </p>
 
                 {node.trigger && (
-                  <p className="mono" style={{ fontSize: "0.64rem", color: "var(--moss)", margin: "3px 0 0" }}>
+                  <p className="mono" style={{ fontSize: "0.7rem", color: "var(--moss)", margin: "3px 0 0" }}>
                     &uarr; {node.trigger}
                   </p>
                 )}
@@ -147,7 +147,7 @@ export default function GrowthLineage({ lineage, currentSpecies }) {
                           display: "inline-flex",
                           alignItems: "center",
                           gap: "4px",
-                          fontSize: "0.6rem",
+                          fontSize: "0.7rem",
                           textTransform: "capitalize",
                           textDecoration: "none",
                           color: "var(--botanical-green-deep)",
@@ -174,7 +174,7 @@ export default function GrowthLineage({ lineage, currentSpecies }) {
                 {/* Branches this line didn't take, limited to specimens the
                     collection actually holds. */}
                 {node.siblings?.length > 0 && (
-                  <p className="mono" style={{ fontSize: "0.62rem", color: "var(--ink-soft)", margin: "5px 0 0" }}>
+                  <p className="mono" style={{ fontSize: "0.7rem", color: "var(--ink-soft)", margin: "5px 0 0" }}>
                     also diverges to{" "}
                     {node.siblings.map((s, k) => (
                       <span key={s.name}>

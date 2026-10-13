@@ -65,6 +65,10 @@ const PICKS = [
 // holds to a full reading rate.
 export const SHEET_START = 8.0;
 export const SHEET_GAP = 1.65;
+// The first and last sheets are held a beat longer than the rest, so the
+// sequence has a way in and a way out instead of starting and stopping at
+// full speed.
+export const SHEET_BOOKEND = 0.35;
 // How long a sheet takes to slide over the one before it.
 export const SHEET_SLIDE = 0.55;
 
@@ -77,10 +81,10 @@ export const SHEETS = PICKS.map(([slug, no, habitat, part, cf, genus], i) => ({
   part,
   cf,
   genus,
-  at: +(SHEET_START + i * SHEET_GAP).toFixed(2),
+  at: +(SHEET_START + i * SHEET_GAP + (i > 0 ? SHEET_BOOKEND : 0)).toFixed(2),
 }));
 
-const TITLE_AT = +(SHEETS.at(-1).at + 1.75).toFixed(2);
+const TITLE_AT = +(SHEETS.at(-1).at + 1.75 + SHEET_BOOKEND).toFixed(2);
 
 // Every line is in the curator's voice, the one on the Curator's Note: deadpan,
 // formal, and slightly too honest. The second caption carries the collection's
@@ -105,7 +109,9 @@ export const TITLE = {
   stampAt: TITLE_AT + 5.0,
 };
 
-export const DURATION = +(TITLE.stampAt + 0.8).toFixed(2);
+// The stamp lands, and the film holds on it for a moment before it ends: a
+// joke needs the beat after it.
+export const DURATION = +(TITLE.stampAt + 1.6).toFixed(2);
 
 export const formatNo = (n) => `NO. ${String(n).padStart(4, "0")}`;
 export const formatRoom = (i) => `Room ${String(i + 1).padStart(2, "0")} of ${SHEETS.length}`;

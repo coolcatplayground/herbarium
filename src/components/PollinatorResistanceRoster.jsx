@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { onSpriteError, thumbUrl } from "../api/pokeapi";
+import DoiLink from "./DoiLink";
 
 // Three real, independently-evolved strategies insects use against toxic
 // plant compounds. None of the three cited papers studies Vileplume or
@@ -367,7 +368,7 @@ function SpeciesChip({ name, pokemonName, spriteIds }) {
       ) : (
         <div style={{ width: 48, height: 48 }} />
       )}
-      <span className="mono" style={{ fontSize: "0.62rem", color: "var(--ink-soft)", textAlign: "center" }}>{name}</span>
+      <span className="mono" style={{ fontSize: "0.7rem", color: "var(--ink-soft)", textAlign: "center" }}>{name}</span>
     </div>
   );
 }
@@ -439,7 +440,7 @@ export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {}
                 className="mono"
                 style={{
                   display: "block",
-                  fontSize: "0.68rem",
+                  fontSize: "0.72rem",
                   marginTop: "2px",
                   color: isActive ? "var(--paper)" : "var(--ink-soft)",
                 }}
@@ -506,8 +507,11 @@ export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {}
         {citation ? (
           <>
             <p style={{ margin: "0 0 4px", fontWeight: 600, fontSize: "0.9rem" }}>{citation.title}</p>
-            <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "0 0 10px" }}>
+            <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "0 0 4px" }}>
               {[citation.authors, citation.year, citation.journal].filter(Boolean).join(" \u00b7 ")}
+            </p>
+            <p style={{ margin: "0 0 10px" }}>
+              <DoiLink doi={citation.doi} />
             </p>
             <a
               href={citation.link}

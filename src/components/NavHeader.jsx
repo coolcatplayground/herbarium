@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
 // The section names are deliberately thematic — a Reading Room and a Grafting
@@ -23,6 +24,9 @@ export const GLYPHS = {
   exhibition: "M3 5h18v12H3zM3 17l5-5 3 3 4-4 5 4M8.5 9.5h.01",
   // a pencil over a page
   notes: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4",
+  // the phone menu, shut and open
+  menu: "M4 7h16M4 12h16M4 17h16",
+  close: "M6 6l12 12M18 6 6 18",
 };
 
 // The Determination Key deliberately isn't here. It's a finding aid, not a
@@ -69,6 +73,18 @@ export default function NavHeader() {
   // hall should stay lit rather than the nav going blank once you walk in.
   const inHabitatRoom = pathname.startsWith("/habitat/");
 
+  // On a phone the six pills took three rows — about 215px, a quarter of the
+  // screen — before a visitor saw anything of the page. There they fold behind
+  // one Menu button (see .nav-toggle); wider screens never see the button.
+  const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <header
       style={{
@@ -105,24 +121,26 @@ export default function NavHeader() {
           </h1>
         </Link>
 
-        <nav aria-label="Sections">
-          <ul
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "6px",
-              listStyle: "none",
-              margin: 0,
-              padding: 0,
-            }}
-          >
+        <button
+          type="button"
+          className="nav-toggle mono"
+          aria-expanded={open}
+          aria-controls="site-nav"
+          onClick={() => setOpen((o) => !o)}
+        >
+          <NavGlyph name={open ? "close" : "menu"} />
+          <span>{open ? "Close" : "Menu"}</span>
+        </button>
+
+        <nav id="site-nav" aria-label="Sections" className="site-nav" data-open={open}>
+          <ul className="site-nav__list">
             {ITEMS.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
                   end={item.to === "/"}
                   title={item.hint}
-                  className="mono"
+                  className="mono site-nav__link"
                   style={({ isActive: routeActive }) => {
                     const isActive =
                       routeActive ||

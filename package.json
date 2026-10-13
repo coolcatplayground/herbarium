@@ -20,9 +20,14 @@
     "plates:brief": "node scripts/plates-brief.mjs",
     "plates": "node scripts/index-plates.mjs",
     "plates:draw": "node scripts/render-plates.mjs",
-    "plates:shiny": "node scripts/shiny-palettes.mjs"
+    "plates:shiny": "node scripts/shiny-palettes.mjs",
+    "plates:import": "node scripts/import-plates.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource/caveat": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/nunito": "^5.3.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.1"

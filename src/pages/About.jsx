@@ -179,7 +179,7 @@ export default function About() {
               </span>
             )}
             {!CURATOR.email && (
-              <span className="mono" style={{ fontSize: "0.68rem", color: "var(--ink-soft)" }}>
+              <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)" }}>
                 address coming soon
               </span>
             )}

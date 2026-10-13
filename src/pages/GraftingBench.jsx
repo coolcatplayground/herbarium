@@ -7,6 +7,7 @@ import { fetchPokemon, onSpriteError, thumbUrl } from "../api/pokeapi";
 import { loadManuscripts } from "../data/manuscriptsLoader";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import RoomBackdrop from "../components/RoomBackdrop";
+import DoiLink from "../components/DoiLink";
 
 // Real-world-analogue and in-game-cohabitation species referenced inside
 // Vileplume's Case File (PollinatorResistanceRoster) but not specimens in
@@ -188,7 +189,7 @@ export default function GraftingBench() {
               {specimenIds[t.specimenName] && (
                 <img src={thumbUrl(specimenIds[t.specimenName])} alt={t.specimenName} width={22} height={22} onError={onSpriteError} />
               )}
-              <span className="mono" style={{ fontSize: "0.65rem", color: "var(--specimen-red)" }}>
+              <span className="mono" style={{ fontSize: "0.7rem", color: "var(--specimen-red)" }}>
                 Case {t.caseNumber}
               </span>
               <span style={{ fontSize: "0.85rem" }}>{t.label}</span>
@@ -257,8 +258,11 @@ export default function GraftingBench() {
           {citation ? (
             <>
               <p style={{ margin: "0 0 4px", fontWeight: 600, fontSize: "0.9rem" }}>{citation.title}</p>
-              <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "0 0 10px" }}>
+              <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "0 0 4px" }}>
                 {[citation.authors, citation.year, citation.journal].filter(Boolean).join(" \u00b7 ")}
+              </p>
+              <p style={{ margin: "0 0 10px" }}>
+                <DoiLink doi={citation.doi} />
               </p>
               <div style={{ display: "flex", gap: "14px", flexWrap: "wrap" }}>
                 <a
@@ -277,7 +281,7 @@ export default function GraftingBench() {
                 >
                   Read the paper &#8599;
                 </a>
-                <Link to="/manuscripts" className="mono" style={{ fontSize: "0.72rem", color: "var(--specimen-red)", textDecoration: "none" }}>
+                <Link to={`/manuscripts?paper=${citation.id}`} className="mono" style={{ fontSize: "0.72rem", color: "var(--specimen-red)", textDecoration: "none" }}>
                   &rarr; full entry in the Reading Room
                 </Link>
               </div>

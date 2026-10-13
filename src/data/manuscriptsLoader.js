@@ -47,6 +47,9 @@ export function parseManuscripts(text) {
     const link = fields.doi
       ? (fields.doi.startsWith("http") ? fields.doi : `https://doi.org/${fields.doi}`)
       : fields.url;
+    // The bare identifier as well as the link, so a citation can print it:
+    // a DOI is how a reader recognises a reference as a real, findable paper.
+    const doi = fields.doi ? fields.doi.trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, "") : null;
 
     if (fields.title && fields.title.trim() && link && fields.connection && fields.connection.trim()) {
       const oaField = (fields.open_access || "").toLowerCase().trim();
@@ -58,6 +61,7 @@ export function parseManuscripts(text) {
         year: fields.year || "",
         journal: fields.journal || "",
         link,
+        doi: doi && /^10\.\d{4,9}\//.test(doi) ? doi : null,
         relatedSpecimen: fields.related_specimen ? fields.related_specimen.toLowerCase().trim() : null,
         connection: fields.connection,
         openAccess,

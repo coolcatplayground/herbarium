@@ -21,6 +21,9 @@ import { getHabitat, habitatSlug } from "../data/habitatMap";
 import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
 import TypeBadge from "../components/TypeBadge";
 import SpecimenCase from "../components/SpecimenCase";
+import PlateViewer from "../components/PlateViewer";
+import DoiLink from "../components/DoiLink";
+import { loadManuscripts } from "../data/manuscriptsLoader";
 import GrowthLineage from "../components/GrowthLineage";
 import graftingCases from "../data/graftingCases";
 import { getSizeGroup, SIZE_FORM_PARENT, HIDDEN_SIZE_FORMS } from "../data/sizeForms";
@@ -47,6 +50,7 @@ export default function Specimen() {
   const [habitatOverrides, setHabitatOverrides] = useState({});
   const [error, setError] = useState(null);
   const [showShiny, setShowShiny] = useState(false);
+  const [viewing, setViewing] = useState(false);
   // Size classes (Pumpkaboo/Gourgeist) live on the canonical specimen's face
   // rather than as their own gallery panels. `sizeVariants` holds each size's
   // own fetched record; `activeSize` picks which one drives the sheet.
@@ -63,6 +67,7 @@ export default function Specimen() {
     setActiveSize(name);
     setSizeVariants({});
     setActiveSeason(0);
+    setViewing(false);
   }, [name]);
 
   useEffect(() => {
@@ -117,6 +122,20 @@ export default function Specimen() {
     };
   }, [sizeGroup, name]);
 
+  // The Reading Room's papers, so a specimen face can list the ones paired
+  // with it. Loaded apart from the sheet: a missing reading list costs this
+  // one section, never the page.
+  const [papers, setPapers] = useState([]);
+  useEffect(() => {
+    let cancelled = false;
+    loadManuscripts()
+      .then((list) => !cancelled && setPapers(list))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // A non-canonical size has no face of its own any more — send it to the
   // entry that owns the group so there's exactly one page per organism and no
   // stale duplicate at the old URL.
@@ -158,6 +177,13 @@ export default function Specimen() {
   const isDefaultVariety =
     data.species.varieties?.find((v) => v.is_default)?.pokemon?.name === canonical.name;
   const borrowedFromSpecies = note.inherited && !isDefaultVariety;
+  // Only a curator's reading counts as a counterpart: an uncatalogued
+  // specimen's analogue is a placeholder picked by hash, and "N/A" is the
+  // honest answer for the one mechanical hybrid.
+  const counterpart =
+    note.curated && !borrowedFromSpecies && note.plantAnalogue && !/^(n\/a|uncategorized)/i.test(note.plantAnalogue)
+      ? note.plantAnalogue
+      : null;
   const secondaryType = extractSecondaryType(canonical);
   const habitat = getHabitat(secondaryType, habitatOverrides[canonical.name]);
   // The API response is consulted only for whether a shiny exists; the images
@@ -196,12 +222,27 @@ export default function Specimen() {
               {borrowedFromSpecies ? "base-species note" : note.curated ? "curated" : "uncatalogued"}
             </span>
           </div>
-          <div style={{ marginBottom: "14px" }}>
+          <div className="case-zoom" style={{ marginBottom: "14px" }}>
             {/* No catalogue number on the plate — it already sits at the top
                 of this card, and prefixing it forced every name onto two
                 lines at ~6px, which is below reading size. */}
             <SpecimenCase sprite={displaySprite} name={pokemon.name} onSpriteError={onSpriteError} />
+            {/* The case is the thing to click: it opens the plate full size
+                (see PlateViewer), since at case size the fine work is lost. */}
+            <button
+              type="button"
+              className="case-zoom__trigger"
+              aria-label={`Enlarge the plate of ${pokemon.name.replace(/-/g, " ")}`}
+              onClick={() => setViewing(true)}
+            />
+            <span className="case-zoom__hint mono" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+              </svg>
+              Enlarge
+            </span>
           </div>
+          {viewing && <PlateViewer src={displaySprite} name={pokemon.name} onClose={() => setViewing(false)} />}
           {shinySprite && (
             <div style={{ display: "flex", gap: "6px", marginBottom: "14px" }}>
               <button
@@ -262,7 +303,7 @@ export default function Specimen() {
                       style={{
                         flex: "1 1 0",
                         padding: "6px 4px",
-                        fontSize: "0.66rem",
+                        fontSize: "0.7rem",
                         textTransform: "uppercase",
                         letterSpacing: "0.04em",
                         cursor: ready ? "pointer" : "wait",
@@ -278,7 +319,7 @@ export default function Specimen() {
                   );
                 })}
               </div>
-              <p className="mono" style={{ fontSize: "0.68rem", color: "var(--ink-soft)", margin: "8px 0 0" }}>
+              <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "8px 0 0" }}>
                 {sizeGroup.note}
               </p>
             </div>
@@ -301,7 +342,7 @@ export default function Specimen() {
                       style={{
                         flex: "1 1 0",
                         padding: "6px 4px",
-                        fontSize: "0.66rem",
+                        fontSize: "0.7rem",
                         textTransform: "uppercase",
                         letterSpacing: "0.04em",
                         cursor: "pointer",
@@ -316,7 +357,7 @@ export default function Specimen() {
                   );
                 })}
               </div>
-              <p className="mono" style={{ fontSize: "0.68rem", color: "var(--ink-soft)", margin: "8px 0 0" }}>
+              <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "8px 0 0" }}>
                 {seasonGroup.note}
               </p>
             </div>
@@ -353,14 +394,26 @@ export default function Specimen() {
             <p className="mono" style={{ fontStyle: "italic", color: "var(--botanical-green)", margin: "0 0 10px" }}>
               {note.binomial}
             </p>
+            {/* The question most people arrive with — what real plant is this?
+                — answered up here, under the name, rather than left in the
+                heading of the field note below. Said once: the field note's
+                own heading drops it when this line carries it. */}
+            {counterpart && (
+              <p className="counterpart">
+                <span className="counterpart__label mono">Real-world counterpart</span>
+                <span className="counterpart__value">{counterpart}</span>
+              </p>
+            )}
             <p style={{ color: "var(--ink-soft)", margin: 0 }}>{flavorText}</p>
           </div>
 
           <div className="plate-frame" style={{ padding: "18px 20px", marginTop: "18px" }}>
-            <p className="eyebrow" style={{ marginBottom: "8px" }}>Field Note &mdash; {note.plantAnalogue}</p>
+            <p className="eyebrow" style={{ marginBottom: "8px" }}>
+              Field Note{counterpart ? "" : <> &mdash; {note.plantAnalogue}</>}
+            </p>
             <p style={{ margin: 0 }}>{note.note}</p>
             {borrowedFromSpecies && (
-              <p className="mono" style={{ fontSize: "0.68rem", color: "var(--ink-soft)", margin: "10px 0 0" }}>
+              <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "10px 0 0" }}>
                 Written for {note.inheritedFrom} as a species, not for this form specifically &mdash;
                 the botany still applies, but anything unique to this form isn&rsquo;t covered yet.
               </p>
@@ -397,7 +450,7 @@ export default function Specimen() {
                     style={{
                       margin: "8px 0 0",
                       paddingLeft: "1.2em",
-                      fontSize: "0.68rem",
+                      fontSize: "0.72rem",
                       color: "var(--ink-soft)",
                       lineHeight: 1.7,
                     }}
@@ -427,7 +480,7 @@ export default function Specimen() {
                               {s.passages.length > 1 && (
                                 <span
                                   className="mono"
-                                  style={{ display: "block", marginTop: "5px", fontSize: "0.62rem", color: "var(--ink-soft)" }}
+                                  style={{ display: "block", marginTop: "5px", fontSize: "0.7rem", color: "var(--ink-soft)" }}
                                 >
                                   &mdash; {passage.versions.map(shortVersion).join(", ")}
                                 </span>
@@ -540,6 +593,50 @@ export default function Specimen() {
               </Link>
             </div>
           )}
+
+          {/* The published research the Reading Room pairs with this
+              specimen, cited in full. The pairing itself — why this paper and
+              this specimen — is written once, in the Reading Room, and each
+              entry links straight to it. */}
+          {(() => {
+            const reading = papers.filter((p) => p.relatedSpecimen === canonical.name);
+            if (!reading.length) return null;
+            return (
+              <div className="plate-frame" style={{ padding: "18px 20px", marginTop: "16px" }}>
+                <p className="eyebrow" style={{ marginBottom: "4px" }}>Further Reading</p>
+                <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "0 0 12px" }}>
+                  Open-access research the Reading Room pairs with this specimen
+                </p>
+                <ol style={{ margin: 0, paddingLeft: "1.2em", display: "grid", gap: "12px" }}>
+                  {reading.map((p) => (
+                    <li key={p.id}>
+                      <a
+                        href={p.link}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ fontWeight: 600, color: "var(--ink)", textDecorationColor: "var(--paper-shadow)" }}
+                      >
+                        {p.title}
+                      </a>
+                      <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "2px 0 0" }}>
+                        {[p.authors, p.year, p.journal].filter(Boolean).join(" · ")}
+                      </p>
+                      <p style={{ margin: "2px 0 0", display: "flex", gap: "12px", flexWrap: "wrap" }}>
+                        <DoiLink doi={p.doi} />
+                        <Link
+                          to={`/manuscripts?paper=${p.id}`}
+                          className="mono"
+                          style={{ fontSize: "0.72rem", color: "var(--specimen-red)", textDecoration: "none" }}
+                        >
+                          &rarr; why it&rsquo;s paired with {pokemon.name.replace(/-/g, " ")}
+                        </Link>
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            );
+          })()}
 
           {/* Measurements was the one section on this sheet without a frame,
               which predates the room but shows up badly against it — the stat

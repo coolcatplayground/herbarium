@@ -1,13 +1,19 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { loadManuscripts } from "../data/manuscriptsLoader";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import RoomBackdrop from "../components/RoomBackdrop";
+import DoiLink from "../components/DoiLink";
 
 export default function Manuscripts() {
   useDocumentTitle("The Reading Room");
   const [entries, setEntries] = useState(null);
   const [error, setError] = useState(null);
+  // A specimen face links to the papers about it as ?paper=<id>; the shelf
+  // opens at that paper and marks it, rather than leaving the reader to find
+  // one entry among sixteen.
+  const [params] = useSearchParams();
+  const sought = params.get("paper");
 
   useEffect(() => {
     let cancelled = false;
@@ -18,6 +24,11 @@ export default function Manuscripts() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!entries || !sought) return;
+    document.getElementById(`paper-${sought}`)?.scrollIntoView({ block: "center" });
+  }, [entries, sought]);
 
   return (
     <div className="container" style={{ padding: "40px 24px 100px" }}>
@@ -45,7 +56,12 @@ export default function Manuscripts() {
 
       <div style={{ display: "grid", gap: "18px" }}>
         {entries?.map((m) => (
-          <article key={m.id} className="plate-frame" style={{ padding: "20px 24px" }}>
+          <article
+            key={m.id}
+            id={`paper-${m.id}`}
+            className={`plate-frame${m.id === sought ? " paper--sought" : ""}`}
+            style={{ padding: "20px 24px" }}
+          >
             <h3 style={{ fontSize: "1.1rem", marginBottom: "4px" }}>{m.title}</h3>
             <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", margin: "0 0 12px" }}>
               <p className="mono" style={{ fontSize: "0.78rem", color: "var(--ink-soft)", margin: 0 }}>
@@ -55,7 +71,7 @@ export default function Manuscripts() {
                 <span
                   className="mono"
                   style={{
-                    fontSize: "0.65rem",
+                    fontSize: "0.7rem",
                     textTransform: "uppercase",
                     letterSpacing: "0.05em",
                     color: "var(--botanical-green-deep)",
@@ -69,6 +85,7 @@ export default function Manuscripts() {
                   Open Access
                 </span>
               )}
+              <DoiLink doi={m.doi} />
             </div>
 
             <p style={{ margin: "0 0 14px" }}>

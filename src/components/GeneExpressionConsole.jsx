@@ -147,7 +147,7 @@ export default function GeneExpressionConsole() {
           <p className="mono" style={{ fontSize: "0.78rem", textAlign: "center", margin: 0 }}>
             Pigment intensity<br /><strong style={{ fontSize: "1.1rem" }}>{intensity}%</strong>
           </p>
-          <p className="mono" style={{ fontSize: "0.68rem", color: "var(--specimen-red)", textAlign: "center", margin: 0 }}>
+          <p className="mono" style={{ fontSize: "0.72rem", color: "var(--specimen-red)", textAlign: "center", margin: 0 }}>
             Bottleneck: {bottleneckStage.label}
           </p>
         </div>
@@ -280,7 +280,7 @@ export default function GeneExpressionConsole() {
               <p className="mono" style={{ fontSize: "0.78rem", textAlign: "center", margin: 0 }}>
                 Theorized blue arm
               </p>
-              <p className="mono" style={{ fontSize: "0.68rem", color: "var(--specimen-red)", textAlign: "center", margin: 0 }}>
+              <p className="mono" style={{ fontSize: "0.72rem", color: "var(--specimen-red)", textAlign: "center", margin: 0 }}>
                 {cleanupFactor > 0.6 ? "Reads as clean blue" : delphinidin > 40 ? "Reads as muddy violet-red" : "Still pink"}
               </p>
             </div>

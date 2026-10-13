@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { plateUrl } from "../../data/plates";
+import { onPlateError, plateUrl } from "../../data/plates";
 import {
   CAPTIONS,
   DURATION,
@@ -62,9 +62,12 @@ function buildTracks(reduce) {
     [8.6, { opacity: 1 }],
     [9.2, { opacity: 0 }],
   ]);
+  // A steady, level camera rather than an eased diagonal drift: at constant
+  // speed the eye reads it as a pan across the hall, from the green planting
+  // towards the harsher ground, where an ease-in-out read as a small wobble.
   T["shot-wild-move"] = track([
-    [0, { transform: still ? "scale(1.06)" : "scale(1.12) translate(4%, 1%)" }, "cubic-bezier(.35,0,.65,1)"],
-    [9.2, { transform: still ? "scale(1.06)" : "scale(1.12) translate(-4%, -0.8%)" }],
+    [0, { transform: still ? "scale(1.06)" : "scale(1.14) translate(4%, 0%)" }, "linear"],
+    [8.85, { transform: still ? "scale(1.06)" : "scale(1.14) translate(-4%, 0%)" }],
   ]);
 
   for (const c of CAPTIONS) T[`cap-${c.id}`] = appear(c.in, c.out);
@@ -95,21 +98,25 @@ function buildTracks(reduce) {
     // clip-path animation is redrawn on the main thread every frame, and
     // eighteen of them running the length of the film held it to nine frames
     // a second.
-    const lead = first ? 0.45 : 0.2;
+    //
+    // The reveal finishes while the sheet is still sliding in, so a sheet
+    // arrives as a complete exhibit. Staggered after the slide, it spent most
+    // of each sheet's time on screen withholding the painting: caught at any
+    // moment, a frame was as likely to show half a dandelion and an empty
+    // label as the specimen.
+    const reveal = first ? 0.85 : 0.4;
     const ease = "cubic-bezier(.3,.6,.35,1)";
     T[`grow-${s.id}`] = track([
-      [s.at + lead, { transform: "translateY(100%)" }, ease],
-      [s.at + lead + 0.75, { transform: "translateY(0%)" }],
+      [s.at, { transform: "translateY(100%)" }, ease],
+      [s.at + reveal, { transform: "translateY(0%)" }],
     ]);
     T[`plate-${s.id}`] = track([
-      [s.at + lead, { transform: "translateY(-100%)" }, ease],
-      [s.at + lead + 0.75, { transform: "translateY(0%)" }],
+      [s.at, { transform: "translateY(-100%)" }, ease],
+      [s.at + reveal, { transform: "translateY(0%)" }],
     ]);
-    const t = s.at + (first ? 0.6 : 0.3);
-    T[`label-${s.id}`] = appear(t, null, 8, 0.35);
-    T[`line-${s.id}`] = appear(t + 0.12, null, 5, 0.35);
-    T[`organ-${s.id}`] = appear(t + 0.3, null, 4, 0.35);
-    T[`cf-${s.id}`] = appear(t + 0.42, null, 4, 0.35);
+    // The label arrives whole, with the sheet it is pinned to: one short
+    // settle, then still, and the reading time is all reading time.
+    T[`label-${s.id}`] = appear(s.at + (first ? 0.45 : 0.1), null, 4, 0.25);
   });
 
   // The title, in front of the crest.
@@ -117,15 +124,20 @@ function buildTracks(reduce) {
     [TITLE.at, { opacity: 0 }, "ease-in-out"],
     [TITLE.at + 1.3, { opacity: 1 }],
   ]);
+  // The push into the room stops the moment the stamp hits, so the last
+  // second and a half is a held frame: what has just happened gets looked at.
+  const impact = TITLE.stampAt + 0.12;
   T["shot-title-move"] = track([
     [TITLE.at, { transform: "scale(1)" }, "cubic-bezier(.3,0,.6,1)"],
-    [DURATION, { transform: still ? "scale(1)" : "scale(1.06)" }],
+    [impact, { transform: still ? "scale(1)" : "scale(1.06)" }],
   ]);
   T["title"] = appear(TITLE.placardAt, null, 14);
+  // A rubber stamp comes down onto the paper rather than in from the sky: a
+  // short drop, a press slightly past flat, and a settle.
   T["stamp"] = track([
-    [TITLE.stampAt, { opacity: 0, transform: "scale(1.7) rotate(14deg)" }, "cubic-bezier(.55,0,.8,.4)"],
-    [TITLE.stampAt + 0.24, { opacity: 1, transform: "scale(.94) rotate(6deg)" }, "ease-out"],
-    [TITLE.stampAt + 0.45, { transform: "scale(1) rotate(6deg)" }],
+    [TITLE.stampAt, { opacity: 0, transform: "translateY(-8px) scale(1.06) rotate(6deg)" }, "cubic-bezier(.5,0,.9,.5)"],
+    [impact, { opacity: 1, transform: "translateY(1px) scale(.99) rotate(6deg)" }, "ease-out"],
+    [TITLE.stampAt + 0.22, { transform: "translateY(0px) scale(1) rotate(6deg)" }],
   ]);
 
   T["progress"] = track([
@@ -262,6 +274,9 @@ export default function IntroFilm() {
 
           {SHEETS.map((s, i) => (
             <div key={s.id} className="film__sheet" data-track={`sheet-${s.id}`}>
+              {/* A painted mounting sheet, one file for all eighteen: it rides
+                  the sheet's own slide and needs no animation of its own. */}
+              <img className="film__paper" src={`${base}film/herbarium-paper.webp`} alt="" decoding="async" />
               <div className="film__figure">
                 <div className="film__grow" data-track={`grow-${s.id}`}>
                   <img
@@ -270,6 +285,7 @@ export default function IntroFilm() {
                     src={plateUrl(s.slug)}
                     alt=""
                     decoding="async"
+                    onError={onPlateError}
                   />
                 </div>
               </div>
@@ -278,13 +294,13 @@ export default function IntroFilm() {
                   <span>{formatRoom(i)}</span>
                   <span>{formatNo(s.no)}</span>
                 </p>
-                <p className="film__label-line" data-track={`line-${s.id}`}>
+                <p className="film__label-line">
                   {s.room}
                 </p>
-                <p className="film__label-organ" data-track={`organ-${s.id}`}>
+                <p className="film__label-organ">
                   the {s.part}
                 </p>
-                <p className="film__label-cf" data-track={`cf-${s.id}`}>
+                <p className="film__label-cf">
                   {s.cf}
                 </p>
               </div>

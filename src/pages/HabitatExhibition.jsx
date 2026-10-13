@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { fetchGrassRoster, fetchRosterTypes, onSpriteError, thumbUrl } from "../api/pokeapi";
-import { plateUrl } from "../data/plates";
+import { plateCardUrl } from "../data/plates";
 import { getHabitat, getHabitatBySlug } from "../data/habitatMap";
 import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
 import { loadFieldNotes } from "../data/fieldNotesLoader";
@@ -10,6 +10,16 @@ import SpecimenCase from "../components/SpecimenCase";
 import TypeBadge from "../components/TypeBadge";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import RoomBackdrop from "../components/RoomBackdrop";
+
+// A specimen's real-world counterpart, for the room's index. A curator's
+// reading only: an uncatalogued specimen's analogue is a placeholder, and the
+// one mechanical hybrid has none to give.
+function counterpartOf(note) {
+  const a = note.plantAnalogue || "";
+  if (!note.curated || !a || /^uncategorized/i.test(a)) return "—";
+  const none = a.match(/^n\/a\s*[—-]\s*(.+)$/i);
+  return none ? `No real counterpart (${none[1]})` : a;
+}
 
 // One habitat, presented as an exhibition room rather than a filtered list:
 // the illustrated scene, the category's own write-up, and then each specimen
@@ -21,7 +31,9 @@ import RoomBackdrop from "../components/RoomBackdrop";
 export default function HabitatExhibition() {
   const { slug } = useParams();
   const habitat = getHabitatBySlug(slug);
-  useDocumentTitle(habitat ? habitat.name : "Habitat");
+  // Titled by the plain subject the room covers, which is what someone types
+  // into a search box; the room's own name heads the page.
+  useDocumentTitle(habitat ? habitat.topic : "Habitat");
 
   const [roster, setRoster] = useState(null);
   const [typesMap, setTypesMap] = useState({});
@@ -108,7 +120,10 @@ export default function HabitatExhibition() {
 
       <section className="placard" style={{ marginTop: habitat.image ? "26px" : "18px" }}>
         <p className="eyebrow">The Habitat Wing</p>
-        <h2 style={{ fontSize: "var(--step3)", marginTop: 0, marginBottom: "10px" }}>{habitat.name}</h2>
+        <h2 style={{ fontSize: "var(--step3)", marginTop: 0, marginBottom: "4px" }}>{habitat.name}</h2>
+        {/* The room's name is the curator's category; this says, in the words
+            a visitor would use, what the room is actually about. */}
+        {habitat.topic && <p className="habitat-topic">{habitat.topic}</p>}
 
         {/* The badges carry it on their own — one badge reads as mono-Grass,
             two as a pairing, and a caption saying so was just narrating what
@@ -128,6 +143,36 @@ export default function HabitatExhibition() {
 
         <p style={{ color: "var(--ink-soft)" }}>{habitat.description}</p>
       </section>
+
+      {/* An index of the room by the question visitors bring to it: which real
+          plant is each of these? Read off each specimen's own field note, so
+          it never says more than the note does. */}
+      {!loading && residents.length > 0 && (
+        <section className="plate-frame" style={{ marginTop: "26px", padding: "18px 20px" }}>
+          <p className="eyebrow" style={{ marginBottom: "2px" }}>Real-World Counterparts</p>
+          <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "0 0 12px" }}>
+            What each specimen in this room echoes in the real world
+          </p>
+          <table className="counterparts">
+            <thead>
+              <tr>
+                <th scope="col">Specimen</th>
+                <th scope="col">Real-world counterpart</th>
+              </tr>
+            </thead>
+            <tbody>
+              {residents.map((r) => (
+                <tr key={r.name}>
+                  <th scope="row">
+                    <Link to={`/specimen/${r.name}`}>{r.name.replace(/-/g, " ")}</Link>
+                  </th>
+                  <td>{counterpartOf(r.note)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
 
       <section style={{ marginTop: "40px" }}>
         {/* The roster's own heading is the last thing on this page printed
@@ -155,11 +200,11 @@ export default function HabitatExhibition() {
               style={{ padding: "18px 20px" }}
             >
               <Link to={`/specimen/${r.name}`} style={{ textDecoration: "none" }}>
-                <SpecimenCase sprite={plateUrl(r.name) ?? thumbUrl(r.id)} name={r.name} lazy onSpriteError={onSpriteError} />
+                <SpecimenCase sprite={plateCardUrl(r.name) ?? thumbUrl(r.id)} name={r.name} lazy onSpriteError={onSpriteError} />
               </Link>
 
               <div>
-                <p className="mono" style={{ fontSize: "0.68rem", color: "var(--ink-soft)", margin: 0 }}>
+                <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: 0 }}>
                   NO. {String(r.id).padStart(4, "0")}
                 </p>
                 <h3 style={{ margin: "2px 0 2px", textTransform: "capitalize", fontSize: "1.05rem" }}>

@@ -35,14 +35,14 @@ export default function SpecimenCard({ id, name, sprite, note, types, habitat })
             NO. {String(id).padStart(4, "0")}
           </span>
           {!note.curated && (
-            <span className="mono" style={{ fontSize: "0.65rem", color: "var(--paper-shadow)" }} title="No field annotation yet">
+            <span className="mono" style={{ fontSize: "0.7rem", color: "var(--paper-shadow)" }} title="No field annotation yet">
               uncat.
             </span>
           )}
           {note.inherited && (
             <span
               className="mono"
-              style={{ fontSize: "0.65rem", color: "var(--paper-shadow)" }}
+              style={{ fontSize: "0.7rem", color: "var(--paper-shadow)" }}
               title={`Shows the field note written for ${note.inheritedFrom} — this form doesn't have one of its own yet`}
             >
               base note
@@ -101,7 +101,7 @@ export default function SpecimenCard({ id, name, sprite, note, types, habitat })
           <span
             className="mono"
             style={{
-              fontSize: "0.62rem",
+              fontSize: "0.7rem",
               color: "var(--botanical-green-deep)",
               background: "var(--paper)",
               border: "1px solid var(--botanical-green)",

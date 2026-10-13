@@ -25,7 +25,7 @@
   --radius: 14px;
 
   /* ---- Type ---- */
-  --font-display: "Fraunces", "Iowan Old Style", serif;   /* botanical content */
+  --font-display: "Fraunces Variable", "Fraunces", "Iowan Old Style", serif;   /* botanical content */
   --font-structural: "Caveat", cursive;                    /* hand-lettered plant tags */
   --font-body: "Nunito", "Helvetica Neue", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
@@ -555,12 +555,12 @@ button, input, select {
   border-color: var(--beam-deep);
   box-shadow: 0 0 0 1px var(--beam-deep), 0 8px 20px rgba(47, 143, 156, .16);
 }
-.drawer__index { font-size: .64rem; letter-spacing: .12em; color: var(--ink-soft); }
+.drawer__index { font-size: .7rem; letter-spacing: .12em; color: var(--ink-soft); }
 .drawer__name { font-family: var(--font-display); font-size: .98rem; font-weight: 600; line-height: 1.25; }
-.drawer__types { font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; color: var(--botanical-green-deep); }
+.drawer__types { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--botanical-green-deep); }
 .drawer__has-sheet {
   align-self: flex-start; margin-top: 4px;
-  font-size: .58rem; letter-spacing: .1em; text-transform: uppercase;
+  font-size: .7rem; letter-spacing: .1em; text-transform: uppercase;
   padding: 1px 7px; border-radius: 999px;
   background: var(--paper-shadow); color: var(--botanical-green-deep);
 }
@@ -579,7 +579,7 @@ button, input, select {
   justify-content: space-between;
   min-height: 76px;
 }
-.drawer__empty-note { font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.drawer__empty-note { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
 
 /* --- the projection: cold, and visibly light rather than print -------- */
 .proj { position: relative; margin-top: 6px; }
@@ -687,7 +687,7 @@ button, input, select {
 
 .proj__eyebrow {
   margin: 0 0 6px; font-family: var(--font-mono);
-  font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--beam);
+  font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--beam);
 }
 .proj__name {
   margin: 0 0 12px; font-family: var(--font-display); font-weight: 600;
@@ -695,7 +695,7 @@ button, input, select {
 }
 .proj__namenote {
   margin: -8px 0 12px;
-  font-size: .68rem;
+  font-size: .72rem;
   letter-spacing: .04em;
   color: rgba(219, 233, 238, .5);
 }
@@ -704,7 +704,7 @@ button, input, select {
 .proj__field p:last-child { margin: 0; font-size: .9rem; line-height: 1.6; color: #cbdde4; }
 .proj__label {
   margin: 0 0 3px; font-family: var(--font-mono);
-  font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--spore);
+  font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--spore);
 }
 /* The real-science field gets the one bit of emphasis in the panel, because
    it is the only part of a speculative entry that is not speculation. */
@@ -1222,24 +1222,35 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   align-items: center;
   column-gap: 2.5%;
   padding: 3% 5% 4%;
-  /* paper: a fine grain, a slow cloudiness, and light from the upper left */
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .29 0 0 0 0 .2 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='3' stitchTiles='stitch' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .3 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"),
-    radial-gradient(120% 95% at 28% 18%, #fdfaf1 0%, #f6efdd 68%, #eee3c8 100%);
+  /* the paper itself is a painted sheet (.film__paper); this is only what
+     shows for the moment before it has loaded */
+  background: #f6efdd;
   box-shadow: -22px 0 34px -14px rgba(20, 14, 8, 0.45);
   transform: translateY(102%);
+}
+/* The painted mounting sheet: real laid paper, worn at the edges, under the
+   specimen and its label. Replaced a CSS noise texture that, beside the
+   painted plates, read as a flat web panel. */
+.film__paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
 }
 .film__sheet::before {
   content: "";
   position: absolute;
+  z-index: 1;
   inset: 2.4%;
-  border: 1px solid rgba(90, 74, 58, 0.16);
+  border: 1px solid rgba(90, 74, 58, 0.08);
   pointer-events: none;
 }
 
 .film__figure {
   position: relative;
+  z-index: 1;
   height: 100%;
   min-height: 0;
   min-width: 0;
@@ -1288,7 +1299,7 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   padding-bottom: 0.5em;
   border-bottom: 1px solid rgba(90, 74, 58, 0.35);
   font-family: var(--font-mono);
-  font-size: clamp(0.62rem, 1.35cqi, 0.8rem);
+  font-size: clamp(0.7rem, 1.35cqi, 0.8rem);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink);
@@ -1352,25 +1363,30 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   line-height: 1.45;
   color: var(--ink-soft);
 }
-/* Stamped across the placard's top right corner, the way a clerk hits the
-   corner of a card, clear of every line of text. Under the subtitle, tilted
-   down to the left, it sat crooked against the text and crowded the bottom
-   edge. The paper behind it keeps the placard's edge from striking through
-   the lettering. */
 .film__stamp {
-  position: absolute;
-  top: -0.95em;
-  right: 1.1em;
-  background: var(--paper-light);
-  padding: 0.32em 0.65em 0.28em;
+  /* On the placard's own paper, in a strip of its own below the line, rather
+     than perched over the top edge on a patch of white: a stamp is ink pressed
+     into the card, so it has no ground of its own and multiplies into the
+     paper under it. In the flow, it reserves its own space, clear of the
+     name and the line. */
+  display: table;
+  margin: 0.8em 0.2em 0.1em auto;
+  padding: 0.3em 0.6em 0.26em;
+  background: transparent;
   font-family: var(--font-mono);
   font-weight: 500;
-  font-size: clamp(0.62rem, 1.3cqi, 0.76rem);
+  font-size: clamp(0.7rem, 1.3cqi, 0.76rem);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #9e4763;
   border: 2px solid #9e4763;
-  border-radius: 4px;
+  border-radius: 2px;
+  /* one line, always: a stamp is one impression, and broken over two it read
+     as a wide, clumsy box with "(A" stranded at the end of the first line */
+  white-space: nowrap;
+  /* an inked edge is never quite even */
+  box-shadow: inset 0 0 0 1px rgba(158, 71, 99, 0.18), 0 0 0 0.5px rgba(158, 71, 99, 0.35);
+  mix-blend-mode: multiply;
   transform-origin: 50% 50%;
   opacity: 0;
 }
@@ -1422,6 +1438,10 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
 /* A phone gets a taller frame, and the sheet stacks: plate above, label
    below. 16:9 at phone width leaves a strip too short to read a label in. */
 @media (max-width: 640px) {
+  .film__stamp {
+    letter-spacing: 0.06em;
+    padding: 0.28em 0.5em 0.24em;
+  }
   .film-wrap {
     --frame-wood: 8px;
     --frame-mat: 7px;
@@ -1458,6 +1478,291 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   }
   .film__btn {
     padding: 6px 11px;
-    font-size: 0.68rem;
+    font-size: .72rem;
   }
+}
+
+/* ---- Site navigation ----
+   Six pills in a row on anything wider than a phone. On a phone they wrapped
+   to three rows, about 215px of header before the page began, so there they
+   fold behind one Menu button and open as a two-column panel under the
+   wordmark. The button exists only at phone width. */
+.site-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nav-toggle {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper-light);
+  border: 1px solid var(--paper-shadow);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.nav-toggle[aria-expanded="true"] {
+  border-color: var(--botanical-green-deep);
+  color: var(--botanical-green-deep);
+}
+@media (max-width: 640px) {
+  .nav-toggle { display: inline-flex; }
+  .site-nav { display: none; flex-basis: 100%; }
+  .site-nav[data-open="true"] { display: block; }
+  .site-nav__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .site-nav__link { width: 100%; }
+}
+
+/* ---- The plate laid out on the table (PlateViewer.jsx) ---- */
+.case-zoom {
+  position: relative;
+}
+/* A clear button over the whole case: the case is the thing to click, and a
+   real button keeps it reachable by keyboard and named for a screen reader. */
+.case-zoom__trigger {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: zoom-in;
+}
+.case-zoom__hint {
+  position: absolute;
+  top: 6%;
+  right: 3%;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: rgba(253, 251, 244, 0.92);
+  border: 1px solid var(--paper-shadow);
+  border-radius: 999px;
+  pointer-events: none;
+}
+.case-zoom__trigger:hover + .case-zoom__hint,
+.case-zoom__trigger:focus-visible + .case-zoom__hint {
+  border-color: var(--botanical-green-deep);
+  color: var(--botanical-green-deep);
+}
+
+.plate-viewer {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--paper-light);
+  overflow: hidden;
+}
+.plate-viewer::backdrop {
+  background: rgba(30, 24, 17, 0.9);
+}
+html:has(.plate-viewer[open]) {
+  overflow: hidden;
+}
+.plate-viewer__bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: linear-gradient(rgba(30, 24, 17, 0.75), rgba(30, 24, 17, 0));
+}
+.plate-viewer__name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step1);
+  font-weight: 600;
+  text-transform: capitalize;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plate-viewer__btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper-light);
+  border: 1px solid var(--paper-shadow);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.plate-viewer__btn[aria-pressed="true"] {
+  color: var(--paper-light);
+  background: var(--botanical-green-deep);
+  border-color: var(--botanical-green-deep);
+}
+/* Flex with an auto margin on the mat centres the plate while it fits and
+   lets it scroll from its true top-left edge once it does not; centring with
+   place-items would cut the overflowing edges off out of reach. */
+.plate-viewer__stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  padding: 64px 12px 44px;
+  overscroll-behavior: contain;
+}
+.plate-viewer__stage.is-zoomed {
+  cursor: grab;
+}
+.plate-viewer__stage.is-zoomed:active {
+  cursor: grabbing;
+}
+.plate-viewer__mat {
+  margin: auto;
+  padding: clamp(8px, 2vw, 18px);
+  background: var(--paper-light);
+  border-radius: 6px;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.6);
+}
+.plate-viewer__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(calc(100vw - 60px), 1500px);
+  max-height: calc(100dvh - 150px);
+  cursor: zoom-in;
+  user-select: none;
+}
+.is-zoomed .plate-viewer__img {
+  max-width: none;
+  max-height: none;
+  height: auto;
+  cursor: inherit;
+}
+.plate-viewer__hint {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: rgba(253, 251, 244, 0.85);
+  pointer-events: none;
+}
+
+/* ---- The real-world counterpart under a specimen's name ---- */
+.counterpart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  background: var(--paper);
+  border-left: 3px solid var(--botanical-green);
+  border-radius: 0 8px 8px 0;
+}
+.counterpart__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.counterpart__value {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--botanical-green-deep);
+}
+
+/* ---- A DOI in a citation (DoiLink.jsx) ---- */
+.doi-link {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: var(--paper-shadow);
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+.doi-link:hover {
+  color: var(--botanical-green-deep);
+  text-decoration-color: currentColor;
+}
+/* A paper reached by a link from elsewhere (?paper=<id>) is marked, once. */
+/* An outline, not a box-shadow: a plate-frame draws its own edge with its
+   first box-shadow layer, and replacing that would unmount the card. */
+.paper--sought {
+  outline: 3px solid var(--gold-line);
+  outline-offset: 3px;
+}
+
+/* ---- A habitat room's plain-language subject, and its index ---- */
+.habitat-topic {
+  margin: 0 0 12px;
+  font-size: var(--step1);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.counterparts {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.counterparts th,
+.counterparts td {
+  padding: 7px 10px 7px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--paper-line);
+}
+.counterparts thead th {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.counterparts tbody th {
+  width: 38%;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.counterparts tbody th a {
+  color: var(--botanical-green-deep);
+  text-decoration: none;
+}
+.counterparts tbody th a:hover {
+  text-decoration: underline;
+}
+.counterparts tbody tr:last-child th,
+.counterparts tbody tr:last-child td {
+  border-bottom: 0;
 }

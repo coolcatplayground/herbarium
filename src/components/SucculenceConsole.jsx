@@ -618,7 +618,7 @@ function ChoiceRow({ options, value, onChange, disabled, label }) {
               className="mono"
               style={{
                 display: "block",
-                fontSize: "0.66rem",
+                fontSize: "0.7rem",
                 marginTop: "2px",
                 color: active ? "var(--paper)" : "var(--ink-soft)",
               }}
@@ -652,11 +652,11 @@ function AnalogueCard({ name, pokemonName, family, blurb, spriteIds }) {
         ) : (
           <div style={{ width: 48, height: 48 }} />
         )}
-        <span className="mono" style={{ fontSize: "0.62rem", color: "var(--ink-soft)" }}>{name}</span>
+        <span className="mono" style={{ fontSize: "0.7rem", color: "var(--ink-soft)" }}>{name}</span>
       </div>
       <div>
         <p style={{ margin: "0 0 2px", fontWeight: 700, fontSize: "0.9rem" }}>
-          {name} <span className="mono" style={{ fontWeight: 400, fontSize: "0.68rem", color: "var(--specimen-red)" }}>{family}</span>
+          {name} <span className="mono" style={{ fontWeight: 400, fontSize: "0.72rem", color: "var(--specimen-red)" }}>{family}</span>
         </p>
         <p style={{ margin: 0, fontSize: "0.83rem", color: "var(--ink-soft)" }}>{blurb}</p>
       </div>

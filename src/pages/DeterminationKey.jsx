@@ -220,6 +220,10 @@ export default function DeterminationKey() {
                               background: "var(--paper)",
                               color: "var(--ink)",
                               marginRight: "10px",
+                              // A select is as wide as its longest option (43
+                              // characters here), which pushed the page past a
+                              // phone's width; the open list still shows them in full.
+                              maxWidth: "100%",
                             }}
                           >
                             <option value="" disabled>Choose {step.axis.label.toLowerCase()}&hellip;</option>
@@ -314,7 +318,7 @@ export default function DeterminationKey() {
                       style={{ textDecoration: "none", textAlign: "center", color: "var(--ink)" }}
                     >
                       <img src={thumbUrl(s.id)} alt={s.name} width={64} height={64} style={{ objectFit: "contain" }} onError={onSpriteError} />
-                      <p className="mono" style={{ fontSize: "0.68rem", margin: "4px 0 0", textTransform: "capitalize" }}>
+                      <p className="mono" style={{ fontSize: "0.72rem", margin: "4px 0 0", textTransform: "capitalize" }}>
                         {s.name.replace(/-/g, " ")}
                       </p>
                     </Link>

@@ -176,7 +176,7 @@ export default function ExhibitionHall() {
                     justifyContent: "center",
                   }}
                 >
-                  <span className="mono" style={{ fontSize: "0.68rem", color: "var(--ink-soft)" }}>
+                  <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)" }}>
                     illustration in preparation
                   </span>
                 </div>
@@ -184,6 +184,11 @@ export default function ExhibitionHall() {
 
               <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: "6px", flex: 1 }}>
                 <h3 style={{ margin: 0, fontSize: "1rem" }}>{room.name}</h3>
+                {/* What the room is about, in plain words — the name alone is
+                    a curator's category and tells a newcomer very little. */}
+                <p style={{ margin: 0, fontSize: "0.88rem", fontWeight: 600, color: "var(--botanical-green-deep)", lineHeight: 1.35 }}>
+                  {room.topic}
+                </p>
 
                 {/* The pairing each room is read from. Worth the space here
                     more than anywhere else: eighteen botanical names are slow
@@ -201,7 +206,7 @@ export default function ExhibitionHall() {
                   {room.key !== "none" && <TypeBadge type={room.key} size="sm" />}
                 </div>
 
-                <p className="mono" style={{ margin: 0, fontSize: "0.68rem", color: "var(--specimen-red)" }}>
+                <p className="mono" style={{ margin: 0, fontSize: "0.72rem", color: "var(--specimen-red)" }}>
                   {residents === undefined
                     ? "counting…"
                     : `${residents} specimen${residents === 1 ? "" : "s"}`}

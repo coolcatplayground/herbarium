@@ -14,7 +14,7 @@ import { TypeIcon, TYPE_BADGE } from "./TypeIcon";
 // consistent: `sm` in the catalog grid and concept cards, `md` on the
 // specimen sheet where there's room for it.
 const SIZES = {
-  sm: { font: "0.62rem", icon: 12, padding: "3px 9px", gap: "4px" },
+  sm: { font: "0.7rem", icon: 12, padding: "3px 9px", gap: "4px" },
   md: { font: "0.7rem", icon: 14, padding: "4px 11px", gap: "5px" },
 };
 

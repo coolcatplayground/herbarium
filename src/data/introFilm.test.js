@@ -81,11 +81,12 @@ describe("the film can be read at the speed it plays", () => {
   }
 
   it("leaves each room's name up long enough to read", () => {
-    // The label arrives ~0.3s after its sheet does and is only covered once
-    // the next sheet has finished sliding over it.
+    // The label arrives whole with its sheet and has settled 0.35s in (0.7s on
+    // the first sheet, which rises more slowly); it is gone once the next sheet
+    // has finished sliding over it.
     const next = [...SHEETS.slice(1).map((s) => s.at), TITLE.at + 1.3 - SHEET_SLIDE];
     SHEETS.forEach((s, i) => {
-      const onScreen = next[i] + SHEET_SLIDE - (s.at + 0.45);
+      const onScreen = next[i] + SHEET_SLIDE - (s.at + (i === 0 ? 0.7 : 0.35));
       expect(onScreen, s.room).toBeGreaterThanOrEqual(needed(s.room));
     });
   });

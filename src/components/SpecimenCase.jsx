@@ -10,6 +10,7 @@
 //
 // The plate is centred at 50.03% of the image width, i.e. dead centre, so the
 // label is simply centred rather than nudged.
+import { onPlateError } from "../data/plates";
 const CASE_ASPECT = 1448 / 1086;
 
 const CAVITY = { left: 13.12, top: 16.57, width: 73.76, height: 61.23 };
@@ -102,7 +103,10 @@ export default function SpecimenCase({
       }}
     >
       <img
-        src={`${import.meta.env.BASE_URL}glass-panel.png`}
+        // WebP at q92: 44 KB against the 1.2 MB PNG it replaced, with no
+        // visible difference (PSNR 46.5). Every gallery card and specimen
+        // face waits on this image before its case appears.
+        src={`${import.meta.env.BASE_URL}glass-panel.webp`}
         alt=""
         aria-hidden="true"
         loading={lazy ? "lazy" : undefined}
@@ -136,7 +140,9 @@ export default function SpecimenCase({
             alt={name}
             loading={lazy ? "lazy" : undefined}
             decoding="async"
-            onError={onSpriteError}
+            // a plate this browser cannot decode becomes its WebP card first;
+            // only anything else falls through to the sprite's own fallback
+            onError={(e) => onPlateError(e) || onSpriteError?.(e)}
             style={{
               // Sized from the cavity rather than left to the image's own
               // intrinsic size. With only max-width/max-height an unloaded
