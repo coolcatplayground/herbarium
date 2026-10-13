@@ -19,12 +19,16 @@
 // The shiny plates in public/plates/shiny/ get a list of their own,
 // src/data/shinyPlates.json, rather than a second key in this one: a count of
 // plates is a count of specimens drawn, and a shiny is the same drawing again.
+// The small copies the gallery cards use, in public/plates/card/, are listed
+// the same way, in src/data/plateCards.json.
 import { readdir, writeFile, mkdir } from "node:fs/promises";
 
 const PLATES = new URL("../public/plates/", import.meta.url);
 const OUT = new URL("../src/data/plates.json", import.meta.url);
 const SHINY = new URL("../public/plates/shiny/", import.meta.url);
 const SHINY_OUT = new URL("../src/data/shinyPlates.json", import.meta.url);
+const CARD = new URL("../public/plates/card/", import.meta.url);
+const CARD_OUT = new URL("../src/data/plateCards.json", import.meta.url);
 
 // Whatever a browser will decode. WebP first because that is what these should
 // be; the rest are here so a working file is never ignored for its extension.
@@ -61,16 +65,19 @@ async function run() {
   // A shiny with no plain plate beside it would be a recolouring of nothing
   // the gallery shows, so it is not listed.
   for (const name of Object.keys(shiny)) if (!plates[name]) delete shiny[name];
+  const cards = await index(CARD);
+  for (const name of Object.keys(cards)) if (!plates[name]) delete cards[name];
 
   const names = Object.keys(plates);
   await writeFile(OUT, JSON.stringify(plates, null, 2) + "\n");
   await writeFile(SHINY_OUT, JSON.stringify(shiny, null, 2) + "\n");
+  await writeFile(CARD_OUT, JSON.stringify(cards, null, 2) + "\n");
   console.log(
     names.length
       ? `plates: ${names.length} indexed — ${names.slice(0, 6).join(", ")}${names.length > 6 ? " …" : ""}`
       : "plates: none yet, the site falls back to sprites throughout",
   );
-  console.log(`shiny plates: ${Object.keys(shiny).length} indexed`);
+  console.log(`shiny plates: ${Object.keys(shiny).length} indexed, card copies: ${Object.keys(cards).length}`);
 }
 
 run();

@@ -137,7 +137,8 @@ describe("the shiny palettes on file", () => {
         expect(w).toBeGreaterThan(0);
       }
       expect(existsSync(new URL(`./${slug}.mjs`, import.meta.url)), `no plate module for ${slug}`).toBe(true);
-      expect(existsSync(new URL(`../public/plates/shiny/${slug}.webp`, import.meta.url)), "run npm run plates:draw -- --shiny").toBe(true);
+      expect(existsSync(new URL(`../public/plates/shiny/${slug}.avif`, import.meta.url)), "run npm run plates:draw -- --shiny").toBe(true);
+      expect(existsSync(new URL(`../public/plates/card/shiny/${slug}.webp`, import.meta.url)), "run npm run plates:draw -- --shiny").toBe(true);
     });
   }
 });

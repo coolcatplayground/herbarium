@@ -1,5 +1,6 @@
 import manifest from "./plates.json";
 import shinyManifest from "./shinyPlates.json";
+import cardManifest from "./plateCards.json";
 
 // The curator's own specimen plates, and the rule for when to use one.
 //
@@ -33,6 +34,37 @@ export function plateUrl(name) {
 export function shinyPlateUrl(name) {
   if (!hasPlate(name) || !Object.hasOwn(shinyManifest, name.toLowerCase())) return null;
   return `${import.meta.env.BASE_URL}plates/shiny/${shinyManifest[name.toLowerCase()]}`;
+}
+
+// The small copy of a plate, for a gallery card: a card shows the plate about
+// 200 CSS px wide, and the full 1500 px plate would make a scroll through the
+// gallery four times the download. Falls back to the full plate where no card
+// copy has been made, so a new plate is never missing from the gallery.
+export function plateCardUrl(name) {
+  if (!hasPlate(name)) return null;
+  const key = name.toLowerCase();
+  return Object.hasOwn(cardManifest, key) ? `${import.meta.env.BASE_URL}plates/card/${cardManifest[key]}` : plateUrl(name);
+}
+
+// What to show if a plate fails to load. Plates are AVIF, which Safari before
+// 16.4 cannot show; every plate has a WebP card copy beside it, which any
+// browser can, so a failed plate becomes its card — plain or shiny — rather
+// than a broken image. Anything that is not an AVIF plate gets null, and the
+// caller's own fallback (the sprite) takes over.
+export function plateFallback(src) {
+  const m = typeof src === "string" && src.match(/^(.*\/plates\/)(shiny\/)?([\w-]+)\.avif$/);
+  return m ? `${m[1]}card/${m[2] ?? ""}${m[3]}.webp` : null;
+}
+
+// For an <img> onError: swap a failed plate for its card, once. Returns true
+// when it handled the error, so a caller can fall through to its own.
+export function onPlateError(e) {
+  const img = e.currentTarget;
+  const next = plateFallback(img.getAttribute("src") ?? "");
+  if (!next || img.dataset.plateFallback) return false;
+  img.dataset.plateFallback = "1";
+  img.src = next;
+  return true;
 }
 
 // How far through the set the collection is. The Curator's Note can say so

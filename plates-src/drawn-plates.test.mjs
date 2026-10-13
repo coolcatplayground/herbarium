@@ -51,7 +51,9 @@ describe("drawn plates", () => {
       });
 
       it("has been rendered to public/plates", () => {
-        expect(existsSync(new URL(`../public/plates/${plate.slug}.webp`, import.meta.url)), "run npm run plates:draw").toBe(true);
+        expect(existsSync(new URL(`../public/plates/${plate.slug}.avif`, import.meta.url)), "run npm run plates:draw").toBe(true);
+        // and its WebP card, the fallback for a browser that cannot show AVIF
+        expect(existsSync(new URL(`../public/plates/card/${plate.slug}.webp`, import.meta.url)), "run npm run plates:draw").toBe(true);
       });
     });
   }

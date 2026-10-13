@@ -106,7 +106,7 @@ export function derivePalette(pixels, k = 12, iterations = 16) {
 // ── applying it ─────────────────────────────────────────────────────────────
 
 // Carry one colour through one pair's change.
-function shift(c, n, s) {
+export function shift(c, n, s) {
   const L = Math.max(0, Math.min(100, c[0] + (s[0] - n[0])));
   const Cn = chroma(n), Cs = chroma(s);
   // A grey has no hue to turn, so a grey that became a colour (or stayed a

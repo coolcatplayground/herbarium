@@ -61,3 +61,7 @@ public/sprites/
 CLAUDE.md
 DEVLOG.md
 MILESTONE.md
+
+# Codex-painted plate originals (source art, ~2 MB each). The web copies are
+# public/plates/, written by scripts/import-plates.mjs.
+plates-art/

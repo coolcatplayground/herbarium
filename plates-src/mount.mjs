@@ -12,12 +12,15 @@
 //   - the specimen is scaled to fill one zone, left of centre;
 //   - the fig. 2 is scaled to fill a smaller zone on the right;
 //   - both stand on one ground line;
-//   - one light, from the upper left, gives every specimen the same volume.
+//   - one light, from the upper left, gives every specimen the same volume,
+//     and one finish — softened lines, a painted surface, a tempered palette —
+//     makes the collection read as the work of one hand.
 //
 // The drawing itself is untouched: the renderer measures the specimen and the
 // fig. 2 (split at the plate's fig. 2 marker), and wraps each in a transform.
 // Scales are capped, because scaling a drawing scales its ink too, and a line
 // twice as heavy as its neighbours' is its own kind of inconsistency.
+import { hexToRgb, labToRgb, rgbToHex, rgbToLab } from "./shiny.mjs";
 
 // The case shows a plate in a box of about 4:3 (SpecimenCase.jsx: 78% of the
 // cavity's width, its height less a 4% floor) — so a 4:3 frame fills it.
@@ -199,7 +202,28 @@ export function soften(part) {
 // noise (`wobble` is its frequency, `sway` how far it moves a line): enough
 // that no line is quite ruler-straight and no curve quite perfect, the way a
 // drawing from life never is, and far too little to move a part out of place.
-export const LIGHT = { broad: 34, fine: 5, mix: 0.82, depth: 10, azimuth: 225, elevation: 50, shade: 1.45, glow: 1.25, smooth: 2.5, wobble: 0.012, sway: 6 };
+//
+// And it is painted. A third of the plates were drawn as clean vector fills
+// and sat beside the watercoloured ones like a different set. So every
+// specimen gets the same finish: pigment that has dried a little unevenly —
+// a slow mottle (`mottle` its frequency) — and the tooth of the paper under
+// it, a fine grain (`grain`). Watercolour white is bare paper, so the
+// texture is weighted by how much pigment a colour carries: none in a white,
+// most in the deep shades — out = D − paint·(P − ½)·(1 − D) for each channel D
+// and pigment noise P. Uniform, it read as dirt on every white. It is worked
+// on the colour alone, made opaque, and the drawing's own transparency put
+// back after: run on the alpha channel too, it took a contact shadow drawn at
+// a quarter opacity down to almost nothing, and every glow and ripple with it.
+// Daylight is warm and the shade it leaves is cool — lit by the blue of the
+// sky rather than the sun — and that contrast is most of what reads as
+// daylight rather than lamplight: `warm` tints the lit side, `cool` the shade.
+// The ground throws a little of that warm light back up into the shade, so
+// along the edge turned from the sun there is a faint glow (`bounce`, within
+// `rim` of the edge, as far as the surface is `away` from the light) — the
+// reflected light every illustrator puts on a round thing's dark side. The
+// pigment varies a little in hue as well as tone (`hue`), as a wash does.
+// (A sepia shade, as first used, made every specimen look lit indoors.)
+export const LIGHT = { broad: 34, fine: 5, mix: 0.82, depth: 10, azimuth: 225, elevation: 50, shade: 1.45, glow: 1.25, smooth: 2.5, wobble: 0.012, sway: 6, mottle: 0.013, grain: 0.42, grainShare: 0.35, paint: 0.55, warm: [1, 0.95, 0.84], cool: [0.1, 0.11, 0.19], hue: 0.25, rim: 7, away: 2.2, bounce: 1.4, bounceColour: "#f6dcae", stipple: { freq: 0.55, gain: 1.7, cut: 0.8, sharp: 26, opacity: 0.3, colour: "#2a2420" } };
 
 export function volumeFilter(id, k, L = LIGHT) {
   const flat = Math.sin((L.elevation * Math.PI) / 180); // how a level surface is lit
@@ -207,21 +231,214 @@ export function volumeFilter(id, k, L = LIGHT) {
   return `<filter id="${id}" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
 <feTurbulence type="fractalNoise" baseFrequency="${r2(L.wobble * k * 1000) / 1000}" numOctaves="2" seed="7" result="noise"/>
 <feDisplacementMap in="SourceGraphic" in2="noise" scale="${u(L.sway)}" xChannelSelector="R" yChannelSelector="G" result="drawn"/>
+<feTurbulence type="fractalNoise" baseFrequency="${r2(L.mottle * k * 1000) / 1000}" numOctaves="2" seed="23" result="m0"/>
+<feColorMatrix in="m0" type="matrix" values="1 0 0 0 0  ${r2(1 - L.hue)} ${L.hue} 0 0 0  ${r2(1 - L.hue)} 0 ${L.hue} 0 0  0 0 0 0 1" result="mottle"/>
+<feTurbulence type="fractalNoise" baseFrequency="${r2(L.grain * k * 1000) / 1000}" numOctaves="2" seed="41" result="g0"/>
+<feColorMatrix in="g0" type="matrix" values="0 1 0 0 0  0 1 0 0 0  0 1 0 0 0  0 0 0 0 1" result="grain"/>
+<feComposite in="mottle" in2="grain" operator="arithmetic" k1="0" k2="${r2(1 - L.grainShare)}" k3="${L.grainShare}" k4="0" result="pigment"/>
+<feColorMatrix in="drawn" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" result="opaque"/>
+<feComposite in="opaque" in2="pigment" operator="arithmetic" k1="${L.paint}" k2="${1 - L.paint / 2}" k3="${-L.paint}" k4="${L.paint / 2}" result="p0"/>
+<feComposite in="p0" in2="drawn" operator="in" result="painted"/>
 <feGaussianBlur in="drawn" stdDeviation="${u(L.broad)}" result="broad"/>
 <feGaussianBlur in="drawn" stdDeviation="${u(L.fine)}" result="fine"/>
 <feComposite in="broad" in2="fine" operator="arithmetic" k1="0" k2="${L.mix}" k3="${r2(1 - L.mix)}" k4="0" result="height"/>
 <feDiffuseLighting in="height" surfaceScale="${u(L.depth)}" diffuseConstant="1" lighting-color="#ffffff" result="lit0"><feDistantLight azimuth="${L.azimuth}" elevation="${L.elevation}"/></feDiffuseLighting>
 <feGaussianBlur in="lit0" stdDeviation="${u(L.smooth)}" result="lit"/>
-<feColorMatrix in="lit" type="matrix" values="0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0 0.05  ${-L.shade} 0 0 0 ${r2(L.shade * flat)}" result="shade"/>
-<feColorMatrix in="lit" type="matrix" values="0 0 0 0 1  0 0 0 0 0.98  0 0 0 0 0.9  ${L.glow} 0 0 0 ${r2(-L.glow * flat)}" result="glow"/>
+<feColorMatrix in="lit" type="matrix" values="0 0 0 0 ${L.cool[0]}  0 0 0 0 ${L.cool[1]}  0 0 0 0 ${L.cool[2]}  ${-L.shade} 0 0 0 ${r2(L.shade * flat)}" result="shade"/>
+<feColorMatrix in="lit" type="matrix" values="0 0 0 0 ${L.warm[0]}  0 0 0 0 ${L.warm[1]}  0 0 0 0 ${L.warm[2]}  ${L.glow} 0 0 0 ${r2(-L.glow * flat)}" result="glow"/>
 <feComposite in="shade" in2="drawn" operator="in" result="shadeIn"/>
 <feComposite in="glow" in2="drawn" operator="in" result="glowIn"/>
-<feMerge><feMergeNode in="drawn"/><feMergeNode in="shadeIn"/><feMergeNode in="glowIn"/></feMerge>
+<feColorMatrix in="drawn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="dA"/>
+<feGaussianBlur in="dA" stdDeviation="${u(L.rim)}" result="dB"/>
+<feComposite in="dA" in2="dB" operator="arithmetic" k1="0" k2="1" k3="-1" k4="0" result="rim"/>
+<feColorMatrix in="lit" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${-L.away} 0 0 0 ${r2(L.away * flat)}" result="away"/>
+<feComposite in="rim" in2="away" operator="arithmetic" k1="${L.bounce}" k2="0" k3="0" k4="0" result="b0"/>
+<feFlood flood-color="${L.bounceColour}"/>
+<feComposite in2="b0" operator="in" result="bounceIn"/>
+${fineSurface(L, k, flat)}
+<feMerge><feMergeNode in="painted"/><feMergeNode in="shadeIn"/><feMergeNode in="glowIn"/><feMergeNode in="bounceIn"/>${L.stipple ? '<feMergeNode in="stippleIn"/>' : ""}</feMerge>
 </filter>`;
 }
 
+// The finest level of the finish: stipple. Shade built from fine ink dots, the
+// way a scientific botanical plate is shaded — none where the surface faces
+// the light, gathering where it turns away. A fine noise is thresholded
+// against how far each point is in shade, so the dots appear with the shadow
+// rather than lying over everything as a texture; spread evenly, as first
+// tried, they read as dirt. (A lit micro-relief was tried as well, and gave
+// every surface — a glossy apple included — the look of orange peel.)
+function fineSurface(L, k, flat) {
+  const f = (v) => r2(v * k * 1000) / 1000;
+  let s = "";
+  if (L.stipple) {
+    const S = L.stipple;
+    s += `<feTurbulence type="fractalNoise" baseFrequency="${f(S.freq)}" numOctaves="1" seed="83" result="sn"/>
+<feColorMatrix in="sn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="snA"/>
+<feColorMatrix in="lit" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1 0 0 0 ${r2(flat)}" result="shA"/>
+<feComposite in="snA" in2="shA" operator="arithmetic" k1="0" k2="1" k3="${S.gain}" k4="${-S.cut}" result="sv"/>
+<feComponentTransfer in="sv" result="sd"><feFuncA type="linear" slope="${S.sharp}" intercept="0"/></feComponentTransfer>
+<feFlood flood-color="${S.colour}" flood-opacity="${S.opacity}"/>
+<feComposite in2="sd" operator="in" result="s0"/>
+<feComposite in="s0" in2="drawn" operator="in" result="stippleIn"/>
+`;
+  }
+  return s;
+}
+
+// The collection's palette, tempered. A few plates were painted in candy
+// colours — a glossy red, a fire-engine orange — at three times the
+// saturation of their neighbours, which no watercolour reaches. Only the
+// extremes are touched: chroma above `from` is compressed by `keep`, so a
+// muted green is exactly as drawn and a scarlet becomes a deep pigment red.
+// Applied to the finished document, plain and shiny alike, leaving masks and
+// filters, whose colours are coverage and arithmetic, alone.
+export const TEMPER = { from: 52, keep: 0.5 };
+
+export function temperColour(hex, T = TEMPER) {
+  const lab = rgbToLab(hexToRgb(hex));
+  const C = Math.hypot(lab[1], lab[2]);
+  if (C <= T.from) return hex;
+  const f = (T.from + (C - T.from) * T.keep) / C;
+  return rgbToHex(labToRgb([lab[0], lab[1] * f, lab[2] * f]));
+}
+
+export function temper(svg) {
+  const cache = new Map();
+  const map = (hex) => {
+    const key = hex.toLowerCase();
+    if (!cache.has(key)) cache.set(key, temperColour(key));
+    return cache.get(key);
+  };
+  return svg
+    .split(/(<mask\b[\s\S]*?<\/mask>|<filter\b[\s\S]*?<\/filter>)/)
+    .map((p, i) => (i % 2 ? p : p.replace(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g, map)))
+    .join("");
+}
+
+// Parts that shade each other. Lit as one silhouette, a specimen's parts
+// sat flat on one another: a leaf over a bulb, a petal over its neighbour,
+// with nothing to say which was in front. Each solid part now casts a soft
+// shadow, down and to the right of the light, onto whatever was drawn
+// beneath it — and only onto that: the shadows are clipped to the specimen's
+// own silhouette, since a part at the edge throws its shadow onto the
+// ground far below, not onto the air beside it. The shadow is cool, as the
+// light's is.
+//
+// Only solid parts of some size cast: a fill under half opacity is a wash
+// or a glow, a part with its own filter is already a shadow or a blur, and a
+// freckle or a dot given a shadow stands up off the surface like a stud.
+// And only the opaque body of a part casts (alpha above 0.85): a glow drawn
+// as one gradient with no opacity of its own, Morelull's, threw a grey disc.
+export const CAST = { blur: 3.2, dx: 2.6, dy: 3.4, colour: "#1b2033", opacity: 0.34, min: 16, big: 30 };
+
+export function castFilter(id, k, C = CAST) {
+  const u = (v) => r2(v / k);
+  return `<filter id="${id}" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+<feComponentTransfer in="SourceAlpha" result="solid"><feFuncA type="linear" slope="6.67" intercept="-5.67"/></feComponentTransfer>
+<feGaussianBlur in="solid" stdDeviation="${u(C.blur)}"/>
+<feOffset dx="${u(C.dx)}" dy="${u(C.dy)}" result="b"/>
+<feFlood flood-color="${C.colour}" flood-opacity="${C.opacity}"/>
+<feComposite in2="b" operator="in" result="sh"/>
+<feMerge><feMergeNode in="sh"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>`;
+}
+
+// The silhouette the cast shadows are clipped to: everything drawn, at full
+// strength. Copying each part's own transparency, as it first did, masked a
+// quarter-opacity ground shadow down to a quarter of a quarter. A shadow that
+// falls on the ground shadow or on water is, after all, a shadow on the ground.
+const SILHOUETTE = `<filter id="mount-white" color-interpolation-filters="sRGB"><feFlood flood-color="#ffffff"/><feComposite in2="SourceAlpha" operator="in"/><feComponentTransfer><feFuncA type="linear" slope="40"/></feComponentTransfer></filter>`;
+
+const num = (tag, name) => { const m = tag.match(new RegExp(`\\b${name}="(-?[\\d.]+)"`)); return m ? +m[1] : null; };
+
+// A rough size for one self-closing element, in its own units — enough to
+// tell a leaf from a freckle, which is all it is asked.
+export function partSize(tag) {
+  const s = +(tag.match(/scale\((-?[\d.]+)/) || [0, 1])[1];
+  if (/^<circle\b/.test(tag)) { const r = num(tag, "r") ?? 0; return [2 * r * s, 2 * r * s]; }
+  if (/^<ellipse\b/.test(tag)) return [2 * (num(tag, "rx") ?? 0) * s, 2 * (num(tag, "ry") ?? 0) * s];
+  const d = (tag.match(/\bd="([^"]*)"/) || [])[1];
+  if (!d || /[a-df-y]/.test(d) || /[AHV]/.test(d)) return [0, 0]; // relative or arcs: unknown
+  const v = (d.match(/-?\d*\.?\d+(?:e[+-]?\d+)?/gi) || []).map(Number);
+  if (v.length < 4) return [0, 0];
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let i = 0; i + 1 < v.length; i += 2) { x0 = Math.min(x0, v[i]); x1 = Math.max(x1, v[i]); y0 = Math.min(y0, v[i + 1]); y1 = Math.max(y1, v[i + 1]); }
+  return [(x1 - x0) * s, (y1 - y0) * s];
+}
+
+export function casts(tag, C = CAST) {
+  if (!/^<(path|ellipse|circle)\b/.test(tag)) return false;
+  const fill = (tag.match(/\bfill="([^"]*)"/) || [])[1];
+  if (!fill || fill === "none") return false;
+  if (/\b(filter|clip-path|mask)=/.test(tag)) return false;
+  for (const a of ["fill-opacity", "opacity"]) { const o = num(tag, a); if (o !== null && o < 0.5) return false; }
+  const [w, h] = partSize(tag);
+  return Math.min(w, h) >= C.min && Math.max(w, h) >= C.big;
+}
+
+export function withCast(part, id) {
+  const wrap = (s) => s.replace(/<(?:path|ellipse|circle)\b[^>]*\/>/g, (t) => (casts(t) ? `<g filter="url(#${id})">${t}</g>` : t));
+  return part
+    .split(/(<mask\b[\s\S]*?<\/mask>|<clipPath\b[\s\S]*?<\/clipPath>|<pattern\b[\s\S]*?<\/pattern>|<defs\b[\s\S]*?<\/defs>)/)
+    .map((p, i) => (i % 2 ? p : wrap(p)))
+    .join("");
+}
+
+// Where a thing meets the ground. Lit from above, a specimen was as bright at
+// its foot as at its middle and seemed to hover just over the floor of the
+// case. Two things sit it down: the lowest part of it darkens toward the
+// ground, which shades it and hides the sky (`fade` of its height, at most
+// `reach`, to `depth`), and a tight dark line lies under its footprint, where
+// it actually touches (`line`), beneath the broad soft shadow every plate
+// draws for itself.
+export const GROUNDING = { fade: 0.2, reach: 70, depth: 0.3, colour: "#1b2033", line: 0.5 };
+
 const LIT = "mount-volume";
-const lit = (part, k) => `<g filter="url(#${LIT})">${soften(easeInk(part, k))}</g>`;
+const CAST_ID = "mount-cast";
+const lit = (part, k, solid, G = GROUNDING) => {
+  const drawn = soften(easeInk(part, k));
+  const [x0, y0, x1, y1] = solid;
+  const h = Math.min((y1 - y0) * G.fade, G.reach / k);
+  const settle =
+    `<linearGradient id="mount-settle" gradientUnits="userSpaceOnUse" x1="0" y1="${r2(y1 - h)}" x2="0" y2="${r2(y1)}"><stop offset="0" stop-color="${G.colour}" stop-opacity="0"/><stop offset="1" stop-color="${G.colour}" stop-opacity="${G.depth}"/></linearGradient>` +
+    `<rect x="${r2(x0 - 400)}" y="${r2(y1 - h)}" width="${r2(x1 - x0 + 800)}" height="${r2(h + 400)}" fill="url(#mount-settle)"/>`;
+  // The darkening is clipped to the specimen's solid body only. Clipped to
+  // the whole silhouette, as first tried, it also fell across the plate's own
+  // ground shadow and laid a grey slab under every specimen.
+  const mask = (id, f) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-1000" y="-1000" width="3000" height="3000"><g filter="url(#${f})">${drawn}</g></mask>`;
+  return `<g filter="url(#${LIT})">${mask("mount-silhouette", "mount-white")}${mask("mount-body", "mount-solid")}<g mask="url(#mount-silhouette)">${withCast(drawn, CAST_ID)}</g><g mask="url(#mount-body)">${settle}</g></g>`;
+};
+const lightDefs = (k) =>
+  volumeFilter(LIT, k) + castFilter(CAST_ID, k) + SILHOUETTE +
+  `<filter id="mount-solid" color-interpolation-filters="sRGB"><feFlood flood-color="#ffffff"/><feComposite in2="SourceAlpha" operator="in"/><feComponentTransfer><feFuncA type="linear" slope="6.67" intercept="-5.67"/></feComponentTransfer></filter>` +
+  `<filter id="mount-touch" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="2.4"/></filter>`;
+
+// The line where it touches, in the plate's own coordinates: under the
+// footprint the renderer measured, on the ground line.
+const touch = (p, foot, G = GROUNDING) => {
+  if (!foot) return "";
+  const a = p.tx + p.k * foot[0], b = p.tx + p.k * foot[1];
+  return `<ellipse cx="${r2((a + b) / 2)}" cy="${GROUND + 1}" rx="${r2((b - a) / 2 + 3)}" ry="3.2" fill="#1c140c" fill-opacity="${G.line}" filter="url(#mount-touch)"/>`;
+};
+
+// The fig. 2 is printed on the same paper. Painted beside a flat vector
+// diagram, the specimen and its figure read as two media on one sheet. So
+// the figure takes the paper's grain, weighted by pigment as the specimen's
+// is — and nothing else: no light, no sway, no mottle, so a ruled line stays
+// exactly where it was ruled.
+export function paperFilter(id, k, L = LIGHT) {
+  const p = L.paint * 0.6;
+  return `<filter id="${id}" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="${r2(L.grain * k * 1000) / 1000}" numOctaves="2" seed="41" result="g0"/>
+<feColorMatrix in="g0" type="matrix" values="0 1 0 0 0  0 1 0 0 0  0 1 0 0 0  0 0 0 0 1" result="grain"/>
+<feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" result="opaque"/>
+<feComposite in="opaque" in2="grain" operator="arithmetic" k1="${p}" k2="${1 - p / 2}" k3="${-p}" k4="${p / 2}" result="p0"/>
+<feComposite in="p0" in2="SourceGraphic" operator="in"/>
+</filter>`;
+}
+
+const PAPER = "mount-paper";
+const printed = (part, k) => `<g filter="url(#${PAPER})">${easeInk(part, k)}</g>`;
 
 // The mounted document, given the measured boxes of the specimen and fig. 2.
 export function mount(doc, { spec, fig }) {
@@ -231,13 +448,13 @@ export function mount(doc, { spec, fig }) {
   let body;
   if (!parts.fig || !fig) {
     const p = place(spec.solid, spec.any, ZONES.alone, room);
-    body = `<g transform="${transform(p)}">${lit(parts.spec, p.k)}</g>`;
-    return { size: doc.size, view: FRAME, defs: doc.defs + volumeFilter(LIT, p.k), body, placed: { spec: p } };
+    body = `${touch(p, spec.foot)}<g transform="${transform(p)}">${lit(parts.spec, p.k, spec.solid)}</g>`;
+    return { size: doc.size, view: FRAME, defs: doc.defs + lightDefs(p.k), body, placed: { spec: p } };
   }
   const pf = place(fig.solid, fig.any, ZONES.fig, room);
   // the specimen may come no nearer the fig. 2 than GAP, wherever it landed
   const figLeft = pf.tx + pf.k * fig.any[0];
   const ps = place(spec.solid, spec.any, ZONES.spec, { ...room, right: Math.min(room.right, figLeft - GAP) });
-  body = `<g transform="${transform(ps)}">${lit(parts.spec, ps.k)}</g>\n<g transform="${transform(pf)}">${easeInk(parts.fig, pf.k)}</g>`;
-  return { size: doc.size, view: FRAME, defs: doc.defs + volumeFilter(LIT, ps.k), body, placed: { spec: ps, fig: pf } };
+  body = `${touch(ps, spec.foot)}<g transform="${transform(ps)}">${lit(parts.spec, ps.k, spec.solid)}</g>\n<g transform="${transform(pf)}">${printed(parts.fig, pf.k)}</g>`;
+  return { size: doc.size, view: FRAME, defs: doc.defs + lightDefs(ps.k) + paperFilter(PAPER, pf.k), body, placed: { spec: ps, fig: pf } };
 }

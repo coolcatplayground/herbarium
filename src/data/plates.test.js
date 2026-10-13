@@ -22,7 +22,49 @@ vi.mock("./shinyPlates.json", () => ({
   },
 }));
 
-const { hasPlate, plateUrl, plateCount, shinyPlateUrl } = await import("./plates");
+vi.mock("./plateCards.json", () => ({
+  default: {
+    bulbasaur: "bulbasaur.webp",
+  },
+}));
+
+const { hasPlate, plateUrl, plateCount, shinyPlateUrl, plateCardUrl, plateFallback, onPlateError } = await import("./plates");
+
+describe("a plate the browser cannot show", () => {
+  it("falls back to its WebP card, plain or shiny", () => {
+    expect(plateFallback("/herbarium/plates/oddish.avif")).toBe("/herbarium/plates/card/oddish.webp");
+    expect(plateFallback("./plates/shiny/venusaur-mega.avif")).toBe("./plates/card/shiny/venusaur-mega.webp");
+  });
+
+  it("leaves anything else to the caller's own fallback", () => {
+    expect(plateFallback("./sprites/1.png")).toBeNull();
+    expect(plateFallback("./plates/card/oddish.webp")).toBeNull();
+    expect(plateFallback(undefined)).toBeNull();
+  });
+
+  it("swaps an image once, and never loops if the card fails too", () => {
+    const img = { dataset: {}, src: "", getAttribute: () => "./plates/oddish.avif" };
+    expect(onPlateError({ currentTarget: img })).toBe(true);
+    expect(img.src).toBe("./plates/card/oddish.webp");
+    expect(onPlateError({ currentTarget: img })).toBe(false);
+  });
+});
+
+describe("card copies", () => {
+  it("gives a gallery card the small copy of a plate", () => {
+    expect(plateCardUrl("bulbasaur")).toContain("plates/card/bulbasaur.webp");
+  });
+
+  it("falls back to the full plate where no card copy exists, so nothing goes missing", () => {
+    expect(plateCardUrl("venusaur-mega")).toContain("plates/venusaur-mega.png");
+    expect(plateCardUrl("venusaur-mega")).not.toContain("/card/");
+  });
+
+  it("returns null for a specimen with no plate at all, so the sprite stands in", () => {
+    expect(plateCardUrl("oddish")).toBeNull();
+    expect(plateCardUrl(undefined)).toBeNull();
+  });
+});
 
 describe("shiny plates", () => {
   it("gives the recoloured plate where one has been rendered", () => {

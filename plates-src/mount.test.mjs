@@ -1,5 +1,89 @@
 import { describe, it, expect } from "vitest";
-import { FRAME, GROUND, ZONES, easeInk, mount, place, soften, softenPath, splitFig, volumeFilter } from "./mount.mjs";
+import sharp from "sharp";
+import { FRAME, GROUND, LIGHT, ZONES, casts, easeInk, mount, paperFilter, place, soften, softenPath, splitFig, temper, temperColour, volumeFilter } from "./mount.mjs";
+import { svgDocument } from "./lib.mjs";
+import { hexToRgb, rgbToLab } from "./shiny.mjs";
+
+const chroma = (hex) => { const [, a, b] = rgbToLab(hexToRgb(hex)); return Math.hypot(a, b); };
+
+describe("the collection's palette, tempered", () => {
+  it("leaves a muted colour exactly as drawn", () => {
+    for (const hex of ["#5aa656", "#3f3226", "#f3ece0", "#8aa7b7", "#ffffff"]) expect(temperColour(hex)).toBe(hex);
+  });
+
+  it("brings a candy colour down toward a pigment, keeping its hue and its rank", () => {
+    const red = "#e8101c", deeper = temperColour(red);
+    expect(chroma(deeper)).toBeLessThan(chroma(red));
+    expect(chroma(deeper)).toBeGreaterThan(52); // still the most vivid thing on the plate
+    const hue = (h) => { const [, a, b] = rgbToLab(hexToRgb(h)); return Math.atan2(b, a); };
+    expect(Math.abs(hue(deeper) - hue(red))).toBeLessThan(0.05);
+  });
+
+  it("never touches a mask or a filter", () => {
+    const svg = '<mask id="m"><rect fill="#ff0000"/></mask><filter id="f"><feFlood flood-color="#ff0000"/></filter><path fill="#ff0000"/>';
+    const out = temper(svg);
+    expect(out).toContain('<mask id="m"><rect fill="#ff0000"/></mask>');
+    expect(out).toContain('flood-color="#ff0000"');
+    expect(out).not.toContain('<path fill="#ff0000"/>');
+  });
+});
+
+describe("the painted finish", () => {
+  it("weights its texture by pigment, so a white stays bare paper", () => {
+    // out = D·(1 + p·P − p/2) − p·P + p/2: at D = 1 the P terms cancel
+    const f = volumeFilter("v", 1);
+    const [, k1, k2, k3, k4] = f.match(/in="opaque" in2="pigment" operator="arithmetic" k1="([-\d.]+)" k2="([-\d.]+)" k3="([-\d.]+)" k4="([-\d.]+)"/).map(Number);
+    // what the filter does to one channel D under pigment noise P
+    const out = (D, P) => k1 * D * P + k2 * D + k3 * P + k4;
+    for (const P of [0, 0.5, 1]) expect(out(1, P)).toBeCloseTo(1, 6);
+    // and a dark pigment does move
+    expect(Math.abs(out(0.2, 1) - out(0.2, 0))).toBeGreaterThan(0.1);
+  });
+
+  // Rendered for real: a flat lit square should carry no stipple at all, and
+  // only the shaded side of a dome should — the even speckle of the first
+  // version read as dirt.
+  it("stipples only where the surface turns from the light", async () => {
+    const dome = '<circle cx="200" cy="200" r="150" fill="#e8e0c8"/>';
+    const render = async (L) => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><defs>${volumeFilter("f", 1, L)}</defs><g filter="url(#f)">${dome}</g></svg>`;
+      return (await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })).data;
+    };
+    const [withDots, without] = await Promise.all([render(LIGHT), render({ ...LIGHT, stipple: null })]);
+    // pixels the stipple darkened, in a band left (lit) and right (shaded) of centre
+    const dotted = (x0, x1) => { let n = 0; for (let y = 150; y < 250; y++) for (let x = x0; x < x1; x++) { const i = (y * 400 + x) * 4; if (without[i] - withDots[i] > 12) n++; } return n; };
+    const lit = dotted(90, 150), shaded = dotted(250, 330);
+    expect(shaded).toBeGreaterThan(30);
+    expect(lit).toBeLessThan(shaded / 4);
+  });
+
+  it("throws warm light back into the shaded edge, as the ground does", () => {
+    const f = volumeFilter("v", 1);
+    expect(f).toContain('result="bounceIn"');
+    // merged into the result (the stipple may follow it)
+    expect(f).toMatch(/<feMerge>[^]*<feMergeNode in="bounceIn"\/>[^]*<\/feMerge>/);
+  });
+
+  it("is laid under the light, so the shading sits on the paint", () => {
+    expect(volumeFilter("v", 1)).toMatch(/<feMerge><feMergeNode in="painted"\/>/);
+  });
+
+  // Rendered for real, because this went wrong once in a way no reading of
+  // the filter showed: worked on the alpha channel too, the finish took every
+  // contact shadow, glow and ripple almost to nothing.
+  it("keeps a translucent shadow exactly as transparent as it was drawn", async () => {
+    const opacity = 0.24;
+    const alphaAt = async (filter) => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><defs>${filter}</defs><g filter="url(#f)"><rect x="40" y="40" width="320" height="320" fill="#1c140c" fill-opacity="${opacity}"/></g></svg>`;
+      const { data, info } = await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      let sum = 0, n = 0;
+      for (let y = 180; y < 220; y++) for (let x = 180; x < 220; x++) { sum += data[(y * info.width + x) * 4 + 3]; n++; }
+      return sum / n / 255;
+    };
+    expect(await alphaAt(volumeFilter("f", 1))).toBeCloseTo(opacity, 1);
+    expect(await alphaAt(paperFilter("f", 1))).toBeCloseTo(opacity, 1);
+  });
+});
 
 // Every plate is set out the same way: the frame is the case's shape, the
 // specimen fills one zone left of centre, the fig. 2 a smaller one on the
@@ -49,6 +133,33 @@ describe("placing a part", () => {
   it("shrinks further rather than let a glow or a shadow leave the frame", () => {
     const p = place([200, 500, 300, 700], [-400, 480, 300, 712], ZONES.spec, room);
     expect(after(p, [-400, 480, 300, 712])[0]).toBeGreaterThanOrEqual(room.left - 1e-9);
+  });
+});
+
+describe("parts that shade each other", () => {
+  it("lets a solid part cast, and not a freckle, a wash, a glow or a shadow", () => {
+    expect(casts('<path d="M10,10 C40,10 60,80 10,90 Z" fill="#5aa656"/>')).toBe(true);
+    expect(casts('<circle cx="0" cy="0" r="20" fill="#c83a2a"/>')).toBe(true);
+    expect(casts('<ellipse cx="0" cy="0" rx="4" ry="3" fill="#ffffff"/>')).toBe(false); // a freckle
+    expect(casts('<path d="M0,0 L60,0 L60,60 Z" fill="#5aa656" fill-opacity="0.3"/>')).toBe(false); // a wash
+    expect(casts('<ellipse cx="0" cy="0" rx="40" ry="30" fill="#1c140c" filter="url(#wide)"/>')).toBe(false); // a shadow
+    expect(casts('<path d="M0,0 L60,0 L60,60 Z" fill="none" stroke="#3f3226"/>')).toBe(false); // a line
+  });
+
+  // Rendered whole, because twice now a change to the specimen's finish has
+  // quietly erased the quarter-opacity contact shadow every plate stands on.
+  it("leaves the ground shadow a plate stands on as strong as it was drawn", async () => {
+    const opacity = 0.24;
+    const doc = { size: 800, defs: "", body: `<ellipse cx="300" cy="740" rx="220" ry="18" fill="#1c140c" fill-opacity="${opacity}"/><rect x="260" y="480" width="80" height="260" fill="#5aa656"/>` };
+    // with its footprint, so the contact line is drawn too — under the stalk
+    const m = mount(doc, { spec: { solid: [260, 480, 340, 740], any: [80, 480, 520, 758], foot: [260, 340] }, fig: null });
+    expect(m.body).toMatch(/<ellipse cx="[\d.]+" cy="767"[^>]*filter="url\(#mount-touch\)"/);
+    const [vx, vy, vw, vh] = m.view, W = 400, s = W / vw;
+    const { data, info } = await sharp(Buffer.from(svgDocument(m)), { density: 72 * s }).resize(W, Math.round(vh * s)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const p = m.placed.spec;
+    // the shadow's far left, well clear of the stalk
+    const x = Math.round((p.tx + p.k * 120 - vx) * s), y = Math.round((p.ty + p.k * 740 - vy) * s);
+    expect(data[(y * info.width + x) * 4 + 3] / 255).toBeCloseTo(opacity, 1);
   });
 });
 
@@ -118,12 +229,15 @@ describe("mounting a plate", () => {
     expect(easeInk('<mask id="m"><path stroke-width="9"/></mask>', 1.44)).toBe('<mask id="m"><path stroke-width="9"/></mask>');
   });
 
-  it("lights the specimen and leaves the fig. 2 flat, as a diagram", () => {
+  it("lights the specimen, and gives the fig. 2 only the paper's grain", () => {
     const m = mount(doc, boxes);
     const [specGroup, figGroup] = m.body.split("\n");
     expect(specGroup).toContain('filter="url(#mount-volume)"');
-    expect(figGroup).not.toContain("filter=");
-    expect(m.defs).toContain('<filter id="mount-volume"');
+    expect(figGroup).toContain('filter="url(#mount-paper)"');
+    expect(figGroup).not.toContain("mount-volume");
+    // the paper filter neither moves a line nor lights anything
+    const paper = m.defs.match(/<filter id="mount-paper"[\s\S]*?<\/filter>/)[0];
+    expect(paper).not.toMatch(/feDisplacementMap|feDiffuseLighting/);
   });
 
   it("lights every plate the same, whatever scale it was mounted at", () => {
