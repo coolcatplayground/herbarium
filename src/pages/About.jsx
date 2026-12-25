@@ -1,4 +1,6 @@
+import { Link } from "react-router-dom";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import { plateCardUrl } from "../data/plates";
 import RoomBackdrop from "../components/RoomBackdrop";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -47,141 +49,109 @@ const CURATOR = {
   ],
 };
 
+const picture = (path) => `${import.meta.env.BASE_URL}${path}`;
+
+// What lies in the margin beside a paragraph, by the paragraph's place in the bio:
+// the founding specimen, something pressed on an expedition, and a signature left
+// by the head of security.
+const MARGIN = {
+  2: (
+    <Link to="/specimen/oddish" className="letter__print" aria-label="Oddish, specimen page">
+      <img src={plateCardUrl("oddish")} alt="" />
+    </Link>
+  ),
+  3: <img className="letter__sprig" src={picture("letter/sprig.webp")} alt="" />,
+  5: <img className="letter__paw" src={picture("letter/paw.webp")} alt="" />,
+};
+
+// The page is a letter from the curator: a sheet of writing paper with the portrait
+// clipped to it, sealed at the foot, and an envelope for the answer.
 export default function About() {
   useDocumentTitle("Curator's Note");
   return (
-    <div className="container threshold" style={{ padding: "40px 24px 100px", maxWidth: "720px" }}>
+    <div className="container threshold letter-page">
       <RoomBackdrop image="rooms/curator-room.webp" focus="98%" />
-      {/* This page has no page-intro section, so the header block gets mounted
-          directly. Over the curator's room its text was reading against
-          shelving. */}
-      <div className="placard" style={{ marginBottom: "8px" }}>
-        <p className="eyebrow">About This Collection</p>
-      <h2 style={{ fontSize: "var(--step3)" }}>Curator&rsquo;s Note</h2>
-        <p>
-        CC Herbarium catalogs every Grass-type Pokémon alongside a real plant-biology or genetics
-        concept its design echoes. Roster data, sprites, stats, and evolution chains come to us
-        from{" "}
-        <a href="https://pokeapi.co" target="_blank" rel="noreferrer" style={{ color: "var(--specimen-red)" }}>
-          PokéAPI
-        </a>
-        . The botanical annotations and the Grafting Bench&rsquo;s case files are our own writing and
-        research, grown out of a plant genetics background and a lifelong Pokédex habit.
-        </p>
-        <p>
-        This is a non-commercial fan project. Pokémon and all related properties are trademarks of
-        Nintendo, Game Freak, and Creatures Inc. No affiliation is implied.
-        </p>
-      </div>
+      <article className="letter">
+        <header className="letter__head">
+          <p className="eyebrow">About This Collection</p>
+          <h2>Curator&rsquo;s Note</h2>
+          <p>
+            CC Herbarium catalogs every Grass-type Pokémon alongside a real plant-biology or genetics
+            concept its design echoes. Roster data, sprites, stats, and evolution chains come to us
+            from{" "}
+            <a href="https://pokeapi.co" target="_blank" rel="noreferrer">
+              PokéAPI
+            </a>
+            . The botanical annotations and the Grafting Bench&rsquo;s case files are our own writing and
+            research, grown out of a plant genetics background and a lifelong Pokédex habit.
+          </p>
+        </header>
 
-      <hr className="hairline" style={{ margin: "32px 0 24px" }} />
+        {CURATOR.portrait && (
+          <figure className="letter__portrait">
+            <img className="letter__clip" src={picture("letter/clip.webp")} alt="" />
+            <img src={picture(CURATOR.portrait)} alt={CURATOR.portraitAlt} />
+          </figure>
+        )}
 
-      <section className="placard">
-        <p className="eyebrow" style={{ marginBottom: "14px" }}>The Curator</p>
-
-        <div className="console-split console-split--figure-left" style={{ alignItems: "start" }}>
-          {CURATOR.portrait ? (
-            <img
-              src={`${import.meta.env.BASE_URL}${CURATOR.portrait}`}
-              alt={CURATOR.portraitAlt}
-              style={{
-                width: "100%",
-                borderRadius: "var(--radius)",
-                border: "1px solid var(--paper-shadow)",
-                display: "block",
-              }}
-            />
-          ) : (
-            /* Same convention as an unillustrated habitat room: an honest empty
-               frame rather than a stock silhouette pretending to be someone. */
-            <div
-              className="mono"
-              style={{
-                aspectRatio: "4 / 5",
-                display: "grid",
-                placeItems: "center",
-                textAlign: "center",
-                padding: "12px",
-                fontSize: "0.7rem",
-                color: "var(--ink-soft)",
-                borderRadius: "var(--radius)",
-                border: "1px dashed var(--paper-shadow)",
-                background: "var(--paper-light)",
-              }}
-            >
-              portrait in preparation
-            </div>
-          )}
-
-          <div>
-            <h3 style={{ margin: "0 0 2px", fontSize: "1.05rem" }}>{CURATOR.name}</h3>
-            <p
-              className="mono"
-              style={{
-                margin: "0 0 12px",
-                fontSize: "0.72rem",
-                letterSpacing: "0.04em",
-                textTransform: "uppercase",
-                color: "var(--botanical-green-deep)",
-              }}
-            >
-              {CURATOR.role}
-            </p>
-            {CURATOR.bio.map((para) => (
-              <p key={para.text.slice(0, 32)} style={{ margin: "0 0 10px", fontSize: "0.95rem" }}>
-                {para.lead && <strong>{para.lead} </strong>}
-                {para.text}
-              </p>
-            ))}
-          </div>
+        <div className="letter__body">
+          {CURATOR.bio.map((para, n) => (
+            <section key={para.text.slice(0, 32)} className="letter__part" data-first={n === 0 || undefined}>
+              {(para.lead || MARGIN[n]) && (
+                <div className="letter__margin">
+                  {para.lead && <h3>{para.lead}</h3>}
+                  {MARGIN[n]}
+                </div>
+              )}
+              <p>{para.text}</p>
+            </section>
+          ))}
         </div>
 
-        <div
-          className="plate-frame"
-          style={{ padding: "16px 18px", marginTop: "22px", display: "grid", gap: "10px" }}
-        >
-          <p style={{ margin: 0, fontSize: "0.95rem" }}>
+        <footer className="letter__foot">
+          <img className="letter__seal" src={picture("letter/seal.webp")} alt="" />
+          <p>
+            <span className="letter__signature">{CURATOR.name}</span>
+            <span className="mono letter__role">{CURATOR.role}</span>
+          </p>
+          <img className="letter__pen" src={picture("letter/pen.webp")} alt="" />
+        </footer>
+
+        <p className="letter__small">
+          This is a non-commercial fan project. Pokémon and all related properties are trademarks of
+          Nintendo, Game Freak, and Creatures Inc. No affiliation is implied.
+        </p>
+      </article>
+
+      <section className="reply">
+        <img className="reply__envelope" src={picture("letter/envelope.webp")} alt="" />
+        <div>
+          <p>
             Corrections are welcome and so is argument. If a placard has the botany wrong, if a
             citation is attached to the wrong game, or if you know the paper that settles something
             this collection has left open, the curator would rather hear it than not.
           </p>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+          <div className="reply__address">
             {/* The link and the address, side by side rather than one or the
-                other.
-
-                This used to be a button through to a mail desk — six papers, a
-                composer, a sealed preview — which was removed. What that desk
-                solved still needs solving, though: a bare mailto: does nothing
-                visible for the many visitors whose browser has no mail client
-                wired to it, and they are given no clue why. So the address is
-                printed as selectable text beside the link. The link is a
-                convenience for people it works for, never the only way
-                through. */}
+                other. A bare mailto: does nothing visible for the many visitors
+                whose browser has no mail client wired to it, and they are given
+                no clue why. So the address is printed as selectable text beside
+                the link, which is a convenience for people it works for and never
+                the only way through. */}
             {CURATOR.email ? (
               <>
-                <a
-                  href={`mailto:${CURATOR.email}`}
-                  className="contact-button contact-button--primary"
-                >
+                <a href={`mailto:${CURATOR.email}`} className="contact-button contact-button--primary">
                   Write to the curator
                 </a>
-                <span className="mono" style={{ fontSize: "0.8rem", color: "var(--ink)" }}>
-                  {CURATOR.email}
-                </span>
+                <span className="mono">{CURATOR.email}</span>
               </>
             ) : (
-              <span
-                className="contact-button"
-                aria-disabled="true"
-                style={{ color: "var(--ink-soft)", cursor: "default" }}
-              >
-                Write to the curator
-              </span>
-            )}
-            {!CURATOR.email && (
-              <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)" }}>
-                address coming soon
-              </span>
+              <>
+                <span className="contact-button" aria-disabled="true" style={{ color: "var(--ink-soft)", cursor: "default" }}>
+                  Write to the curator
+                </span>
+                <span className="mono">address coming soon</span>
+              </>
             )}
           </div>
         </div>

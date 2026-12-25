@@ -16,6 +16,7 @@ import { mkdir, readFile, writeFile, readdir, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { TRAY_COLUMNS, trayRows } from "../src/data/traySheet.js";
 
 const OUT = new URL("../public/sprites/", import.meta.url);
 const BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon";
@@ -103,6 +104,28 @@ async function makeThumbs(ids) {
   console.log(`thumbnails: ${made} made${failed ? `, ${failed} skipped` : ""}`);
 }
 
+// Every specimen on one sheet, in catalogue order. The determination key lays the
+// whole collection out at once, about 40px wide: as thumbnails that is 145
+// requests and 2.4 MB, as a sheet one request and 0.3 MB. Made anew each time,
+// because a place on it only means something in dex.json's own order.
+const TRAY_CELL = 96;
+async function makeTray() {
+  const { specimens } = JSON.parse(await readFile(new URL("../src/data/dex.json", import.meta.url), "utf8"));
+  const clear = { r: 0, g: 0, b: 0, alpha: 0 };
+  const cells = [];
+  for (const [i, s] of specimens.entries()) {
+    const thumb = new URL(`${s.id}.webp`, THUMBS);
+    if (!existsSync(thumb)) continue;
+    const input = await sharp(fileURLToPath(thumb)).resize(TRAY_CELL - 4, TRAY_CELL - 4, { fit: "contain", background: clear }).png().toBuffer();
+    cells.push({ input, left: (i % TRAY_COLUMNS) * TRAY_CELL + 2, top: Math.floor(i / TRAY_COLUMNS) * TRAY_CELL + 2 });
+  }
+  const { size } = await sharp({ create: { width: TRAY_COLUMNS * TRAY_CELL, height: trayRows(specimens.length) * TRAY_CELL, channels: 4, background: clear } })
+    .composite(cells)
+    .webp({ quality: 74, alphaQuality: 80 })
+    .toFile(fileURLToPath(new URL("tray.webp", OUT)));
+  console.log(`the key's tray: ${cells.length} specimens, ${Math.round(size / 1000)} KB`);
+}
+
 async function run() {
   await mkdir(OUT, { recursive: true });
   const { held, pictured } = await readIds();
@@ -113,6 +136,7 @@ async function run() {
   console.log(`${held.length} specimens · ${all.length} images · ${todo.length} to download`);
   if (!todo.length) {
     await makeThumbs(ids);
+    await makeTray();
     return report(all.length);
   }
 
@@ -138,6 +162,7 @@ async function run() {
 
   if (missing.length) console.log(`no artwork upstream for ${missing.length}: ${missing.slice(0, 6).join(", ")}${missing.length > 6 ? " …" : ""}`);
   await makeThumbs(ids);
+  await makeTray();
   await report(all.length - missing.length);
 }
 
