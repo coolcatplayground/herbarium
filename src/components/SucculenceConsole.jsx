@@ -635,17 +635,7 @@ function ChoiceRow({ options, value, onChange, disabled, label }) {
 function AnalogueCard({ name, pokemonName, family, blurb, spriteIds }) {
   const id = spriteIds[pokemonName];
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "64px 1fr",
-        gap: "14px",
-        padding: "12px 14px",
-        border: "1.5px dashed var(--paper-shadow)",
-        borderRadius: "12px",
-        alignItems: "start",
-      }}
-    >
+    <div className="case-example">
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2px" }}>
         {id ? (
           <img src={thumbUrl(id)} alt={name} width={48} height={48} style={{ objectFit: "contain" }} onError={onSpriteError} />
@@ -661,6 +651,42 @@ function AnalogueCard({ name, pokemonName, family, blurb, spriteIds }) {
         <p style={{ margin: 0, fontSize: "0.83rem", color: "var(--ink-soft)" }}>{blurb}</p>
       </div>
     </div>
+  );
+}
+
+// The same plant at three points of a drought, painted to one scale because the
+// shrinking is the point. It shows an elastic build, so it keeps step with one;
+// a rigid cortex can't do any of this, and for that the caption says so.
+const DRYING = [
+  { key: "full", label: "Full", from: 67, width: 376, height: 495 },
+  { key: "half", label: "Half empty", from: 34, width: 292, height: 458 },
+  { key: "empty", label: "Nearly empty", from: 0, width: 238, height: 432 },
+];
+
+function DryingCactus({ pct, dead, rigid }) {
+  const now = dead || rigid ? null : DRYING.find((d) => pct >= d.from) ?? DRYING.at(-1);
+  return (
+    <figure className="drying">
+      <div className="drying__row">
+        {DRYING.map((d) => (
+          <div key={d.key} className="drying__stage" style={{ flexGrow: d.width }} data-now={now === d || undefined}>
+            <img
+              src={`${import.meta.env.BASE_URL}cases/cactus-${d.key}.webp`}
+              alt={`A barrel cactus cut open, ${d.label.toLowerCase()} of water`}
+              width={d.width}
+              height={d.height}
+              loading="lazy"
+            />
+            <span className="mono">{d.label}</span>
+          </div>
+        ))}
+      </div>
+      <figcaption>
+        {rigid
+          ? "An elastic build, for comparison: as it empties the ribs fold and the water tissue goes slack. The walls of this one can't."
+          : "As the reserve falls the ribs fold and the water tissue goes slack, and nothing has to tear."}
+      </figcaption>
+    </figure>
   );
 }
 
@@ -699,12 +725,12 @@ export default function SucculenceConsole({ spriteIds = {} }) {
 
   return (
     <div
-      className="plate-frame"
+      className="plate-frame case-console"
       // 0 at a full tank, 1 at an empty one — the ramp every drought-tinted
       // rule in tokens.css is built against. It is set here, on the panel,
       // because it has to inherit down to the specimen's own SVG strokes as
       // well as the chrome; a value set on the figure could not reach both.
-      style={{ padding: "24px 26px", "--parched": Math.min(1, Math.max(0, 1 - pct / 100)) }}
+      style={{ "--parched": Math.min(1, Math.max(0, 1 - pct / 100)) }}
     >
       <p className="eyebrow" style={{ marginBottom: "4px" }}>Run the Drought</p>
       <p style={{ color: "var(--ink-soft)", marginTop: 0, marginBottom: "20px" }}>
@@ -879,6 +905,8 @@ export default function SucculenceConsole({ spriteIds = {} }) {
               </p>
             </div>
           )}
+
+          <DryingCactus pct={pct} dead={sim.dead} rigid={buildKey === "rigid"} />
         </div>
       </div>
 

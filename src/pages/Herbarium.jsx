@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchGrassRoster, fetchRosterTypes, thumbUrl } from "../api/pokeapi";
+import { thumbUrl } from "../api/pokeapi";
+import { SPECIMENS } from "../data/collection";
+import { searchCollection } from "../data/searchCollection";
 import { plateCardUrl } from "../data/plates";
 import { getSpecimenNote } from "../data/specimenNote";
 import { loadFieldNotes } from "../data/fieldNotesLoader";
@@ -16,35 +18,16 @@ import { GLYPHS } from "../components/NavHeader";
 
 export default function Herbarium() {
   useDocumentTitle("The Gallery");
-  const [roster, setRoster] = useState(null);
-  const [notesMap, setNotesMap] = useState({});
-  const [habitatOverrides, setHabitatOverrides] = useState({});
-  const [typesMap, setTypesMap] = useState({});
-  const [typesProgress, setTypesProgress] = useState(null); // {completed, total} while loading
+  // The two text files the cards are labelled from, once they are read.
+  const [files, setFiles] = useState(null);
   const [error, setError] = useState(null);
   const [query, setQuery] = useState("");
   const [habitatFilter, setHabitatFilter] = useState("all");
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([fetchGrassRoster(), loadFieldNotes(), loadHabitatOverrides()])
-      .then(([entries, notes, overrides]) => {
-        if (cancelled) return;
-        setRoster(entries);
-        setNotesMap(notes);
-        setHabitatOverrides(overrides);
-        // Fetch habitat-relevant secondary types in the background — the
-        // grid is already usable without this, so don't block on it.
-        setTypesProgress({ completed: 0, total: entries.length });
-        fetchRosterTypes(entries, {
-          onProgress: (completed, total) => !cancelled && setTypesProgress({ completed, total }),
-        }).then((types) => {
-          if (!cancelled) {
-            setTypesMap(types);
-            setTypesProgress(null);
-          }
-        });
-      })
+    Promise.all([loadFieldNotes(), loadHabitatOverrides()])
+      .then(([notes, overrides]) => !cancelled && setFiles({ notes, overrides }))
       .catch((e) => !cancelled && setError(e.message));
     return () => {
       cancelled = true;
@@ -52,44 +35,19 @@ export default function Herbarium() {
   }, []);
 
   const specimens = useMemo(() => {
-    if (!roster) return [];
-    return roster.map((r) => {
-      // A fetched pure-Grass specimen has a secondary type of `null`, which is
-      // a real answer, not a missing one — so presence of the key is what
-      // distinguishes "resolved" from "still loading". Using `??` here instead
-      // collapsed that null into undefined and left all 47 mono-Grass
-      // specimens permanently without a habitat.
-      const resolved = r.name in typesMap;
-      const secondaryType = resolved ? typesMap[r.name] : undefined;
-      const habitat = resolved ? getHabitat(secondaryType, habitatOverrides[r.name]) : null;
-      return {
-        ...r,
-        note: getSpecimenNote(r.name, r.id, notesMap),
-        secondaryType,
-        habitat,
-      };
-    });
-  }, [roster, notesMap, typesMap, habitatOverrides]);
+    if (!files) return [];
+    return SPECIMENS.map((s) => ({
+      ...s,
+      note: getSpecimenNote(s.name, s.id, files.notes),
+      habitat: getHabitat(s.type, files.overrides[s.name]),
+    }));
+  }, [files]);
 
-  const habitatOptions = useMemo(() => {
-    const seen = new Map();
-    specimens.forEach((s) => {
-      if (s.habitat) seen.set(s.habitat.name, s.habitat.name);
-    });
-    return Array.from(seen.values()).sort();
-  }, [specimens]);
+  const habitatOptions = useMemo(() => [...new Set(specimens.map((s) => s.habitat.name))].sort(), [specimens]);
 
   const filtered = useMemo(() => {
-    return specimens.filter((s) => {
-      if (habitatFilter !== "all" && s.habitat?.name !== habitatFilter) return false;
-      if (!query.trim()) return true;
-      const q = query.toLowerCase();
-      return (
-        s.name.includes(q) ||
-        s.note.binomial.toLowerCase().includes(q) ||
-        s.note.plantAnalogue.toLowerCase().includes(q)
-      );
-    });
+    const room = habitatFilter === "all" ? specimens : specimens.filter((s) => s.habitat.name === habitatFilter);
+    return searchCollection(room, query);
   }, [specimens, query, habitatFilter]);
 
   return (
@@ -127,7 +85,9 @@ export default function Herbarium() {
       >
         <input
           type="text"
-          placeholder="Search by name, binomial, or plant analogue&hellip;"
+          aria-label="Search the collection"
+          enterKeyHint="search"
+          placeholder="Search by name, number, type or plant&hellip;"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           style={{
@@ -140,6 +100,7 @@ export default function Herbarium() {
           }}
         />
         <select
+          aria-label="Habitat"
           value={habitatFilter}
           onChange={(e) => setHabitatFilter(e.target.value)}
           className="mono"
@@ -186,14 +147,9 @@ export default function Herbarium() {
           </svg>
           Key to specimen
         </Link>
-        {typesProgress && (
-          <span className="mono room-tag" style={{ fontSize: "0.72rem", color: "var(--ink-soft)" }}>
-            reading habitat data&hellip; {typesProgress.completed}/{typesProgress.total}
-          </span>
-        )}
-        {roster && (
-          <span className="mono room-tag" style={{ fontSize: "0.78rem", color: "var(--ink-soft)" }}>
-            {filtered.length} / {roster.length} specimens
+        {files && (
+          <span role="status" className="mono room-tag" style={{ fontSize: "0.78rem", color: "var(--ink-soft)" }}>
+            {filtered.length} / {specimens.length} specimens
           </span>
         )}
       </div>
@@ -209,12 +165,36 @@ export default function Herbarium() {
 
       {error && (
         <p style={{ color: "var(--specimen-red)" }}>
-          Couldn't reach the Pokédex archive ({error}). Try refreshing.
+          Couldn't open the field notes ({error}). Try refreshing.
         </p>
       )}
 
-      {!roster && !error && (
+      {!files && !error && (
         <p className="mono" style={{ color: "var(--ink-soft)" }}>Unrolling the specimen sheets&hellip;</p>
+      )}
+
+      {/* An empty wall says nothing about why. This does, and offers the three
+          ways on: other words, the whole collection, or the key. */}
+      {files && !filtered.length && (
+        <div className="placard" style={{ maxWidth: "620px" }}>
+          <p className="eyebrow">Nothing Under Glass</p>
+          <p style={{ color: "var(--ink-soft)" }}>
+            {query.trim() ? <>No specimen answers to &ldquo;{query.trim()}&rdquo;</> : <>No specimen is filed there</>}
+            {query.trim() && habitatFilter !== "all" && <> in {habitatFilter}</>}. A name works, and so
+            does the number on a label, a type such as poison, or a real plant such as cactus. If
+            you can only describe it, the key to specimen can work it out with you.
+          </p>
+          <button
+            type="button"
+            className="paper-button mono"
+            onClick={() => {
+              setQuery("");
+              setHabitatFilter("all");
+            }}
+          >
+            Show the whole collection
+          </button>
+        </div>
       )}
 
       <div
@@ -238,11 +218,11 @@ export default function Herbarium() {
         {filtered.map((s) => (
           <SpecimenCard
             key={s.id}
-            id={s.id}
+            no={s.no}
             name={s.name}
             sprite={plateCardUrl(s.name) ?? thumbUrl(s.id)}
             note={s.note}
-            types={s.secondaryType ? ["grass", s.secondaryType] : ["grass"]}
+            types={s.type ? ["grass", s.type] : ["grass"]}
             habitat={s.habitat}
           />
         ))}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchGrassRoster, fetchRosterTypes } from "../api/pokeapi";
+import { SPECIMENS } from "../data/collection";
 import { getHabitat, HABITATS } from "../data/habitatMap";
 import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
 import TypeBadge from "../components/TypeBadge";
@@ -16,27 +16,10 @@ import RoomBackdrop from "../components/RoomBackdrop";
 export default function ExhibitionHall() {
   useDocumentTitle("The Exhibition Hall");
 
-  const [roster, setRoster] = useState(null);
-  const [typesMap, setTypesMap] = useState({});
-  const [overrides, setOverrides] = useState({});
-  const [progress, setProgress] = useState(null);
-
+  const [overrides, setOverrides] = useState(null);
   useEffect(() => {
     let cancelled = false;
-    Promise.all([fetchGrassRoster(), loadHabitatOverrides()]).then(([entries, ov]) => {
-      if (cancelled) return;
-      setRoster(entries);
-      setOverrides(ov);
-      setProgress({ completed: 0, total: entries.length });
-      fetchRosterTypes(entries, {
-        onProgress: (completed, total) => !cancelled && setProgress({ completed, total }),
-      }).then((types) => {
-        if (!cancelled) {
-          setTypesMap(types);
-          setProgress(null);
-        }
-      });
-    });
+    loadHabitatOverrides().then((ov) => !cancelled && setOverrides(ov));
     return () => {
       cancelled = true;
     };
@@ -46,15 +29,13 @@ export default function ExhibitionHall() {
   // they're actually filed under.
   const counts = useMemo(() => {
     const tally = {};
-    if (!roster) return tally;
-    roster
-      .filter((r) => r.name in typesMap)
-      .forEach((r) => {
-        const name = getHabitat(typesMap[r.name], overrides[r.name]).name;
-        tally[name] = (tally[name] || 0) + 1;
-      });
+    if (!overrides) return tally;
+    SPECIMENS.forEach((s) => {
+      const { name } = getHabitat(s.type, overrides[s.name]);
+      tally[name] = (tally[name] || 0) + 1;
+    });
     return tally;
-  }, [roster, typesMap, overrides]);
+  }, [overrides]);
 
   const rooms = useMemo(() => {
     return [...HABITATS].sort((a, b) => {
@@ -122,7 +103,7 @@ export default function ExhibitionHall() {
 
   return (
     <div className="container" style={{ padding: "40px 24px 90px" }}>
-      <RoomBackdrop image="rooms/exhibition-hall.jpg" />
+      <RoomBackdrop image="rooms/exhibition-hall.webp" />
       <section className="page-intro placard" style={{ marginBottom: "36px" }}>
         <p className="eyebrow">Through the Far Doors</p>
         <h2 style={{ fontSize: "var(--step3)" }}>The Exhibition Hall</h2>
@@ -132,10 +113,12 @@ export default function ExhibitionHall() {
           place, and sets out the specimens that belong to it &mdash; each with a placard on what it
           contributes to that particular way of making a living.
         </p>
-        <p className="mono" style={{ fontSize: "0.75rem", color: "var(--ink-soft)" }}>
-          {illustrated} of {rooms.length} rooms illustrated so far.
-          {progress && ` Reading the collection… ${progress.completed}/${progress.total}`}
-        </p>
+        {/* Only while there is something left to paint. */}
+        {illustrated < rooms.length && (
+          <p className="mono" style={{ fontSize: "0.75rem", color: "var(--ink-soft)" }}>
+            {illustrated} of {rooms.length} rooms illustrated so far.
+          </p>
+        )}
       </section>
 
       <div className={`hall-grid${armed ? " is-armed" : ""}`}>

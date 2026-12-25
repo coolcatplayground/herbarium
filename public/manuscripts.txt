@@ -95,7 +95,7 @@ journal: BMC Genomics, 16:620
 doi: 10.1186/s12864-015-1812-x
 open_access: yes
 related_specimen: parasect
-connection: This is the actual genomics behind what Paras and Parasect dramatize as a fully-formed creature — but the more striking parallel is what it suggests for a Tatsugiri/Dondozo-style two-species pairing instead. Ophiocordyceps doesn't just live inside its ant host, it actively hijacks the ant's motor behavior with secreted alkaloids before killing it and fruiting from the corpse. That's a relationship between two distinct organisms, not one fused body — see the paired concept in The Propagation Bench (public/future-species.txt) for where I took this.
+connection: This is the actual genomics behind what Paras and Parasect dramatize as a fully-formed creature — but the more striking parallel is what it suggests for a Tatsugiri/Dondozo-style two-species pairing instead. Ophiocordyceps doesn't just live inside its ant host, it actively hijacks the ant's motor behavior with secreted alkaloids before killing it and fruiting from the corpse. That's a relationship between two distinct organisms, not one fused body — see the paired concept on the Propagation Bench for where I took this.
 ### END
 
 ### cerepaka-schlupp-2023-gynogenesis   [DRAFT — please review]
@@ -106,7 +106,7 @@ journal: PeerJ, 11:e16118
 doi: 10.7717/peerj.16118
 open_access: yes
 related_specimen:
-connection: Not tied to a Grass-type specimen — this one's the real-world grounding for "The Ditto Problem" over on the Grafting Bench page. The Amazon molly needs sperm from a related species to trigger reproduction, but discards that sperm's genes entirely, producing clones of the mother alone. It's the closest real biology gets to how Ditto breeding actually works — and this paper's finding that even that compatibility is limited to certain related genera is exactly what makes Ditto's near-universal compatibility look so extreme by comparison.
+connection: Not tied to a Grass-type specimen — this one's the real-world grounding for the Ditto problem. The Amazon molly needs sperm from a related species to trigger reproduction, but discards that sperm's genes entirely, producing clones of the mother alone. It's the closest real biology gets to how Ditto breeding actually works — and this paper's finding that even that compatibility is limited to certain related genera is exactly what makes Ditto's near-universal compatibility look so extreme by comparison.
 ### END
 
 ### lu-2021-rose-anthocyanin   [DRAFT — please review]
@@ -216,7 +216,7 @@ journal: Frontiers in Plant Science, 13:1043429
 doi: 10.3389/fpls.2022.1043429
 open_access: yes
 related_specimen: cacnea
-connection: The actual source of the "80-plus plant families" claim in Cacnea's Case File (Grafting Bench) — I'd stated that number without a citation until checking it properly here. This is a companion study to the cell-wall-elasticity paper already cited on the same case, from an overlapping author team, and it's explicit that the succulent syndrome "has evolved convergently in over 80 plant families" — the real number behind why Cacturne and a second, unrelated cactus Pokémon converging on the same design isn't presented as a coincidence.
+connection: The actual source of the "80-plus plant families" claim in Cacnea's Case File (Grafting Bench). This is a companion study to the cell-wall-elasticity paper already cited on the same case, from an overlapping author team, and it's explicit that the succulent syndrome "has evolved convergently in over 80 plant families" — the real number behind why Cacturne and a second, unrelated cactus Pokémon converging on the same design isn't presented as a coincidence.
 ### END
 
 

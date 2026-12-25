@@ -4,6 +4,7 @@ import { loadManuscripts } from "../data/manuscriptsLoader";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import RoomBackdrop from "../components/RoomBackdrop";
 import DoiLink from "../components/DoiLink";
+import { specimenName } from "../data/specimenName";
 
 export default function Manuscripts() {
   useDocumentTitle("The Reading Room");
@@ -118,7 +119,7 @@ export default function Manuscripts() {
                   className="mono"
                   style={{ fontSize: "0.78rem", color: "var(--specimen-red)", textDecoration: "none" }}
                 >
-                  See {m.relatedSpecimen} on the specimen page &rarr;
+                  See {specimenName(m.relatedSpecimen)} on the specimen page &rarr;
                 </Link>
               )}
             </div>

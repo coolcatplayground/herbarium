@@ -12,7 +12,7 @@
 // cheap to repeat. If a sprite is missing at runtime the app falls back to the
 // remote URL (see onSpriteError in api/pokeapi.js), so a fresh clone still
 // works before this has been run.
-import { mkdir, writeFile, readdir, stat } from "node:fs/promises";
+import { mkdir, readFile, writeFile, readdir, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -43,24 +43,20 @@ const THUMB_PX = 320;
 // Deerling-line faces use the HOME set for all four seasons — see seasonForms.js.
 const SEASON_SLUGS = ["585", "585-summer", "585-autumn", "585-winter", "586", "586-summer", "586-autumn", "586-winter"];
 
-async function rosterIds() {
-  const res = await fetch("https://pokeapi.co/api/v2/type/grass");
-  if (!res.ok) throw new Error(`PokéAPI returned ${res.status}`);
-  const { pokemon } = await res.json();
-  const COSMETIC = ["-gmax", "-totem", "-cap", "-cosplay", "-starter", "-battle-bond", "-ash"];
-  return [
-    ...new Set(
-      pokemon
-        .filter((p) => !COSMETIC.some((s) => p.pokemon.name.includes(s)))
-        .map((p) => Number(p.pokemon.url.split("/").filter(Boolean).pop()))
-    ),
-  ].sort((a, b) => a - b);
+// The site's own list, so the pictures always match the collection and a build
+// never waits on PokéAPI. `held` is every specimen and every gourd size;
+// `pictured` is shown somewhere without being held (Leafeon's Eevee, the insects
+// in the Case Files) and needs no shiny. Those used to be hotlinked.
+async function readIds() {
+  const dex = JSON.parse(await readFile(new URL("../src/data/dex.json", import.meta.url), "utf8"));
+  return { held: [...dex.specimens.map((s) => s.id), ...dex.sizes].sort((a, b) => a - b), pictured: dex.pictured };
 }
 
-// Every image the app can ask for: official artwork normal + shiny per roster
-// id, and the HOME set (normal + shiny) for the eight seasonal forms.
-function targets(ids) {
-  const out = [];
+// Every image the app can ask for: official artwork normal + shiny per specimen,
+// normal for the others pictured, and the HOME set (normal + shiny) for the
+// eight seasonal forms.
+function targets(ids, pictured) {
+  const out = pictured.map((id) => ({ url: `${ART}/${id}.png`, file: `${id}.png` }));
   for (const id of ids) {
     out.push({ url: `${ART}/${id}.png`, file: `${id}.png` });
     out.push({ url: `${ART}/shiny/${id}.png`, file: `${id}-shiny.png` });
@@ -109,20 +105,12 @@ async function makeThumbs(ids) {
 
 async function run() {
   await mkdir(OUT, { recursive: true });
-  let ids;
-  try {
-    ids = await rosterIds();
-  } catch (err) {
-    // Never block a deploy on PokéAPI being unreachable. Without the local
-    // copies the app falls back to the upstream sprite URLs, which is the
-    // behaviour we are trying to move away from but is still a working site.
-    console.warn(`could not reach PokéAPI (${err.message}) — skipping sprite fetch`);
-    return;
-  }
-  const all = targets(ids);
+  const { held, pictured } = await readIds();
+  const all = targets(held, pictured);
+  const ids = [...held, ...pictured];
   const todo = all.filter((t) => !existsSync(new URL(t.file, OUT)));
 
-  console.log(`${ids.length} specimens · ${all.length} images · ${todo.length} to download`);
+  console.log(`${held.length} specimens · ${all.length} images · ${todo.length} to download`);
   if (!todo.length) {
     await makeThumbs(ids);
     return report(all.length);

@@ -71,7 +71,7 @@ export function getSpecimenNote(name, id, notesMap = {}) {
     plantAnalogue: analogue,
     geneticConcept: "Uncatalogued",
     note:
-      "This specimen hasn't been given a field annotation yet. Add one for it in field-notes.txt.",
+      "This specimen hasn't been given a field annotation yet.",
     // Carried even here: a specimen can have something to say about its
     // habitat before anyone has written its field note.
     habitatNote,

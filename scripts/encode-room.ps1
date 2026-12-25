@@ -37,11 +37,11 @@ $jpegCodec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() |
 # One per page that has a painted room. An explicit list rather than a glob:
 # it doubles as the record of which pages have backdrops, and a stray PNG in
 # the repo root cannot accidentally become one.
+# The Exhibition Hall is not here: it is a WebP, from encode-hall.mjs.
 $names = @(
   "herbarium-hall",      # the Gallery
   "specimen-room",       # a specimen sheet
   "reading-room",        # the Reading Room
-  "exhibition-hall",     # the Exhibition Hall
   "propagation-bench",   # the Propagation Bench
   "grafting-bench",      # the Grafting Bench
   "curator-room"         # the Curator's Note

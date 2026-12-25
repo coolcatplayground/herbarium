@@ -18,7 +18,7 @@
 import sharp from "sharp";
 import { stat } from "node:fs/promises";
 
-const SOURCE = new URL("../public/rooms/exhibition-hall.jpg", import.meta.url);
+const SOURCE = new URL("../public/rooms/exhibition-hall.webp", import.meta.url);
 const OUT = new URL("../public/og-card.jpg", import.meta.url);
 
 // 1200x630 is the size Facebook, LinkedIn, Slack, Discord and X all crop to.

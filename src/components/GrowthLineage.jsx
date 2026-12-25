@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { onSpriteError, thumbUrl } from "../api/pokeapi";
+import { specimenName } from "../data/specimenName";
 
 // The specimen's line of descent, rendered as a vertical stem so it fits the
 // narrow left column of the specimen sheet. This replaces two separate
@@ -21,8 +22,6 @@ function stageLabel(index, total) {
   if (index === total - 1) return "Flowering / maturity";
   return "Vegetative growth";
 }
-
-const prettify = (n) => n.replace(/-/g, " ");
 
 // Sprite and name are one target, the way the old evolution tree behaved —
 // clicking the specimen is the obvious gesture, not just its label.
@@ -51,10 +50,10 @@ function LineageNode({ node, isCurrent }) {
   );
 
   if (!node.inCollection) {
-    return <span title={`${prettify(node.name)} is not a Grass-type, so it isn't held in this collection`}>{body}</span>;
+    return <span title={`${specimenName(node.name)} is not a Grass-type, so it isn't held in this collection`}>{body}</span>;
   }
   return (
-    <Link to={`/specimen/${node.name}`} aria-label={prettify(node.name)}>
+    <Link to={`/specimen/${node.name}`} aria-label={specimenName(node.name)}>
       {body}
     </Link>
   );
@@ -98,14 +97,13 @@ export default function GrowthLineage({ lineage, currentSpecies }) {
                     style={{
                       display: "inline-block",
                       fontSize: "0.82rem",
-                      textTransform: "capitalize",
                       fontWeight: isCurrent ? 700 : 500,
                       color: isCurrent ? "var(--specimen-red)" : "var(--ink)",
                       textDecoration: "none",
                     }}
                     aria-current={isCurrent ? "true" : undefined}
                   >
-                    {prettify(node.name)}
+                    {specimenName(node.name)}
                   </Link>
                 ) : (
                   <span
@@ -113,11 +111,10 @@ export default function GrowthLineage({ lineage, currentSpecies }) {
                     style={{
                       display: "inline-block",
                       fontSize: "0.82rem",
-                      textTransform: "capitalize",
                       color: "var(--ink-soft)",
                     }}
                   >
-                    {prettify(node.name)}
+                    {specimenName(node.name)}
                   </span>
                 )}
 
@@ -142,14 +139,13 @@ export default function GrowthLineage({ lineage, currentSpecies }) {
                         key={f.name}
                         to={`/specimen/${f.name}`}
                         className="mono"
-                        title={`${prettify(f.name)} — an alternate form of ${prettify(node.name)}`}
+                        title={`${specimenName(f.name)} — an alternate form of ${specimenName(node.name)}`}
                         style={{
                           display: "inline-flex",
                           alignItems: "center",
                           gap: "4px",
                           fontSize: "0.7rem",
-                          textTransform: "capitalize",
-                          textDecoration: "none",
+                              textDecoration: "none",
                           color: "var(--botanical-green-deep)",
                           border: "1px dashed var(--paper-shadow)",
                           borderRadius: "999px",
@@ -165,7 +161,7 @@ export default function GrowthLineage({ lineage, currentSpecies }) {
                           loading="lazy"
                           style={{ objectFit: "contain" }}
                         onError={onSpriteError} />
-                        {prettify(f.name)}
+                        {specimenName(f.name)}
                       </Link>
                     ))}
                   </div>
@@ -181,9 +177,9 @@ export default function GrowthLineage({ lineage, currentSpecies }) {
                         {k > 0 && ", "}
                         <Link
                           to={`/specimen/${s.name}`}
-                          style={{ color: "var(--botanical-green-deep)", textTransform: "capitalize" }}
+                          style={{ color: "var(--botanical-green-deep)" }}
                         >
-                          {prettify(s.name)}
+                          {specimenName(s.name)}
                         </Link>
                       </span>
                     ))}

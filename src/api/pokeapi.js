@@ -1,7 +1,23 @@
-import { HIDDEN_SIZE_FORMS } from "../data/sizeForms";
+import { SPECIMENS } from "../data/collection";
 
-const BASE = "https://pokeapi.co/api/v2";
-const cache = new Map();
+// What the site knows about a Pokémon came from PokéAPI, but no page asks it
+// anything: `npm run roster:refresh` collects the facts once and they travel
+// with the site. Lists read src/data/collection.js; a specimen's face opens the
+// one sheet it needs, here.
+const sheets = new Map();
+
+export function loadSheet(name) {
+  if (!sheets.has(name)) {
+    const sheet = fetch(`${import.meta.env.BASE_URL}dex/${name}.json`).then((res) => {
+      if (!res.ok) throw new Error(`${res.status}`);
+      return res.json();
+    });
+    // Only an answer is kept. A failure is forgotten, so coming back asks again.
+    sheet.catch(() => sheets.delete(name));
+    sheets.set(name, sheet);
+  }
+  return sheets.get(name);
+}
 
 // Official-artwork sprite URL for a given National Dex id. Shared by every
 // page/component that shows a Pokémon sprite, so there's one source of
@@ -68,121 +84,6 @@ export function onSpriteError(event) {
 }
 
 
-async function getJSON(url) {
-  if (cache.has(url)) return cache.get(url);
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to fetch ${url}: ${res.status}`);
-  const data = await res.json();
-  cache.set(url, data);
-  return data;
-}
-
-// Form-name suffixes that are purely cosmetic/duplicate reskins rather than
-// biologically or typing-distinct variants, and get dropped from the catalog.
-const COSMETIC_FORM_PATTERNS = [
-  "-gmax",
-  "-totem",
-  "-cap",
-  "-cosplay",
-  "-starter",
-  "-battle-bond",
-  "-ash",
-];
-
-// Full roster of Grass-type entries (National Dex species, plus Mega
-// Evolutions and regional variants, which genuinely differ in typing or
-// design). Cosmetic-only reskins (Gigantamax, Totem, costume forms) are
-// filtered out since they'd just duplicate an existing specimen, and the
-// Pumpkaboo/Gourgeist size classes are folded into their canonical entry —
-// see src/data/sizeForms.js — so one organism occupies one gallery panel.
-export async function fetchGrassRoster() {
-  const data = await getJSON(`${BASE}/type/grass`);
-  const entries = data.pokemon
-    .map((p) => ({
-      name: p.pokemon.name,
-      url: p.pokemon.url,
-      id: Number(p.pokemon.url.split("/").filter(Boolean).pop()),
-    }))
-    .filter((p) => !COSMETIC_FORM_PATTERNS.some((pattern) => p.name.includes(pattern)))
-    .filter((p) => !HIDDEN_SIZE_FORMS.has(p.name))
-    .sort((a, b) => a.id - b.id);
-  return entries;
-}
-
-export async function fetchPokemon(nameOrId) {
-  return getJSON(`${BASE}/pokemon/${nameOrId}`);
-}
-
-export async function fetchSpecies(nameOrId) {
-  return getJSON(`${BASE}/pokemon-species/${nameOrId}`);
-}
-
-export async function fetchEvolutionChain(url) {
-  return getJSON(url);
-}
-
-export function getEnglishFlavorText(species) {
-  const entry = species.flavor_text_entries?.find((e) => e.language.name === "en");
-  return entry ? entry.flavor_text.replace(/[\n\f\u00ad]/g, " ") : "";
-}
-
-export function extractSecondaryType(pokemonData) {
-  const types = pokemonData.types.map((t) => t.type.name);
-  return types.find((t) => t !== "grass") || null;
-}
-
-const TYPES_CACHE_KEY = "folia-codex-secondary-types-v1";
-
-function readTypesCache() {
-  try {
-    return JSON.parse(localStorage.getItem(TYPES_CACHE_KEY)) || {};
-  } catch {
-    return {};
-  }
-}
-
-function writeTypesCache(map) {
-  try {
-    localStorage.setItem(TYPES_CACHE_KEY, JSON.stringify(map));
-  } catch {
-    // localStorage unavailable (private browsing, etc.) — fine, just skip caching
-  }
-}
-
-// Fetches each roster entry's real secondary type (or null if pure Grass),
-// used to derive a habitat guess. Persists results in localStorage since
-// typing never changes and this is ~130 requests — no need to repeat it
-// every visit. Runs with a small concurrency limit to stay polite to the API.
-export async function fetchRosterTypes(roster, { concurrency = 8, onProgress } = {}) {
-  const cached = readTypesCache();
-  const results = { ...cached };
-  const toFetch = roster.filter((r) => !(r.name in cached));
-
-  let completed = 0;
-  const total = toFetch.length;
-  let index = 0;
-
-  async function worker() {
-    while (index < toFetch.length) {
-      const entry = toFetch[index++];
-      try {
-        const data = await fetchPokemon(entry.name);
-        results[entry.name] = extractSecondaryType(data);
-      } catch {
-        results[entry.name] = null;
-      }
-      completed++;
-      onProgress?.(completed, total);
-    }
-  }
-
-  const workers = Array.from({ length: Math.min(concurrency, toFetch.length) }, () => worker());
-  await Promise.all(workers);
-
-  if (toFetch.length > 0) writeTypesCache(results);
-  return results;
-}
-
 // Each version mapped to the release it belongs to and the year that release
 // reached English-speaking players — the entries being cited are the English
 // ones, so the English date is the honest one to print.
@@ -228,6 +129,7 @@ const RELEASES = {
   "legends-arceus": ["Pokémon Legends: Arceus", 2022],
   scarlet: ["Pokémon Scarlet & Violet", 2022],
   violet: ["Pokémon Scarlet & Violet", 2022],
+  "legends-za": ["Pokémon Legends: Z-A", 2025],
 };
 
 // Short names for a single version, used to label a passage when the two
@@ -243,6 +145,7 @@ const VERSION_SHORT = {
   "lets-go-pikachu": "Let's Go, Pikachu!",
   "lets-go-eevee": "Let's Go, Eevee!",
   "legends-arceus": "Legends: Arceus",
+  "legends-za": "Legends: Z-A",
   "brilliant-diamond": "Brilliant Diamond",
   "shining-pearl": "Shining Pearl",
   firered: "FireRed",
@@ -295,155 +198,23 @@ export function buildBibliography(record) {
 // de-duplicated by text — Cacnea has 18 English entries but only 8 distinct
 // observations, and the count that matters is the second one.
 //
-// Kept in API order, which runs roughly oldest game first, so the record reads
-// as a chronology of observations rather than an unordered pile.
-export function getPokedexRecord(species) {
+// Kept in the order PokéAPI gives them, which runs roughly oldest game first,
+// so the record reads as a chronology of observations rather than a pile.
+export function getPokedexRecord(entries) {
   const seen = new Map();
-  (species.flavor_text_entries || [])
-    .filter((e) => e.language.name === "en")
-    .forEach((entry) => {
-      const text = entry.flavor_text.replace(/[\n\f­]/g, " ").replace(/\s+/g, " ").trim();
-      if (!text) return;
-      if (!seen.has(text)) seen.set(text, []);
-      seen.get(text).push(entry.version.name);
-    });
+  entries.forEach(([version, raw]) => {
+    const text = raw.replace(/[\n\f\u00ad]/g, " ").replace(/\s+/g, " ").trim();
+    if (!text) return;
+    if (!seen.has(text)) seen.set(text, []);
+    seen.get(text).push(version);
+  });
   return [...seen].map(([text, versions]) => ({ text, versions }));
 }
 
-export function getEnglishGenus(species) {
-  const entry = species.genera?.find((e) => e.language.name === "en");
-  return entry ? entry.genus : "";
+// The entry printed under the name: the first one ever published.
+export function getFlavorText(entries) {
+  return entries.length ? entries[0][1].replace(/[\n\f\u00ad]/g, " ") : "";
 }
-
-// --- Determination Key data -------------------------------------------
-//
-// Real, objectively-fetchable classification characters for the polyclave
-// key — not morphology (leaf shape, growth habit), which would need a
-// specimen-by-specimen visual read the same way field notes do. This is
-// the honest v1 scope: taxonomic/classification characters covering the
-// full roster mechanically, with morphological characters as a known,
-// separate deepening pass for later (see DEVLOG).
-
-const KEY_DATA_CACHE_KEY = "folia-codex-key-data-v1";
-
-function readKeyDataCache() {
-  try {
-    return JSON.parse(localStorage.getItem(KEY_DATA_CACHE_KEY)) || {};
-  } catch {
-    return {};
-  }
-}
-
-function writeKeyDataCache(map) {
-  try {
-    localStorage.setItem(KEY_DATA_CACHE_KEY, JSON.stringify(map));
-  } catch {
-    // localStorage unavailable — fine, just skip caching
-  }
-}
-
-const GENERATION_LABELS = {
-  "generation-i": "Kanto (Gen I)",
-  "generation-ii": "Johto (Gen II)",
-  "generation-iii": "Hoenn (Gen III)",
-  "generation-iv": "Sinnoh (Gen IV)",
-  "generation-v": "Unova (Gen V)",
-  "generation-vi": "Kalos (Gen VI)",
-  "generation-vii": "Alola (Gen VII)",
-  "generation-viii": "Galar (Gen VIII)",
-  "generation-ix": "Paldea (Gen IX)",
-};
-
-// Special-form category from the roster entry's own name suffix — the
-// same suffixes fetchGrassRoster already recognizes as real typing/design
-// variants (as opposed to the cosmetic reskins it filters out).
-function formTypeFor(name) {
-  if (name.includes("-mega")) return "Mega Evolution";
-  if (name.includes("-alola")) return "Alolan Form";
-  if (name.includes("-galar")) return "Galarian Form";
-  if (name.includes("-hisui")) return "Hisuian Form";
-  if (name.includes("-paldea")) return "Paldean Form";
-  return "Standard Species";
-}
-
-// Finds this species' depth in its own evolution chain: 0 = base/does-not-
-// evolve, 1 = middle stage, 2 = final stage. Chains are shared across
-// family members and already deduped by getJSON's URL cache, so fetching
-// this per roster entry doesn't refetch the same chain repeatedly.
-function stageFromChain(chain, targetName) {
-  let found = null;
-  function walk(node, depth) {
-    if (node.species.name === targetName) found = depth;
-    node.evolves_to.forEach((next) => walk(next, depth + 1));
-  }
-  walk(chain.chain, 0);
-  if (found === null) return "Unknown";
-  const totalStages = (() => {
-    let max = 0;
-    function walkMax(node, depth) {
-      max = Math.max(max, depth);
-      node.evolves_to.forEach((next) => walkMax(next, depth + 1));
-    }
-    walkMax(chain.chain, 0);
-    return max;
-  })();
-  if (totalStages === 0) return "Does Not Evolve";
-  if (found === 0) return "Base Stage";
-  if (found === totalStages) return "Final Stage";
-  return "Middle Stage";
-}
-
-// Fetches the full roster's classification data for the Determination Key:
-// secondary type, habitat category, generation, evolutionary stage, and
-// form type. Cached in localStorage (like fetchRosterTypes) since none of
-// this changes and it's a real number of requests across ~90+ entries.
-export async function fetchKeyData(roster, { concurrency = 6, onProgress } = {}) {
-  const cached = readKeyDataCache();
-  const results = { ...cached };
-  const toFetch = roster.filter((r) => !(r.name in cached));
-
-  let completed = 0;
-  const total = toFetch.length;
-  let index = 0;
-
-  async function worker() {
-    while (index < toFetch.length) {
-      const entry = toFetch[index++];
-      try {
-        const pokemonData = await fetchPokemon(entry.name);
-        const secondaryType = extractSecondaryType(pokemonData);
-        const species = await fetchSpecies(pokemonData.species.name);
-        const chain = await fetchEvolutionChain(species.evolution_chain.url);
-        results[entry.name] = {
-          secondaryType,
-          generation: GENERATION_LABELS[species.generation?.name] || species.generation?.name || "Unknown",
-          // Species' own canonical name, not the roster entry's form-suffixed
-          // name — evolution chain nodes are keyed by species name, and a
-          // Mega Evolution or regional variant (e.g. "exeggutor-alola")
-          // shares its species' chain with the standard form ("exeggutor").
-          stage: stageFromChain(chain, species.name),
-          formType: formTypeFor(entry.name),
-        };
-      } catch {
-        results[entry.name] = {
-          secondaryType: null,
-          generation: "Unknown",
-          stage: "Unknown",
-          formType: formTypeFor(entry.name),
-        };
-      }
-      completed++;
-      onProgress?.(completed, total);
-    }
-  }
-
-  const workers = Array.from({ length: Math.min(concurrency, toFetch.length) }, () => worker());
-  await Promise.all(workers);
-
-  if (toFetch.length > 0) writeKeyDataCache(results);
-  return results;
-}
-
 
 // The single line of descent that this specimen actually belongs to: from the
 // root of its chain, through the specimen, and on to the end of its own branch.
@@ -460,127 +231,81 @@ export async function fetchKeyData(roster, { concurrency = 6, onProgress } = {})
 // Adds collection context to a raw lineage: which nodes are actually specimens
 // in this herbarium, and which alternate forms belong to each.
 //
-// Two things PokéAPI's evolution chain can't tell you on its own:
+// Two things an evolution chain can't tell you on its own:
 //
 //   1. A chain node isn't necessarily a specimen here. Leafeon's chain root is
 //      Eevee, which isn't a Grass-type and so isn't in the collection. Its
 //      seven siblings aren't either — a herbarium doesn't keep a Vaporeon — so
 //      linking to them was offering pages for things this collection doesn't
-//      hold. Non-roster siblings are dropped; a non-roster ancestor is kept,
+//      hold. Siblings not held are dropped; an ancestor not held is kept,
 //      because it's real ancestry, but marked and left unlinked.
 //
-//   2. Megas and regional forms live on the *species*, not in the chain, so
-//      they never appeared anywhere in a lineage. `varieties` is where they
-//      sit: venusaur's non-default varieties include venusaur-mega, and
-//      exeggutor's include exeggutor-alola. Filtered against the roster so
-//      cosmetic-only forms already excluded there (Gigantamax) stay excluded.
-export async function annotateLineage(lineage) {
-  const roster = await fetchGrassRoster();
-  const inRoster = new Set(roster.map((r) => r.name));
+//   2. A chain names *species* while the collection holds *forms*, and the two
+//      don't always match: its Pumpkaboo is `pumpkaboo-average`, its Voltorb is
+//      only ever Hisuian, and Megas appear in no chain at all. So each species
+//      is looked up through the forms held under it, the ordinary one first.
+export function annotateLineage(lineage) {
+  const heldAs = (species) => {
+    const held = SPECIMENS.filter((s) => s.species === species);
+    return { held, self: held.find((s) => s.base) ?? held[0] ?? null };
+  };
 
-  // An evolution chain names *species*; the roster holds *varieties*. Those
-  // usually match, but not always — the collection's Pumpkaboo is
-  // `pumpkaboo-average`, its Wormadam is `wormadam-plant`, its Shaymin is
-  // `shaymin-land`. Comparing the species name straight against the roster
-  // marked all of those as absent when they're sitting right there, so a
-  // species is resolved through its varieties instead: prefer the default,
-  // otherwise take whichever variety the collection actually holds (which is
-  // how a Hisuian-only line like Voltorb resolves to `voltorb-hisui`).
-  async function varietiesOf(speciesName) {
-    const species = await fetchSpecies(speciesName);
-    return species.varieties.map((v) => ({
-      name: v.pokemon.name,
-      // Sprites are keyed by id, and a variety's id (venusaur-mega is 10033)
-      // is not the species id.
-      id: Number(v.pokemon.url.split("/").filter(Boolean).pop()),
-      isDefault: v.is_default,
-    }));
-  }
-
-  async function resolve(speciesName) {
-    try {
-      const varieties = await varietiesOf(speciesName);
-      const held = varieties.filter((v) => inRoster.has(v.name));
-      const self = held.find((v) => v.isDefault) || held[0] || null;
-      return { self, held };
-    } catch {
-      // A species lookup failing shouldn't blank the whole lineage.
-      return { self: null, held: [] };
-    }
-  }
-
-  return Promise.all(
-    lineage.map(async (node) => {
-      const { self, held } = await resolve(node.name);
-      // Siblings are species names too, so they need the same resolution —
-      // filtering them on the raw name had the identical blind spot.
-      const siblings = (
-        await Promise.all(
-          (node.siblings || []).map(async (s) => (await resolve(s)).self)
-        )
-      ).filter(Boolean);
-
-      return {
-        ...node,
-        // Label and link by the variety the collection holds, so a
-        // Hisuian-only line reads "Voltorb Hisui" rather than pointing at a
-        // Voltorb this herbarium doesn't keep.
-        name: self ? self.name : node.name,
-        id: self ? self.id : node.id,
-        speciesName: node.name,
-        inCollection: Boolean(self),
-        forms: held.filter((v) => v.name !== self?.name),
-        siblings,
-      };
-    })
-  );
+  return lineage.map((node) => {
+    const { held, self } = heldAs(node.name);
+    return {
+      ...node,
+      // Label and link by the form the collection holds, so a Hisuian-only line
+      // doesn't point at a Voltorb this herbarium doesn't keep.
+      name: self?.name ?? node.name,
+      id: self?.id ?? node.id,
+      speciesName: node.name,
+      inCollection: Boolean(self),
+      forms: held.filter((s) => s !== self),
+      siblings: node.siblings.map((s) => heldAs(s).self).filter(Boolean),
+    };
+  });
 }
 
 export function buildLineage(chain, targetSpeciesName) {
-  function labelFor(detail) {
-    if (!detail) return null;
-    if (detail.min_level) return `at level ${detail.min_level}`;
-    if (detail.item) return `via ${detail.item.name.replace(/-/g, " ")}`;
-    if (detail.trigger?.name === "trade") return "via trade";
-    if (detail.min_happiness) return "via high friendship";
-    return `via ${detail.trigger?.name?.replace(/-/g, " ") || "special condition"}`;
+  function labelFor(how) {
+    if (!how) return null;
+    if (how.level) return `at level ${how.level}`;
+    if (how.item) return `via ${how.item.replace(/-/g, " ")}`;
+    if (how.trigger === "trade") return "via trade";
+    if (how.friendship) return "via high friendship";
+    return `via ${how.trigger?.replace(/-/g, " ") || "special condition"}`;
   }
-  const nodeOf = (node, trigger, siblings) => ({
-    name: node.species.name,
-    id: Number(node.species.url.split("/").filter(Boolean).pop()),
-    trigger,
-    siblings,
-  });
+  const nodeOf = (node, siblings) => ({ name: node.name, id: node.id, trigger: labelFor(node.how), siblings });
 
   // Walk down from the target along its own branch. Where a node forks, follow
   // the first child and record the rest rather than splitting the display.
   function descend(node) {
     const out = [];
     let current = node;
-    while (current.evolves_to.length > 0) {
-      const [next, ...rest] = current.evolves_to;
-      out.push(nodeOf(next, labelFor(next.evolution_details[0]), rest.map((r) => r.species.name)));
+    while (current.next.length > 0) {
+      const [next, ...rest] = current.next;
+      out.push(nodeOf(next, rest.map((r) => r.name)));
       current = next;
     }
     return out;
   }
 
   const path = [];
-  function findPath(node, trigger, siblings) {
-    path.push(nodeOf(node, trigger, siblings));
-    if (node.species.name === targetSpeciesName) return node;
-    for (const next of node.evolves_to) {
-      const others = node.evolves_to.filter((c) => c !== next).map((c) => c.species.name);
-      const hit = findPath(next, labelFor(next.evolution_details[0]), others);
+  function findPath(node, siblings) {
+    path.push(nodeOf(node, siblings));
+    if (node.name === targetSpeciesName) return node;
+    for (const next of node.next) {
+      const others = node.next.filter((c) => c !== next).map((c) => c.name);
+      const hit = findPath(next, others);
       if (hit) return hit;
     }
     path.pop();
     return null;
   }
 
-  const found = findPath(chain.chain, null, []);
+  const found = findPath(chain, []);
   // Species that aren't in their own chain (data gaps, odd forms) still get a
   // usable line rather than an empty panel.
-  if (!found) return [nodeOf(chain.chain, null, []), ...descend(chain.chain)];
+  if (!found) return [nodeOf(chain, []), ...descend(chain)];
   return [...path, ...descend(found)];
 }

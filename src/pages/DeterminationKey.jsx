@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchGrassRoster, fetchKeyData, onSpriteError, thumbUrl } from "../api/pokeapi";
+import { onSpriteError, thumbUrl } from "../api/pokeapi";
+import { SPECIMENS } from "../data/collection";
+import { specimenName } from "../data/specimenName";
 import { getHabitat } from "../data/habitatMap";
 import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
 import useDocumentTitle from "../hooks/useDocumentTitle";
@@ -36,48 +38,25 @@ const EMPTY_FILTERS = { habitatName: null, stage: null, generation: null, formTy
 
 export default function DeterminationKey() {
   useDocumentTitle("The Determination Key");
-  const [roster, setRoster] = useState(null);
-  const [keyData, setKeyData] = useState({});
-  const [progress, setProgress] = useState(null);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   // The key has to read habitats the same way the gallery does, overrides
   // included — otherwise Cacnea keys out as unspecialised here while its own
-  // specimen face and the gallery both file it under nocturnal-function.
-  const [habitatOverrides, setHabitatOverrides] = useState({});
+  // specimen face and the gallery both file it under nocturnal-function. Null
+  // until they are read: a question asked before then has the wrong answers.
+  const [habitatOverrides, setHabitatOverrides] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
     loadHabitatOverrides().then((o) => !cancelled && setHabitatOverrides(o));
-    fetchGrassRoster().then((entries) => {
-      if (cancelled) return;
-      setRoster(entries);
-      fetchKeyData(entries, {
-        onProgress: (completed, total) => {
-          if (!cancelled) setProgress({ completed, total });
-        },
-      }).then((data) => {
-        if (!cancelled) setKeyData(data);
-      });
-    });
     return () => {
       cancelled = true;
     };
   }, []);
 
   const specimens = useMemo(() => {
-    if (!roster) return [];
-    return roster.map((r) => {
-      const d = keyData[r.name] || {};
-      return {
-        ...r,
-        secondaryType: d.secondaryType ?? null,
-        habitatName: getHabitat(d.secondaryType, habitatOverrides[r.name]).name,
-        stage: d.stage || "Unknown",
-        generation: d.generation || "Unknown",
-        formType: d.formType || "Standard Species",
-      };
-    });
-  }, [roster, keyData, habitatOverrides]);
+    if (!habitatOverrides) return [];
+    return SPECIMENS.map((s) => ({ ...s, habitatName: getHabitat(s.type, habitatOverrides[s.name]).name }));
+  }, [habitatOverrides]);
 
   // Walks the fixed axis order and stops at the first unanswered step (or
   // the point the pool narrows to one), rather than computing everything
@@ -119,7 +98,6 @@ export default function DeterminationKey() {
   }
 
   const anyAnswered = Object.values(filters).some((v) => v !== null);
-  const loading = !roster || (progress && progress.completed < progress.total);
 
   return (
     <div className="container" style={{ padding: "24px 24px 60px" }}>
@@ -149,9 +127,9 @@ export default function DeterminationKey() {
         </p>
       </section>
 
-      {loading ? (
+      {!habitatOverrides ? (
         <p className="mono" style={{ color: "var(--ink-soft)" }}>
-          {progress ? `Cataloging specimens\u2026 ${progress.completed}/${progress.total}` : "Loading roster\u2026"}
+          Opening the key&hellip;
         </p>
       ) : (
         <>
@@ -209,6 +187,7 @@ export default function DeterminationKey() {
                             {step.pool.length} candidates so far
                           </p>
                           <select
+                            aria-label={step.axis.label}
                             value=""
                             onChange={(e) => setFilters((f) => ({ ...f, [step.axis.key]: e.target.value }))}
                             style={{
@@ -289,11 +268,11 @@ export default function DeterminationKey() {
                   maxWidth: "440px",
                 }}
               >
-                <img src={thumbUrl(finalPool[0].id)} alt={finalPool[0].name} width={80} height={80} style={{ objectFit: "contain" }} onError={onSpriteError} />
+                <img src={thumbUrl(finalPool[0].id)} alt="" width={80} height={80} style={{ objectFit: "contain" }} onError={onSpriteError} />
                 <div>
                   <p className="eyebrow" style={{ marginBottom: "2px", color: "var(--specimen-red)" }}>Determined</p>
-                  <p style={{ fontSize: "1.2rem", fontWeight: 700, margin: 0, color: "var(--ink)", textTransform: "capitalize" }}>
-                    {finalPool[0].name.replace(/-/g, " ")}
+                  <p style={{ fontSize: "1.2rem", fontWeight: 700, margin: 0, color: "var(--ink)" }}>
+                    {specimenName(finalPool[0].name)}
                   </p>
                 </div>
               </Link>
@@ -317,9 +296,9 @@ export default function DeterminationKey() {
                       to={`/specimen/${s.name}`}
                       style={{ textDecoration: "none", textAlign: "center", color: "var(--ink)" }}
                     >
-                      <img src={thumbUrl(s.id)} alt={s.name} width={64} height={64} style={{ objectFit: "contain" }} onError={onSpriteError} />
-                      <p className="mono" style={{ fontSize: "0.72rem", margin: "4px 0 0", textTransform: "capitalize" }}>
-                        {s.name.replace(/-/g, " ")}
+                      <img src={thumbUrl(s.id)} alt="" width={64} height={64} style={{ objectFit: "contain" }} onError={onSpriteError} />
+                      <p className="mono" style={{ fontSize: "0.72rem", margin: "4px 0 0" }}>
+                        {specimenName(s.name)}
                       </p>
                     </Link>
                   ))}

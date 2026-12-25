@@ -3,27 +3,18 @@ import { Link, useSearchParams } from "react-router-dom";
 import GeneExpressionConsole from "../components/GeneExpressionConsole";
 import PollinatorResistanceRoster from "../components/PollinatorResistanceRoster";
 import SucculenceConsole from "../components/SucculenceConsole";
-import { fetchPokemon, onSpriteError, thumbUrl } from "../api/pokeapi";
+import { onSpriteError, thumbUrl } from "../api/pokeapi";
+import { SPECIMENS } from "../data/collection";
+import { COMPANIONS } from "../data/companions";
+import { specimenName } from "../data/specimenName";
 import { loadManuscripts } from "../data/manuscriptsLoader";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import RoomBackdrop from "../components/RoomBackdrop";
 import DoiLink from "../components/DoiLink";
 
-// Real-world-analogue and in-game-cohabitation species referenced inside
-// Vileplume's Case File (PollinatorResistanceRoster) but not specimens in
-// their own right — fetched here so the roster can show real sprites
-// without duplicating fetch/cache logic.
-const RESISTANCE_EXAMPLE_NAMES = [
-  "beedrill", "weedle",
-  "butterfree", "caterpie",
-  "venomoth", "venonat",
-  "dustox",
-  "oddish",
-];
-
-// Same idea for Cacnea's Case File (SucculenceConsole) — Cacturne and
-// Maractus aren't the specimen itself, just comparison sprites.
-const SUCCULENCE_EXAMPLE_NAMES = ["cacturne", "maractus"];
+// Every picture a case can show, by picture number: the specimens held here and
+// the insects that only appear beside them.
+const SPRITE_IDS = { ...COMPANIONS, ...Object.fromEntries(SPECIMENS.map((s) => [s.name, s.id])) };
 
 // Each case is grounded in a real specimen's own field note (see
 // public/field-notes.txt) and real, open-access research — not invented
@@ -90,7 +81,7 @@ const TRAITS = {
       },
       {
         tag: "Result",
-        text: "There isn't one right answer to test against \u2014 real biology has already solved this problem three separate ways, and a real community around one toxic plant can easily run several of these strategies side by side in different species. The roster below is the case itself, not a verdict.",
+        text: "There isn't one right answer to test against \u2014 real biology has already solved this problem three separate ways, and a real community around one toxic plant can easily run several of these strategies side by side in different species. The roster above is the case itself, not a verdict.",
       },
     ],
   },
@@ -103,20 +94,10 @@ export default function GraftingBench() {
   const [traitKey, setTraitKey] = useState(
     requestedCase && TRAITS[requestedCase] ? requestedCase : "pigment"
   );
-  const [specimenIds, setSpecimenIds] = useState({});
   const [manuscripts, setManuscripts] = useState({});
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all(
-      [
-        ...Object.values(TRAITS).map((t) => t.specimenName),
-        ...RESISTANCE_EXAMPLE_NAMES,
-        ...SUCCULENCE_EXAMPLE_NAMES,
-      ].map((name) => fetchPokemon(name).then((data) => [name, data.id]))
-    ).then((pairs) => {
-      if (!cancelled) setSpecimenIds(Object.fromEntries(pairs));
-    });
     loadManuscripts().then((list) => {
       if (cancelled) return;
       const byId = {};
@@ -186,9 +167,7 @@ export default function GraftingBench() {
                 color: active ? "var(--botanical-green-deep)" : "var(--ink-soft)",
               }}
             >
-              {specimenIds[t.specimenName] && (
-                <img src={thumbUrl(specimenIds[t.specimenName])} alt={t.specimenName} width={22} height={22} onError={onSpriteError} />
-              )}
+              <img src={thumbUrl(SPRITE_IDS[t.specimenName])} alt="" width={22} height={22} onError={onSpriteError} />
               <span className="mono" style={{ fontSize: "0.7rem", color: "var(--specimen-red)" }}>
                 Case {t.caseNumber}
               </span>
@@ -198,7 +177,7 @@ export default function GraftingBench() {
         })}
       </div>
 
-      <div className="plate-frame" style={{ borderTopLeftRadius: 0, padding: "28px" }}>
+      <div className="plate-frame case-file">
         <div style={{ marginBottom: "20px" }}>
           <p className="eyebrow" style={{ marginBottom: "4px" }}>
             Case {trait.caseNumber} &mdash; {trait.label}
@@ -208,7 +187,7 @@ export default function GraftingBench() {
             className="mono"
             style={{ fontSize: "0.7rem", color: "var(--specimen-red)", textDecoration: "none" }}
           >
-            &rarr; see {trait.specimenName}'s full field note
+            &rarr; see {specimenName(trait.specimenName)}&rsquo;s full field note
           </Link>
         </div>
 
@@ -227,9 +206,9 @@ export default function GraftingBench() {
         {trait.interactionType === "expression" ? (
           <GeneExpressionConsole />
         ) : trait.interactionType === "resistance" ? (
-          <PollinatorResistanceRoster manuscripts={manuscripts} spriteIds={specimenIds} />
+          <PollinatorResistanceRoster manuscripts={manuscripts} spriteIds={SPRITE_IDS} />
         ) : (
-          <SucculenceConsole spriteIds={specimenIds} />
+          <SucculenceConsole spriteIds={SPRITE_IDS} />
         )}
 
         {trait.summary ? (

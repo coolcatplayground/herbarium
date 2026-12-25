@@ -1,20 +1,18 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import {
-  fetchPokemon,
-  fetchSpecies,
-  fetchEvolutionChain,
+  loadSheet,
   buildLineage,
   annotateLineage,
-  getEnglishFlavorText,
-  getEnglishGenus,
+  getFlavorText,
   getPokedexRecord,
   buildBibliography,
   shortVersion,
-  extractSecondaryType,
   spriteUrl,
   onSpriteError,
 } from "../api/pokeapi";
+import { findSpecimen, formatNo } from "../data/collection";
+import { specimenName } from "../data/specimenName";
 import { getSpecimenNote } from "../data/specimenNote";
 import { loadFieldNotes } from "../data/fieldNotesLoader";
 import { getHabitat, habitatSlug } from "../data/habitatMap";
@@ -25,8 +23,9 @@ import PlateViewer from "../components/PlateViewer";
 import DoiLink from "../components/DoiLink";
 import { loadManuscripts } from "../data/manuscriptsLoader";
 import GrowthLineage from "../components/GrowthLineage";
+import WrongTurn from "../components/WrongTurn";
 import graftingCases from "../data/graftingCases";
-import { getSizeGroup, SIZE_FORM_PARENT, HIDDEN_SIZE_FORMS } from "../data/sizeForms";
+import { getSizeGroup, SIZE_FORM_PARENT } from "../data/sizeForms";
 import { getSeasonGroup, seasonSpriteUrl } from "../data/seasonForms";
 import { plateUrl, shinyPlateUrl } from "../data/plates";
 import useDocumentTitle from "../hooks/useDocumentTitle";
@@ -43,84 +42,43 @@ const STAT_LABELS = {
 
 export default function Specimen() {
   const { name } = useParams();
+  // Whatever the address says, this is the specimen it means: its own name, a
+  // species name, a number, or a size that is shown on another one's face. Null
+  // when the collection holds nothing by that name.
+  const specimen = findSpecimen(SIZE_FORM_PARENT[name] ?? name);
+  const slug = specimen?.name;
+  useDocumentTitle(specimen ? specimenName(slug) : "Not Held Here");
+
   const [data, setData] = useState(null);
-  const displayName = data?.pokemon?.name || name;
-  useDocumentTitle(displayName ? displayName[0].toUpperCase() + displayName.slice(1) : "Specimen");
-  const [notesMap, setNotesMap] = useState({});
-  const [habitatOverrides, setHabitatOverrides] = useState({});
   const [error, setError] = useState(null);
   const [showShiny, setShowShiny] = useState(false);
   const [viewing, setViewing] = useState(false);
   // Size classes (Pumpkaboo/Gourgeist) live on the canonical specimen's face
-  // rather than as their own gallery panels. `sizeVariants` holds each size's
-  // own fetched record; `activeSize` picks which one drives the sheet.
-  const sizeGroup = getSizeGroup(name);
-  const [activeSize, setActiveSize] = useState(name);
-  const [sizeVariants, setSizeVariants] = useState({});
+  // rather than as their own gallery panels, and their measurements travel in
+  // its sheet; `activeSize` picks which one drives the page.
+  const sizeGroup = getSizeGroup(slug);
+  const [activeSize, setActiveSize] = useState(slug);
   // Seasonal forms (Deerling/Sawsbuck) are appearance-only — see
-  // data/seasonForms.js — so unlike size classes they need no second fetch and
-  // change nothing on the sheet except the specimen standing in the case.
-  const seasonGroup = getSeasonGroup(name);
+  // data/seasonForms.js — so unlike size classes they change nothing on the
+  // sheet except the specimen standing in the case.
+  const seasonGroup = getSeasonGroup(slug);
   const [activeSeason, setActiveSeason] = useState(0);
 
   useEffect(() => {
-    setActiveSize(name);
-    setSizeVariants({});
-    setActiveSeason(0);
-    setViewing(false);
-  }, [name]);
-
-  useEffect(() => {
+    if (!slug) return;
     let cancelled = false;
     setData(null);
     setError(null);
-    (async () => {
-      try {
-        const [pokemon, notes, overrides] = await Promise.all([
-          fetchPokemon(name),
-          loadFieldNotes(),
-          loadHabitatOverrides(),
-        ]);
-        const species = await fetchSpecies(pokemon.species.name);
-        const chain = await fetchEvolutionChain(species.evolution_chain.url);
-        // Keyed on the species name, not the roster name — an alternate form
-        // like `venusaur-mega` sits under species `venusaur` in the chain.
-        const rawLineage = buildLineage(chain, species.name);
-        const lineage = await annotateLineage(rawLineage);
-        if (cancelled) return;
-        setNotesMap(notes);
-        setHabitatOverrides(overrides);
-        setData({
-          pokemon,
-          species,
-          lineage,
-          pokedexRecord: getPokedexRecord(species),
-          flavorText: getEnglishFlavorText(species),
-          genus: getEnglishGenus(species),
-        });
-      } catch (e) {
-        if (!cancelled) setError(e.message);
-      }
-    })();
+    setActiveSize(slug);
+    setActiveSeason(0);
+    setViewing(false);
+    Promise.all([loadSheet(slug), loadFieldNotes(), loadHabitatOverrides()])
+      .then(([sheet, notes, overrides]) => !cancelled && setData({ sheet, notes, overrides }))
+      .catch((e) => !cancelled && setError(e.message));
     return () => {
       cancelled = true;
     };
-  }, [name]);
-
-  // The other sizes are fetched alongside, not on click, so switching between
-  // them is instant. They're small requests and getJSON caches them.
-  useEffect(() => {
-    if (!sizeGroup) return;
-    let cancelled = false;
-    Promise.all(
-      sizeGroup.variants.map((v) => fetchPokemon(v.name).then((p) => [v.name, p]).catch(() => null))
-    ).then((pairs) => {
-      if (!cancelled) setSizeVariants(Object.fromEntries(pairs.filter(Boolean)));
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [sizeGroup, name]);
+  }, [slug]);
 
   // The Reading Room's papers, so a specimen face can list the ones paired
   // with it. Loaded apart from the sheet: a missing reading list costs this
@@ -136,17 +94,23 @@ export default function Specimen() {
     };
   }, []);
 
-  // A non-canonical size has no face of its own any more — send it to the
-  // entry that owns the group so there's exactly one page per organism and no
-  // stale duplicate at the old URL.
-  if (HIDDEN_SIZE_FORMS.has(name)) {
-    return <Navigate to={`/specimen/${SIZE_FORM_PARENT[name]}`} replace />;
+  if (!specimen) {
+    return (
+      <WrongTurn heading="Not held here">
+        There is no &ldquo;{name}&rdquo; in this collection. The herbarium keeps Grass-types only, and
+        their Mega and regional forms where the form changes something.
+      </WrongTurn>
+    );
   }
+  // One address per organism, so nothing is left standing at an old one.
+  if (slug !== name) return <Navigate to={`/specimen/${slug}`} replace />;
 
   if (error) {
     return (
       <div className="container" style={{ padding: "60px 24px" }}>
-        <p style={{ color: "var(--specimen-red)" }}>Couldn't locate specimen "{name}" ({error}).</p>
+        <p style={{ color: "var(--specimen-red)" }}>
+          Couldn&rsquo;t open the sheet for {specimenName(slug)} ({error}). Try refreshing.
+        </p>
         <Link to="/">&larr; Back to the gallery</Link>
       </div>
     );
@@ -160,23 +124,23 @@ export default function Specimen() {
     );
   }
 
-  const { flavorText, genus, lineage, pokedexRecord } = data;
+  const { sheet, notes, overrides } = data;
+  const lineage = annotateLineage(buildLineage(sheet.chain, specimen.species));
+  const pokedexRecord = getPokedexRecord(sheet.entries);
   // `canonical` is the specimen this face belongs to; `pokemon` is whichever
   // size class is currently selected. Identity (catalogue number, field note,
   // habitat, typing, evolution) stays with the canonical entry — those are
   // species-level and don't change with fruit size. Only what genuinely
   // differs follows the selection: sprite, measurements and stats.
-  const canonical = data.pokemon;
-  const pokemon = (sizeGroup && sizeVariants[activeSize]) || canonical;
-  const note = getSpecimenNote(canonical.name, canonical.id, notesMap);
+  const canonical = sheet.pokemon;
+  const pokemon = sheet.sizes?.[activeSize] ?? canonical;
+  const note = getSpecimenNote(canonical.name, canonical.id, notes);
   // Some species' *default* form carries a suffix anyway — the collection's
   // Wormadam is `wormadam-plant`, its Shaymin is `shaymin-land` — so the note
   // written for the species is written for this exact specimen, and telling
   // the reader it "wasn't written for this form" is simply untrue. Only a
   // genuine alternate form gets the caveat.
-  const isDefaultVariety =
-    data.species.varieties?.find((v) => v.is_default)?.pokemon?.name === canonical.name;
-  const borrowedFromSpecies = note.inherited && !isDefaultVariety;
+  const borrowedFromSpecies = note.inherited && !specimen.base;
   // Only a curator's reading counts as a counterpart: an uncatalogued
   // specimen's analogue is a placeholder picked by hash, and "N/A" is the
   // honest answer for the one mechanical hybrid.
@@ -184,17 +148,13 @@ export default function Specimen() {
     note.curated && !borrowedFromSpecies && note.plantAnalogue && !/^(n\/a|uncategorized)/i.test(note.plantAnalogue)
       ? note.plantAnalogue
       : null;
-  const secondaryType = extractSecondaryType(canonical);
-  const habitat = getHabitat(secondaryType, habitatOverrides[canonical.name]);
-  // The API response is consulted only for whether a shiny exists; the images
-  // themselves are served locally so the site is not hotlinking GitHub raw for
-  // every visitor. See scripts/fetch-sprites.mjs.
+  const habitat = getHabitat(specimen.type, overrides[canonical.name]);
   // A plate where one is drawn, and for the shiny view the same plate in the
   // shiny colours, so the toggle recolours the drawing instead of swapping it
   // for a picture of the creature. The shiny artwork stands in only where no
   // shiny plate has been rendered.
   const sprite = plateUrl(pokemon.name) ?? spriteUrl(pokemon.id);
-  const shinySprite = pokemon.sprites.other?.["official-artwork"]?.front_shiny
+  const shinySprite = pokemon.shiny
     ? (shinyPlateUrl(pokemon.name) ?? spriteUrl(pokemon.id, true))
     : null;
   // A seasonal specimen is drawn from the HOME set for every season, spring
@@ -217,7 +177,7 @@ export default function Specimen() {
       <div className="specimen-split">
         <div className="plate-frame" style={{ padding: "20px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px" }}>
-            <span className="mono" style={{ fontSize: "0.72rem" }}>NO. {String(canonical.id).padStart(4, "0")}</span>
+            <span className="mono" style={{ fontSize: "0.72rem" }}>{formatNo(specimen.no)}</span>
             <span className="mono" style={{ fontSize: "0.72rem", color: "var(--moss)" }}>
               {borrowedFromSpecies ? "base-species note" : note.curated ? "curated" : "uncatalogued"}
             </span>
@@ -232,7 +192,7 @@ export default function Specimen() {
             <button
               type="button"
               className="case-zoom__trigger"
-              aria-label={`Enlarge the plate of ${pokemon.name.replace(/-/g, " ")}`}
+              aria-label={`Enlarge the plate of ${specimenName(pokemon.name)}`}
               onClick={() => setViewing(true)}
             />
             <span className="case-zoom__hint mono" aria-hidden="true">
@@ -292,12 +252,10 @@ export default function Specimen() {
               <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }} role="group" aria-label={sizeGroup.axis}>
                 {sizeGroup.variants.map((v) => {
                   const active = v.name === activeSize;
-                  const ready = Boolean(sizeVariants[v.name]);
                   return (
                     <button
                       key={v.name}
                       onClick={() => setActiveSize(v.name)}
-                      disabled={!ready}
                       aria-pressed={active}
                       className="mono"
                       style={{
@@ -306,8 +264,7 @@ export default function Specimen() {
                         fontSize: "0.7rem",
                         textTransform: "uppercase",
                         letterSpacing: "0.04em",
-                        cursor: ready ? "pointer" : "wait",
-                        opacity: ready || active ? 1 : 0.5,
+                        cursor: "pointer",
                         border: "1px solid var(--paper-shadow)",
                         borderRadius: "999px",
                         background: active ? "var(--botanical-green-deep)" : "var(--paper-light)",
@@ -365,7 +322,7 @@ export default function Specimen() {
 
           <div style={{ display: "flex", gap: "6px", marginBottom: "8px", flexWrap: "wrap" }}>
             {canonical.types.map((t) => (
-              <TypeBadge key={t.type.name} type={t.type.name} size="md" />
+              <TypeBadge key={t} type={t} size="md" />
             ))}
           </div>
           <hr className="hairline" style={{ margin: "12px 0" }} />
@@ -375,10 +332,10 @@ export default function Specimen() {
             <dt style={{ color: "var(--ink-soft)" }}>Mass</dt>
             <dd style={{ margin: 0 }}>{(pokemon.weight / 10).toFixed(1)} kg</dd>
             <dt style={{ color: "var(--ink-soft)" }}>Genus</dt>
-            <dd style={{ margin: 0 }}>{genus || "&mdash;"}</dd>
+            <dd style={{ margin: 0 }}>{sheet.genus || "\u2014"}</dd>
           </dl>
           <hr className="hairline" style={{ margin: "16px 0" }} />
-          <GrowthLineage lineage={lineage} currentSpecies={data.species.name} />
+          <GrowthLineage lineage={lineage} currentSpecies={specimen.species} />
         </div>
 
         <div>
@@ -388,8 +345,8 @@ export default function Specimen() {
               reading against display cabinets, so they get a mount of their own. */}
           <div className="placard" style={{ marginBottom: "18px" }}>
             <p className="eyebrow" style={{ marginBottom: "4px" }}>{note.geneticConcept}</p>
-            <h2 style={{ fontSize: "var(--step3)", textTransform: "capitalize", marginBottom: "0.15em" }}>
-              {pokemon.name}
+            <h2 style={{ fontSize: "var(--step3)", marginBottom: "0.15em" }}>
+              {specimenName(pokemon.name)}
             </h2>
             <p className="mono" style={{ fontStyle: "italic", color: "var(--botanical-green)", margin: "0 0 10px" }}>
               {note.binomial}
@@ -404,7 +361,7 @@ export default function Specimen() {
                 <span className="counterpart__value">{counterpart}</span>
               </p>
             )}
-            <p style={{ color: "var(--ink-soft)", margin: 0 }}>{flavorText}</p>
+            <p style={{ color: "var(--ink-soft)", margin: 0 }}>{getFlavorText(sheet.entries)}</p>
           </div>
 
           <div className="plate-frame" style={{ padding: "18px 20px", marginTop: "18px" }}>
@@ -414,7 +371,7 @@ export default function Specimen() {
             <p style={{ margin: 0 }}>{note.note}</p>
             {borrowedFromSpecies && (
               <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "10px 0 0" }}>
-                Written for {note.inheritedFrom} as a species, not for this form specifically &mdash;
+                Written for {specimenName(note.inheritedFrom)} as a species, not for this form specifically &mdash;
                 the botany still applies, but anything unique to this form isn&rsquo;t covered yet.
               </p>
             )}
@@ -628,7 +585,7 @@ export default function Specimen() {
                           className="mono"
                           style={{ fontSize: "0.72rem", color: "var(--specimen-red)", textDecoration: "none" }}
                         >
-                          &rarr; why it&rsquo;s paired with {pokemon.name.replace(/-/g, " ")}
+                          &rarr; why it&rsquo;s paired with {specimenName(pokemon.name)}
                         </Link>
                       </p>
                     </li>
@@ -646,22 +603,22 @@ export default function Specimen() {
           <div className="plate-frame" style={{ marginTop: "26px", padding: "18px 20px" }}>
             <p className="eyebrow" style={{ marginBottom: "10px" }}>Measurements</p>
             <div style={{ display: "grid", gap: "8px" }}>
-              {pokemon.stats.map((s) => (
-                <div key={s.stat.name} style={{ display: "grid", gridTemplateColumns: "120px 1fr auto", alignItems: "center", gap: "10px" }}>
+              {pokemon.stats.map(([stat, value]) => (
+                <div key={stat} style={{ display: "grid", gridTemplateColumns: "120px 1fr auto", alignItems: "center", gap: "10px" }}>
                   <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)" }}>
-                    {STAT_LABELS[s.stat.name] || s.stat.name}
+                    {STAT_LABELS[stat] || stat}
                   </span>
                   <div style={{ background: "var(--paper)", border: "1px solid var(--paper-line)", borderRadius: "999px", height: "8px", overflow: "hidden" }}>
                     <div
                       style={{
-                        width: `${Math.min(100, (s.base_stat / 180) * 100)}%`,
+                        width: `${Math.min(100, (value / 180) * 100)}%`,
                         height: "100%",
                         background: "var(--botanical-green)",
                         borderRadius: "999px",
                       }}
                     />
                   </div>
-                  <span className="mono" style={{ fontSize: "0.72rem" }}>{s.base_stat}</span>
+                  <span className="mono" style={{ fontSize: "0.72rem" }}>{value}</span>
                 </div>
               ))}
             </div>

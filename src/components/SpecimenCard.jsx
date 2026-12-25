@@ -3,8 +3,9 @@ import { useState } from "react";
 import TypeBadge from "./TypeBadge";
 import SpecimenCase from "./SpecimenCase";
 import { onSpriteError } from "../api/pokeapi";
+import { formatNo } from "../data/collection";
 
-export default function SpecimenCard({ id, name, sprite, note, types, habitat }) {
+export default function SpecimenCard({ no, name, sprite, note, types, habitat }) {
   const [spriteFailed, setSpriteFailed] = useState(false);
   return (
     <Link
@@ -32,7 +33,7 @@ export default function SpecimenCard({ id, name, sprite, note, types, habitat })
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <span className="mono" style={{ fontSize: "0.7rem", color: "var(--ink-soft)" }}>
-            NO. {String(id).padStart(4, "0")}
+            {formatNo(no)}
           </span>
           {!note.curated && (
             <span className="mono" style={{ fontSize: "0.7rem", color: "var(--paper-shadow)" }} title="No field annotation yet">

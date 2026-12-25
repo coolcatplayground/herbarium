@@ -10,6 +10,7 @@ import GraftingBench from "./pages/GraftingBench";
 import Manuscripts from "./pages/Manuscripts";
 import FutureSpecies from "./pages/FutureSpecies";
 import About from "./pages/About";
+import NotFound from "./pages/NotFound";
 import "./styles/tokens.css";
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/manuscripts" element={<Manuscripts />} />
           <Route path="/future-species" element={<FutureSpecies />} />
           <Route path="/about" element={<About />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       {/* The one line on this site that is not in the curator's voice, and the

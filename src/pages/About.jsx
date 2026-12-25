@@ -61,7 +61,7 @@ export default function About() {
         <p>
         CC Herbarium catalogs every Grass-type Pokémon alongside a real plant-biology or genetics
         concept its design echoes. Roster data, sprites, stats, and evolution chains come to us
-        live from{" "}
+        from{" "}
         <a href="https://pokeapi.co" target="_blank" rel="noreferrer" style={{ color: "var(--specimen-red)" }}>
           PokéAPI
         </a>

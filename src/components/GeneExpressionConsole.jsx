@@ -1,4 +1,5 @@
 import { useState } from "react";
+import RoseSwatch from "./RoseSwatch";
 
 const STAGES = [
   {
@@ -100,7 +101,7 @@ export default function GeneExpressionConsole() {
   const shinyBlueSwatch = lerpColor(PALE, shinyHueTarget, intensity / 100);
 
   return (
-    <div className="plate-frame" style={{ padding: "24px 26px" }}>
+    <div className="plate-frame case-console">
       <p className="eyebrow" style={{ marginBottom: "4px" }}>Test the Hypothesis Yourself</p>
       <p style={{ color: "var(--ink-soft)", marginTop: 0, marginBottom: "20px" }}>
         Adjust expression across the three stages below to watch pigment intensity shift from pale
@@ -108,7 +109,7 @@ export default function GeneExpressionConsole() {
         hue is addressed just below.
       </p>
 
-      <div className="console-split console-split--figure-right">
+      <div className="console-split console-split--figure-right console-live">
         <div style={{ display: "grid", gap: "20px" }}>
           {STAGES.map((s) => (
             <div key={s.key}>
@@ -121,6 +122,7 @@ export default function GeneExpressionConsole() {
               <input
                 id={s.key}
                 type="range"
+                className="case-slider"
                 min={0}
                 max={100}
                 value={levels[s.key]}
@@ -132,18 +134,8 @@ export default function GeneExpressionConsole() {
           ))}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
-          <div
-            style={{
-              width: "120px",
-              height: "120px",
-              borderRadius: "50%",
-              background: swatchColor,
-              border: "1px solid var(--paper-shadow)",
-              boxShadow: "inset 0 2px 6px rgba(0,0,0,0.08)",
-            }}
-            aria-label={`Simulated pigment intensity: ${intensity}%`}
-          />
+        <div className="console-live__result">
+          <RoseSwatch left={swatchColor} label={`A rose at ${intensity}% pigment intensity`} />
           <p className="mono" style={{ fontSize: "0.78rem", textAlign: "center", margin: 0 }}>
             Pigment intensity<br /><strong style={{ fontSize: "1.1rem" }}>{intensity}%</strong>
           </p>
@@ -158,7 +150,7 @@ export default function GeneExpressionConsole() {
           Theorizing the Blue Arm &mdash; Speculative, Not From the Cited Manuscript
         </p>
 
-        <div style={{ marginTop: "16px", padding: "22px 24px", border: "1.5px dashed var(--paper-shadow)", borderRadius: "12px" }}>
+        <div className="case-aside">
           <div style={{ display: "grid", gap: "10px", marginBottom: "16px" }}>
             <p style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
               <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>Constraint</span>
@@ -183,7 +175,7 @@ export default function GeneExpressionConsole() {
             </p>
           </div>
 
-          <div className="console-split console-split--figure-right">
+          <div className="console-split console-split--figure-right console-live">
             <div style={{ display: "grid", gap: "20px" }}>
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
@@ -195,6 +187,7 @@ export default function GeneExpressionConsole() {
                 <input
                   id="delphinidin"
                   type="range"
+                  className="case-slider"
                   min={0}
                   max={100}
                   value={delphinidin}
@@ -213,6 +206,7 @@ export default function GeneExpressionConsole() {
                 <input
                   id="ph"
                   type="range"
+                  className="case-slider"
                   min={0}
                   max={100}
                   value={phShift}
@@ -231,6 +225,7 @@ export default function GeneExpressionConsole() {
                 <input
                   id="decomposition"
                   type="range"
+                  className="case-slider"
                   min={0}
                   max={100}
                   value={decomposition}
@@ -265,18 +260,8 @@ export default function GeneExpressionConsole() {
               </p>
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
-              <div
-                style={{
-                  width: "120px",
-                  height: "120px",
-                  borderRadius: "50%",
-                  background: blueSwatchColor,
-                  border: "1px solid var(--paper-shadow)",
-                  boxShadow: "inset 0 2px 6px rgba(0,0,0,0.08)",
-                }}
-                aria-label="Theorized blue-arm color"
-              />
+            <div className="console-live__result">
+              <RoseSwatch right={blueSwatchColor} label="A rose in the theorized blue-arm color" />
               <p className="mono" style={{ fontSize: "0.78rem", textAlign: "center", margin: 0 }}>
                 Theorized blue arm
               </p>
@@ -293,7 +278,7 @@ export default function GeneExpressionConsole() {
           The Shiny Form &mdash; Deep Purple &amp; Black
         </p>
 
-        <div style={{ marginTop: "16px", padding: "22px 24px", border: "1.5px dashed var(--paper-shadow)", borderRadius: "12px" }}>
+        <div className="case-aside">
           <div style={{ display: "grid", gap: "10px", marginBottom: "20px" }}>
             <p style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
               <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>Observation</span>
@@ -318,38 +303,12 @@ export default function GeneExpressionConsole() {
           </div>
 
           <div className="console-pair">
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
-              <div
-                style={{
-                  width: "100px",
-                  height: "100px",
-                  borderRadius: "50%",
-                  background: shinyRedSwatch,
-                  border: "1px solid var(--paper-shadow)",
-                  boxShadow: "inset 0 2px 6px rgba(0,0,0,0.08)",
-                }}
-                aria-label="Shiny left arm color"
-              />
-              <p className="mono" style={{ fontSize: "0.72rem", textAlign: "center", margin: 0 }}>
-                Left arm &mdash; driven by the biosynthesis, stabilization, and transport sliders above
-              </p>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
-              <div
-                style={{
-                  width: "100px",
-                  height: "100px",
-                  borderRadius: "50%",
-                  background: shinyBlueSwatch,
-                  border: "1px solid var(--paper-shadow)",
-                  boxShadow: "inset 0 2px 6px rgba(0,0,0,0.08)",
-                }}
-                aria-label="Shiny right arm color"
-              />
-              <p className="mono" style={{ fontSize: "0.72rem", textAlign: "center", margin: 0 }}>
-                Right arm &mdash; driven by delphinidin, decomposition, and flavone suppression
-              </p>
+            <div style={{ gridColumn: "1 / -1" }}>
+              <RoseSwatch left={shinyRedSwatch} right={shinyBlueSwatch} label="Shiny Roselia's two blooms, in the colors the sliders give" />
+              <div className="rose-arms mono">
+                <p>Left arm &mdash; driven by the biosynthesis, stabilization, and transport sliders above</p>
+                <p>Right arm &mdash; driven by delphinidin, decomposition, and flavone suppression</p>
+              </div>
             </div>
 
             <div style={{ gridColumn: "1 / -1" }}>
@@ -362,6 +321,7 @@ export default function GeneExpressionConsole() {
               <input
                 id="flavone"
                 type="range"
+                className="case-slider"
                 min={0}
                 max={100}
                 value={flavoneSuppression}

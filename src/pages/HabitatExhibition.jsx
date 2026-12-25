@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { fetchGrassRoster, fetchRosterTypes, onSpriteError, thumbUrl } from "../api/pokeapi";
+import { onSpriteError, thumbUrl } from "../api/pokeapi";
+import { SPECIMENS, formatNo } from "../data/collection";
+import { specimenName } from "../data/specimenName";
 import { plateCardUrl } from "../data/plates";
 import { getHabitat, getHabitatBySlug } from "../data/habitatMap";
 import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
@@ -10,6 +12,7 @@ import SpecimenCase from "../components/SpecimenCase";
 import TypeBadge from "../components/TypeBadge";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import RoomBackdrop from "../components/RoomBackdrop";
+import WrongTurn from "../components/WrongTurn";
 
 // A specimen's real-world counterpart, for the room's index. A curator's
 // reading only: an uncatalogued specimen's analogue is a placeholder, and the
@@ -35,30 +38,13 @@ export default function HabitatExhibition() {
   // into a search box; the room's own name heads the page.
   useDocumentTitle(habitat ? habitat.topic : "Habitat");
 
-  const [roster, setRoster] = useState(null);
-  const [typesMap, setTypesMap] = useState({});
-  const [overrides, setOverrides] = useState({});
-  const [notesMap, setNotesMap] = useState({});
-  const [progress, setProgress] = useState(null);
+  // The two text files the room is written from, once they are read.
+  const [files, setFiles] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([fetchGrassRoster(), loadHabitatOverrides(), loadFieldNotes()]).then(
-      ([entries, ov, notes]) => {
-        if (cancelled) return;
-        setRoster(entries);
-        setOverrides(ov);
-        setNotesMap(notes);
-        setProgress({ completed: 0, total: entries.length });
-        fetchRosterTypes(entries, {
-          onProgress: (completed, total) => !cancelled && setProgress({ completed, total }),
-        }).then((types) => {
-          if (!cancelled) {
-            setTypesMap(types);
-            setProgress(null);
-          }
-        });
-      }
+    Promise.all([loadHabitatOverrides(), loadFieldNotes()]).then(
+      ([overrides, notes]) => !cancelled && setFiles({ overrides, notes })
     );
     return () => {
       cancelled = true;
@@ -69,34 +55,29 @@ export default function HabitatExhibition() {
   // hand-overridden specimen (Cacnea is filed under nocturnal-function despite
   // carrying no secondary type at all) turns up in the right room.
   const residents = useMemo(() => {
-    if (!roster || !habitat) return [];
-    return roster
-      .filter((r) => r.name in typesMap)
-      .map((r) => ({
-        ...r,
-        habitat: getHabitat(typesMap[r.name], overrides[r.name]),
-        note: getSpecimenNote(r.name, r.id, notesMap),
-      }))
-      .filter((r) => r.habitat.name === habitat.name);
-  }, [roster, typesMap, overrides, notesMap, habitat]);
+    if (!files || !habitat) return [];
+    return SPECIMENS.filter((s) => getHabitat(s.type, files.overrides[s.name]).name === habitat.name).map((s) => ({
+      ...s,
+      note: getSpecimenNote(s.name, s.id, files.notes),
+    }));
+  }, [files, habitat]);
 
   if (!habitat) {
     return (
-      <div className="container" style={{ padding: "60px 24px" }}>
-        <p style={{ color: "var(--specimen-red)" }}>No habitat is catalogued under &ldquo;{slug}&rdquo;.</p>
-        <Link to="/">&larr; Back to the gallery</Link>
-      </div>
+      <WrongTurn heading="No room by that name">
+        No habitat is catalogued under &ldquo;{slug}&rdquo;. The exhibition hall lists all eighteen.
+      </WrongTurn>
     );
   }
 
-  const loading = !roster || progress;
+  const loading = !files;
 
   return (
     <div className="container" style={{ padding: "24px 24px 90px" }}>
       {/* A habitat room is a room inside the hall, so it stands in the hall.
           Its own illustration is already the hero of the page; repeating it
           behind itself would flatten the sense of being somewhere. */}
-      <RoomBackdrop image="rooms/exhibition-hall.jpg" />
+      <RoomBackdrop image="rooms/exhibition-hall.webp" />
       <Link to="/exhibition" className="mono room-tag" style={{ fontSize: "0.8rem", color: "var(--ink-soft)", textDecoration: "none" }}>
         &larr; Back to the exhibition hall
       </Link>
@@ -164,7 +145,7 @@ export default function HabitatExhibition() {
               {residents.map((r) => (
                 <tr key={r.name}>
                   <th scope="row">
-                    <Link to={`/specimen/${r.name}`}>{r.name.replace(/-/g, " ")}</Link>
+                    <Link to={`/specimen/${r.name}`}>{specimenName(r.name)}</Link>
                   </th>
                   <td>{counterpartOf(r.note)}</td>
                 </tr>
@@ -185,9 +166,7 @@ export default function HabitatExhibition() {
           </p>
           <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: 0 }}>
             {loading
-              ? progress
-                ? `Reading the collection… ${progress.completed}/${progress.total}`
-                : "Opening the room…"
+              ? "Opening the room…"
               : `${residents.length} specimen${residents.length === 1 ? "" : "s"}`}
           </p>
         </div>
@@ -205,11 +184,11 @@ export default function HabitatExhibition() {
 
               <div>
                 <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: 0 }}>
-                  NO. {String(r.id).padStart(4, "0")}
+                  {formatNo(r.no)}
                 </p>
-                <h3 style={{ margin: "2px 0 2px", textTransform: "capitalize", fontSize: "1.05rem" }}>
+                <h3 style={{ margin: "2px 0 2px", fontSize: "1.05rem" }}>
                   <Link to={`/specimen/${r.name}`} style={{ color: "var(--ink)", textDecoration: "none" }}>
-                    {r.name.replace(/-/g, " ")}
+                    {specimenName(r.name)}
                   </Link>
                 </h3>
                 <p
@@ -223,9 +202,7 @@ export default function HabitatExhibition() {
                   <p style={{ margin: 0, fontSize: "0.92rem" }}>{r.note.habitatNote}</p>
                 ) : (
                   <p className="mono" style={{ margin: 0, fontSize: "0.75rem", color: "var(--ink-soft)" }}>
-                    No placard written for this specimen yet &mdash; add a{" "}
-                    <span style={{ color: "var(--specimen-red)" }}>habitat_note</span> to its block in
-                    field-notes.txt.
+                    No placard written for this specimen yet.
                   </p>
                 )}
               </div>

@@ -11,6 +11,7 @@
 // The plate is centred at 50.03% of the image width, i.e. dead centre, so the
 // label is simply centred rather than nudged.
 import { onPlateError } from "../data/plates";
+import { specimenName } from "../data/specimenName";
 const CASE_ASPECT = 1448 / 1086;
 
 const CAVITY = { left: 13.12, top: 16.57, width: 73.76, height: 61.23 };
@@ -87,7 +88,7 @@ export default function SpecimenCase({
   lazy = false,
   onSpriteError,
 }) {
-  const plateLabel = (label ?? name ?? "").replace(/-/g, " ");
+  const plateLabel = label ?? specimenName(name);
   const engraved = !engrave ? "" : caseNumber ? `${caseNumber} · ${plateLabel}` : plateLabel;
   const { font, wrap } = plateFit(engraved);
 
@@ -137,7 +138,7 @@ export default function SpecimenCase({
         >
           <img
             src={sprite}
-            alt={name}
+            alt={specimenName(name)}
             loading={lazy ? "lazy" : undefined}
             decoding="async"
             // a plate this browser cannot decode becomes its WebP card first;

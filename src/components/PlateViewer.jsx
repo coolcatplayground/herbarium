@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { onPlateError } from "../data/plates";
+import { specimenName } from "../data/specimenName";
 
 // The plate, taken out of its case and laid on the table.
 //
@@ -82,7 +83,7 @@ export default function PlateViewer({ src, name, onClose }) {
     setTimeout(() => (drag.current = null));
   }
 
-  const label = (name ?? "").replace(/-/g, " ");
+  const label = specimenName(name);
   const press = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches ? "tap" : "click";
 
   return (

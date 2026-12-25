@@ -11,6 +11,7 @@
 // front of it and leaves it behind.
 
 import film from "./introFilm.json";
+import { formatNo } from "./collection";
 
 // Two cuts of the same film. A phone gets an upright one, drawn for its shape
 // with the camera turning to each specimen and the words set larger, because
@@ -42,8 +43,6 @@ export const TITLE = {
   sub: "Every Grass-type on record, pressed and filed beside the real plant it was clearly copied from.",
   stamp: "Approved by security (a cat)",
 };
-
-export const formatNo = (n) => `NO. ${String(n).padStart(4, "0")}`;
 
 // What each specimen's place in the film rests on: words that have to be in its
 // own entry in field-notes.txt. Only the test reads this. The film says nothing

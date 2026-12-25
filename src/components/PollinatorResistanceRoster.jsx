@@ -359,6 +359,33 @@ function Diagram({ type }) {
   );
 }
 
+// The strategy as it looks in an animal that uses it, beside the diagram of how
+// it works. The poison is the same magenta grain in all three.
+const ANIMALS = {
+  detox: {
+    name: "Honeybee",
+    alt: "A honeybee drinking at a flower, its gut shown through its side: magenta grains of toxin go in whole and end as pale crumbs",
+  },
+  insensitivity: {
+    name: "Milkweed bug",
+    alt: "A milkweed bug on a leaf, beside a magnified pump in the wall of one of its cells, whose pocket the grain of toxin no longer fits",
+  },
+  sequestration: {
+    name: "Monarch caterpillar",
+    alt: "A monarch caterpillar eating a milkweed leaf, with grains of toxin kept in a row just under its skin",
+  },
+};
+
+function Animal({ type }) {
+  const { name, alt } = ANIMALS[type];
+  return (
+    <figure className="animal">
+      <img src={`${import.meta.env.BASE_URL}cases/${type}.webp`} alt={alt} />
+      <figcaption className="mono">{name}</figcaption>
+    </figure>
+  );
+}
+
 function SpeciesChip({ name, pokemonName, spriteIds }) {
   const id = spriteIds[pokemonName];
   return (
@@ -379,7 +406,7 @@ function CohabitatPanel({ cohabitat, spriteIds }) {
   if (!cohabitat.location) {
     // No verified shared route — say so plainly instead of implying one.
     return (
-      <div style={{ marginTop: "12px", padding: "12px 14px", background: "var(--paper)", borderRadius: "10px", border: "1px dashed var(--paper-shadow)" }}>
+      <div className="case-example__note" style={{ marginTop: "12px", padding: "12px 14px", background: "var(--paper)", borderRadius: "10px", border: "1px dashed var(--paper-shadow)" }}>
         <p className="eyebrow" style={{ fontSize: "0.85rem", marginBottom: "4px" }}>In-Game Distribution</p>
         <p style={{ fontSize: "0.8rem", color: "var(--ink-soft)", margin: 0 }}>{cohabitat.note}</p>
       </div>
@@ -387,7 +414,7 @@ function CohabitatPanel({ cohabitat, spriteIds }) {
   }
 
   return (
-    <div style={{ marginTop: "12px", padding: "14px 16px", background: "var(--paper)", borderRadius: "10px", border: "1px solid var(--paper-shadow)" }}>
+    <div className="case-example__note" style={{ marginTop: "12px", padding: "14px 16px", background: "var(--paper)", borderRadius: "10px", border: "1px solid var(--paper-shadow)" }}>
       <p className="eyebrow" style={{ fontSize: "0.85rem", marginBottom: "8px" }}>
         In-Game Distribution &mdash; {cohabitat.location} <span style={{ color: "var(--ink-soft)", fontWeight: 400 }}>({cohabitat.games})</span>
       </p>
@@ -407,7 +434,7 @@ export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {}
   const citation = manuscripts[active.manuscriptId];
 
   return (
-    <div className="plate-frame" style={{ padding: "24px 26px" }}>
+    <div className="plate-frame case-console">
       <p className="eyebrow" style={{ marginBottom: "4px" }}>Three Real Answers to One Problem</p>
       <p style={{ color: "var(--ink-soft)", marginTop: 0, marginBottom: "20px" }}>
         A pollinator or herbivore that regularly encounters a toxic plant has to survive it somehow.
@@ -452,7 +479,8 @@ export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {}
         })}
       </div>
 
-      <div className="console-split console-split--figure-left">
+      <div className="case-strategy">
+        <Animal type={active.diagram} />
         <div
           style={{
             background: "var(--paper)",
@@ -464,7 +492,7 @@ export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {}
           <Diagram type={active.diagram} />
         </div>
 
-        <div style={{ display: "grid", gap: "10px" }}>
+        <div className="case-strategy__text">
           {active.summary.map((s) => (
             <p key={s.tag} style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
               <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>{s.tag}</span>
@@ -482,14 +510,7 @@ export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {}
           {active.examples.map((ex) => (
             <div
               key={ex.name}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "72px 1fr",
-                gap: "16px",
-                padding: "14px 16px",
-                border: "1.5px dashed var(--paper-shadow)",
-                borderRadius: "12px",
-              }}
+              className="case-example"
             >
               <SpeciesChip name={ex.name} pokemonName={ex.pokemonName} spriteIds={spriteIds} />
               <div>

@@ -75,7 +75,14 @@ body::before {
 #root {
   position: relative;
   z-index: 1;
+  /* The footer stands at the foot of the window even when a page is short, or
+     has not arrived yet. It used to sit under whatever there was and then jump
+     away as a specimen sheet came in. */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
+#root > main { flex: 1 0 auto; }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
@@ -227,6 +234,168 @@ button, input, select {
 }
 
 
+/* === Case Files =======================================================
+   A case is a sheet with an instrument mounted on it, and the instrument has
+   asides of its own: three frames, one inside the other. On a wide screen that
+   reads as layers. On a phone each one took its share of 390px, and by the
+   third the text had 176 left, or 70 beside a picture. So a phone keeps the
+   sheet and drops the frame around the instrument. */
+.case-file { padding: 28px; border-top-left-radius: 0; }
+.case-console { padding: 24px 26px; }
+.case-aside {
+  margin-top: 16px;
+  padding: 22px 24px;
+  border: 1.5px dashed var(--paper-shadow);
+  border-radius: 12px;
+}
+
+/* A Pokémon and what it has to do with the case. */
+.case-example {
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  gap: 16px;
+  align-items: start;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--paper-shadow);
+  border-radius: 12px;
+}
+
+/* The browser's own slider is a bright blue that nothing else here is. */
+.case-slider {
+  display: block;
+  width: 100%;
+  accent-color: var(--botanical-green-deep);
+  cursor: pointer;
+}
+
+/* Roselia's flower, coloured by the model. The spray is one picture; a single
+   bloom is the same picture seen through a window half its width, let go
+   softly at the foot so the stem isn't sliced. */
+.rose { flex-shrink: 0; width: 190px; overflow: hidden; }
+.rose--left,
+.rose--right {
+  aspect-ratio: 480 / 370;
+  -webkit-mask-image: linear-gradient(#000 88%, transparent);
+  mask-image: linear-gradient(#000 88%, transparent);
+}
+.rose__spray { position: relative; width: 200%; isolation: isolate; }
+.rose--right .rose__spray { margin-left: -100%; }
+.rose--spray { width: min(100%, 440px); margin: 0 auto; }
+.rose--spray .rose__spray { width: 100%; }
+.rose__spray img { display: block; width: 100%; height: auto; }
+.rose__petals {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.rose-arms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 560px;
+  margin: 10px auto 0;
+  font-size: 0.72rem;
+  text-align: center;
+}
+.rose-arms p { margin: 0; }
+
+/* The cactus through its drought: three pictures on one ground, the one that
+   matches the calendar in full colour. */
+.drying { margin: 22px 0 0; max-width: 520px; }
+.drying__row { display: flex; align-items: flex-end; gap: 4%; }
+.drying__stage {
+  flex: 1 1 0;
+  text-align: center;
+  opacity: 0.45;
+  transition: opacity 0.4s ease;
+}
+.drying__stage[data-now] { opacity: 1; }
+.drying__stage img { display: block; width: 100%; height: auto; }
+.drying__stage span { display: block; margin-top: 6px; font-size: 0.7rem; color: var(--ink-soft); }
+.drying__stage[data-now] span { font-weight: 700; color: var(--botanical-green-deep); }
+.drying figcaption { margin-top: 10px; font-size: 0.84rem; color: var(--ink-soft); }
+
+/* A strategy: the animal, how it works, and what was found. */
+.case-strategy {
+  display: grid;
+  grid-template-columns: 250px 230px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.case-strategy__text { display: grid; gap: 10px; }
+.animal { margin: 0; text-align: center; }
+.animal img { display: block; width: 100%; height: 226px; object-fit: contain; }
+.animal figcaption { margin-top: 6px; font-size: 0.72rem; color: var(--ink-soft); }
+@media (max-width: 1000px) {
+  .case-strategy { grid-template-columns: 1fr 1fr; }
+  .case-strategy__text { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .case-strategy { grid-template-columns: 1fr; gap: 18px; }
+}
+.console-live__result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .case-file { padding: 20px 16px; }
+  .case-console { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .case-aside { padding: 16px 14px; }
+
+  /* The text runs round the picture instead of beside it. */
+  .case-example { display: flow-root; padding: 14px; }
+  .case-example > :first-child { float: left; margin: 0 12px 4px 0; }
+  .case-example__note { clear: both; }
+
+  .case-slider { height: 34px; }
+
+  /* The colour stays in sight while the sliders that change it go by. A grid
+     would hold it to its own row; a column lets it travel the whole section. */
+  .console-live { display: flex; flex-direction: column; align-items: stretch; }
+  .console-live__result {
+    order: -1;
+    position: sticky;
+    top: 8px;
+    z-index: 2;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 8px 14px 8px 10px;
+    border: 1px solid var(--paper-shadow);
+    border-radius: 12px;
+    background: var(--paper-light);
+    box-shadow: 0 4px 14px rgba(60, 50, 38, 0.14);
+  }
+  .console-live__result .rose { width: 84px; }
+  .rose-arms { gap: 14px; }
+  .console-live__result p { text-align: left !important; }
+}
+
+/* A paper pill with something to do in it, tall enough for a thumb. */
+.paper-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 18px;
+  border: 1px solid var(--botanical-green);
+  border-radius: 999px;
+  background: var(--paper-light);
+  color: var(--botanical-green-deep);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.paper-button:hover {
+  background: var(--botanical-green-deep);
+  color: var(--paper-light);
+}
 
 /* --- Cacnea's drought console (SucculenceConsole) ---
    Everything below is driven by one inherited custom property, `--parched`,

@@ -15,8 +15,8 @@ import {
   TITLE_SHOT,
   TRANSCRIPT,
   chapterAt,
-  formatNo,
 } from "./introFilm";
+import { formatNo } from "./collection";
 
 // The film is the first thing on the site, so the ways it can go wrong that
 // matter most are saying something the collection doesn't, saying it too fast to
