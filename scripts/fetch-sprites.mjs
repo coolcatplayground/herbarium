@@ -14,6 +14,7 @@
 // works before this has been run.
 import { mkdir, writeFile, readdir, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const OUT = new URL("../public/sprites/", import.meta.url);
@@ -92,10 +93,10 @@ async function makeThumbs(ids) {
   let failed = 0;
   for (const t of wanted) {
     try {
-      await sharp(new URL(t.src, OUT).pathname.replace(/^\//, ""))
+      await sharp(fileURLToPath(new URL(t.src, OUT)))
         .resize(THUMB_PX, THUMB_PX, { fit: "inside", withoutEnlargement: true })
         .webp({ quality: 82 })
-        .toFile(new URL(t.out, THUMBS).pathname.replace(/^\//, ""));
+        .toFile(fileURLToPath(new URL(t.out, THUMBS)));
       made += 1;
     } catch {
       // One unreadable source is not worth failing a build over; the app falls
