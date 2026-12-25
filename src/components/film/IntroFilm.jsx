@@ -1,35 +1,20 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { onPlateError, plateUrl } from "../../data/plates";
-import {
-  CAPTIONS,
-  DURATION,
-  SHEETS,
-  SHEET_SLIDE,
-  SHOTS,
-  TITLE,
-  TRANSCRIPT,
-  appear,
-  formatNo,
-  formatRoom,
-  track,
-} from "../../data/introFilm";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CUTS, DURATION, LEAD, STORY, TITLE, TITLE_SHOT, TRANSCRIPT, chapterAt } from "../../data/introFilm";
 
 // The introduction at the top of the Gallery.
 //
-// Built as a live animation rather than a video file, and the reasons are
-// practical: text that stays text (sharp at every size, readable by a screen
-// reader, searchable), a few kilobytes of code instead of megabytes of
-// footage, pictures the rooms already serve, and something that can honour
-// reduced-motion and pause itself when nobody is looking at it.
+// A video in the frame, and the title card behind it. The film plays once per
+// visit, silent until somebody asks for its music, and then rests on the title
+// in front of the crest with a button to play it again. Anyone who has asked
+// their system for reduced motion, or their browser to save data, gets the
+// title and the button from the start and is sent nothing.
 //
-// It plays once per visit. After that — and always, for anyone who has asked
-// their system for reduced motion — it rests on its last frame, the title in
-// front of the crest, with a button to play it again.
+// The video is asked for only when it is about to play. At rest there is no
+// <video> on the page at all, so a visitor who has already seen it pays for a
+// picture and three lines of type.
 //
-// Every moving part is a Web Animation of the film's full length, with its
-// keyframes placed on the one clock in introFilm.js. So pausing is pausing
-// every animation, skipping is finishing them, replaying is rewinding them,
-// and there is no second timer anywhere that could drift out of step.
+// The clock is the video's own. Nothing here keeps time: the controls read it
+// and the vine moves it.
 
 const SEEN_KEY = "cc-herbarium-intro-seen";
 
@@ -48,211 +33,125 @@ function markSeen() {
   }
 }
 
-// Every keyframe track the film uses, keyed by the element's data-track.
-function buildTracks(reduce) {
-  const T = {};
-  const still = reduce;
+const asks = (query) => window.matchMedia?.(query).matches ?? false;
+const shouldRest = () => asks("(prefers-reduced-motion: reduce)") || navigator.connection?.saveData === true || alreadySeen();
 
-  // Opening shot: a slow pan across the map, left to right. The fade is on
-  // the shot's frame and the movement on the picture inside it, so the
-  // vignette on the frame stays put while the painting drifts under it.
-  T["shot-wild"] = track([
-    [0, { opacity: 0 }, "ease-out"],
-    [1.6, { opacity: 1 }],
-    [8.6, { opacity: 1 }],
-    [9.2, { opacity: 0 }],
-  ]);
-  // A steady, level camera rather than an eased diagonal drift: at constant
-  // speed the eye reads it as a pan across the hall, from the green planting
-  // towards the harsher ground, where an ease-in-out read as a small wobble.
-  T["shot-wild-move"] = track([
-    [0, { transform: still ? "scale(1.06)" : "scale(1.14) translate(4%, 0%)" }, "linear"],
-    [8.85, { transform: still ? "scale(1.06)" : "scale(1.14) translate(-4%, 0%)" }],
-  ]);
-
-  for (const c of CAPTIONS) T[`cap-${c.id}`] = appear(c.in, c.out);
-
-  // One sheet per room, each sliding over the last. A sheet is only shown
-  // from the moment it starts to move until the next has covered it. Waiting
-  // off the edge of the frame they were still casting their shadows onto it,
-  // seventeen deep, which laid a dark band down the right-hand side; and
-  // eighteen stacked sheets of paper, each with a plate and a shadow, are
-  // eighteen layers for the compositor to keep when only the top one is seen.
-  SHEETS.forEach((s, i) => {
-    const first = i === 0;
-    const from = first ? "translateY(102%)" : "translateX(102%)";
-    const slide = first ? 0.85 : SHEET_SLIDE;
-    const coveredAt = i < SHEETS.length - 1 ? SHEETS[i + 1].at + SHEET_SLIDE + 0.05 : TITLE.at + 1.4;
-    T[`sheet-${s.id}`] = track([
-      [s.at - 0.02, { transform: from, opacity: 0 }, "step-end"],
-      [s.at, { opacity: 1 }, "cubic-bezier(.2,.75,.25,1)"],
-      [s.at + slide, { transform: "translate(0, 0)" }],
-      [coveredAt, { opacity: 1 }, "step-end"],
-      [coveredAt + 0.01, { opacity: 0 }],
-    ]);
-    // The plate grows up from its ground line, the way the plant would: a
-    // window rises from the ground while the plate inside it moves down by
-    // exactly as much, so the plate stays put and is uncovered from the
-    // bottom up. It is two opposed slides rather than an animated clip-path
-    // because a browser can only hand transforms and opacity to the GPU. A
-    // clip-path animation is redrawn on the main thread every frame, and
-    // eighteen of them running the length of the film held it to nine frames
-    // a second.
-    //
-    // The reveal finishes while the sheet is still sliding in, so a sheet
-    // arrives as a complete exhibit. Staggered after the slide, it spent most
-    // of each sheet's time on screen withholding the painting: caught at any
-    // moment, a frame was as likely to show half a dandelion and an empty
-    // label as the specimen.
-    const reveal = first ? 0.85 : 0.4;
-    const ease = "cubic-bezier(.3,.6,.35,1)";
-    T[`grow-${s.id}`] = track([
-      [s.at, { transform: "translateY(100%)" }, ease],
-      [s.at + reveal, { transform: "translateY(0%)" }],
-    ]);
-    T[`plate-${s.id}`] = track([
-      [s.at, { transform: "translateY(-100%)" }, ease],
-      [s.at + reveal, { transform: "translateY(0%)" }],
-    ]);
-    // The label arrives whole, with the sheet it is pinned to: one short
-    // settle, then still, and the reading time is all reading time.
-    T[`label-${s.id}`] = appear(s.at + (first ? 0.45 : 0.1), null, 4, 0.25);
-  });
-
-  // The title, in front of the crest.
-  T["shot-title"] = track([
-    [TITLE.at, { opacity: 0 }, "ease-in-out"],
-    [TITLE.at + 1.3, { opacity: 1 }],
-  ]);
-  // The push into the room stops the moment the stamp hits, so the last
-  // second and a half is a held frame: what has just happened gets looked at.
-  const impact = TITLE.stampAt + 0.12;
-  T["shot-title-move"] = track([
-    [TITLE.at, { transform: "scale(1)" }, "cubic-bezier(.3,0,.6,1)"],
-    [impact, { transform: still ? "scale(1)" : "scale(1.06)" }],
-  ]);
-  T["title"] = appear(TITLE.placardAt, null, 14);
-  // A rubber stamp comes down onto the paper rather than in from the sky: a
-  // short drop, a press slightly past flat, and a settle.
-  T["stamp"] = track([
-    [TITLE.stampAt, { opacity: 0, transform: "translateY(-8px) scale(1.06) rotate(6deg)" }, "cubic-bezier(.5,0,.9,.5)"],
-    [impact, { opacity: 1, transform: "translateY(1px) scale(.99) rotate(6deg)" }, "ease-out"],
-    [TITLE.stampAt + 0.22, { transform: "translateY(0px) scale(1) rotate(6deg)" }],
-  ]);
-
-  T["progress"] = track([
-    [0, { transform: "scaleX(0)" }, "linear"],
-    [DURATION, { transform: "scaleX(1)" }],
-  ]);
-  return T;
-}
+// How long the controls stay after the pointer has gone still, in ms. They sit
+// over a corner of the picture, and the picture is what people came for.
+const LINGER = 2800;
 
 export default function IntroFilm() {
-  const rootRef = useRef(null);
-  const wildRef = useRef(null);
-  const animsRef = useRef([]);
-  const masterRef = useRef(null);
-  const autoPausedRef = useRef(false);
-  // loading · playing · paused · ended
-  const [mode, setMode] = useState("loading");
+  const root = useRef(null);
+  const video = useRef(null);
+  // what the page paused by itself, and may start again by itself
+  const heldByPage = useRef(false);
 
-  const play = useCallback(async ({ rewind } = {}) => {
-    const anims = animsRef.current;
-    if (rewind) anims.forEach((a) => (a.currentTime = 0));
-    // Never start the story in the dark: wait for the opening shot, but not
-    // for ever — a slow picture is better late than a film that never begins.
-    const img = wildRef.current;
-    if (img && !img.complete) {
-      setMode("loading");
-      await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 3000))]);
+  // The upright cut for an upright screen, chosen when the film is asked for:
+  // changing it halfway would start the film again.
+  const [cut, setCut] = useState(() => (asks("(max-width: 640px)") ? CUTS.tall : CUTS.wide));
+  // resting · playing · paused
+  const [mode, setMode] = useState(() => (shouldRest() ? "resting" : "playing"));
+  const [sound, setSound] = useState(false);
+  // the title card walks on after the film, but is simply there otherwise
+  const [arriving, setArriving] = useState(false);
+  const [idle, setIdle] = useState(false);
+  const [wide, setWide] = useState(false);
+  const [at, setAt] = useState(0);
+
+  const rest = useCallback((arrive) => {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    heldByPage.current = false;
+    setArriving(arrive);
+    setMode("resting");
+  }, []);
+
+  // Start whatever has just been put in the frame. A browser may refuse, sound
+  // or no sound; then the title is a better thing to look at than a still.
+  const mounted = mode !== "resting";
+  useEffect(() => {
+    if (!mounted) return;
+    const v = video.current;
+    // opened in a tab behind this one: wait to be looked at
+    if (document.hidden) {
+      heldByPage.current = true;
+      return;
     }
-    // Everything else is asked for now and not waited on: the eighteen plates
-    // and the title shot have seconds to get ready before they are needed,
-    // and a picture decoded ahead of its entrance does not cost a dropped
-    // frame on the way in.
-    rootRef.current?.querySelectorAll("img").forEach((i) => i !== img && i.decode?.().catch(() => {}));
-    markSeen();
-    autoPausedRef.current = false;
-    anims.forEach((a) => a.play());
-    setMode("playing");
-  }, []);
-
-  const pause = useCallback(() => {
-    // A visitor pause outranks a page pause: scrolling back must not undo it.
-    autoPausedRef.current = false;
-    animsRef.current.forEach((a) => a.pause());
-    setMode("paused");
-  }, []);
-
-  const skip = useCallback(() => {
-    markSeen();
-    animsRef.current.forEach((a) => a.finish());
-    setMode("ended");
-  }, []);
-
-  // Build every animation once, paused, before the first paint — so a visitor
-  // who is not going to see it play never sees a first frame flash past on the
-  // way to the last one.
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    const T = buildTracks(reduce);
-    const opts = { duration: DURATION * 1000, fill: "both" };
-    const anims = [];
-
-    root.querySelectorAll("[data-track]").forEach((el) => {
-      const kf = T[el.dataset.track];
-      if (!kf) return;
-      const a = el.animate(kf, opts);
-      a.pause();
-      anims.push(a);
-      if (el.dataset.track === "progress") masterRef.current = a;
+    v.play().catch((e) => {
+      if (e.name !== "NotAllowedError") return;
+      if (v.muted) return rest(false);
+      v.muted = true;
+      setSound(false);
+      v.play().catch(() => rest(false));
     });
-    animsRef.current = anims;
+  }, [mounted, rest]);
 
-    masterRef.current.onfinish = () => setMode("ended");
+  // Asked for by hand, it comes with its music: pressing Play is permission.
+  function playFromRest() {
+    setCut(asks("(max-width: 640px)") ? CUTS.tall : CUTS.wide);
+    setSound(true);
+    setArriving(false);
+    setAt(0);
+    setMode("playing");
+  }
 
-    if (reduce || alreadySeen()) {
-      anims.forEach((a) => a.finish());
-      setMode("ended");
-    } else {
-      play();
-    }
-
-    return () => anims.forEach((a) => a.cancel());
-  }, [play]);
+  function toggle() {
+    const v = video.current;
+    // A visitor's pause outranks the page's: scrolling back must not undo it.
+    heldByPage.current = false;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  }
 
   // Pause while it is scrolled out of sight or the tab is hidden, and pick up
-  // again on return — but only if it was the page that paused it, never
-  // overriding a visitor who pressed Pause themselves.
+  // again on return — but only if it was the page that paused it.
   useEffect(() => {
-    const root = rootRef.current;
+    if (!mounted) return;
     const hold = () => {
-      if (masterRef.current?.playState === "running") {
-        autoPausedRef.current = true;
-        animsRef.current.forEach((a) => a.pause());
+      const v = video.current;
+      if (v && !v.paused) {
+        heldByPage.current = true;
+        v.pause();
       }
     };
     const resume = () => {
-      if (autoPausedRef.current && !document.hidden) {
-        autoPausedRef.current = false;
-        animsRef.current.forEach((a) => a.play());
+      if (heldByPage.current && !document.hidden) {
+        heldByPage.current = false;
+        video.current?.play().catch(() => {});
       }
     };
     const io = new IntersectionObserver(([e]) => (e.intersectionRatio < 0.3 ? hold() : resume()), {
       threshold: [0, 0.3, 0.6],
     });
-    io.observe(root);
+    io.observe(root.current);
     const onVis = () => (document.hidden ? hold() : resume());
     document.addEventListener("visibilitychange", onVis);
     return () => {
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };
+  }, [mounted]);
+
+  // The controls step back once nobody is reaching for them.
+  const still = useRef(null);
+  const stir = useCallback(() => {
+    clearTimeout(still.current);
+    setIdle(false);
+    still.current = setTimeout(() => setIdle(true), LINGER);
   }, []);
+  useEffect(() => {
+    if (mode === "playing") stir();
+    return () => clearTimeout(still.current);
+  }, [mode, stir]);
+
+  useEffect(() => {
+    const onChange = () => setWide(document.fullscreenElement === root.current);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+  const toggleWide = () => (wide ? document.exitFullscreen() : root.current.requestFullscreen()).catch(() => {});
 
   const base = import.meta.env.BASE_URL;
-  const running = mode === "playing" || mode === "paused";
+  const chapter = chapterAt(at);
 
   return (
     <section className="film-wrap" aria-labelledby="film-heading">
@@ -261,85 +160,99 @@ export default function IntroFilm() {
       </h2>
       <p className="sr-only">{TRANSCRIPT}</p>
 
-      <div className="film" ref={rootRef} data-mode={mode}>
-        <div className="film__stage" aria-hidden="true">
-          <div className="film__shot film__shot--wild" data-track="shot-wild">
-            <img ref={wildRef} data-track="shot-wild-move" src={`${base}${SHOTS.wild}`} alt="" decoding="async" />
+      <div
+        className="film"
+        ref={root}
+        data-mode={mode}
+        data-idle={idle && mode === "playing"}
+        onPointerMove={stir}
+        onPointerDown={stir}
+        onFocus={stir}
+      >
+        {/* The title card waits behind the film from the start, so that skipping
+            finds it there instead of a dark frame and a picture on its way. */}
+        <div className="film__stage" data-arriving={arriving} aria-hidden="true">
+          <div className="film__shot">
+            <img src={`${base}${TITLE_SHOT}`} alt="" decoding="async" />
           </div>
-          {CAPTIONS.slice(0, 2).map((c) => (
-            <p key={c.id} className="film__caption" data-track={`cap-${c.id}`}>
-              {c.text}
-            </p>
-          ))}
-
-          {SHEETS.map((s, i) => (
-            <div key={s.id} className="film__sheet" data-track={`sheet-${s.id}`}>
-              {/* A painted mounting sheet, one file for all eighteen: it rides
-                  the sheet's own slide and needs no animation of its own. */}
-              <img className="film__paper" src={`${base}film/herbarium-paper.webp`} alt="" decoding="async" />
-              <div className="film__figure">
-                <div className="film__grow" data-track={`grow-${s.id}`}>
-                  <img
-                    className="film__plate"
-                    data-track={`plate-${s.id}`}
-                    src={plateUrl(s.slug)}
-                    alt=""
-                    decoding="async"
-                    onError={onPlateError}
-                  />
-                </div>
-              </div>
-              <div className="film__label" data-track={`label-${s.id}`}>
-                <p className="film__label-head">
-                  <span>{formatRoom(i)}</span>
-                  <span>{formatNo(s.no)}</span>
-                </p>
-                <p className="film__label-line">
-                  {s.room}
-                </p>
-                <p className="film__label-organ">
-                  the {s.part}
-                </p>
-                <p className="film__label-cf">
-                  {s.cf}
-                </p>
-              </div>
-            </div>
-          ))}
-
-          <div className="film__shot film__shot--title" data-track="shot-title">
-            <img data-track="shot-title-move" src={`${base}${SHOTS.title}`} alt="" decoding="async" />
-          </div>
-          <p className="film__caption" data-track="cap-notice">
-            {CAPTIONS[2].text}
-          </p>
-          <div className="film__title" data-track="title">
+          <div className="film__title">
             <p className="eyebrow">{TITLE.eyebrow}</p>
             <p className="film__title-name">{TITLE.name}</p>
             <p className="film__title-sub">{TITLE.sub}</p>
-            <span className="film__stamp" data-track="stamp">
-              {TITLE.stamp}
-            </span>
+            <span className="film__stamp">{TITLE.stamp}</span>
           </div>
-
-          <div className="film__progress" data-track="progress" />
         </div>
 
+        {mounted && (
+          <div className="film__picture">
+            <video
+              ref={video}
+              className="film__video"
+              src={`${base}${cut.video}`}
+              poster={`${base}${cut.poster}`}
+              muted={!sound}
+              playsInline
+              preload="auto"
+              tabIndex={-1}
+              aria-hidden="true"
+              onPlay={() => {
+                markSeen();
+                setMode("playing");
+              }}
+              onPause={(e) => !e.currentTarget.ended && !heldByPage.current && setMode("paused")}
+              onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)}
+              onEnded={() => rest(true)}
+              onError={() => rest(false)}
+              // a mouse pauses by clicking the picture; a finger's first touch
+              // is only looking for the controls
+              onPointerUp={(e) => e.pointerType === "mouse" && e.button === 0 && toggle()}
+            />
+            {/* The vine is drawn in the picture. This lies exactly over it and
+                makes it work: invisible, but a real slider to a keyboard. */}
+            <input
+              type="range"
+              className="film__vine"
+              aria-label="Where in the film"
+              aria-valuetext={`${chapter.name}, ${chapter.when}`}
+              title="Move through the film"
+              min={0}
+              max={STORY}
+              step={0.1}
+              value={Math.min(STORY, Math.max(0, at - LEAD))}
+              onChange={(e) => {
+                const t = Math.min(DURATION - 0.1, LEAD + Number(e.target.value));
+                video.current.currentTime = t;
+                setAt(t);
+              }}
+            />
+          </div>
+        )}
+
         <div className="film__controls">
-          {running ? (
+          {mounted ? (
             <>
-              <button type="button" className="film__btn" onClick={mode === "paused" ? () => play() : pause}>
+              <button type="button" className="film__btn" onClick={toggle}>
                 {mode === "paused" ? "Play" : "Pause"}
               </button>
-              <button type="button" className="film__btn" onClick={skip}>
+              {/* Each says what it will do next, as every toggle here does. */}
+              <button type="button" className="film__btn" onClick={() => setSound((s) => !s)}>
+                {sound ? "Sound off" : "Sound on"}
+              </button>
+              {document.fullscreenEnabled && (
+                <button type="button" className="film__btn film__btn--wide" onClick={toggleWide}>
+                  {wide ? "Back to the frame" : "Full screen"}
+                </button>
+              )}
+              <button type="button" className="film__btn" onClick={() => rest(false)}>
                 Skip
               </button>
             </>
-          ) : mode === "ended" ? (
-            <button type="button" className="film__btn" onClick={() => play({ rewind: true })}>
-              <span aria-hidden="true">&#9656; </span>Play the introduction
+          ) : (
+            <button type="button" className="film__btn" onClick={playFromRest}>
+              {/* It is long enough now that people should know before they press. */}
+              <span aria-hidden="true">&#9656; </span>Play the introduction, {Math.round(DURATION / 60)} min
             </button>
-          ) : null}
+          )}
         </div>
       </div>
     </section>

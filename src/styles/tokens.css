@@ -1085,30 +1085,25 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
 /* ─────────────────────────────────────────────────────────────────────────
    The introduction (src/components/film/).
 
-   A framed film at the top of the Gallery. Everything that is read in it is
-   mounted, as everywhere else on the site: captions and the title sit on
-   placards over the paintings, and the specimen labels sit on paper sheets.
-   Nothing is printed on a picture, so nothing needs the picture dimmed.
+   A framed film at the top of the Gallery, and the title card it leaves behind.
+   The card is mounted, as everything that is read on this site is. The film's
+   own words are part of its picture, as a film's are.
 
    Type inside the frame is sized in cqi — container-inline units — so it
-   scales with the film rather than the window: the same caption has to fit a
+   scales with the film rather than the window: the same card has to fit a
    980px frame on a desktop and a 340px one on a phone.
 
    Measured, on the grounds they actually sit on:
-     caption            --ink on --paper-light           8.19:1
-     label line         --botanical-green-deep on label  6.06:1
-     label organ        --ink on label                   8.34:1
-     label cf.          --ink-soft on label              5.70:1
      title name         --botanical-green-deep on plate  5.76:1
      stamp              #9e4763 on placard               5.55:1
    The stamp is not --specimen-red: that measures 3.95:1 against the placard,
    which fails for text this small.
    ───────────────────────────────────────────────────────────────────────── */
-/* The film hangs in a frame. It opens on the same hall the page is painted
-   with, so unframed it sank into the wall behind it; a walnut moulding, a
-   cream mat and a gilt lip round the picture set it apart as an exhibit, the
-   way the room's own framed pieces are. The moulding is the wrap's padding,
-   the mat a layer inset inside it, and the gilt a ring on the film itself. */
+/* The film hangs in a frame. Its title card stands in the same rooms the page
+   is painted with, so unframed it sank into the wall behind it; a walnut
+   moulding, a cream mat and a gilt lip round the picture set it apart as an
+   exhibit, the way the room's own framed pieces are. The moulding is the wrap's
+   padding, the mat a layer inset inside it, and the gilt a ring on the film. */
 .film-wrap {
   --frame-wood: 14px;
   --frame-mat: 12px;
@@ -1156,16 +1151,14 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   position: absolute;
   inset: 0;
 }
+.film:not([data-mode="resting"]) .film__stage { visibility: hidden; }
 
-/* A shot is a frame and a picture: the frame fades, the picture drifts inside
-   it, and a vignette on the frame stays put while the painting moves under
-   it — which is what makes the drift read as a camera rather than a slide.
-   The vignette is for depth only; nothing is ever read against a painting. */
+/* The picture behind the title card, with a vignette on it for depth only;
+   nothing is ever read against a painting. */
 .film__shot {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  opacity: 0;
 }
 .film__shot img {
   position: absolute;
@@ -1173,7 +1166,9 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  will-change: transform;
+  object-position: 50% 30%;
+  transform: scale(1.06);
+  transform-origin: 50% 30%;
 }
 .film__shot::after {
   content: "";
@@ -1182,149 +1177,49 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   pointer-events: none;
   background: radial-gradient(130% 100% at 50% 42%, rgba(20, 14, 8, 0) 52%, rgba(20, 14, 8, 0.4) 100%);
 }
-.film__shot--title img {
-  object-position: 50% 30%;
-  transform-origin: 50% 30%;
-}
 
-.film__caption {
-  position: absolute;
-  left: 4%;
-  bottom: 7%;
-  z-index: 2;
-  max-width: min(78%, 30em);
-  margin: 0;
-  padding: 0.7em 1.05em 0.75em;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1rem, 2.6cqi, 1.6rem);
-  line-height: 1.28;
-  color: var(--ink);
-  background: var(--paper-light);
-  border: 1px solid var(--paper-line);
-  border-radius: 4px 4px 10px 4px;
-  box-shadow:
-    0 1px 2px rgba(38, 30, 20, 0.22),
-    0 12px 26px -12px rgba(38, 30, 20, 0.55);
-  opacity: 0;
-}
-
-/* A herbarium sheet: paper, a ruled margin, the plate and the label. The
-   label sits bottom right, which is where it sits on a real sheet. */
-.film__sheet {
+/* The film itself, and the vine along its foot. The vine is drawn in the
+   picture; the slider lies exactly over it and is only its handle, so it shows
+   nothing of its own but the ring a keyboard needs. The numbers are where each
+   cut of the film draws its vine, in parts of the frame. */
+.film__picture {
   position: absolute;
   inset: 0;
-  display: grid;
-  /* minmax(0, …): without it a plate — sized from its height, square — tells
-     the grid its minimum width is its height, and the grid obliges by
-     squeezing the label column until the label line wraps. */
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  align-items: center;
-  column-gap: 2.5%;
-  padding: 3% 5% 4%;
-  /* the paper itself is a painted sheet (.film__paper); this is only what
-     shows for the moment before it has loaded */
-  background: #f6efdd;
-  box-shadow: -22px 0 34px -14px rgba(20, 14, 8, 0.45);
-  transform: translateY(102%);
 }
-/* The painted mounting sheet: real laid paper, worn at the edges, under the
-   specimen and its label. Replaced a CSS noise texture that, beside the
-   painted plates, read as a flat web panel. */
-.film__paper {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
-.film__sheet::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 2.4%;
-  border: 1px solid rgba(90, 74, 58, 0.08);
-  pointer-events: none;
-}
-
-.film__figure {
-  position: relative;
-  z-index: 1;
-  height: 100%;
-  min-height: 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-/* The specimen's own plate, as the Gallery serves it: a transparent WebP with
-   the part standing on its ground line. Set down on the lower part of the
-   figure, the way a mounted specimen sits on its sheet, and shaded like the
-   cards so it lies on the paper instead of floating over it. */
-.film__grow {
-  width: 100%;
-  height: 92%;
-  margin-top: auto;
-  overflow: hidden;
-}
-.film__plate {
+.film__video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  object-position: 50% 100%;
-  filter: drop-shadow(0 6px 8px rgba(58, 46, 34, 0.18));
 }
-
-.film__label {
-  position: relative;
-  z-index: 1;
-  align-self: end;
-  margin: 0 0 7%;
-  padding: 0.85em 1.05em 0.95em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .29 0 0 0 0 .2 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), #fffdf6;
-  border: 1.5px solid var(--ink);
-  box-shadow: 2px 3px 0 rgba(90, 74, 58, 0.14);
-  opacity: 0;
-}
-.film__label p {
+.film__vine {
+  position: absolute;
+  left: 4.3%;
+  bottom: 2.6%;
+  width: 91.4%;
+  height: 13.7%;
   margin: 0;
+  appearance: none;
+  background: none;
+  border-radius: 6px;
+  cursor: ew-resize;
 }
-.film__label-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 1em;
-  margin-bottom: 0.6em !important;
-  padding-bottom: 0.5em;
-  border-bottom: 1px solid rgba(90, 74, 58, 0.35);
-  font-family: var(--font-mono);
-  font-size: clamp(0.7rem, 1.35cqi, 0.8rem);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink);
+.film__vine::-webkit-slider-runnable-track { height: 100%; }
+.film__vine::-webkit-slider-thumb {
+  appearance: none;
+  width: 1px;
+  height: 100%;
+  background: none;
 }
-.film__label-line {
-  margin-bottom: 0.45em !important;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(1.05rem, 2.7cqi, 1.65rem);
-  line-height: 1.2;
-  color: var(--botanical-green-deep);
+.film__vine::-moz-range-track { background: none; }
+.film__vine::-moz-range-thumb {
+  width: 1px;
+  height: 100%;
+  background: none;
+  border: 0;
 }
-.film__label-organ {
-  display: inline-block;
-  margin-bottom: 0.3em !important;
-  font-family: var(--font-mono);
-  font-size: clamp(0.7rem, 1.5cqi, 0.9rem);
-  white-space: nowrap;
-  color: var(--ink);
-}
-.film__label-cf {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: clamp(0.8rem, 1.75cqi, 1.02rem);
-  color: var(--ink-soft);
+.film__vine:focus-visible {
+  outline: 2px solid var(--gold-line);
 }
 
 /* The title, on a placard in front of the crest. */
@@ -1341,7 +1236,6 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   box-shadow:
     0 1px 2px rgba(38, 30, 20, 0.22),
     0 16px 32px -14px rgba(38, 30, 20, 0.6);
-  opacity: 0;
 }
 .film__title p {
   margin: 0;
@@ -1387,23 +1281,34 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   /* an inked edge is never quite even */
   box-shadow: inset 0 0 0 1px rgba(158, 71, 99, 0.18), 0 0 0 0.5px rgba(158, 71, 99, 0.35);
   mix-blend-mode: multiply;
+  transform: rotate(6deg);
   transform-origin: 50% 50%;
-  opacity: 0;
 }
 
-.film__progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 3;
-  height: 3px;
-  background: var(--gold-line);
-  transform-origin: 0 50%;
-  transform: scaleX(0);
+/* After the film the card walks on: the room comes up, the placard is set down,
+   and the stamp lands on it — a short drop, a press slightly past flat, and a
+   settle. Arriving on the page, or skipping to it, finds it already standing.
+   Only transform and opacity move, so the browser can hand it to the GPU. */
+.film__stage[data-arriving="true"] .film__shot { animation: film-up 1.3s ease-in-out both; }
+.film__stage[data-arriving="true"] .film__shot img { animation: film-push 2.2s cubic-bezier(.3, 0, .6, 1) both; }
+.film__stage[data-arriving="true"] .film__title { animation: film-set 0.7s ease-out 1.1s both; }
+.film__stage[data-arriving="true"] .film__stamp { animation: film-stamp 0.24s linear 2.1s both; }
+@keyframes film-up {
+  from { opacity: 0; }
 }
-.film[data-mode="ended"] .film__progress {
-  visibility: hidden;
+@keyframes film-push {
+  from { transform: scale(1); }
+}
+@keyframes film-set {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes film-stamp {
+  0% { opacity: 0; transform: translateY(-8px) scale(1.06) rotate(6deg); animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  50% { opacity: 1; transform: translateY(1px) scale(.99) rotate(6deg); animation-timing-function: ease-out; }
+  100% { transform: rotate(6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film__stage[data-arriving="true"] * { animation: none; }
 }
 
 .film__controls {
@@ -1413,7 +1318,12 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   z-index: 4;
   display: flex;
   gap: 8px;
+  transition: opacity 0.5s ease;
 }
+/* They step back once nobody is reaching for them, and take the pointer with
+   them; a keyboard keeps them for as long as it is on them. */
+.film[data-idle="true"] { cursor: none; }
+.film[data-idle="true"] .film__controls:not(:focus-within) { opacity: 0; }
 .film__btn {
   padding: 7px 13px;
   font-family: var(--font-mono);
@@ -1435,8 +1345,20 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   outline-offset: 2px;
 }
 
-/* A phone gets a taller frame, and the sheet stacks: plate above, label
-   below. 16:9 at phone width leaves a strip too short to read a label in. */
+/* Over the whole screen the picture keeps its shape, and the vine its place. */
+.film:fullscreen {
+  aspect-ratio: auto;
+  border-radius: 0;
+  box-shadow: none;
+  background: #0b0d0a;
+}
+.film:fullscreen .film__picture {
+  margin: auto;
+  width: min(100vw, 177.78vh);
+  height: min(100vh, 56.25vw);
+}
+
+/* A phone gets a taller frame, and the upright cut of the film that fits it. */
 @media (max-width: 640px) {
   .film__stamp {
     letter-spacing: 0.06em;
@@ -1449,23 +1371,19 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   .film {
     aspect-ratio: 4 / 5;
   }
-  .film__sheet {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(0, 1fr) auto;
-    row-gap: 3%;
-    padding: 6% 6% 7%;
-  }
-  .film__label {
-    align-self: stretch;
-    margin: 0;
-  }
-  .film__caption,
   .film__title {
     left: 5%;
     right: 5%;
     bottom: 6%;
     max-width: none;
   }
+  .film__vine {
+    left: 5%;
+    bottom: 1.8%;
+    width: 90%;
+    height: 11.1%;
+  }
+  .film__btn--wide { display: none; }
   /* The desktop floor of 1.9rem broke the name over two lines on a 360px
      phone, "CC" alone above "Herbarium". Sized to the frame instead, it
      stays on one line down to the narrowest phones. */

@@ -1,70 +1,62 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { parseFieldNotes } from "./fieldNotesLoader";
-import habitatMap from "./habitatMap";
 import plates from "./plates.json";
 import {
-  CAPTIONS,
+  CHAPTERS,
+  CUTS,
   DURATION,
-  SHEETS,
-  SHEET_SLIDE,
+  HELD,
+  LEAD,
+  RESTS_ON,
+  STORY,
   TITLE,
+  TITLE_SHOT,
   TRANSCRIPT,
-  appear,
+  chapterAt,
   formatNo,
-  formatRoom,
-  track,
 } from "./introFilm";
 
-// The film is the first thing on the site, so the two ways it can go wrong
-// that matter most are saying something the collection doesn't, and saying it
-// too fast to read. Both are checked here rather than by watching it.
+// The film is the first thing on the site, so the ways it can go wrong that
+// matter most are saying something the collection doesn't, saying it too fast to
+// read, and not being there. All three are checked here rather than by watching
+// eight minutes of it.
 
-const notes = parseFieldNotes(
-  readFileSync(new URL("../../public/field-notes.txt", import.meta.url), "utf8"),
-);
+const pub = (p) => fileURLToPath(new URL(`../../public/${p}`, import.meta.url));
+const raw = readFileSync(pub("field-notes.txt"), "utf8").replace(/\r\n?/g, "\n");
+const notes = parseFieldNotes(raw);
+// A specimen's whole entry: note, placard and record.
+const entry = (slug) => raw.split(/^### /m).find((b) => b.startsWith(`${slug}\n`)) ?? "";
 
 describe("the film says only what the collection says", () => {
-  for (const s of SHEETS) {
-    it(`${formatNo(s.no)}'s "${s.cf}" rests on ${s.slug}'s own note`, () => {
-      const note = notes[s.slug];
-      expect(note, `no field note for ${s.slug}`).toBeTruthy();
-      expect(`${note.plantAnalogue} ${note.note}`).toContain(s.genus);
-      // and the line on screen is about that word, not a different plant
-      expect(s.cf.toLowerCase()).toContain(s.genus.toLowerCase());
+  for (const s of HELD) {
+    it(`${formatNo(s.no)}'s "${s.cf}" rests on ${s.slug}'s own entry`, () => {
+      expect(notes[s.slug], `no field note for ${s.slug}`).toBeTruthy();
+      expect(RESTS_ON[s.slug], `nothing listed for ${s.slug} to rest on`).toBeTruthy();
+      for (const words of RESTS_ON[s.slug]) expect(entry(s.slug)).toContain(words);
     });
   }
 
-  it("visits every room in the Gallery exactly once", () => {
-    const rooms = SHEETS.map((s) => s.habitat);
-    expect(new Set(rooms).size).toBe(rooms.length);
-    expect([...rooms].sort()).toEqual(Object.keys(habitatMap).sort());
+  it("shows only specimens the Gallery has a plate for, and each of them once", () => {
+    for (const s of HELD) expect(plates, s.slug).toHaveProperty(s.slug);
+    expect(new Set(HELD.map((s) => s.slug)).size).toBe(HELD.length);
   });
 
-  it("shows each specimen by a plate the Gallery actually serves", () => {
-    for (const s of SHEETS) expect(plates, s.slug).toHaveProperty(s.slug);
-  });
-
-  it("climbs through the collection in number order", () => {
-    const nos = SHEETS.map((s) => s.no);
-    expect([...nos].sort((a, b) => a - b)).toEqual(nos);
-  });
-
-  it("never names the creature on screen — only the part, and the number", () => {
+  it("never names the creature — only the part, and the number", () => {
     const onScreen = [
-      ...CAPTIONS.map((c) => c.text),
-      ...SHEETS.flatMap((s) => [s.room, s.part, s.cf]),
+      ...CHAPTERS.flatMap((c) => [c.name, c.when, ...c.captions.map((q) => q.text)]),
+      ...HELD.flatMap((s) => [s.part, s.cf]),
       TITLE.name,
       TITLE.sub,
       TITLE.stamp,
     ].join(" ").toLowerCase();
-    for (const s of SHEETS) expect(onScreen).not.toContain(s.slug.split("-")[0]);
+    for (const s of HELD) expect(onScreen).not.toContain(s.slug.split("-")[0]);
   });
 
-  it("numbers specimens the way the Gallery cards do, and rooms out of the whole", () => {
+  it("numbers specimens the way the Gallery cards do", () => {
     expect(formatNo(1)).toBe("NO. 0001");
     expect(formatNo(952)).toBe("NO. 0952");
-    expect(formatRoom(0)).toBe(`Room 01 of ${SHEETS.length}`);
   });
 });
 
@@ -74,86 +66,71 @@ describe("the film can be read at the speed it plays", () => {
   // Punctuation standing alone — a dash, an ampersand — is not a word.
   const needed = (text) => 0.8 + 0.3 * text.split(/\s+/).filter((w) => /\w/.test(w)).length;
 
-  for (const c of CAPTIONS) {
+  for (const c of CHAPTERS.flatMap((q) => q.captions)) {
     it(`"${c.text}" stays up long enough`, () => {
       expect(c.out - c.in).toBeGreaterThanOrEqual(needed(c.text));
     });
   }
 
-  it("leaves each room's name up long enough to read", () => {
-    // The label arrives whole with its sheet and has settled 0.35s in (0.7s on
-    // the first sheet, which rises more slowly); it is gone once the next sheet
-    // has finished sliding over it.
-    const next = [...SHEETS.slice(1).map((s) => s.at), TITLE.at + 1.3 - SHEET_SLIDE];
-    SHEETS.forEach((s, i) => {
-      const onScreen = next[i] + SHEET_SLIDE - (s.at + (i === 0 ? 0.7 : 0.35));
-      expect(onScreen, s.room).toBeGreaterThanOrEqual(needed(s.room));
-    });
+  it("leaves each specimen's label up long enough to read", () => {
+    for (const s of HELD) expect(s.out - s.in, s.slug).toBeGreaterThanOrEqual(needed(`${s.part} ${s.cf}`));
   });
 
   it("puts every cue inside the running time, in order", () => {
-    const cues = [
-      ...CAPTIONS.flatMap((c) => [c.in, c.out]),
-      ...SHEETS.map((s) => s.at),
-      TITLE.at,
-      TITLE.placardAt,
-      TITLE.stampAt,
-    ];
-    for (const t of cues) {
-      expect(t).toBeGreaterThanOrEqual(0);
-      expect(t).toBeLessThan(DURATION);
-    }
-    const sheetStarts = SHEETS.map((s) => s.at);
-    expect([...sheetStarts].sort((a, b) => a - b)).toEqual(sheetStarts);
-    expect(CAPTIONS[1].out).toBeLessThanOrEqual(SHEETS[0].at);
-    expect(SHEETS.at(-1).at).toBeLessThan(TITLE.at);
-  });
-
-  it("keeps each label narrow enough for a phone", () => {
-    // the part is set on one unbroken line
-    for (const s of SHEETS) expect(`the ${s.part}`.length).toBeLessThanOrEqual(24);
+    const starts = CHAPTERS.map((c) => c.at);
+    expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+    expect(starts[0]).toBeCloseTo(LEAD, 1);
+    expect(LEAD + STORY).toBeLessThan(DURATION);
+    const cues = CHAPTERS.flatMap((c) => c.captions);
+    cues.forEach((c, i) => {
+      expect(c.in).toBeGreaterThan(LEAD);
+      expect(c.out).toBeLessThan(DURATION);
+      if (i) expect(c.in, c.text).toBeGreaterThanOrEqual(cues[i - 1].out);
+    });
   });
 });
 
-describe("the clock", () => {
-  it("pins every track to both ends and carries every property in every frame", () => {
-    const frames = track([
-      [4, { opacity: 0 }],
-      [5, { opacity: 1, transform: "scale(1.1)" }],
-    ]);
-    expect(frames[0].offset).toBe(0);
-    expect(frames.at(-1).offset).toBe(1);
-    for (const f of frames) {
-      expect(f).toHaveProperty("opacity");
-      expect(f).toHaveProperty("transform");
+describe("the film is here", () => {
+  it("in both cuts, each with a picture to show while it loads", () => {
+    for (const { video, poster } of Object.values(CUTS)) {
+      expect(existsSync(pub(video)), video).toBe(true);
+      expect(existsSync(pub(poster)), poster).toBe(true);
+      expect(statSync(pub(poster)).size, poster).toBeLessThan(200_000);
     }
-    const offsets = frames.map((f) => f.offset);
-    expect([...offsets].sort((a, b) => a - b)).toEqual(offsets);
+    expect(existsSync(pub(TITLE_SHOT))).toBe(true);
   });
 
-  it("back-fills a property that only appears later with its first value", () => {
-    const frames = track([
-      [2, { opacity: 0 }],
-      [3, { transform: "scale(2)" }],
-    ]);
-    expect(frames[0].transform).toBe("scale(2)");
+  it("and light enough for the repo to take", () => {
+    // GitHub refuses a file over 100 MB outright, and a refused push takes every
+    // other change down with it.
+    for (const { video } of Object.values(CUTS)) expect(statSync(pub(video)).size, video).toBeLessThan(95_000_000);
   });
 
-  it("brings an appearance fully in and fully back out", () => {
-    const f = appear(2, 6);
-    expect(f[0].opacity).toBe(0);
-    expect(Math.max(...f.map((k) => k.opacity))).toBe(1);
-    expect(f.at(-1).opacity).toBe(0);
+  it("with its index at the front, so it can start before it has arrived", () => {
+    for (const { video } of Object.values(CUTS)) {
+      const start = Buffer.alloc(4096);
+      const f = openSync(pub(video));
+      readSync(f, start);
+      closeSync(f);
+      const head = start.toString("latin1");
+      expect(head.indexOf("moov"), video).toBeGreaterThan(0);
+      expect(head.includes("mdat"), video).toBe(false);
+    }
+  });
+});
+
+describe("the vine", () => {
+  it("knows which chapter it is standing in", () => {
+    expect(chapterAt(0)).toBe(CHAPTERS[0]);
+    for (const c of CHAPTERS) expect(chapterAt(c.at + 0.5)).toBe(c);
+    expect(chapterAt(DURATION)).toBe(CHAPTERS.at(-1));
   });
 });
 
 describe("the transcript", () => {
   it("carries every line of the film, in order", () => {
     const lines = [
-      CAPTIONS[0].text,
-      CAPTIONS[1].text,
-      ...SHEETS.flatMap((s) => [s.room, s.cf]),
-      CAPTIONS[2].text,
+      ...CHAPTERS.flatMap((c) => [c.name, ...c.captions.map((q) => q.text), ...(c.specimen ? [c.specimen.part, c.specimen.cf] : [])]),
       TITLE.name,
       TITLE.stamp,
     ];

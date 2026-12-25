@@ -1,0 +1,581 @@
+{
+  "duration": 481.833,
+  "lead": 13.833,
+  "story": 459,
+  "chapters": [
+    {
+      "id": "fire",
+      "name": "Fire",
+      "when": "4.54 billion years ago",
+      "at": 13.83,
+      "captions": [
+        {
+          "in": 15.81,
+          "out": 21.57,
+          "text": "Earth begins as dust, falling together until it melts."
+        },
+        {
+          "in": 23.73,
+          "out": 31.83,
+          "text": "A smaller planet strikes it. The debris becomes the Moon."
+        }
+      ],
+      "specimen": null
+    },
+    {
+      "id": "rain",
+      "name": "Rain",
+      "when": "4.42 billion years ago",
+      "at": 34.53,
+      "captions": [
+        {
+          "in": 36.78,
+          "out": 42.18,
+          "text": "As it cools, the steam turns to rain."
+        },
+        {
+          "in": 43.53,
+          "out": 49.38,
+          "text": "It rains until there is an ocean."
+        }
+      ],
+      "specimen": null
+    },
+    {
+      "id": "spark",
+      "name": "First life",
+      "when": "4.2 billion years ago",
+      "at": 50.73,
+      "captions": [
+        {
+          "in": 52.98,
+          "out": 58.83,
+          "text": "In the dark, beside warm vents, chemistry starts to copy itself."
+        },
+        {
+          "in": 60.18,
+          "out": 65.13,
+          "text": "This is life. It has never used the Sun."
+        }
+      ],
+      "specimen": null
+    },
+    {
+      "id": "light",
+      "name": "Eating light",
+      "when": "3.4 billion years ago",
+      "at": 66.03,
+      "captions": [
+        {
+          "in": 67.83,
+          "out": 73.23,
+          "text": "Then a microbe learns to eat light."
+        },
+        {
+          "in": 75.03,
+          "out": 81.33,
+          "text": "Its waste gas rusts the iron in the sea."
+        },
+        {
+          "in": 82.68,
+          "out": 89.43,
+          "text": "Then the gas fills the air, and the sky turns blue. It is oxygen."
+        }
+      ],
+      "specimen": null
+    },
+    {
+      "id": "guest",
+      "name": "The guest",
+      "when": "1.9 billion years ago",
+      "at": 90.33,
+      "captions": [
+        {
+          "in": 92.13,
+          "out": 98.88,
+          "text": "One day a larger cell swallows a green one, and does not digest it."
+        },
+        {
+          "in": 101.13,
+          "out": 110.58,
+          "text": "The guest stays. Every green leaf on Earth is full of its descendants."
+        }
+      ],
+      "specimen": {
+        "slug": "treecko",
+        "no": 252,
+        "part": "the leaf",
+        "cf": "cf. a sea slug on stolen chloroplasts",
+        "in": 104.73,
+        "out": 110.49
+      }
+    },
+    {
+      "id": "ice",
+      "name": "The long winter",
+      "when": "717 million years ago",
+      "at": 111.93,
+      "captions": [
+        {
+          "in": 113.73,
+          "out": 119.58,
+          "text": "Twice, almost the whole planet freezes."
+        },
+        {
+          "in": 121.83,
+          "out": 129.48,
+          "text": "Under the ice, algae hold on. When it breaks, they fill the sea."
+        }
+      ],
+      "specimen": {
+        "slug": "dhelmise",
+        "no": 781,
+        "part": "the seaweed",
+        "cf": "cf. drifting kelp",
+        "in": 123.27,
+        "out": 128.31
+      }
+    },
+    {
+      "id": "shore",
+      "name": "Landfall",
+      "when": "480 million years ago",
+      "at": 130.83,
+      "captions": [
+        {
+          "in": 132.63,
+          "out": 138.48,
+          "text": "For four billion years the land has been almost bare."
+        },
+        {
+          "in": 140.28,
+          "out": 147.48,
+          "text": "The water draws back and leaves something green. It lives."
+        }
+      ],
+      "specimen": {
+        "slug": "lileep",
+        "no": 345,
+        "part": "crown and stalk",
+        "cf": "cf. a sea lily, a crinoid",
+        "in": 131.73,
+        "out": 136.59
+      }
+    },
+    {
+      "id": "stem",
+      "name": "Standing up",
+      "when": "432 million years ago",
+      "at": 148.83,
+      "captions": [
+        {
+          "in": 150.63,
+          "out": 156.48,
+          "text": "The first stems are shorter than your thumb."
+        },
+        {
+          "in": 157.83,
+          "out": 163.68,
+          "text": "Inside them is something new: pipes. Water can climb."
+        }
+      ],
+      "specimen": {
+        "slug": "gourgeist-average",
+        "no": 711,
+        "part": "the hollow gourd",
+        "cf": "cf. Cucurbita, hollowed out",
+        "in": 157.29,
+        "out": 162.69
+      }
+    },
+    {
+      "id": "race",
+      "name": "The first forest",
+      "when": "395 million years ago",
+      "at": 165.03,
+      "captions": [
+        {
+          "in": 166.83,
+          "out": 173.13,
+          "text": "Whoever stands taller eats first."
+        },
+        {
+          "in": 175.83,
+          "out": 183.93,
+          "text": "Forty million years after the first stems, they are trees."
+        }
+      ],
+      "specimen": {
+        "slug": "exeggutor",
+        "no": 103,
+        "part": "the crown",
+        "cf": "cf. a palm",
+        "in": 172.59,
+        "out": 178.53
+      }
+    },
+    {
+      "id": "coal",
+      "name": "Coal",
+      "when": "320 million years ago",
+      "at": 185.73,
+      "captions": [
+        {
+          "in": 187.53,
+          "out": 194.28,
+          "text": "Trees up to fifty metres tall, with bark like snakeskin."
+        },
+        {
+          "in": 195.63,
+          "out": 201.93,
+          "text": "The air fills with oxygen. Insects reach seventy centimetres across."
+        },
+        {
+          "in": 203.28,
+          "out": 209.13,
+          "text": "The trees fall, sink into the swamp, and become coal."
+        }
+      ],
+      "specimen": {
+        "slug": "sceptile",
+        "no": 254,
+        "part": "cone, pods and frond",
+        "cf": "cf. woody seed pods",
+        "in": 189.69,
+        "out": 195.27
+      }
+    },
+    {
+      "id": "dying",
+      "name": "The great dying",
+      "when": "252 million years ago",
+      "at": 210.03,
+      "captions": [
+        {
+          "in": 211.83,
+          "out": 217.68,
+          "text": "Then volcanoes poison the air, and the forests die."
+        },
+        {
+          "in": 219.48,
+          "out": 225.78,
+          "text": "What comes through is an invention: a plant that can wait. The seed."
+        }
+      ],
+      "specimen": {
+        "slug": "sunkern",
+        "no": 191,
+        "part": "the seed",
+        "cf": "cf. a sunflower seed, asleep",
+        "in": 222.45,
+        "out": 226.77
+      }
+    },
+    {
+      "id": "giants",
+      "name": "The age of giants",
+      "when": "160 million years ago",
+      "at": 227.13,
+      "captions": [
+        {
+          "in": 228.93,
+          "out": 235.23,
+          "text": "From seeds come conifers, cycads and ginkgos."
+        },
+        {
+          "in": 237.03,
+          "out": 243.78,
+          "text": "The largest animals ever to walk the land live on them."
+        }
+      ],
+      "specimen": {
+        "slug": "tropius",
+        "no": 357,
+        "part": "leaf and fruit",
+        "cf": "cf. Musa, the banana",
+        "in": 233.07,
+        "out": 239.37
+      }
+    },
+    {
+      "id": "flower",
+      "name": "The first flower",
+      "when": "135 million years ago",
+      "at": 245.13,
+      "captions": [
+        {
+          "in": 246.93,
+          "out": 252.33,
+          "text": "Until now the world is green and brown."
+        },
+        {
+          "in": 253.68,
+          "out": 259.53,
+          "text": "Then a plant learns to be noticed."
+        },
+        {
+          "in": 261.33,
+          "out": 268.98,
+          "text": "It pays insects in sugar to carry its pollen, and takes over the world."
+        }
+      ],
+      "specimen": {
+        "slug": "vileplume",
+        "no": 45,
+        "part": "the flower",
+        "cf": "cf. Rafflesia, roughly",
+        "in": 262.23,
+        "out": 267.99
+      }
+    },
+    {
+      "id": "night",
+      "name": "The long night",
+      "when": "66 million years ago",
+      "at": 270.33,
+      "captions": [
+        {
+          "in": 272.58,
+          "out": 277.98,
+          "text": "An asteroid ten kilometres wide. Then no sunlight."
+        },
+        {
+          "in": 280.68,
+          "out": 287.88,
+          "text": "The first green to push up through the ash is fern."
+        }
+      ],
+      "specimen": {
+        "slug": "morelull",
+        "no": 755,
+        "part": "the caps",
+        "cf": "cf. Mycena, foxfire",
+        "in": 278.97,
+        "out": 283.11
+      }
+    },
+    {
+      "id": "grass",
+      "name": "Grass",
+      "when": "23 million years ago",
+      "at": 289.23,
+      "captions": [
+        {
+          "in": 291.03,
+          "out": 297.33,
+          "text": "Grass grows from the bottom, not the tip."
+        },
+        {
+          "in": 298.68,
+          "out": 304.98,
+          "text": "Bite it, burn it, trample it. It comes back."
+        }
+      ],
+      "specimen": {
+        "slug": "gogoat",
+        "no": 673,
+        "part": "the crest",
+        "cf": "cf. turf that never stopped regrowing",
+        "in": 294.63,
+        "out": 300.93
+      }
+    },
+    {
+      "id": "us",
+      "name": "Us",
+      "when": "11,000 years ago to today",
+      "at": 306.33,
+      "captions": [
+        {
+          "in": 308.13,
+          "out": 314.88,
+          "text": "Eleven thousand years ago, one ape begins to plant grass on purpose."
+        },
+        {
+          "in": 316.68,
+          "out": 322.53,
+          "text": "We call it wheat. It builds our cities."
+        },
+        {
+          "in": 323.88,
+          "out": 328.92,
+          "text": "You are here."
+        }
+      ],
+      "specimen": {
+        "slug": "tapu-bulu",
+        "no": 787,
+        "part": "the temple grove",
+        "cf": "cf. Ginkgo biloba",
+        "in": 319.47,
+        "out": 324.15
+      }
+    },
+    {
+      "id": "feral",
+      "name": "The feral city",
+      "when": "in 12,000 years",
+      "at": 330.63,
+      "captions": [
+        {
+          "in": 331.08,
+          "out": 335.58,
+          "text": "No one knows what comes next. This is one guess."
+        },
+        {
+          "in": 337.38,
+          "out": 342.78,
+          "text": "The cities empty. The weeds in their cracks inherit them."
+        },
+        {
+          "in": 344.13,
+          "out": 350.43,
+          "text": "They learn to live on concrete, copper and plastic."
+        }
+      ],
+      "specimen": {
+        "slug": "ferroseed",
+        "no": 597,
+        "part": "the burr",
+        "cf": "cf. Xanthium, the cocklebur",
+        "in": 338.37,
+        "out": 343.41
+      }
+    },
+    {
+      "id": "walk",
+      "name": "The walking forest",
+      "when": "in 255 million years",
+      "at": 351.33,
+      "captions": [
+        {
+          "in": 353.58,
+          "out": 359.88,
+          "text": "The continents have closed into one. Inland, it hardly ever rains."
+        },
+        {
+          "in": 361.68,
+          "out": 370.68,
+          "text": "So the forest gets up and follows the clouds."
+        }
+      ],
+      "specimen": {
+        "slug": "torterra",
+        "no": 389,
+        "part": "the sheltering tree",
+        "cf": "cf. a tree with a garden on its back",
+        "in": 366.27,
+        "out": 371.67
+      }
+    },
+    {
+      "id": "lantern",
+      "name": "Lantern trees",
+      "when": "in 820 million years",
+      "at": 372.93,
+      "captions": [
+        {
+          "in": 375.18,
+          "out": 381.48,
+          "text": "The Sun grows brighter. The air is running out of carbon dioxide."
+        },
+        {
+          "in": 383.28,
+          "out": 392.28,
+          "text": "So each tree seals itself around a little air of its own."
+        }
+      ],
+      "specimen": {
+        "slug": "cacnea",
+        "no": 331,
+        "part": "the barrel stem",
+        "cf": "cf. a barrel cactus",
+        "in": 378.69,
+        "out": 383.01
+      }
+    },
+    {
+      "id": "sky",
+      "name": "Forests in the sky",
+      "when": "in 1.25 billion years",
+      "at": 393.63,
+      "captions": [
+        {
+          "in": 395.88,
+          "out": 402.18,
+          "text": "The ground is too hot to live on. The seas begin to steam away."
+        },
+        {
+          "in": 403.98,
+          "out": 412.98,
+          "text": "The lanterns fill with hydrogen, and let go."
+        }
+      ],
+      "specimen": {
+        "slug": "jumpluff",
+        "no": 189,
+        "part": "the seed heads",
+        "cf": "cf. the dandelion clock",
+        "in": 398.49,
+        "out": 403.89
+      }
+    },
+    {
+      "id": "sail",
+      "name": "Riding the light",
+      "when": "in 1.85 billion years",
+      "at": 414.33,
+      "captions": [
+        {
+          "in": 416.58,
+          "out": 422.88,
+          "text": "The seas are gone. The last seeds weigh almost nothing."
+        },
+        {
+          "in": 425.13,
+          "out": 435.03,
+          "text": "For billions of years, plants reached for the light. Now the light carries them."
+        }
+      ],
+      "specimen": {
+        "slug": "kartana",
+        "no": 798,
+        "part": "the folded leaf",
+        "cf": "cf. a silica-edged sedge",
+        "in": 424.77,
+        "out": 429.99
+      }
+    },
+    {
+      "id": "again",
+      "name": "Again",
+      "when": "in 7.6 billion years",
+      "at": 436.83,
+      "captions": [
+        {
+          "in": 438.63,
+          "out": 445.38,
+          "text": "The Sun swells. Earth ends as it began."
+        },
+        {
+          "in": 452.13,
+          "out": 457.98,
+          "text": "Somewhere else, it rains on a stone."
+        },
+        {
+          "in": 461.13,
+          "out": 467.43,
+          "text": "Dust, water, light. It begins again."
+        }
+      ],
+      "specimen": {
+        "slug": "bulbasaur",
+        "no": 1,
+        "part": "the corm",
+        "cf": "cf. Crocus",
+        "in": 460.59,
+        "out": 465.99
+      }
+    }
+  ]
+}
