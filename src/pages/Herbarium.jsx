@@ -92,25 +92,39 @@ export default function Herbarium() {
     place.current = { ...(place.current ?? back), query, room: habitatFilter };
     rememberPlace(place.current);
   }, [back, query, habitatFilter]);
-  useEffect(() => {
+  // A layout effect, because it has to stop the moment the wall comes down. An
+  // ordinary one stops a little later, and on a slow phone a last note in
+  // between recorded the top of the next page as the place.
+  const leaving = useRef(false);
+  useLayoutEffect(() => {
     let timer = 0;
+    let y = 0;
     const note = () => {
       timer = 0;
-      place.current = { query: place.current.query, room: place.current.room, y: window.scrollY };
+      if (leaving.current || !place.current) return;
+      place.current = { query: place.current.query, room: place.current.room, y };
       rememberPlace(place.current);
     };
     const onScroll = () => {
+      y = window.scrollY;
       if (!timer) timer = setTimeout(note, 150);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      clearTimeout(timer);
       window.removeEventListener("scroll", onScroll);
+      if (!timer) return;
+      // gone within a moment of scrolling: write the note now
+      clearTimeout(timer);
+      note();
     };
   }, []);
   function onOpen(e) {
     const card = e.target.closest("[data-specimen]");
     if (!card) return;
+    // The note from the last bit of scrolling may still be on its way, and must
+    // not write over this one. A case opened in a new tab leaves them here, so
+    // only a click the router has taken up counts.
+    leaving.current = e.defaultPrevented;
     place.current = { ...place.current, y: window.scrollY, name: card.dataset.specimen, top: card.getBoundingClientRect().top };
     rememberPlace(place.current);
   }
