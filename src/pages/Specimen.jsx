@@ -18,6 +18,7 @@ import { loadFieldNotes } from "../data/fieldNotesLoader";
 import { getHabitat, habitatSlug } from "../data/habitatMap";
 import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
 import TypeBadge from "../components/TypeBadge";
+import BackToGallery from "../components/BackToGallery";
 import SpecimenCase from "../components/SpecimenCase";
 import PlateViewer from "../components/PlateViewer";
 import DoiLink from "../components/DoiLink";
@@ -111,7 +112,7 @@ export default function Specimen() {
         <p style={{ color: "var(--specimen-red)" }}>
           Couldn&rsquo;t open the sheet for {specimenName(slug)} ({error}). Try refreshing.
         </p>
-        <Link to="/">&larr; Back to the gallery</Link>
+        <BackToGallery />
       </div>
     );
   }
@@ -171,9 +172,7 @@ export default function Specimen() {
     <div className="container" style={{ padding: "40px 24px 100px" }}>
       {/* The table the sheet is lying on, seen from above. */}
       <RoomBackdrop image="rooms/mounting-room.webp" />
-      <Link to="/" className="mono room-tag" style={{ fontSize: "0.8rem", color: "var(--ink-soft)", textDecoration: "none" }}>
-        &larr; Back to the gallery
-      </Link>
+      <BackToGallery className="mono room-tag" style={{ fontSize: "0.8rem", color: "var(--ink-soft)", textDecoration: "none" }} />
 
       <div className="specimen-split">
         <div className="plate-frame" style={{ padding: "20px" }}>

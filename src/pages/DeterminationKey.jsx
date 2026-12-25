@@ -9,6 +9,7 @@ import { plateCardUrl } from "../data/plates";
 import { specimenName } from "../data/specimenName";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import useMediaQuery from "../hooks/useMediaQuery";
+import BackToGallery from "../components/BackToGallery";
 import RoomBackdrop from "../components/RoomBackdrop";
 import SpecimenCase from "../components/SpecimenCase";
 import SpecimenTray from "../components/SpecimenTray";
@@ -200,9 +201,7 @@ export default function DeterminationKey() {
       <RoomBackdrop image="rooms/key-hall.webp" focus="2%" />
       {/* The key is reached from the gallery's filter row rather than the nav,
           so it carries its own way back. */}
-      <Link to="/" className="mono room-tag key-page__back">
-        &larr; Back to the gallery
-      </Link>
+      <BackToGallery className="mono room-tag key-page__back" />
       <div ref={table} className="key" data-status={status}>
         <section className="page-intro placard key-page__intro">
           <p className="eyebrow">Determinavit</p>

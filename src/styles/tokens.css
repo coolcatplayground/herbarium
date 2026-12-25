@@ -187,6 +187,152 @@ button, input, select {
   padding: 0 24px;
 }
 
+/* === The Gallery's wall ===============================================
+   Tracks of 220px or more: four cases to a row in the 1180px container, 271px
+   each. A case is 4:3 and its cavity only 61% of that height, so five to a row
+   would leave a specimen under 80px. Bigger and fewer is the better trade for a
+   wall of cases. */
+.gallery-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* On a phone that came to one case per row and seventy screens of them. Two or
+   three small ones instead, and the wall borrows a little of the page's margin. */
+.gallery-wall--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 -12px; }
+.gallery-wall--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 0 -14px; }
+
+.small-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 9px;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease;
+}
+.small-card:active { transform: scale(0.975); }
+.small-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--ink-soft);
+}
+.small-card__types { display: flex; gap: 4px; }
+.small-card__types > span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(64, 52, 42, 0.28);
+}
+/* The glass box of the photograph alone, 92% of its width by 70% of its height,
+   drawn into a squarer window. */
+.small-card__glass {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  aspect-ratio: 1.12;
+  padding: 9% 11% 8%;
+  background-size: 108.7% 142.65%;
+  background-position: 50% 24.7%;
+}
+.small-card__glass > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 4px 3px rgba(40, 34, 28, 0.28));
+}
+.small-card__glass > .mono { align-self: center; font-size: 0.7rem; }
+.small-card__base {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  margin-top: -6px;
+  padding: 5px 7px;
+  background: linear-gradient(180deg, #2c3133, #15191a 22%, #0f1213);
+  border-radius: 0 0 3px 3px;
+}
+/* the brass-and-steel plate of the large case, as wide as the name asks for */
+.small-card__base > h3 {
+  max-width: 100%;
+  margin: 0;
+  padding: 3px 7px;
+  border-radius: 2px;
+  background: linear-gradient(100deg, #a9a7a2, #dcdad5 38%, #bab8b2 62%, #cfcdc8);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  color: #2c2620;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.small-card__binomial {
+  padding: 0 2px;
+  font-size: 0.72rem;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--botanical-green-deep);
+  overflow-wrap: anywhere;
+}
+.gallery-wall--3 .small-card { padding: 6px; border-radius: 10px; }
+.gallery-wall--3 .small-card__base { padding: 4px 3px; }
+.gallery-wall--3 .small-card__base > h3 { padding: 3px 4px; font-size: 0.7rem; letter-spacing: -0.02em; }
+/* the narrowest phones: Brambleghast and Poltchageist need the whole base */
+@media (max-width: 350px) {
+  .gallery-wall--3 .small-card__base { padding: 4px 0; }
+  .gallery-wall--3 .small-card__base > h3 { padding: 3px 1px; letter-spacing: -0.06em; }
+}
+
+/* The case a visitor has just come back from, pointed out once. */
+.is-yours { position: relative; }
+.is-yours::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: calc(var(--radius) + 3px);
+  box-shadow: 0 0 0 3px var(--gold-line), 0 0 22px 4px rgba(232, 184, 75, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  animation: yours 2.4s ease-out 0.15s;
+}
+@keyframes yours { 0% { opacity: 0; } 12%, 45% { opacity: 1; } 100% { opacity: 0; } }
+
+.row-choice {
+  display: inline-flex;
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid var(--paper-line);
+  border-radius: 999px;
+  background: var(--paper-light);
+  box-shadow: 0 2px 8px rgba(60, 50, 38, 0.12);
+}
+.row-choice button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.row-choice button[aria-pressed="true"] { background: var(--botanical-green-deep); color: var(--paper-light); }
+
 /* --- Case File console layouts ---
    The consoles pair a diagram or swatch with a column of controls and
    readouts. They're the densest thing in the app and the first layouts to

@@ -5,15 +5,16 @@ import SpecimenCase from "./SpecimenCase";
 import { onSpriteError } from "../api/pokeapi";
 import { formatNo } from "../data/collection";
 
-export default function SpecimenCard({ no, name, sprite, note, types, habitat }) {
+export default function SpecimenCard({ no, name, sprite, note, types, habitat, yours }) {
   const [spriteFailed, setSpriteFailed] = useState(false);
   return (
     <Link
       to={`/specimen/${name}`}
+      data-specimen={name}
       style={{ textDecoration: "none", color: "inherit" }}
     >
       <article
-        className="plate-frame"
+        className={`plate-frame${yours ? " is-yours" : ""}`}
         style={{
           padding: "16px",
           height: "100%",

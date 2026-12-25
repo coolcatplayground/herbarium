@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { thumbUrl } from "../api/pokeapi";
 import { SPECIMENS } from "../data/collection";
 import { searchCollection } from "../data/searchCollection";
@@ -8,26 +8,43 @@ import { getSpecimenNote } from "../data/specimenNote";
 import { loadFieldNotes } from "../data/fieldNotesLoader";
 import { getHabitat } from "../data/habitatMap";
 import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
+import { isReturning, lastPlace, rememberPlace, rememberRow, rowOnPhone } from "../data/galleryPlace";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import useMediaQuery from "../hooks/useMediaQuery";
 import RoomBackdrop from "../components/RoomBackdrop";
 import SpecimenCard from "../components/SpecimenCard";
+import SmallCard from "../components/SmallCard";
 import IntroFilm from "../components/film/IntroFilm";
 // The nav's own glyph set, reused so the key's entry point here is visually
 // the same object that used to sit in the header.
 import { GLYPHS } from "../components/NavHeader";
 
+// The two text files the cards are labelled from. Kept once read, so that on the
+// way back the wall is already hung when the page opens.
+let readFiles = null;
+
 export default function Herbarium() {
   useDocumentTitle("The Gallery");
-  // The two text files the cards are labelled from, once they are read.
-  const [files, setFiles] = useState(null);
+  const location = useLocation();
+  const how = useNavigationType();
+  // The place to put a returning visitor, decided once, as the page opens.
+  const [back] = useState(() => (isReturning(location, how) ? lastPlace() : null));
+  const [files, setFiles] = useState(readFiles);
   const [error, setError] = useState(null);
-  const [query, setQuery] = useState("");
-  const [habitatFilter, setHabitatFilter] = useState("all");
+  const [query, setQuery] = useState(back?.query ?? "");
+  const [habitatFilter, setHabitatFilter] = useState(back?.room ?? "all");
+  const onPhone = useMediaQuery("(max-width: 640px)");
+  const [row, setRow] = useState(rowOnPhone);
+  const wall = useRef(null);
 
   useEffect(() => {
+    if (readFiles) return;
     let cancelled = false;
     Promise.all([loadFieldNotes(), loadHabitatOverrides()])
-      .then(([notes, overrides]) => !cancelled && setFiles({ notes, overrides }))
+      .then(([notes, overrides]) => {
+        readFiles = { notes, overrides };
+        if (!cancelled) setFiles(readFiles);
+      })
       .catch((e) => !cancelled && setError(e.message));
     return () => {
       cancelled = true;
@@ -49,6 +66,59 @@ export default function Herbarium() {
     const room = habitatFilter === "all" ? specimens : specimens.filter((s) => s.habitat.name === habitatFilter);
     return searchCollection(room, query);
   }, [specimens, query, habitatFilter]);
+
+  // Back to the case they opened, at the height it had on their screen. The case
+  // rather than the distance: the wall is a different length on a phone that has
+  // been turned round. Before the first paint, so nobody sees the page jump.
+  const placed = useRef(false);
+  useLayoutEffect(() => {
+    if (!files || placed.current) return;
+    placed.current = true;
+    if (!back) return;
+    const put = () => {
+      const card = back.name && wall.current?.querySelector(`[data-specimen="${CSS.escape(back.name)}"]`);
+      window.scrollTo({ top: card ? card.getBoundingClientRect().top + window.scrollY - back.top : (back.y ?? 0), behavior: "instant" });
+      card?.focus({ preventScroll: true });
+    };
+    put();
+    // A browser going Back also restores a distance of its own, a moment later.
+    requestAnimationFrame(put);
+  }, [files, back]);
+
+  // Remember the place while they walk. Opening a case notes which one it was;
+  // walking on from there makes that note out of date.
+  const place = useRef(null);
+  useEffect(() => {
+    place.current = { ...(place.current ?? back), query, room: habitatFilter };
+    rememberPlace(place.current);
+  }, [back, query, habitatFilter]);
+  useEffect(() => {
+    let timer = 0;
+    const note = () => {
+      timer = 0;
+      place.current = { query: place.current.query, room: place.current.room, y: window.scrollY };
+      rememberPlace(place.current);
+    };
+    const onScroll = () => {
+      if (!timer) timer = setTimeout(note, 150);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+  function onOpen(e) {
+    const card = e.target.closest("[data-specimen]");
+    if (!card) return;
+    place.current = { ...place.current, y: window.scrollY, name: card.dataset.specimen, top: card.getBoundingClientRect().top };
+    rememberPlace(place.current);
+  }
+
+  const hang = (n) => {
+    setRow(n);
+    rememberRow(n);
+  };
 
   return (
     <div className="container" style={{ padding: "40px 24px 80px" }}>
@@ -152,6 +222,21 @@ export default function Herbarium() {
             {filtered.length} / {specimens.length} specimens
           </span>
         )}
+        {files && onPhone && (
+          <div className="row-choice" role="group" aria-label="Specimens in a row">
+            {[2, 3].map((n) => (
+              <button key={n} type="button" aria-pressed={row === n} aria-label={`${n} in a row`} onClick={() => hang(n)}>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  {Array.from({ length: n * n }, (_, i) => {
+                    const size = n === 2 ? 7.5 : 4.6;
+                    const step = (18 - size) / (n - 1);
+                    return <rect key={i} x={1 + (i % n) * step} y={1 + Math.floor(i / n) * step} width={size} height={size} rx="1.2" />;
+                  })}
+                </svg>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <p className="placard placard--quiet" style={{ color: "var(--ink-soft)", fontSize: "0.85rem", marginTop: "-2px", marginBottom: "24px" }}>
@@ -198,34 +283,26 @@ export default function Herbarium() {
       )}
 
       <div
-        style={{
-          display: "grid",
-          // Widened from 190px when the specimens moved into glass cases. The
-          // case is 4:3 and its cavity is only 61% of that height, so the
-          // chrome eats vertical room — at 190px a specimen rendered 69px
-          // against the 90px it had in the old flat box.
-          //
-          // Measured against the 1180px container: this yields four cases per
-          // row at 271px each, and a 104px specimen — larger than the old flat
-          // layout managed. The catalog was six across before, so the case
-          // genuinely costs density; five would need tracks under ~214px,
-          // which drops the specimen to ~79px and makes the vitrines cramped.
-          // Bigger-and-fewer is the better trade for a wall of cases.
-          gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-          gap: "16px",
-        }}
+        ref={wall}
+        className={`gallery-wall${onPhone ? ` gallery-wall--${row}` : ""}`}
+        onClick={onOpen}
       >
-        {filtered.map((s) => (
-          <SpecimenCard
-            key={s.id}
-            no={s.no}
-            name={s.name}
-            sprite={plateCardUrl(s.name) ?? thumbUrl(s.id)}
-            note={s.note}
-            types={s.type ? ["grass", s.type] : ["grass"]}
-            habitat={s.habitat}
-          />
-        ))}
+        {filtered.map((s) => {
+          const Card = onPhone ? SmallCard : SpecimenCard;
+          return (
+            <Card
+              key={s.id}
+              no={s.no}
+              name={s.name}
+              sprite={plateCardUrl(s.name) ?? thumbUrl(s.id)}
+              note={s.note}
+              types={s.type ? ["grass", s.type] : ["grass"]}
+              habitat={s.habitat}
+              yours={s.name === back?.name}
+              {...(onPhone && { tiny: row === 3 })}
+            />
+          );
+        })}
       </div>
     </div>
   );
