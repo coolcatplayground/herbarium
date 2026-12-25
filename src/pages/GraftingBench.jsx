@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import GeneExpressionConsole from "../components/GeneExpressionConsole";
 import PollinatorResistanceRoster from "../components/PollinatorResistanceRoster";
@@ -96,6 +96,18 @@ export default function GraftingBench() {
   );
   const [manuscripts, setManuscripts] = useState({});
 
+  // A case can also be asked for from the bar, with the bench already open. Then
+  // the page doesn't change, so the case itself has to come into view.
+  const drawer = useRef(null);
+  const asked = useRef(requestedCase);
+  useEffect(() => {
+    if (asked.current === requestedCase) return;
+    asked.current = requestedCase;
+    if (!TRAITS[requestedCase]) return;
+    setTraitKey(requestedCase);
+    drawer.current.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [requestedCase]);
+
   useEffect(() => {
     let cancelled = false;
     loadManuscripts().then((list) => {
@@ -115,8 +127,8 @@ export default function GraftingBench() {
   const citation = manuscripts[trait.manuscriptId];
 
   return (
-    <div className="container" style={{ padding: "40px 24px 100px" }}>
-      <RoomBackdrop image="rooms/grafting-bench.jpg" />
+    <div className="container threshold" style={{ padding: "40px 24px 100px" }}>
+      <RoomBackdrop image="rooms/grafting-bench.webp" focus="75%" />
       <section className="page-intro placard" style={{ marginBottom: "32px" }}>
         <p className="eyebrow">Where Two Things Meet</p>
         <h2 style={{ fontSize: "var(--step3)" }}>The Grafting Bench</h2>
@@ -145,7 +157,7 @@ export default function GraftingBench() {
         </p>
       </section>
 
-      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "-1px", position: "relative", zIndex: 1 }}>
+      <div ref={drawer} style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "-1px", position: "relative", zIndex: 1 }}>
         {Object.entries(TRAITS).map(([key, t]) => {
           const active = traitKey === key;
           return (

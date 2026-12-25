@@ -360,8 +360,9 @@ button, input, select {
   .console-live__result {
     order: -1;
     position: sticky;
-    top: 8px;
+    top: calc(var(--bar-now) + 8px);
     z-index: 2;
+    transition: top 0.36s cubic-bezier(0.22, 0.9, 0.3, 1);
     flex-direction: row;
     justify-content: flex-start;
     gap: 14px;
@@ -737,18 +738,20 @@ button, input, select {
    rather than a broken card. */
 .drawer__file--empty {
   border-style: dashed;
-  /* Faintly filled rather than transparent. An empty slot still has a label on
-     it, and over a painted room a transparent slot puts that label straight on
-     the shelving. Kept well below the filled cards so it still reads as a gap
-     waiting to be used rather than as a card with nothing in it. */
-  background: rgba(253, 251, 244, .55);
+  /* Dark smoked glass, now that the room behind it is a laboratory at night. An
+     empty slot still has a label on it, so it needs a ground of its own, but it
+     should read as a gap waiting to be used rather than as a card with nothing
+     in it. */
+  border-color: rgba(214, 196, 255, .45);
+  background: rgba(22, 14, 40, .66);
   box-shadow: none;
   cursor: default;
-  opacity: .5;
   justify-content: space-between;
   min-height: 76px;
 }
-.drawer__empty-note { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.drawer__empty-note { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; }
+.drawer__file--empty .drawer__index,
+.drawer__empty-note { color: #d6cdee; }
 
 /* --- the projection: cold, and visibly light rather than print -------- */
 .proj { position: relative; margin-top: 6px; }
@@ -926,6 +929,11 @@ button, input, select {
   background-position: 50% 0;
   background-size: cover;
   opacity: var(--room-strength);
+}
+
+/* A phone stands where the room is worth seeing; a wide screen sees it all. */
+@media (max-aspect-ratio: 1 / 1) {
+  .room { background-position: var(--focus, 50%) 0; }
 }
 
 /* There is deliberately no scrim over the image. There used to be, and it was
@@ -1569,46 +1577,597 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   }
 }
 
-/* ---- Site navigation ----
-   Six pills in a row on anything wider than a phone. On a phone they wrapped
-   to three rows, about 215px of header before the page began, so there they
-   fold behind one Menu button and open as a two-column panel under the
-   wordmark. The button exists only at phone width. */
-.site-nav__list {
+/* ---- The bar across the top (NavHeader.jsx) ----
+   A sheet of frosted glass that stays with the visitor. It steps aside on the
+   way down a page and returns on the way up; `data-bar` on <html> tells
+   everything else that sticks to the top how much of it is showing. */
+:root { --bar-height: 68px; --bar-now: var(--bar-height); }
+:root[data-bar="away"] { --bar-now: 0px; }
+html { scroll-padding-top: calc(var(--bar-height) + 14px); }
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--paper-light);
+  border-bottom: 1px solid rgba(46, 38, 28, 0.22);
+  box-shadow: 0 6px 24px -14px rgba(26, 20, 12, 0.55);
+  transition: transform 0.36s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+.bar[data-away] { transform: translateY(calc(-100% - 2px)); box-shadow: none; }
+/* Glass only where it can be frosted, as everywhere else here. The blur lives on
+   a layer of its own: on the bar itself it would stop the panel below from
+   having any. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .bar { background: none; }
+  .bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgba(253, 251, 244, 0.925);
+    /* brightened, or the dark rooms behind it turn the paper grey */
+    -webkit-backdrop-filter: blur(18px) saturate(1.4) brightness(1.7);
+    backdrop-filter: blur(18px) saturate(1.4) brightness(1.7);
+  }
+}
+.bar__inner {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  height: var(--bar-height);
+}
+.bar__mark { text-decoration: none; }
+/* A phone paints a blue box over whatever is touched. The bar answers a touch in
+   its own way. */
+.bar a,
+.bar button { -webkit-tap-highlight-color: transparent; }
+.bar__mark h1 {
+  margin: 0;
+  font-size: var(--step2);
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--botanical-green-deep);
+}
+
+.site-nav__list {
+  position: relative;
+  display: flex;
+  gap: 2px;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
+/* The two highlights: the room you are in, and the tab you are pointing at. */
+.site-nav__list::before,
+.site-nav__list::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px;
+  opacity: 0;
+}
+.site-nav__list::before {
+  width: var(--over-w, 0);
+  transform: translateX(var(--over-x, 0));
+  background: rgba(111, 169, 123, 0.2);
+}
+.site-nav__list::after {
+  width: var(--on-w, 0);
+  transform: translateX(var(--on-x, 0));
+  background: linear-gradient(180deg, #477a57, var(--botanical-green-deep));
+  box-shadow: 0 3px 10px -3px rgba(38, 74, 50, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.site-nav__list[data-over="yes"]::before,
+.site-nav__list[data-on="yes"]::after { opacity: 1; }
+.site-nav__list[data-ready]::before,
+.site-nav__list[data-ready]::after {
+  transition:
+    transform 0.42s cubic-bezier(0.3, 1.25, 0.5, 1),
+    width 0.42s cubic-bezier(0.3, 1.25, 0.5, 1),
+    opacity 0.2s ease;
+}
+.site-nav__link {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.24s ease;
+}
+.site-nav__link:hover { color: var(--botanical-green-deep); }
+.site-nav__link[aria-current] { color: var(--paper-light); }
+.site-nav__pic { display: none; }
+.glyph { flex-shrink: 0; }
+.glyph path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+/* Pointed at, a glyph is drawn again, stroke by stroke. */
+@media (hover: hover) {
+  .site-nav li:hover .glyph path { animation: glyph-draw 0.7s ease-out; }
+}
+@keyframes glyph-draw { from { stroke-dashoffset: 1; } }
+
+/* The window that opens under a tab. One element for all six: it slides along
+   and changes size, and only what is in it is new. */
+.peek {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--paper-light);
+  /* a ring, not a border: the panel is measured to fit what is in it exactly */
+  box-shadow:
+    0 0 0 1px rgba(46, 38, 28, 0.16),
+    0 2px 6px rgba(26, 20, 12, 0.14),
+    0 28px 60px -18px rgba(26, 20, 12, 0.6);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(var(--x, 0), -8px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s 0.18s;
+}
+.peek[data-open="yes"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(var(--x, 0), 0);
+  transition:
+    opacity 0.18s ease,
+    transform 0.36s cubic-bezier(0.22, 0.9, 0.3, 1),
+    width 0.36s cubic-bezier(0.22, 0.9, 0.3, 1),
+    height 0.36s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+/* The pointer's bridge across the gap between a tab and its window. */
+.site-nav::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: calc(50% + 8px);
+  z-index: -1;
+  display: none;
+}
+.site-nav:has(.peek[data-open="yes"])::after { display: block; }
+
+.peek__view { width: 320px; animation: peek-in 0.3s ease; }
+.peek__view--wide { display: flex; width: 860px; }
+.peek__view--wide .peek__room { flex: 0 0 300px; display: flex; flex-direction: column; }
+@keyframes peek-in { from { opacity: 0; } }
+.peek__pane { overflow: hidden; aspect-ratio: 16 / 9; background: #2c2a22; }
+/* beside a long list the picture takes whatever height the list gives it */
+.peek__view--wide .peek__pane { flex: 1 1 0; aspect-ratio: auto; }
+.peek__pane img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: peek-drift 9s ease-out both;
+}
+/* Looking in, you lean a little closer. */
+@keyframes peek-drift { from { transform: scale(1.12); } to { transform: scale(1); } }
+.peek__hint {
+  margin: 0;
+  padding: 13px 16px 15px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.peek__doors {
+  flex: 1;
+  margin: 0;
+  padding: 0 8px 10px;
+  list-style: none;
+}
+.peek__view--wide .peek__doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+  gap: 1px 4px;
+  padding: 10px;
+}
+.peek__door {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  color: var(--ink);
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.peek__door:hover,
+.peek__door:focus-visible { background: rgba(111, 169, 123, 0.18); color: var(--botanical-green-deep); }
+.peek__door img {
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba(184, 145, 74, 0.9);
+  transition: transform 0.24s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.peek__door:hover img { transform: scale(1.14); }
+.peek__number {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 0.74rem;
+  color: var(--botanical-green-deep);
+}
+
 .nav-toggle {
   display: none;
   align-items: center;
-  gap: 7px;
-  padding: 9px 14px;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink);
-  background: var(--paper-light);
-  border: 1px solid var(--paper-shadow);
+  gap: 8px;
+  height: 44px;
+  padding: 0 17px 0 14px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--botanical-green-deep);
+  background: rgba(111, 169, 123, 0.18);
+  border: 0;
   border-radius: 999px;
   cursor: pointer;
 }
-.nav-toggle[aria-expanded="true"] {
-  border-color: var(--botanical-green-deep);
-  color: var(--botanical-green-deep);
+.nav-scrim { display: none; }
+
+/* Between a laptop and a tablet the glyphs give up their room to the words. */
+@media (max-width: 1180px) {
+  .site-nav__link { padding: 0 12px; }
+  .site-nav__link .glyph { display: none; }
 }
-@media (max-width: 640px) {
+
+/* Small screens: the menu is the six rooms themselves. */
+@media (max-width: 1020px) {
   .nav-toggle { display: inline-flex; }
-  .site-nav { display: none; flex-basis: 100%; }
-  .site-nav[data-open="true"] { display: block; }
+  .site-nav::after,
+  .peek { display: none; }
+  .site-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 6px 16px 18px;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
+    /* the bar's own glass, drawn down behind the pictures */
+    background: rgba(253, 251, 244, 0.97);
+    border-bottom: 1px solid rgba(46, 38, 28, 0.22);
+    box-shadow: 0 30px 50px -20px rgba(26, 20, 12, 0.6);
+  }
+  .site-nav[data-open="true"] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.2s ease, transform 0.32s cubic-bezier(0.22, 0.9, 0.3, 1);
+  }
   .site-nav__list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
   }
-  .site-nav__link { width: 100%; }
+  .site-nav__list::before,
+  .site-nav__list::after { content: none; }
+  .site-nav__link,
+  .site-nav__link[aria-current] {
+    height: auto;
+    aspect-ratio: 3 / 2;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 12px;
+    overflow: hidden;
+    border-radius: 14px;
+    color: #fffdf6;
+    font-size: 1rem;
+    line-height: 1.15;
+    white-space: normal;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    isolation: isolate;
+  }
+  .site-nav__link:hover { color: #fffdf6; }
+  .site-nav__link .glyph { display: block; margin-bottom: 1px; }
+  .site-nav__pic {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+  .site-nav__link:active .site-nav__pic { transform: scale(1.08); }
+  .site-nav__link::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(20, 16, 10, 0) 34%, rgba(20, 16, 10, 0.82) 96%);
+  }
+  /* Where you are, on the tile itself: a gold rim, just inside its edge. */
+  .site-nav__link[aria-current]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 3px var(--gold-line);
+  }
+  /* The rooms are dealt out rather than switched on. */
+  .site-nav[data-open="true"] li { animation: tile-in 0.42s cubic-bezier(0.22, 0.9, 0.3, 1) backwards; }
+  .site-nav li:nth-child(2) { animation-delay: 40ms !important; }
+  .site-nav li:nth-child(3) { animation-delay: 80ms !important; }
+  .site-nav li:nth-child(4) { animation-delay: 120ms !important; }
+  .site-nav li:nth-child(5) { animation-delay: 160ms !important; }
+  .site-nav li:nth-child(6) { animation-delay: 200ms !important; }
+  .nav-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(26, 20, 12, 0.5);
+    animation: peek-in 0.25s ease;
+  }
+}
+@keyframes tile-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+@media (max-width: 640px) {
+  .site-nav__list { grid-template-columns: 1fr 1fr; gap: 10px; }
+}
+
+/* ---- The map in the corner (Minimap.jsx) ----
+   A brass lens over the floor plan, which unfolds into all of it. In the margin
+   where a wide screen has one, small enough to live over the page where not. */
+.map { --lens: 74px; --world: 330px; }
+.map__lens {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 60;
+  width: var(--lens);
+  height: var(--lens);
+  padding: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 215deg, #6f5120, #e7cc88, #a37a32, #f5e3ae, #8b682b, #d9b968, #6f5120);
+  box-shadow:
+    0 0 0 1px rgba(20, 14, 6, 0.7),
+    0 3px 6px rgba(12, 10, 6, 0.4),
+    0 14px 30px -6px rgba(12, 10, 6, 0.7);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.34s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.24s ease;
+}
+.map__lens:hover { transform: scale(1.07); }
+.map__lens:focus-visible { outline: 3px solid var(--gold-line); outline-offset: 3px; }
+.map[data-open="yes"] .map__lens { transform: scale(0.6); opacity: 0; pointer-events: none; }
+.map__glass {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #aab58c;
+}
+/* the lens itself: its shadow on the plan, and a window caught in its curve */
+.map__glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 60% 34% at 34% 16%, rgba(255, 255, 255, 0.42), transparent 70%);
+  box-shadow: inset 0 0 0 1px rgba(20, 14, 6, 0.6), inset 0 3px 12px rgba(12, 10, 6, 0.6);
+  pointer-events: none;
+}
+.map__world { position: absolute; left: 0; top: 0; width: var(--world); will-change: transform; }
+.map__world img { display: block; width: 100%; height: auto; }
+@media (min-width: 1400px) { .map { --lens: 128px; --world: 500px; } }
+/* On a small screen it goes and comes with the bar, to leave the reading alone. */
+@media (max-width: 1020px) {
+  .map { --lens: 64px; --world: 300px; }
+  :root[data-bar="away"] .map__lens { transform: translateY(100px); }
+}
+body.room-only .map { opacity: 0; pointer-events: none; }
+
+.cat {
+  --cat: 32px;
+  position: absolute;
+  z-index: 2;
+  width: var(--cat);
+  height: var(--cat);
+  margin: calc(var(--cat) / -2) 0 0 calc(var(--cat) / -2);
+  pointer-events: none;
+}
+.cat img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 1px 1px rgba(12, 10, 6, 0.75)) drop-shadow(0 3px 4px rgba(12, 10, 6, 0.5));
+}
+.cat__awake { position: absolute; inset: 0; visibility: hidden; }
+.cat[data-awake] .cat__awake { visibility: visible; }
+.cat[data-awake] .cat__asleep { visibility: hidden; }
+.cat[data-facing="left"] .cat__awake { transform: scaleX(-1); }
+.cat[data-awake] .cat__awake img { width: 128%; animation: cat-step 0.32s steps(1) infinite; }
+.cat[data-awake] .cat__awake img + img { animation-delay: -0.16s; }
+@keyframes cat-step { 0% { opacity: 1; } 50% { opacity: 0; } }
+.cat__ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: rgba(255, 226, 140, 0.34);
+  box-shadow: 0 0 0 2px #ffd97a, 0 0 14px rgba(255, 217, 122, 0.8);
+  animation: cat-ring 2.8s ease-in-out infinite;
+}
+@keyframes cat-ring { 50% { transform: scale(1.16); opacity: 0.6; } }
+
+.map__scrim { position: fixed; inset: 0; z-index: 61; background: rgba(18, 14, 8, 0.5); animation: peek-in 0.22s ease; }
+.map__sheet {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 62;
+  width: min(640px, calc(100vh - 100px), calc(100vw - 28px));
+  padding: 11px;
+  border-radius: 20px;
+  background: linear-gradient(150deg, #1d3a2b, #0f2018 60%);
+  box-shadow:
+    inset 0 0 0 1.5px #b8914a,
+    inset 0 0 0 5px rgba(0, 0, 0, 0.25),
+    0 30px 70px rgba(12, 10, 6, 0.75);
+  transform-origin: 40px calc(100% - 40px);
+  animation: map-unfold 0.42s cubic-bezier(0.22, 1.05, 0.36, 1);
+}
+@keyframes map-unfold { from { opacity: 0; transform: scale(0.16) rotate(-8deg); } }
+.map__plan { position: relative; overflow: hidden; border-radius: 11px; }
+.map__plan img { display: block; width: 100%; height: auto; }
+.map__plan svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map__plan .cat { --cat: 46px; }
+.map__room,
+.map__plot { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.map__room path {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 11;
+  stroke-linejoin: round;
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+.map__room:hover path,
+.map__room:focus-visible path { fill: rgba(255, 236, 178, 0.2); stroke: #ffd97a; }
+.map__plot circle { fill: transparent; }
+.map__plot .map__pin {
+  fill: #fffaf0;
+  stroke: #7d5d25;
+  stroke-width: 4;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), fill 0.2s ease;
+}
+.map__plot:hover .map__pin,
+.map__plot:focus-visible .map__pin { transform: scale(1.9); fill: #ffd97a; }
+.map__tag {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(253, 251, 244, 0.94);
+  color: var(--botanical-green-deep);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 2px 7px rgba(12, 10, 6, 0.45);
+  pointer-events: none;
+}
+.map__tag[data-here] { background: var(--botanical-green-deep); color: var(--paper-light); }
+/* the name of the habitat being pointed at, over its pin */
+.map__tag--plot { z-index: 3; transform: translate(-50%, calc(-100% - 16px)); background: #ffe9ae; color: #3b2c1c; }
+.map__close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper-light);
+  color: var(--botanical-green-deep);
+  box-shadow: 0 0 0 1.5px #b8914a, 0 6px 16px rgba(12, 10, 6, 0.5);
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .map__sheet { left: 14px; bottom: 14px; padding: 8px; }
+  .map__plan .cat { --cat: 36px; }
+  .map__tag { padding: 3px 7px; border-radius: 9px; font-size: 0.72rem; }
+  .map__tag:not([data-room="hall"]) { width: min-content; white-space: normal; }
+  /* A fingertip covers three habitats at this size, so the hall opens as one. */
+  .map__plot { display: none; }
+  .map__close { top: -14px; right: -8px; }
+}
+
+/* A page opens onto its room. The first card used to stand right under the bar,
+   and nobody saw where they had arrived until they scrolled past it or cleared
+   the page. */
+.threshold { padding-top: clamp(170px, 36vh, 320px) !important; }
+
+/* ---- A picture in its frame (PictureFrame.jsx) ----
+   The hall behind a habitat room holds eighteen habitats of its own, and a
+   banner with a hairline round it sank straight into them. The frame is the
+   hall's: the same dark green and old gold as its sign.
+   It is one painting cut in nine. The corners keep their shape, the plain sides
+   stretch, and `--corner` is the only size there is; the moulding is 134 parts
+   of the corner's 320. */
+.framed {
+  --corner: clamp(48px, 8.4vw, 106px);
+  --side: calc(var(--corner) * 0.42);
+  --slip: clamp(3px, 0.6vw, 7px);
+  position: relative;
+  margin: 18px 0 0;
+  padding: var(--side);
+  background: #11211a;
+  box-shadow:
+    0 0 0 1px rgba(12, 10, 6, 0.75),
+    0 3px 6px rgba(12, 10, 6, 0.5),
+    0 26px 50px -14px rgba(12, 10, 6, 0.85),
+    0 0 90px 10px rgba(12, 10, 6, 0.45);
+}
+.framed__moulding {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: var(--corner) solid transparent;
+  border-image-slice: 31.25% 20.8333%;
+  border-image-width: var(--corner);
+  border-image-repeat: stretch;
+  pointer-events: none;
+}
+/* The slip, a thread of cream between the gold and the paint, and the shadow the
+   moulding drops on the picture. */
+.framed__picture {
+  position: relative;
+  border: var(--slip) solid #f3ead4;
+  box-shadow: 0 0 0 1px rgba(12, 10, 6, 0.55);
+}
+.framed__picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 2px 5px 14px rgba(12, 10, 6, 0.6), inset 0 0 0 1px rgba(12, 10, 6, 0.4);
+  pointer-events: none;
+}
+.framed__picture img {
+  display: block;
+  width: 100%;
+  max-height: 460px;
+  object-fit: cover;
 }
 
 /* ---- The plate laid out on the table (PlateViewer.jsx) ---- */

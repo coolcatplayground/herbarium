@@ -102,7 +102,7 @@ export default function ExhibitionHall() {
   }, [armed, rooms.length, counts]);
 
   return (
-    <div className="container" style={{ padding: "40px 24px 90px" }}>
+    <div className="container threshold" style={{ padding: "40px 24px 90px" }}>
       <RoomBackdrop image="rooms/exhibition-hall.webp" />
       <section className="page-intro placard" style={{ marginBottom: "36px" }}>
         <p className="eyebrow">Through the Far Doors</p>

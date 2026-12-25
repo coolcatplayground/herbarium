@@ -169,7 +169,8 @@ export default function Specimen() {
 
   return (
     <div className="container" style={{ padding: "40px 24px 100px" }}>
-      <RoomBackdrop image="rooms/specimen-room.jpg" />
+      {/* The table the sheet is lying on, seen from above. */}
+      <RoomBackdrop image="rooms/mounting-room.webp" />
       <Link to="/" className="mono room-tag" style={{ fontSize: "0.8rem", color: "var(--ink-soft)", textDecoration: "none" }}>
         &larr; Back to the gallery
       </Link>

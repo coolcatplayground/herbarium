@@ -1,5 +1,6 @@
 import { HashRouter, Routes, Route } from "react-router-dom";
 import NavHeader from "./components/NavHeader";
+import Minimap from "./components/Minimap";
 import ScrollToTop from "./components/ScrollToTop";
 import Herbarium from "./pages/Herbarium";
 import Specimen from "./pages/Specimen";
@@ -18,6 +19,7 @@ export default function App() {
     <HashRouter>
       <ScrollToTop />
       <NavHeader />
+      <Minimap />
       <main>
         <Routes>
           <Route path="/" element={<Herbarium />} />

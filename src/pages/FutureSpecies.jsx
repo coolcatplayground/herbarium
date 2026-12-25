@@ -48,8 +48,8 @@ export default function FutureSpecies() {
   const emptySlots = Math.max(0, DRAWER_SLOTS - (entries?.length ?? 0));
 
   return (
-    <div className="container" style={{ padding: "40px 24px 100px" }}>
-      <RoomBackdrop image="rooms/propagation-bench.jpg" />
+    <div className="container threshold" style={{ padding: "40px 24px 100px" }}>
+      <RoomBackdrop image="rooms/propagation-bench.webp" focus="100%" />
       <section className="page-intro placard" style={{ marginBottom: "28px" }}>
         <p className="eyebrow">Nursery &mdash; Not Yet Real</p>
         <h2 style={{ fontSize: "var(--step3)" }}>The Propagation Bench</h2>

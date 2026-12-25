@@ -50,8 +50,8 @@ const CURATOR = {
 export default function About() {
   useDocumentTitle("Curator's Note");
   return (
-    <div className="container" style={{ padding: "40px 24px 100px", maxWidth: "720px" }}>
-      <RoomBackdrop image="rooms/curator-room.jpg" />
+    <div className="container threshold" style={{ padding: "40px 24px 100px", maxWidth: "720px" }}>
+      <RoomBackdrop image="rooms/curator-room.webp" focus="98%" />
       {/* This page has no page-intro section, so the header block gets mounted
           directly. Over the curator's room its text was reading against
           shelving. */}

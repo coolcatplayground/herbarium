@@ -8,6 +8,7 @@ import { getHabitat, getHabitatBySlug } from "../data/habitatMap";
 import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
 import { loadFieldNotes } from "../data/fieldNotesLoader";
 import { getSpecimenNote } from "../data/specimenNote";
+import PictureFrame from "../components/PictureFrame";
 import SpecimenCase from "../components/SpecimenCase";
 import TypeBadge from "../components/TypeBadge";
 import useDocumentTitle from "../hooks/useDocumentTitle";
@@ -83,20 +84,10 @@ export default function HabitatExhibition() {
       </Link>
 
       {habitat.image && (
-        <figure style={{ margin: "18px 0 0" }}>
-          <img
-            src={`${import.meta.env.BASE_URL}${habitat.image}`}
-            alt={`An illustrated scene of ${habitat.name.toLowerCase()}`}
-            style={{
-              width: "100%",
-              maxHeight: "460px",
-              objectFit: "cover",
-              borderRadius: "var(--radius)",
-              border: "1px solid var(--paper-shadow)",
-              display: "block",
-            }}
-          />
-        </figure>
+        <PictureFrame
+          src={`${import.meta.env.BASE_URL}${habitat.image}`}
+          alt={`An illustrated scene of ${habitat.name.toLowerCase()}`}
+        />
       )}
 
       <section className="placard" style={{ marginTop: habitat.image ? "26px" : "18px" }}>

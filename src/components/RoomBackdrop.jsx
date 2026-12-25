@@ -10,7 +10,10 @@ import { createPortal } from "react-dom";
 //
 // Pages opt in. Every page has a painted room today, but a backdrop that
 // appeared somewhere by accident would look like a bug rather than a choice.
-export default function RoomBackdrop({ image }) {
+//
+// `focus` is for a phone, which sees a quarter of the painting's width: how far
+// along it to stand, so that a visitor meets the sunset and not a table leg.
+export default function RoomBackdrop({ image, focus = "50%" }) {
   const [bare, setBare] = useState(false);
 
   // The class lives on <body> rather than in React's tree because what it
@@ -40,7 +43,7 @@ export default function RoomBackdrop({ image }) {
       <div
         className="room"
         aria-hidden="true"
-        style={{ backgroundImage: `url(${import.meta.env.BASE_URL}${image})` }}
+        style={{ backgroundImage: `url(${import.meta.env.BASE_URL}${image})`, "--focus": focus }}
       />
 
       {/* Portalled to <body> so that hiding the page cannot hide the control

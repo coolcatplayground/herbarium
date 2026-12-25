@@ -5,8 +5,9 @@ import RoomBackdrop from "./RoomBackdrop";
 // its end on the way. It used to be a header, a footer and nothing between.
 export default function WrongTurn({ heading, children }) {
   return (
-    <div className="container" style={{ padding: "40px 24px 100px" }}>
-      <RoomBackdrop image="rooms/herbarium-hall.jpg" />
+    <div className="container threshold" style={{ padding: "40px 24px 100px" }}>
+      {/* Back in the entrance hall, just inside the front door. */}
+      <RoomBackdrop image="rooms/key-hall.webp" focus="38%" />
       <section className="placard" style={{ maxWidth: "620px" }}>
         <p className="eyebrow">Wrong Turn</p>
         <h2 style={{ fontSize: "var(--step3)" }}>{heading}</h2>

@@ -32,8 +32,8 @@ export default function Manuscripts() {
   }, [entries, sought]);
 
   return (
-    <div className="container" style={{ padding: "40px 24px 100px" }}>
-      <RoomBackdrop image="rooms/reading-room.jpg" />
+    <div className="container threshold" style={{ padding: "40px 24px 100px" }}>
+      <RoomBackdrop image="rooms/reading-room.webp" focus="100%" />
       <section className="page-intro placard" style={{ marginBottom: "36px" }}>
         <p className="eyebrow">The Reading Room</p>
         <h2 style={{ fontSize: "var(--step3)" }}>Real Manuscripts, Grass-Type Ideas</h2>

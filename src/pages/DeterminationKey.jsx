@@ -6,6 +6,7 @@ import { specimenName } from "../data/specimenName";
 import { getHabitat } from "../data/habitatMap";
 import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import RoomBackdrop from "../components/RoomBackdrop";
 
 // Character axes for the key, in the fixed order they're asked. Each axis
 // pulls from a field already computed on every specimen object below.
@@ -100,13 +101,14 @@ export default function DeterminationKey() {
   const anyAnswered = Object.values(filters).some((v) => v !== null);
 
   return (
-    <div className="container" style={{ padding: "24px 24px 60px" }}>
+    <div className="container threshold" style={{ padding: "24px 24px 80px" }}>
+      <RoomBackdrop image="rooms/key-hall.webp" focus="2%" />
       {/* The key is reached from the gallery's filter row rather than the nav,
           so it carries its own way back. */}
-      <Link to="/" className="mono" style={{ fontSize: "0.8rem", color: "var(--ink-soft)", textDecoration: "none" }}>
+      <Link to="/" className="mono room-tag" style={{ fontSize: "0.8rem", color: "var(--ink-soft)", textDecoration: "none" }}>
         &larr; Back to the gallery
       </Link>
-      <section className="page-intro" style={{ margin: "18px 0 32px" }}>
+      <section className="page-intro placard" style={{ margin: "18px 0 26px" }}>
         <p className="eyebrow">Determinavit</p>
         <h2 style={{ fontSize: "var(--step3)" }}>The Determination Key</h2>
         <p style={{ color: "var(--ink-soft)" }}>
@@ -127,8 +129,11 @@ export default function DeterminationKey() {
         </p>
       </section>
 
+      {/* The questions and what they lead to, on one sheet: over a painted room
+          nothing is written straight on the wall. */}
+      <div className="plate-frame" style={{ padding: "24px 26px" }}>
       {!habitatOverrides ? (
-        <p className="mono" style={{ color: "var(--ink-soft)" }}>
+        <p className="mono" style={{ color: "var(--ink-soft)", margin: 0 }}>
           Opening the key&hellip;
         </p>
       ) : (
@@ -308,7 +313,7 @@ export default function DeterminationKey() {
           </section>
         </>
       )}
+      </div>
     </div>
   );
 }
-
