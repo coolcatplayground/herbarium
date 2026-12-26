@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useLocation, useParams, Link, Navigate } from "react-router-dom";
 import {
   loadSheet,
   buildLineage,
@@ -19,6 +19,7 @@ import { getHabitat, habitatSlug } from "../data/habitatMap";
 import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
 import TypeBadge from "../components/TypeBadge";
 import BackToGallery from "../components/BackToGallery";
+import { StepBar, StepCards } from "../components/StepAlong";
 import SpecimenCase from "../components/SpecimenCase";
 import PlateViewer from "../components/PlateViewer";
 import DoiLink from "../components/DoiLink";
@@ -29,6 +30,8 @@ import graftingCases from "../data/graftingCases";
 import { getSizeGroup, SIZE_FORM_PARENT } from "../data/sizeForms";
 import { getSeasonGroup, seasonSpriteUrl } from "../data/seasonForms";
 import { plateUrl, shinyPlateUrl } from "../data/plates";
+import { hangWall, standingBeside } from "../data/galleryWall";
+import { lastPlace, movedAlong, rememberPlace } from "../data/galleryPlace";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import RoomBackdrop from "../components/RoomBackdrop";
 
@@ -41,8 +44,20 @@ const STAT_LABELS = {
   speed: "Speed",
 };
 
+// Every sheet read so far, whole. A page whose sheet is already here opens at
+// once, which is what makes walking along the wall feel like walking: the
+// neighbours are fetched while the visitor reads.
+const opened = new Map();
+function openSheet(slug) {
+  if (opened.has(slug)) return Promise.resolve();
+  return Promise.all([loadSheet(slug), loadFieldNotes(), loadHabitatOverrides()]).then(([sheet, notes, overrides]) => {
+    opened.set(slug, { sheet, notes, overrides });
+  });
+}
+
 export default function Specimen() {
   const { name } = useParams();
+  const location = useLocation();
   // Whatever the address says, this is the specimen it means: its own name, a
   // species name, a number, or a size that is shown on another one's face. Null
   // when the collection holds nothing by that name.
@@ -50,8 +65,10 @@ export default function Specimen() {
   const slug = specimen?.name;
   useDocumentTitle(specimen ? specimenName(slug) : "Not Held Here");
 
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
+  const [, setArrived] = useState(null);
+  const [failed, setFailed] = useState(null);
+  const data = opened.get(slug) ?? null;
+  const error = failed && failed.slug === slug ? failed.message : null;
   const [showShiny, setShowShiny] = useState(false);
   const [viewing, setViewing] = useState(false);
   // Size classes (Pumpkaboo/Gourgeist) live on the canonical specimen's face
@@ -65,21 +82,41 @@ export default function Specimen() {
   const seasonGroup = getSeasonGroup(slug);
   const [activeSeason, setActiveSeason] = useState(0);
 
-  useEffect(() => {
-    if (!slug) return;
-    let cancelled = false;
-    setData(null);
-    setError(null);
+  // Before the first paint, so the last specimen's choices never show on this one.
+  useLayoutEffect(() => {
     setActiveSize(slug);
     setActiveSeason(0);
     setViewing(false);
-    Promise.all([loadSheet(slug), loadFieldNotes(), loadHabitatOverrides()])
-      .then(([sheet, notes, overrides]) => !cancelled && setData({ sheet, notes, overrides }))
-      .catch((e) => !cancelled && setError(e.message));
+  }, [slug]);
+  useEffect(() => {
+    if (!slug) return;
+    let cancelled = false;
+    setFailed(null);
+    openSheet(slug)
+      .then(() => !cancelled && setArrived(slug))
+      .catch((e) => !cancelled && setFailed({ slug, message: e.message }));
     return () => {
       cancelled = true;
     };
   }, [slug]);
+
+  const beside = useMemo(() => (data ? standingBeside(slug, hangWall(data), lastPlace()) : null), [data, slug]);
+  const walking = location.state?.walk === true;
+  useEffect(() => {
+    if (walking && beside?.onTheirWall) rememberPlace(movedAlong(lastPlace(), slug));
+  }, [walking, beside, slug]);
+  // Both neighbours' sheets, which are small, and the next one's picture. The
+  // picture waits a moment, so it never holds up the one on the page.
+  useEffect(() => {
+    if (!beside) return;
+    for (const s of [beside.next, beside.previous]) if (s) openSheet(s.name).catch(() => {});
+    if (!beside.next || navigator.connection?.saveData) return;
+    const picture = plateUrl(beside.next.name) ?? spriteUrl(beside.next.id);
+    const timer = setTimeout(() => {
+      new Image().src = picture;
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [beside]);
 
   // The Reading Room's papers, so a specimen face can list the ones paired
   // with it. Loaded apart from the sheet: a missing reading list costs this
@@ -172,7 +209,10 @@ export default function Specimen() {
     <div className="container" style={{ padding: "40px 24px 100px" }}>
       {/* The table the sheet is lying on, seen from above. */}
       <RoomBackdrop image="rooms/mounting-room.webp" />
-      <BackToGallery className="mono room-tag" style={{ fontSize: "0.8rem", color: "var(--ink-soft)", textDecoration: "none" }} />
+      <div className="sheet-top">
+        <BackToGallery short className="mono room-tag" style={{ fontSize: "0.8rem", color: "var(--ink-soft)", textDecoration: "none" }} />
+        <StepBar beside={beside} />
+      </div>
 
       <div className="specimen-split">
         <div className="plate-frame" style={{ padding: "20px" }}>
@@ -186,7 +226,7 @@ export default function Specimen() {
             {/* No catalogue number on the plate — it already sits at the top
                 of this card, and prefixing it forced every name onto two
                 lines at ~6px, which is below reading size. */}
-            <SpecimenCase sprite={displaySprite} name={pokemon.name} onSpriteError={onSpriteError} />
+            <SpecimenCase key={slug} sprite={displaySprite} name={pokemon.name} onSpriteError={onSpriteError} />
             {/* The case is the thing to click: it opens the plate full size
                 (see PlateViewer), since at case size the fine work is lost. */}
             <button
@@ -626,6 +666,8 @@ export default function Specimen() {
 
         </div>
       </div>
+
+      <StepCards beside={beside} />
     </div>
   );
 }

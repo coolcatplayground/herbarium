@@ -1,12 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
 import { thumbUrl } from "../api/pokeapi";
-import { SPECIMENS } from "../data/collection";
-import { searchCollection } from "../data/searchCollection";
+import { chooseFrom, hangWall } from "../data/galleryWall";
 import { plateCardUrl } from "../data/plates";
-import { getSpecimenNote } from "../data/specimenNote";
 import { loadFieldNotes } from "../data/fieldNotesLoader";
-import { getHabitat } from "../data/habitatMap";
 import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
 import { isReturning, lastPlace, rememberPlace, rememberRow, rowOnPhone } from "../data/galleryPlace";
 import useDocumentTitle from "../hooks/useDocumentTitle";
@@ -51,21 +48,11 @@ export default function Herbarium() {
     };
   }, []);
 
-  const specimens = useMemo(() => {
-    if (!files) return [];
-    return SPECIMENS.map((s) => ({
-      ...s,
-      note: getSpecimenNote(s.name, s.id, files.notes),
-      habitat: getHabitat(s.type, files.overrides[s.name]),
-    }));
-  }, [files]);
+  const specimens = useMemo(() => (files ? hangWall(files) : []), [files]);
 
   const habitatOptions = useMemo(() => [...new Set(specimens.map((s) => s.habitat.name))].sort(), [specimens]);
 
-  const filtered = useMemo(() => {
-    const room = habitatFilter === "all" ? specimens : specimens.filter((s) => s.habitat.name === habitatFilter);
-    return searchCollection(room, query);
-  }, [specimens, query, habitatFilter]);
+  const filtered = useMemo(() => chooseFrom(specimens, query, habitatFilter), [specimens, query, habitatFilter]);
 
   // Back to the case they opened, at the height it had on their screen. The case
   // rather than the distance: the wall is a different length on a phone that has

@@ -33,6 +33,14 @@ export function lastPlace() {
 
 export const rememberPlace = (place) => write("sessionStorage", KEY, JSON.stringify(place));
 
+// Walking from one specimen's page to the next moves the visitor along the wall,
+// so the way back leads to the case they have reached. A little below the bar,
+// since that case never had a height of its own on their screen.
+export function movedAlong(place, name) {
+  if (place?.name === name) return place;
+  return { query: "", room: "all", ...place, name, top: 140 };
+}
+
 // `default` is the key of the address somebody typed or followed from another
 // site. That is an arrival, whatever this tab was showing before it.
 export function isReturning(location, how) {

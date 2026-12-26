@@ -10,6 +10,7 @@ export default function SpecimenCard({ no, name, sprite, note, types, habitat, y
   return (
     <Link
       to={`/specimen/${name}`}
+      state={{ walk: true }}
       data-specimen={name}
       style={{ textDecoration: "none", color: "inherit" }}
     >

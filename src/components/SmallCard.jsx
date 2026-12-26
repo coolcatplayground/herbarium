@@ -17,7 +17,7 @@ const GLASS = `url(${import.meta.env.BASE_URL}glass-panel.webp)`;
 export default function SmallCard({ no, name, sprite, note, types, tiny, yours }) {
   const [failed, setFailed] = useState(false);
   return (
-    <Link to={`/specimen/${name}`} data-specimen={name} className={`small-card plate-frame${yours ? " is-yours" : ""}`}>
+    <Link to={`/specimen/${name}`} state={{ walk: true }} data-specimen={name} className={`small-card plate-frame${yours ? " is-yours" : ""}`}>
       <span className="small-card__top mono">
         <span>{tiny ? "" : "No. "}{String(no).padStart(4, "0")}</span>
         <span className="small-card__types">
