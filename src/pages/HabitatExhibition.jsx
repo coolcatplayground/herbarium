@@ -113,7 +113,7 @@ export default function HabitatExhibition() {
           {habitat.key !== "none" && <TypeBadge type={habitat.key} size="sm" />}
         </div>
 
-        <p style={{ color: "var(--ink-soft)" }}>{habitat.description}</p>
+        <p className="habitat-text">{habitat.description}</p>
       </section>
 
       {/* An index of the room by the question visitors bring to it: which real
@@ -166,8 +166,7 @@ export default function HabitatExhibition() {
           {residents.map((r) => (
             <article
               key={r.name}
-              className="plate-frame console-split console-split--figure-left"
-              style={{ padding: "18px 20px" }}
+              className="plate-frame resident"
             >
               <Link to={`/specimen/${r.name}`} style={{ textDecoration: "none" }}>
                 <SpecimenCase sprite={plateCardUrl(r.name) ?? thumbUrl(r.id)} name={r.name} lazy onSpriteError={onSpriteError} />
@@ -190,7 +189,7 @@ export default function HabitatExhibition() {
                 </p>
 
                 {r.note.habitatNote ? (
-                  <p style={{ margin: 0, fontSize: "0.92rem" }}>{r.note.habitatNote}</p>
+                  <p className="resident__note">{r.note.habitatNote}</p>
                 ) : (
                   <p className="mono" style={{ margin: 0, fontSize: "0.75rem", color: "var(--ink-soft)" }}>
                     No placard written for this specimen yet.

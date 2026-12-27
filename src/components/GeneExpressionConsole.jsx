@@ -129,7 +129,7 @@ export default function GeneExpressionConsole() {
                 onChange={(e) => setLevels({ ...levels, [s.key]: Number(e.target.value) })}
                 style={{ width: "100%" }}
               />
-              <p style={{ fontSize: "0.78rem", color: "var(--ink-soft)", margin: "4px 0 0" }}>{s.description}</p>
+              <p style={{ fontSize: "0.88rem", color: "var(--ink-soft)", margin: "4px 0 0" }}>{s.description}</p>
             </div>
           ))}
         </div>
@@ -151,22 +151,22 @@ export default function GeneExpressionConsole() {
         </p>
 
         <div className="case-aside">
-          <div style={{ display: "grid", gap: "10px", marginBottom: "16px" }}>
+          <div className="case-summary">
             <p style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
-              <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>Constraint</span>
+              <span className="eyebrow">Constraint</span>
               Real roses genetically lack <em>F3'5'H</em>, the enzyme needed to make delphinidin, the
               anthocyanin most responsible for blue/violet color. No natural rose has ever been blue
               because of it.
             </p>
             <p style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
-              <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>Precedent</span>
+              <span className="eyebrow">Precedent</span>
               Engineering a blue-ish rose took inserting a foreign F3'5'H gene <em>and</em>{" "}
               separately raising vacuolar pH via NHX genes &mdash; neither alone was enough, and even
               that real result reads as muddy lavender, not clean blue, because residual red pigment
               stays mixed in.
             </p>
             <p style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
-              <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>The Missing Lever</span>
+              <span className="eyebrow">The Missing Lever</span>
               No real rose paper tests actively clearing the competing red pigment, because no
               breeder wants it: real roses already suppress an anthocyanin-degrading enzyme via high
               tannin content, part of why cut roses hold color so long. Reversing that fights the
@@ -232,7 +232,7 @@ export default function GeneExpressionConsole() {
                   onChange={(e) => setDecomposition(Number(e.target.value))}
                   style={{ width: "100%" }}
                 />
-                <p style={{ fontSize: "0.76rem", color: "var(--ink-soft)", margin: "6px 0 0" }}>
+                <p style={{ fontSize: "0.88rem", color: "var(--ink-soft)", margin: "6px 0 0" }}>
                   Models what happens if Roselia's blue arm had much lower tannin content, freeing
                   this enzyme to actively clear pigment. The cited paper doesn't show this is
                   selective for red-type anthocyanins over blue-type &mdash; treating it as clearing
@@ -240,7 +240,7 @@ export default function GeneExpressionConsole() {
                   past what's actually demonstrated.
                 </p>
                 {phTooLow && (
-                  <p style={{ fontSize: "0.76rem", color: "var(--specimen-red)", margin: "6px 0 0" }}>
+                  <p style={{ fontSize: "0.88rem", color: "var(--specimen-red)", margin: "6px 0 0" }}>
                     Delphinidin without a matching pH shift or decomposition reads muddy violet-red,
                     not blue &mdash; real engineered blue roses needed pH and pigment addition
                     together, and even then couldn't clear the leftover red the way this third lever
@@ -249,7 +249,7 @@ export default function GeneExpressionConsole() {
                 )}
               </div>
 
-              <p style={{ fontSize: "0.78rem", color: "var(--ink-soft)", margin: 0 }}>
+              <p style={{ fontSize: "0.88rem", color: "var(--ink-soft)", margin: 0 }}>
                 Two honest ways this could actually work in Roselia, neither observed in any real
                 rose: (1) tissue-specific activation of genes no real rose carries, switched on only
                 in the blue arm, or (2) Roselia isn't one genotype at all but a graft chimera &mdash;
@@ -279,21 +279,21 @@ export default function GeneExpressionConsole() {
         </p>
 
         <div className="case-aside">
-          <div style={{ display: "grid", gap: "10px", marginBottom: "20px" }}>
+          <div className="case-summary">
             <p style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
-              <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>Observation</span>
+              <span className="eyebrow">Observation</span>
               Shiny Roselia shifts its left arm from pink to deep purple and its right arm from blue
               to black.
             </p>
             <p style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
-              <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>Purple</span>
+              <span className="eyebrow">Purple</span>
               No new mechanism required. A real rose cultivar, "Black Magic," carries nearly double
               the anthocyanin concentration of a pink rose (1400 vs 800 &micro;g/g) using the exact
               same pigment types &mdash; deep purple is the same real pathway above, pushed further,
               not a separate system.
             </p>
             <p style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
-              <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>Black</span>
+              <span className="eyebrow">Black</span>
               True black pigment doesn't exist in flowers at all &mdash; every studied case is
               extremely dense anthocyanin read as black by the eye, sometimes paired with suppression
               of a second, competing pathway (flavone biosynthesis) to darken it further. That's the
@@ -328,7 +328,7 @@ export default function GeneExpressionConsole() {
                 onChange={(e) => setFlavoneSuppression(Number(e.target.value))}
                 style={{ width: "100%" }}
               />
-              <p style={{ fontSize: "0.76rem", color: "var(--ink-soft)", margin: "6px 0 0" }}>
+              <p style={{ fontSize: "0.88rem", color: "var(--ink-soft)", margin: "6px 0 0" }}>
                 Needs the delphinidin and decomposition levers from the blue theory already turned up
                 &mdash; suppressing a competing pathway only darkens pigment that's already there to
                 darken.

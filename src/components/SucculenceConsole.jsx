@@ -648,7 +648,7 @@ function AnalogueCard({ name, pokemonName, family, blurb, spriteIds }) {
         <p style={{ margin: "0 0 2px", fontWeight: 700, fontSize: "0.9rem" }}>
           {name} <span className="mono" style={{ fontWeight: 400, fontSize: "0.72rem", color: "var(--specimen-red)" }}>{family}</span>
         </p>
-        <p style={{ margin: 0, fontSize: "0.83rem", color: "var(--ink-soft)" }}>{blurb}</p>
+        <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--ink-soft)" }}>{blurb}</p>
       </div>
     </div>
   );
@@ -952,23 +952,23 @@ export default function SucculenceConsole({ spriteIds = {} }) {
 
       <div style={{ marginTop: "22px", paddingTop: "18px", borderTop: "1.5px dashed var(--paper-shadow)" }}>
         <p className="eyebrow" style={{ marginBottom: "10px" }}>Where each mechanism comes from</p>
-        <div style={{ display: "grid", gap: "10px" }}>
+        <div className="case-summary">
           <p style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
-            <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>Storage</span>
+            <span className="eyebrow">Storage</span>
             A succulent&rsquo;s water store depends on cell walls that can fold inward as they empty
             and swell again as they fill, without the tissue tearing itself apart on the way. That is
             the whole difference between the rigid and elastic builds above: both run dry, but only
             one of them ruptures getting there.
           </p>
           <p style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
-            <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>Timing</span>
+            <span className="eyebrow">Timing</span>
             A plant that opens its pores at night instead of during the day loses far less water,
             because the night air is cool and damp. It takes in the day&rsquo;s carbon dioxide in the
             dark, banks it, and spends it the next morning with its pores shut. Growers are actively
             trying to breed this into crops for drought resistance.
           </p>
           <p style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
-            <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>Idling</span>
+            <span className="eyebrow">Idling</span>
             CAM idling is a documented extreme of that same pathway: under severe drought the stomata
             stop opening at all, day or night, and the plant cycles its own respiratory CO2 behind
             them. Net carbon gain is zero &mdash; it isn&rsquo;t growing, it&rsquo;s waiting &mdash;
@@ -982,13 +982,13 @@ export default function SucculenceConsole({ spriteIds = {} }) {
         <p className="eyebrow" style={{ marginBottom: "10px", color: "var(--specimen-red)" }}>
           Not just one cactus
         </p>
-        <p style={{ fontSize: "0.85rem", color: "var(--ink-soft)", marginTop: 0, marginBottom: "14px" }}>
+        <p style={{ fontSize: "0.92rem", color: "var(--ink-soft)", marginTop: 0, marginBottom: "14px" }}>
           Storing water this way is not a cactus invention. More than eighty separate plant families
           have arrived at it independently, none of them copying the others &mdash; which is what
           makes it worth taking seriously as a design rather than a quirk. Two Pok&eacute;mon give
           this case a second look at it, beyond Cacnea&rsquo;s own line.
         </p>
-        <div style={{ display: "grid", gap: "12px" }}>
+        <div className="case-pair">
           <AnalogueCard
             name="Cacturne"
             pokemonName="cacturne"

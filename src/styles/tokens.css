@@ -13,16 +13,19 @@
   --ink-soft: #726351;         /* soft warm brown-grey */
   --botanical-green: #6fa97b;  /* sage leaf green */
   --botanical-green-deep: #3d6b4c; /* deeper garden green, for headings */
-  --moss: #9bc7a0;             /* pastel mint */
+  --moss: #9bc7a0;             /* pastel mint, for shapes: too pale to read */
+  --leaf-ink: #4d7555;         /* the same green for small print, 5.1:1 on a card */
   /* Deepened from #d98ca3, which measured 2.46:1 on paper and 2.01 through a
      frosted card — an eyebrow at 22px needs 3:1 even judged as large text, so
-     it was failing everywhere too. This is the same dusty rose with the
-     lightness pulled down until it clears: 4.09:1 on paper, 3.34:1 frosted. */
-  --specimen-red: #b85f7b;     /* dusty pink floral accent */
+     it was failing everywhere too. #b85f7b came next and cleared that, but it is
+     also the colour of a good deal of small print, which needs 4.5 and got 4.09
+     on a card and 3.62 on paper. One more step down the same rose clears both. */
+  --specimen-red: #a0536b;     /* dusty pink floral accent */
   --gold-line: #e8b84b;        /* butter-yellow pendant-light accent */
   --paper-line: rgba(90, 74, 58, 0.14);
   --mullion: rgba(159, 199, 160, 0.16);
   --radius: 14px;
+  --measure: 39em;             /* the longest a line of reading text gets: about 85 characters */
 
   /* ---- Type ---- */
   --font-display: "Fraunces Variable", "Fraunces", "Iowan Old Style", serif;   /* botanical content */
@@ -363,10 +366,73 @@ button, input, select {
 /* The specimen sheet: mounted plate on the left, write-up on the right. */
 .specimen-split {
   display: grid;
-  grid-template-columns: minmax(240px, 340px) 1fr;
-  gap: 40px;
+  grid-template-columns: min(392px, 35%) minmax(0, 1fr);
+  gap: 36px;
   margin-top: 24px;
   align-items: start;
+}
+.specimen-card { padding: 20px; }
+
+/* One part of the sheet: the field note, the habitat, the measurements. */
+.sheet-part { margin-top: 18px; padding: 20px 26px 22px; }
+.sheet-part > .eyebrow, .sheet-part > div > .eyebrow { margin: 0 0 8px; line-height: 1.3; }
+.sheet-part > p:not(.mono) { max-width: var(--measure); margin: 0; font-size: 1.03rem; line-height: 1.68; }
+.sheet-part > p + p { margin-top: 0.8em; }
+
+/* The line of descent and the measurements share a row. */
+.sheet-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; margin-top: 18px; }
+.sheet-pair > .sheet-part { margin-top: 0; padding: 20px 22px 22px; }
+
+.measures { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--paper-line); font-size: 0.78rem; }
+.measures dt { color: var(--ink-soft); }
+.measures dd { margin: 0; }
+
+/* The room, under the reason a specimen stands in it. */
+.room-note {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--paper-shadow);
+}
+.room-note__view { display: block; overflow: hidden; border-radius: 9px; box-shadow: 0 1px 5px rgba(38, 30, 20, 0.35); }
+.room-note__view img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.room-note__title { margin: 0 0 3px; font-size: 0.74rem; font-weight: 500; letter-spacing: 0.02em; color: var(--ink-soft); }
+.room-note__text > p { margin: 0; font-size: 0.95rem; line-height: 1.6; color: var(--ink-soft); }
+.room-note__ways { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; }
+.room-note__ways > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--botanical-green);
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 0.74rem;
+  color: var(--botanical-green-deep);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .14s ease;
+}
+.room-note__ways > *:hover { background: rgba(62, 107, 74, 0.1); }
+
+/* The picture stays while the visitor reads. A card taller than the window
+   sticks by its foot instead, so that nothing on it is out of reach. */
+@media (min-width: 761px) {
+  .specimen-card {
+    position: sticky;
+    top: min(calc(var(--bar-now) + 16px), calc(100vh - var(--case-height, 0px) - 16px));
+    transition: top 0.36s cubic-bezier(0.22, 0.9, 0.3, 1);
+  }
+}
+@media (max-width: 760px) {
+  .sheet-part, .sheet-pair > .sheet-part { padding: 18px 18px 20px; }
+  .room-note { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .room-note__view img { aspect-ratio: 2.4; }
+  .room-note__ways > * { min-height: 42px; }
 }
 
 @media (max-width: 760px) {
@@ -388,6 +454,15 @@ button, input, select {
    sheet and drops the frame around the instrument. */
 .case-file { padding: 28px; border-top-left-radius: 0; }
 .case-console { padding: 24px 26px; }
+.case-file p:not(.mono) { max-width: var(--measure); }
+/* Abstract, hypothesis, result: side by side, each under its own label. */
+.case-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 16px 32px; margin: 24px 0; }
+.case-summary .eyebrow { display: block; margin-bottom: 2px; font-size: 1.15rem; line-height: 1.3; }
+.case-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 14px; }
+/* The journal runs in two columns, like the page of a book. */
+.case-journal { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--paper-line); }
+.case-journal > p:not(.eyebrow) { max-width: none; columns: 2 24em; column-gap: 40px; }
+.case-aside > .case-summary:first-child { margin-top: 0; }
 .case-aside {
   margin-top: 16px;
   padding: 22px 24px;
@@ -1015,14 +1090,14 @@ button, input, select {
   margin: -8px 0 12px;
   font-size: .72rem;
   letter-spacing: .04em;
-  color: rgba(219, 233, 238, .5);
+  color: rgba(219, 233, 238, .72);
 }
 .proj__types { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
 .proj__field { margin-bottom: 14px; }
 .proj__field p:last-child { margin: 0; font-size: .9rem; line-height: 1.6; color: #cbdde4; }
 .proj__label {
   margin: 0 0 3px; font-family: var(--font-mono);
-  font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--spore);
+  font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #bda8e6;
 }
 /* The real-science field gets the one bit of emphasis in the panel, because
    it is the only part of a speculative entry that is not speculation. */
@@ -1165,6 +1240,10 @@ button, input, select {
   opacity: .7;
 }
 .placard > p:last-child { margin-bottom: 0; }
+/* A page's opening words: no wider than reads comfortably, which also leaves
+   more of the room to be seen beside them. */
+.page-intro.placard { max-width: calc(var(--measure) + 56px); }
+.placard > p:not(.eyebrow) { max-width: var(--measure); text-wrap: pretty; }
 /* A line's own margin on top of the card's padding left a gap up there twice as
    wide as the one at the sides. */
 .placard > .eyebrow:first-child { margin: 0 0 8px; }
@@ -1178,6 +1257,7 @@ button, input, select {
    small paragraph is louder than the paragraph. Same surface, no brass mount,
    shadow pulled back to a hint. */
 .placard--quiet {
+  max-width: calc(var(--measure) + 38px);
   padding: 14px 18px;
   border-radius: 8px;
   box-shadow: 0 2px 10px rgba(60, 50, 38, .08);
@@ -1218,6 +1298,8 @@ button, input, select {
    straight onto the wall, so it gets the smallest possible surface of its own
    rather than the whole page being dimmed for one line of type. */
 .room-tag {
+  position: relative; /* above the shadow of a picture frame hung right under it */
+  z-index: 1;
   display: inline-block;
   padding: 5px 12px;
   border-radius: 999px;
@@ -1404,7 +1486,7 @@ body.room-only::before { opacity: 0; transition: opacity 420ms ease; }
   padding: 9px 15px 9px 12px;
   border-radius: 999px;
   border: 1px solid rgba(253, 251, 244, .34);
-  background: rgba(28, 26, 20, .62);
+  background: rgba(28, 26, 20, .74);
   -webkit-backdrop-filter: blur(10px) saturate(1.1);
   backdrop-filter: blur(10px) saturate(1.1);
   color: #f4efe2;
@@ -2614,6 +2696,17 @@ html:has(.plate-viewer[open]) {
 }
 
 /* ---- A habitat room's plain-language subject, and its index ---- */
+/* The room's text, in two columns where the card is wide: one alone ran to 130
+   characters a line, or left half the card empty. */
+.placard > p.habitat-text:not(.eyebrow) { max-width: none; columns: 2 24em; column-gap: 44px; color: var(--ink-soft); }
+
+/* Somebody who lives in the room: their case, and why they are here. */
+.resident { display: grid; grid-template-columns: minmax(200px, 31%) minmax(0, 1fr); gap: 32px; align-items: start; padding: 20px 24px; }
+.resident__note { max-width: 40em; margin: 0; font-size: 1rem; line-height: 1.65; }
+@media (max-width: 760px) {
+  .resident { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px 20px; }
+}
+
 .habitat-topic {
   margin: 0 0 12px;
   font-size: var(--step1);
@@ -2662,9 +2755,13 @@ html:has(.plate-viewer[open]) {
    A trail on the left, a tray on the right. The trail is the key itself, one
    question under the last and each answered by a picture. The tray is what the
    answers leave of the collection. */
+.wall-note { width: fit-content; margin: -2px 0 24px; padding: 6px 16px; font-size: 0.9rem; }
+.wall-note > summary { padding: 7px 0; }
+.wall-note > p:last-child { margin: 4px 0 8px; }
 .key-page { padding: 24px 24px 80px; }
 .key-page__back { font-size: 0.8rem; color: var(--ink-soft); text-decoration: none; }
 .key-page__intro { grid-area: intro; }
+.key-page__intro.page-intro { max-width: none; }
 .key-page__intro h2 { font-size: clamp(1.75rem, 1.1rem + 2.7vw, 2.8rem); }
 .key-page__intro > p:not(.eyebrow) { color: var(--ink-soft); }
 
@@ -3354,7 +3451,7 @@ html:has(.reader[open]) { overflow: hidden; }
 .letter__signature { display: block; font-family: var(--font-structural); font-size: 2.7rem; font-weight: 700; line-height: 1; color: #33513d; }
 .letter__role { display: block; margin-top: 6px; font-size: 0.74rem; color: var(--ink-soft); }
 .letter__pen { width: 118px; margin: -20px 0 -14px; }
-.letter__small { margin: 30px 0 0; padding-top: 14px; border-top: 1px solid rgba(90, 66, 32, 0.2); font-size: 0.8rem; color: var(--ink-soft); }
+.letter__small { max-width: 38em; margin: 30px 0 0; padding-top: 14px; border-top: 1px solid rgba(90, 66, 32, 0.2); font-size: 0.8rem; color: var(--ink-soft); }
 
 .reply {
   display: grid;

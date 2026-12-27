@@ -163,6 +163,7 @@ export default function GraftingBench() {
           return (
             <button
               key={key}
+              aria-pressed={active}
               onClick={() => setTraitKey(key)}
               style={{
                 display: "flex",
@@ -224,10 +225,10 @@ export default function GraftingBench() {
         )}
 
         {trait.summary ? (
-          <div style={{ display: "grid", gap: "10px", marginTop: "24px" }}>
+          <div className="case-summary">
             {trait.summary.map((s) => (
               <p key={s.tag} style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
-                <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>{s.tag}</span>
+                <span className="eyebrow">{s.tag}</span>
                 {s.text}
               </p>
             ))}
@@ -283,7 +284,7 @@ export default function GraftingBench() {
         </div>
         )}
 
-        <div style={{ marginTop: "24px", paddingTop: "20px", borderTop: "1px solid var(--paper-line)" }}>
+        <div className="case-journal">
           <p className="eyebrow" style={{ marginBottom: "8px" }}>From the Field Journal</p>
           {trait.interactionType === "expression" ? (
             <p style={{ margin: 0 }}>

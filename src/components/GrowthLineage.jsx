@@ -64,7 +64,7 @@ export default function GrowthLineage({ lineage, currentSpecies }) {
 
   return (
     <div>
-      <p className="eyebrow" style={{ marginBottom: "2px" }}>Line of Descent</p>
+      <h3 className="eyebrow">Line of Descent</h3>
       <p className="mono" style={{ fontSize: "0.7rem", color: "var(--ink-soft)", margin: "0 0 12px" }}>
         This specimen&rsquo;s own line, root to mature form.
       </p>
@@ -123,7 +123,7 @@ export default function GrowthLineage({ lineage, currentSpecies }) {
                 </p>
 
                 {node.trigger && (
-                  <p className="mono" style={{ fontSize: "0.7rem", color: "var(--moss)", margin: "3px 0 0" }}>
+                  <p className="mono" style={{ fontSize: "0.7rem", color: "var(--leaf-ink)", margin: "3px 0 0" }}>
                     &uarr; {node.trigger}
                   </p>
                 )}

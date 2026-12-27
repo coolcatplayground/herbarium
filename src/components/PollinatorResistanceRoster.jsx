@@ -408,7 +408,7 @@ function CohabitatPanel({ cohabitat, spriteIds }) {
     return (
       <div className="case-example__note" style={{ marginTop: "12px", padding: "12px 14px", background: "var(--paper)", borderRadius: "10px", border: "1px dashed var(--paper-shadow)" }}>
         <p className="eyebrow" style={{ fontSize: "0.85rem", marginBottom: "4px" }}>In-Game Distribution</p>
-        <p style={{ fontSize: "0.8rem", color: "var(--ink-soft)", margin: 0 }}>{cohabitat.note}</p>
+        <p style={{ fontSize: "0.88rem", color: "var(--ink-soft)", margin: 0 }}>{cohabitat.note}</p>
       </div>
     );
   }
@@ -423,7 +423,7 @@ function CohabitatPanel({ cohabitat, spriteIds }) {
           <SpeciesChip key={n} name={n[0].toUpperCase() + n.slice(1)} pokemonName={n} spriteIds={spriteIds} />
         ))}
       </div>
-      <p style={{ fontSize: "0.78rem", color: "var(--ink-soft)", margin: 0 }}>{cohabitat.note}</p>
+      <p style={{ fontSize: "0.88rem", color: "var(--ink-soft)", margin: 0 }}>{cohabitat.note}</p>
     </div>
   );
 }
@@ -515,7 +515,7 @@ export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {}
               <SpeciesChip name={ex.name} pokemonName={ex.pokemonName} spriteIds={spriteIds} />
               <div>
                 <p style={{ fontWeight: 700, margin: "0 0 4px", fontSize: "0.95rem" }}>{ex.name}</p>
-                <p style={{ fontSize: "0.85rem", color: "var(--ink-soft)", margin: 0 }}>{ex.rationale}</p>
+                <p style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>{ex.rationale}</p>
                 <CohabitatPanel cohabitat={ex.cohabitat} spriteIds={spriteIds} />
               </div>
             </div>

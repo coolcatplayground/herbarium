@@ -75,10 +75,23 @@ function plateFit(text) {
   return twoLine > oneLine * 1.06 ? { font: twoLine, wrap: true } : { font: oneLine, wrap: false };
 }
 
+// On a card in the Gallery the photographed plate is about 78px wide, which left
+// a long name engraved seven pixels high. A name that comes out smaller than
+// READABLE there is given a longer plate of the same metal, laid over the one in
+// the photograph: the black base is wide enough for every name on one line.
+const READABLE = 4.9; // cqw: 11.5px on a Gallery card
+const BASE_W = 84; // the most a plate may take of the base's front
+
 // `engrave={false}` leaves the plate blank, which is what the catalog grid
 // wants: at ~190px per card the plate is under 65px wide, so a name would
 // engrave at around 5px — and the card already prints it, larger, directly
 // underneath. A blank brushed plate still reads as part of the object.
+const OWN_PLATE = {
+  borderRadius: "2px",
+  background: "linear-gradient(100deg, #a9a7a2, #dcdad5 38%, #bab8b2 62%, #cfcdc8)",
+  boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5)",
+};
+
 export default function SpecimenCase({
   sprite,
   name,
@@ -91,6 +104,7 @@ export default function SpecimenCase({
   const plateLabel = label ?? specimenName(name);
   const engraved = !engrave ? "" : caseNumber ? `${caseNumber} · ${plateLabel}` : plateLabel;
   const { font, wrap } = plateFit(engraved);
+  const ownPlate = font < READABLE;
 
   return (
     <div
@@ -165,9 +179,12 @@ export default function SpecimenCase({
       <div
         style={{
           position: "absolute",
-          left: `${PLATE.left}%`,
+          left: ownPlate ? "50%" : `${PLATE.left}%`,
           top: `${PLATE.top}%`,
-          width: `${PLATE.width}%`,
+          width: ownPlate ? "max-content" : `${PLATE.width}%`,
+          minWidth: ownPlate ? `${PLATE.width + 1}%` : undefined,
+          transform: ownPlate ? "translateX(-50%)" : undefined,
+          ...(ownPlate && OWN_PLATE),
           height: `${PLATE.height}%`,
           display: "flex",
           alignItems: "center",
@@ -182,12 +199,14 @@ export default function SpecimenCase({
         <span
           className="mono"
           style={{
-            fontSize: `${font}cqw`,
-            lineHeight: wrap ? 1.12 : 1,
+            fontSize: ownPlate
+              ? `max(${READABLE}cqw, min(11.2px, ${(BASE_W - 4) / (CHAR_W * engraved.length)}cqw))`
+              : `${font}cqw`,
+            lineHeight: wrap && !ownPlate ? 1.12 : 1,
             fontWeight: 700,
             textTransform: "uppercase",
             letterSpacing: "0.04em",
-            whiteSpace: wrap ? "normal" : "nowrap",
+            whiteSpace: wrap && !ownPlate ? "normal" : "nowrap",
             textAlign: "center",
             // Engraved rather than printed: dark fill with a single-pixel
             // light edge below, which is what reads as cut-into-metal against

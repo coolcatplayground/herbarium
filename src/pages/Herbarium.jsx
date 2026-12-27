@@ -240,14 +240,18 @@ export default function Herbarium() {
         )}
       </div>
 
-      <p className="placard placard--quiet" style={{ color: "var(--ink-soft)", fontSize: "0.85rem", marginTop: "-2px", marginBottom: "24px" }}>
-        Habitat is a pattern read off each specimen's real secondary type, not a game fact &mdash;
-        Grass/Water tends to mean wetland flora, Grass/Ground tends to mean deep root systems and
-        soil interaction, and Grass/Dark reads as nocturnal-function flora: night-active stomata,
-        temperature-sensitive processes, and moth- or bat-pollinated blooms, which is exactly why a
-        desert cactus like Cacturne ends up there rather than in an odd spot. Where the typing
-        genuinely misreads a specimen, the guess is overridden by hand and labelled as such.
-      </p>
+      {/* Folded, so the specimens come first and the reasoning is a tap away. */}
+      <details className="placard placard--quiet fold wall-note">
+        <summary>How a habitat is chosen</summary>
+        <p>
+          Habitat is a pattern read off each specimen's real secondary type, not a game fact &mdash;
+          Grass/Water tends to mean wetland flora, Grass/Ground tends to mean deep root systems and
+          soil interaction, and Grass/Dark reads as nocturnal-function flora: night-active stomata,
+          temperature-sensitive processes, and moth- or bat-pollinated blooms, which is exactly why a
+          desert cactus like Cacturne ends up there rather than in an odd spot. Where the typing
+          genuinely misreads a specimen, the guess is overridden by hand and labelled as such.
+        </p>
+      </details>
 
       {error && (
         <p style={{ color: "var(--specimen-red)" }}>

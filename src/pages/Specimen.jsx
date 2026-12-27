@@ -15,7 +15,7 @@ import { findSpecimen, formatNo } from "../data/collection";
 import { specimenName } from "../data/specimenName";
 import { getSpecimenNote } from "../data/specimenNote";
 import { loadFieldNotes } from "../data/fieldNotesLoader";
-import { getHabitat, habitatSlug } from "../data/habitatMap";
+import { getHabitat, getHabitatBySlug, habitatSlug } from "../data/habitatMap";
 import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
 import TypeBadge from "../components/TypeBadge";
 import BackToGallery from "../components/BackToGallery";
@@ -25,6 +25,7 @@ import PlateViewer from "../components/PlateViewer";
 import DoiLink from "../components/DoiLink";
 import { loadManuscripts } from "../data/manuscriptsLoader";
 import GrowthLineage from "../components/GrowthLineage";
+import RoomNote from "../components/RoomNote";
 import WrongTurn from "../components/WrongTurn";
 import graftingCases from "../data/graftingCases";
 import { getSizeGroup, SIZE_FORM_PARENT } from "../data/sizeForms";
@@ -33,6 +34,7 @@ import { plateUrl, shinyPlateUrl } from "../data/plates";
 import { hangWall, standingBeside } from "../data/galleryWall";
 import { lastPlace, movedAlong, rememberPlace } from "../data/galleryPlace";
 import useDocumentTitle from "../hooks/useDocumentTitle";
+import useOwnHeight from "../hooks/useOwnHeight";
 import RoomBackdrop from "../components/RoomBackdrop";
 
 const STAT_LABELS = {
@@ -57,6 +59,7 @@ function openSheet(slug) {
 
 export default function Specimen() {
   const { name } = useParams();
+  const caseCard = useOwnHeight("--case-height");
   const location = useLocation();
   // Whatever the address says, this is the specimen it means: its own name, a
   // species name, a number, or a size that is shown on another one's face. Null
@@ -187,6 +190,10 @@ export default function Specimen() {
       ? note.plantAnalogue
       : null;
   const habitat = getHabitat(specimen.type, overrides[canonical.name]);
+  // A specimen moved by hand can come with a reading of its own, which is about
+  // the specimen; the room it was moved to has its text either way.
+  const room = getHabitatBySlug(habitatSlug(habitat.name));
+  const ownReading = habitat.description === room?.description ? null : habitat.description;
   // A plate where one is drawn, and for the shiny view the same plate in the
   // shiny colours, so the toggle recolours the drawing instead of swapping it
   // for a picture of the creature. The shiny artwork stands in only where no
@@ -215,10 +222,10 @@ export default function Specimen() {
       </div>
 
       <div className="specimen-split">
-        <div className="plate-frame" style={{ padding: "20px" }}>
+        <div className="plate-frame specimen-card" ref={caseCard}>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px" }}>
             <span className="mono" style={{ fontSize: "0.72rem" }}>{formatNo(specimen.no)}</span>
-            <span className="mono" style={{ fontSize: "0.72rem", color: "var(--moss)" }}>
+            <span className="mono" style={{ fontSize: "0.72rem", color: "var(--leaf-ink)" }}>
               {borrowedFromSpecies ? "base-species note" : note.curated ? "curated" : "uncatalogued"}
             </span>
           </div>
@@ -244,8 +251,10 @@ export default function Specimen() {
           </div>
           {viewing && <PlateViewer src={displaySprite} name={pokemon.name} onClose={() => setViewing(false)} />}
           {shinySprite && (
-            <div style={{ display: "flex", gap: "6px", marginBottom: "14px" }}>
+            <div style={{ display: "flex", gap: "6px", marginBottom: "14px" }} role="group" aria-label="Colouring">
               <button
+                type="button"
+                aria-pressed={!showShiny}
                 onClick={() => setShowShiny(false)}
                 className="mono"
                 style={{
@@ -264,6 +273,8 @@ export default function Specimen() {
                 Normal
               </button>
               <button
+                type="button"
+                aria-pressed={showShiny}
                 onClick={() => setShowShiny(true)}
                 className="mono"
                 style={{
@@ -360,22 +371,11 @@ export default function Specimen() {
             </div>
           )}
 
-          <div style={{ display: "flex", gap: "6px", marginBottom: "8px", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
             {canonical.types.map((t) => (
               <TypeBadge key={t} type={t} size="md" />
             ))}
           </div>
-          <hr className="hairline" style={{ margin: "12px 0" }} />
-          <dl className="mono" style={{ fontSize: "0.78rem", display: "grid", gridTemplateColumns: "auto 1fr", gap: "4px 12px" }}>
-            <dt style={{ color: "var(--ink-soft)" }}>Height</dt>
-            <dd style={{ margin: 0 }}>{(pokemon.height / 10).toFixed(1)} m</dd>
-            <dt style={{ color: "var(--ink-soft)" }}>Mass</dt>
-            <dd style={{ margin: 0 }}>{(pokemon.weight / 10).toFixed(1)} kg</dd>
-            <dt style={{ color: "var(--ink-soft)" }}>Genus</dt>
-            <dd style={{ margin: 0 }}>{sheet.genus || "\u2014"}</dd>
-          </dl>
-          <hr className="hairline" style={{ margin: "16px 0" }} />
-          <GrowthLineage lineage={lineage} currentSpecies={specimen.species} />
         </div>
 
         <div>
@@ -388,7 +388,7 @@ export default function Specimen() {
             <h2 style={{ fontSize: "var(--step3)", marginBottom: "0.15em" }}>
               {specimenName(pokemon.name)}
             </h2>
-            <p className="mono" style={{ fontStyle: "italic", color: "var(--botanical-green)", margin: "0 0 10px" }}>
+            <p className="mono" style={{ fontStyle: "italic", color: "var(--leaf-ink)", margin: "0 0 10px" }}>
               {note.binomial}
             </p>
             {/* The question most people arrive with — what real plant is this?
@@ -404,10 +404,10 @@ export default function Specimen() {
             <p style={{ color: "var(--ink-soft)", margin: 0 }}>{getFlavorText(sheet.entries)}</p>
           </div>
 
-          <div className="plate-frame" style={{ padding: "18px 20px", marginTop: "18px" }}>
-            <p className="eyebrow" style={{ marginBottom: "8px" }}>
+          <section className="plate-frame sheet-part">
+            <h3 className="eyebrow">
               Field Note{counterpart ? "" : <> &mdash; {note.plantAnalogue}</>}
-            </p>
+            </h3>
             <p style={{ margin: 0 }}>{note.note}</p>
             {borrowedFromSpecies && (
               <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "10px 0 0" }}>
@@ -415,6 +415,47 @@ export default function Specimen() {
                 the botany still applies, but anything unique to this form isn&rsquo;t covered yet.
               </p>
             )}
+          </section>
+
+          {/* Its family and its figures, side by side where there is room. Both
+              used to hang below the picture or at the very end of the page. */}
+          <div className="sheet-pair">
+            {lineage?.length > 0 && (
+              <section className="plate-frame sheet-part">
+                <GrowthLineage lineage={lineage} currentSpecies={specimen.species} />
+              </section>
+            )}
+            <section className="plate-frame sheet-part">
+              <h3 className="eyebrow">Measurements</h3>
+              <dl className="measures mono">
+                <dt>Height</dt>
+                <dd>{(pokemon.height / 10).toFixed(1)} m</dd>
+                <dt>Mass</dt>
+                <dd>{(pokemon.weight / 10).toFixed(1)} kg</dd>
+                <dt>Genus</dt>
+                <dd>{sheet.genus || "\u2014"}</dd>
+              </dl>
+              <div style={{ display: "grid", gap: "8px" }}>
+                {pokemon.stats.map(([stat, value]) => (
+                  <div key={stat} style={{ display: "grid", gridTemplateColumns: "120px 1fr auto", alignItems: "center", gap: "10px" }}>
+                    <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)" }}>
+                      {STAT_LABELS[stat] || stat}
+                    </span>
+                    <div style={{ background: "var(--paper)", border: "1px solid var(--paper-line)", borderRadius: "999px", height: "8px", overflow: "hidden" }}>
+                      <div
+                        style={{
+                          width: `${Math.min(100, (value / 180) * 100)}%`,
+                          height: "100%",
+                          background: "var(--botanical-green)",
+                          borderRadius: "999px",
+                        }}
+                      />
+                    </div>
+                    <span className="mono" style={{ fontSize: "0.72rem" }}>{value}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
           </div>
 
           {/* The observation record, kept separate from the field note above:
@@ -424,10 +465,8 @@ export default function Specimen() {
               The sources are listed from the live data rather than typed by
               hand, so the citation can't drift out of date. */}
           {note.record && (
-            <div className="plate-frame" style={{ padding: "18px 20px", marginTop: "16px" }}>
-              <p className="eyebrow" style={{ marginBottom: "8px" }}>
-                Collected Observations
-              </p>
+            <section className="plate-frame sheet-part">
+              <h3 className="eyebrow">Collected Observations</h3>
               <p style={{ margin: 0 }}>{note.record}</p>
 
               {/* Cited the way the Reading Room cites a paper: one line per
@@ -519,56 +558,26 @@ export default function Specimen() {
                   </div>
                 );
               })()}
-            </div>
+            </section>
           )}
 
-          <div className="plate-frame" style={{ padding: "18px 20px", marginTop: "16px" }}>
-            <p className="eyebrow" style={{ marginBottom: "8px" }}>
-              Likely Habitat &mdash; {habitat.name} {habitat.overridden && <span style={{ color: "var(--specimen-red)" }}>(manual)</span>}
-            </p>
-            <p style={{ margin: 0 }}>{habitat.description}</p>
-
-            {/* What this particular specimen contributes to the category, as
-                opposed to what the category is. Written per form, so a Mega or
-                regional variant filed under a different habitat than its base
-                species gets its own reading rather than inheriting one. */}
-            {note.habitatNote && (
-              <div
-                style={{
-                  marginTop: "12px",
-                  paddingTop: "12px",
-                  borderTop: "1px dashed var(--paper-shadow)",
-                }}
-              >
-                <p className="eyebrow" style={{ fontSize: "0.88rem", marginBottom: "4px" }}>
-                  Why It&rsquo;s Filed Here
-                </p>
-                <p style={{ margin: 0 }}>{note.habitatNote}</p>
-              </div>
-            )}
-
-            <Link
-              to={`/habitat/${habitatSlug(habitat.name)}`}
-              className="mono"
-              style={{
-                display: "inline-block",
-                marginTop: "12px",
-                fontSize: "0.72rem",
-                color: "var(--botanical-green-deep)",
-                textDecoration: "none",
-                border: "1px solid var(--botanical-green)",
-                borderRadius: "999px",
-                padding: "4px 12px",
-              }}
-            >
-              &rarr; See the whole habitat
-            </Link>
-
-          </div>
+          <section className="plate-frame sheet-part">
+            <h3 className="eyebrow">
+              Likely Habitat &mdash; {habitat.name}{habitat.overridden && " (manual)"}
+            </h3>
+            {/* Why this specimen is here comes first: it is their page. What
+                the room is about follows, a line or two of it (RoomNote).
+                Written per form, so a Mega or regional variant filed under a
+                different habitat than its base species gets its own reading
+                rather than inheriting one. */}
+            {ownReading && <p>{ownReading}</p>}
+            {note.habitatNote && <p>{note.habitatNote}</p>}
+            {room && <RoomNote key={slug} room={room} />}
+          </section>
 
           {graftingCases[canonical.name] && (
-            <div className="plate-frame" style={{ padding: "18px 20px", marginTop: "16px", borderStyle: "dashed" }}>
-              <p className="eyebrow" style={{ marginBottom: "8px" }}>Case Study</p>
+            <section className="plate-frame sheet-part" style={{ borderStyle: "dashed" }}>
+              <h3 className="eyebrow">Case Study</h3>
               <p style={{ margin: "0 0 10px" }}>
                 This specimen's {graftingCases[canonical.name].label.toLowerCase()} is the subject of
                 a full case file on the Grafting Bench &mdash; real research, checked against a
@@ -588,7 +597,7 @@ export default function Specimen() {
               >
                 &rarr; Case {graftingCases[canonical.name].caseNumber}: {graftingCases[canonical.name].label}
               </Link>
-            </div>
+            </section>
           )}
 
           {/* The published research the Reading Room pairs with this
@@ -599,8 +608,8 @@ export default function Specimen() {
             const reading = papers.filter((p) => p.relatedSpecimen === canonical.name);
             if (!reading.length) return null;
             return (
-              <div className="plate-frame" style={{ padding: "18px 20px", marginTop: "16px" }}>
-                <p className="eyebrow" style={{ marginBottom: "4px" }}>Further Reading</p>
+              <section className="plate-frame sheet-part">
+                <h3 className="eyebrow">Further Reading</h3>
                 <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "0 0 12px" }}>
                   Open-access research the Reading Room pairs with this specimen
                 </p>
@@ -631,38 +640,10 @@ export default function Specimen() {
                     </li>
                   ))}
                 </ol>
-              </div>
+              </section>
             );
           })()}
 
-          {/* Measurements was the one section on this sheet without a frame,
-              which predates the room but shows up badly against it — the stat
-              labels were the last thing left printed on the wall. Framing it
-              fixes that and makes the column consistent: every section here is
-              now a mounted card. */}
-          <div className="plate-frame" style={{ marginTop: "26px", padding: "18px 20px" }}>
-            <p className="eyebrow" style={{ marginBottom: "10px" }}>Measurements</p>
-            <div style={{ display: "grid", gap: "8px" }}>
-              {pokemon.stats.map(([stat, value]) => (
-                <div key={stat} style={{ display: "grid", gridTemplateColumns: "120px 1fr auto", alignItems: "center", gap: "10px" }}>
-                  <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)" }}>
-                    {STAT_LABELS[stat] || stat}
-                  </span>
-                  <div style={{ background: "var(--paper)", border: "1px solid var(--paper-line)", borderRadius: "999px", height: "8px", overflow: "hidden" }}>
-                    <div
-                      style={{
-                        width: `${Math.min(100, (value / 180) * 100)}%`,
-                        height: "100%",
-                        background: "var(--botanical-green)",
-                        borderRadius: "999px",
-                      }}
-                    />
-                  </div>
-                  <span className="mono" style={{ fontSize: "0.72rem" }}>{value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
 
         </div>
       </div>
