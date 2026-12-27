@@ -13,6 +13,7 @@ import SpecimenCase from "../components/SpecimenCase";
 import TypeBadge from "../components/TypeBadge";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import RoomBackdrop from "../components/RoomBackdrop";
+import { habitatSet } from "../data/light";
 import WrongTurn from "../components/WrongTurn";
 
 // A specimen's real-world counterpart, for the room's index. A curator's
@@ -86,6 +87,8 @@ export default function HabitatExhibition() {
       {habitat.image && (
         <PictureFrame
           src={`${import.meta.env.BASE_URL}${habitat.image}`}
+          light={habitatSet(habitat.image, import.meta.env.BASE_URL)}
+          sizes="(max-width: 1228px) calc(100vw - 90px), 1060px"
           alt={`An illustrated scene of ${habitat.name.toLowerCase()}`}
         />
       )}

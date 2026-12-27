@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import Picture from "./Picture";
+import { cardSet } from "../data/light";
 import { TypeIcon, TYPE_BADGE } from "./TypeIcon";
 import { onSpriteError } from "../api/pokeapi";
 import { onPlateError } from "../data/plates";
@@ -30,8 +32,10 @@ export default function SmallCard({ no, name, sprite, note, types, tiny, yours }
       </span>
       <span className="small-card__glass" style={{ backgroundImage: GLASS }}>
         {sprite && !failed ? (
-          <img
+          <Picture
             src={sprite}
+            light={cardSet(sprite)}
+            sizes={tiny ? "24vw" : "31vw"}
             alt=""
             loading="lazy"
             decoding="async"

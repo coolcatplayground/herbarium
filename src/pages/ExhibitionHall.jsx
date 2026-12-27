@@ -6,6 +6,8 @@ import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
 import TypeBadge from "../components/TypeBadge";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import RoomBackdrop from "../components/RoomBackdrop";
+import Picture from "../components/Picture";
+import { habitatSet } from "../data/light";
 
 // The index of habitat rooms. Each card is a doorway into one wing; the room
 // itself lives at /habitat/:slug.
@@ -139,8 +141,10 @@ export default function ExhibitionHall() {
               }}
             >
               {room.image ? (
-                <img
+                <Picture
                   src={`${import.meta.env.BASE_URL}${room.image}`}
+                  light={habitatSet(room.image, import.meta.env.BASE_URL)}
+                  sizes="(max-width: 700px) calc(100vw - 70px), (max-width: 1228px) calc(50vw - 41px), 549px"
                   alt=""
                   aria-hidden="true"
                   loading="lazy"

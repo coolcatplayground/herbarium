@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import Picture from "./Picture";
+import { cardSet } from "../data/light";
 import { onSpriteError, thumbUrl } from "../api/pokeapi";
 import { onPlateError, plateCardUrl } from "../data/plates";
 import { specimenName } from "../data/specimenName";
@@ -56,10 +58,13 @@ export function StepBar({ beside }) {
 
 function Card({ s, back }) {
   if (!s) return <span />;
+  const picture = plateCardUrl(s.name) ?? thumbUrl(s.id);
   return (
     <Link {...step(s, back ? "prev" : "next")} className={`step-card plate-frame${back ? " step-card--back" : ""}`}>
-      <img
-        src={plateCardUrl(s.name) ?? thumbUrl(s.id)}
+      <Picture
+        src={picture}
+        light={cardSet(picture)}
+        sizes="(max-width: 640px) 34vw, 116px"
         alt=""
         loading="lazy"
         decoding="async"

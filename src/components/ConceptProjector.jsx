@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Picture from "./Picture";
 import TypeBadge from "./TypeBadge";
 
 // The Propagation Bench's viewer.
@@ -39,9 +40,10 @@ export default function ConceptProjector({ entry, manuscriptTitle }) {
         <div className="proj__grid">
           <div className="proj__figure">
             {entry.art ? (
-              <img
+              <Picture
                 className="proj__sheet"
                 src={`${import.meta.env.BASE_URL}${entry.art}`}
+                light={`${import.meta.env.BASE_URL}${entry.art.replace(/\.\w+$/, ".avif")}`}
                 alt={`Concept sheet for ${entry.name}`}
                 loading="lazy"
               />

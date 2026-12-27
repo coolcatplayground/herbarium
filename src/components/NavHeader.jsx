@@ -84,12 +84,12 @@ function NavGlyph({ name }) {
 }
 
 // What a tab shows when it is pointed at.
-function Peek({ item }) {
+function Peek({ item, lit }) {
   return (
     <div className={`peek__view${item.doors === HABITAT_DOORS ? " peek__view--wide" : ""}`} key={item.to}>
       <div className="peek__room">
         <div className="peek__pane">
-          <img src={windowOnto(item)} alt="" width="640" height="360" />
+          {lit && <img src={windowOnto(item)} alt="" width="640" height="360" />}
         </div>
         <p className="peek__hint">{item.hint}</p>
       </div>
@@ -150,10 +150,13 @@ export default function NavHeader() {
   // On a small screen the tabs fold behind one Menu button, which opens the six
   // rooms as pictures.
   const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState(false);
   // On a wide one, the tab whose room is being shown. `shown` keeps the last of
   // them while the panel fades out, so it doesn't empty before it has gone.
   const [peek, setPeek] = useState(null);
   const [shown, setShown] = useState(ITEMS[0]);
+  // Its picture waits for the first look; a phone never takes one.
+  const [looked, setLooked] = useState(false);
   const [focused, setFocused] = useState(false);
   const away = useStepAside(open || Boolean(peek) || focused);
 
@@ -166,7 +169,10 @@ export default function NavHeader() {
 
   const show = useCallback((item) => {
     clearTimeout(timer.current);
-    if (item) setShown(item);
+    if (item) {
+      setShown(item);
+      setLooked(true);
+    }
     setPeek(item?.to ?? null);
   }, []);
 
@@ -289,7 +295,11 @@ export default function NavHeader() {
             className="nav-toggle"
             aria-expanded={open}
             aria-controls="site-nav"
-            onClick={() => setOpen((o) => !o)}
+            onPointerDown={() => setOpened(true)}
+            onClick={() => {
+              setOpened(true);
+              setOpen((o) => !o);
+            }}
           >
             <NavGlyph name={open ? "close" : "menu"} />
             <span>{open ? "Close" : "Menu"}</span>
@@ -318,9 +328,10 @@ export default function NavHeader() {
                     aria-current={item.to === pathname ? "page" : item.to === active ? "true" : undefined}
                     onKeyDown={(e) => onTabKey(item, e)}
                   >
-                    {/* The room itself, for the small-screen menu. Lazy, so a
-                        wide screen, which never shows it, never fetches it. */}
-                    <img className="site-nav__pic" src={windowOnto(item)} alt="" loading="lazy" width="640" height="360" />
+                    {/* The room itself, for the small-screen menu, once somebody
+                        opens it. Not loading="lazy": that counts a closed menu as
+                        near enough, and every phone fetched all six. */}
+                    <img className="site-nav__pic" src={opened ? windowOnto(item) : undefined} alt="" width="640" height="360" />
                     <NavGlyph name={item.glyph} />
                     <span>{item.label}</span>
                   </Link>
@@ -336,7 +347,7 @@ export default function NavHeader() {
               aria-label={`Inside the ${shown.label}`}
               onPointerEnter={() => clearTimeout(timer.current)}
             >
-              <Peek item={shown} />
+              <Peek item={shown} lit={looked} />
             </div>
           </nav>
         </div>

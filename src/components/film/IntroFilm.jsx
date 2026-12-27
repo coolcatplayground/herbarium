@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import Picture from "../Picture";
+import { slowConnection } from "../../data/connection";
+import { roomFile } from "../../data/light";
 import { CUTS, DURATION, LEAD, STORY, TITLE, TITLE_SHOT, TRANSCRIPT, chapterAt } from "../../data/introFilm";
 
 // The introduction at the top of the Gallery.
@@ -6,8 +9,10 @@ import { CUTS, DURATION, LEAD, STORY, TITLE, TITLE_SHOT, TRANSCRIPT, chapterAt }
 // A video in the frame, and the title card behind it. The film plays once per
 // visit, silent until somebody asks for its music, and then rests on the title
 // in front of the crest with a button to play it again. Anyone who has asked
-// their system for reduced motion, or their browser to save data, gets the
-// title and the button from the start and is sent nothing.
+// their system for reduced motion, or their browser to save data, or is on a slow
+// connection, gets the title and the button from the start and is sent nothing.
+// Not every browser says how fast it is, so a film that nobody asked for and that
+// keeps stopping to wait makes way for the title too.
 //
 // The video is asked for only when it is about to play. At rest there is no
 // <video> on the page at all, so a visitor who has already seen it pays for a
@@ -34,17 +39,22 @@ function markSeen() {
 }
 
 const asks = (query) => window.matchMedia?.(query).matches ?? false;
-const shouldRest = () => asks("(prefers-reduced-motion: reduce)") || navigator.connection?.saveData === true || alreadySeen();
+const shouldRest = () => asks("(prefers-reduced-motion: reduce)") || slowConnection() || alreadySeen();
 
 // How long the controls stay after the pointer has gone still, in ms. They sit
 // over a corner of the picture, and the picture is what people came for.
 const LINGER = 2800;
+// How long the film may stand still waiting for its next part, in ms.
+const PATIENCE = 6000;
 
 export default function IntroFilm() {
   const root = useRef(null);
   const video = useRef(null);
   // what the page paused by itself, and may start again by itself
   const heldByPage = useRef(false);
+  // Once a visitor has pressed anything, the film is theirs, however slow.
+  const asked = useRef(false);
+  const patience = useRef(null);
 
   // The upright cut for an upright screen, chosen when the film is asked for:
   // changing it halfway would start the film again.
@@ -85,8 +95,16 @@ export default function IntroFilm() {
     });
   }, [mounted, rest]);
 
+  const moving = () => clearTimeout(patience.current);
+  function waiting() {
+    moving();
+    if (!asked.current) patience.current = setTimeout(() => !asked.current && !video.current?.paused && rest(true), PATIENCE);
+  }
+  useEffect(() => () => clearTimeout(patience.current), [mounted]);
+
   // Asked for by hand, it comes with its music: pressing Play is permission.
   function playFromRest() {
+    asked.current = true;
     setCut(asks("(max-width: 640px)") ? CUTS.tall : CUTS.wide);
     setSound(true);
     setArriving(false);
@@ -95,6 +113,7 @@ export default function IntroFilm() {
   }
 
   function toggle() {
+    asked.current = true;
     const v = video.current;
     // A visitor's pause outranks the page's: scrolling back must not undo it.
     heldByPage.current = false;
@@ -148,7 +167,10 @@ export default function IntroFilm() {
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
-  const toggleWide = () => (wide ? document.exitFullscreen() : root.current.requestFullscreen()).catch(() => {});
+  const toggleWide = () => {
+    asked.current = true;
+    (wide ? document.exitFullscreen() : root.current.requestFullscreen()).catch(() => {});
+  };
 
   const base = import.meta.env.BASE_URL;
   const chapter = chapterAt(at);
@@ -173,7 +195,7 @@ export default function IntroFilm() {
             finds it there instead of a dark frame and a picture on its way. */}
         <div className="film__stage" data-arriving={arriving} aria-hidden="true">
           <div className="film__shot">
-            <img src={`${base}${TITLE_SHOT}`} alt="" decoding="async" />
+            <Picture src={`${base}${TITLE_SHOT}`} light={`${base}${roomFile(TITLE_SHOT)}`} alt="" decoding="async" />
           </div>
           <div className="film__title">
             <p className="eyebrow">{TITLE.eyebrow}</p>
@@ -199,6 +221,8 @@ export default function IntroFilm() {
                 markSeen();
                 setMode("playing");
               }}
+              onWaiting={waiting}
+              onPlaying={moving}
               onPause={(e) => !e.currentTarget.ended && !heldByPage.current && setMode("paused")}
               onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)}
               onEnded={() => rest(true)}
@@ -220,6 +244,7 @@ export default function IntroFilm() {
               step={0.1}
               value={Math.min(STORY, Math.max(0, at - LEAD))}
               onChange={(e) => {
+                asked.current = true;
                 const t = Math.min(DURATION - 0.1, LEAD + Number(e.target.value));
                 video.current.currentTime = t;
                 setAt(t);
@@ -235,7 +260,14 @@ export default function IntroFilm() {
                 {mode === "paused" ? "Play" : "Pause"}
               </button>
               {/* Each says what it will do next, as every toggle here does. */}
-              <button type="button" className="film__btn" onClick={() => setSound((s) => !s)}>
+              <button
+                type="button"
+                className="film__btn"
+                onClick={() => {
+                  asked.current = true;
+                  setSound((s) => !s);
+                }}
+              >
                 {sound ? "Sound off" : "Sound on"}
               </button>
               {document.fullscreenEnabled && (

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import Picture from "./Picture";
+import { TALL, roomFile } from "../data/light";
 
 // The room a page is standing in, and a way to clear the furniture out of it.
 //
@@ -12,7 +14,8 @@ import { createPortal } from "react-dom";
 // appeared somewhere by accident would look like a bug rather than a choice.
 //
 // `focus` is for a phone, which sees a quarter of the painting's width: how far
-// along it to stand, so that a visitor meets the sunset and not a table leg.
+// along it to stand, so that a visitor meets the sunset and not a table leg. It is
+// sent only that part (see data/light.js, which has to list the same focus).
 export default function RoomBackdrop({ image, focus = "50%" }) {
   const [bare, setBare] = useState(false);
 
@@ -35,16 +38,22 @@ export default function RoomBackdrop({ image, focus = "50%" }) {
   }, [bare]);
 
   if (!image) return null;
+  const base = import.meta.env.BASE_URL;
 
   return (
     <>
       {/* Hidden from assistive tech: it carries atmosphere, not information,
           and the page has already said which room it is by its heading. */}
-      <div
-        className="room"
-        aria-hidden="true"
-        style={{ backgroundImage: `url(${import.meta.env.BASE_URL}${image})`, "--focus": focus }}
-      />
+      <div className="room" aria-hidden="true" style={{ "--focus": focus }}>
+        <Picture
+          src={`${base}${image}`}
+          light={[
+            { srcSet: `${base}${roomFile(image, focus)}`, media: `(max-aspect-ratio: ${TALL * 100}/100)` },
+            { srcSet: `${base}${roomFile(image)}` },
+          ]}
+          alt=""
+        />
+      </div>
 
       {/* Portalled to <body> so that hiding the page cannot hide the control
           that brings it back. The button is the one thing that must survive

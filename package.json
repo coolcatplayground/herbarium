@@ -18,6 +18,7 @@
     "fact": "node scripts/find-fact.mjs",
     "og": "node scripts/make-og-card.mjs",
     "plates:brief": "node scripts/plates-brief.mjs",
+    "light": "node scripts/make-light.mjs",
     "plates": "node scripts/index-plates.mjs",
     "plates:draw": "node scripts/render-plates.mjs",
     "plates:shiny": "node scripts/shiny-palettes.mjs",

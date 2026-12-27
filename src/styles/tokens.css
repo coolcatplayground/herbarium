@@ -184,6 +184,10 @@ button, input, select {
   .hall-room:hover, .hall-room:focus-visible { transform: none; }
 }
 
+/* A <picture> only chooses a file (Picture.jsx). It must not be a box of its own,
+   or the picture in it is measured against that instead of its case. */
+picture { display: contents; }
+
 .container {
   max-width: 1180px;
   margin: 0 auto;
@@ -245,7 +249,7 @@ button, input, select {
   background-size: 108.7% 142.65%;
   background-position: 50% 24.7%;
 }
-.small-card__glass > img {
+.small-card__glass img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -1143,18 +1147,22 @@ button, input, select {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-repeat: no-repeat;
+  opacity: var(--room-strength);
+}
+.room img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   /* Anchored top-centre: painted with the vault and the back wall at the top,
      and that is the part worth seeing. `cover` on a 3:2 image in a tall
      viewport crops the sides, which costs only shelving. */
-  background-position: 50% 0;
-  background-size: cover;
-  opacity: var(--room-strength);
+  object-position: 50% 0;
 }
 
 /* A phone stands where the room is worth seeing; a wide screen sees it all. */
 @media (max-aspect-ratio: 1 / 1) {
-  .room { background-position: var(--focus, 50%) 0; }
+  .room img { object-position: var(--focus, 50%) 0; }
 }
 
 /* There is deliberately no scrim over the image. There used to be, and it was
@@ -1373,7 +1381,7 @@ span.step-bar__end { color: var(--paper-shadow); }
 .step-card--back { flex-direction: row; text-align: left; }
 .step-card:hover { transform: translateY(-2px); }
 .step-card:active { transform: scale(0.985); }
-.step-card > img { flex: none; width: 116px; height: 84px; object-fit: contain; }
+.step-card img { flex: none; width: 116px; height: 84px; object-fit: contain; }
 .step-card__text { display: grid; gap: 3px; min-width: 0; }
 .step-card__way { display: flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 0.74rem; color: var(--ink-soft); }
 .step-card--back .step-card__way { justify-content: flex-start; }
@@ -1393,7 +1401,7 @@ span.step-bar__end { color: var(--paper-shadow); }
   .step-bar__among { max-width: 116px; }
   .step-cards { gap: 10px; margin-top: 24px; }
   .step-card, .step-card--back { flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; }
-  .step-card > img { width: 100%; height: 88px; }
+  .step-card img { width: 100%; height: 88px; }
   .step-card__name { font-size: 1.05rem; }
 }
 @media (max-width: 350px) {
@@ -2628,6 +2636,11 @@ html:has(.plate-viewer[open]) {
   max-height: calc(100dvh - 150px);
   cursor: zoom-in;
   user-select: none;
+}
+/* Every plate is drawn 1500 by 1125, so its place is ready before it is. */
+.plate-viewer__img.is-plate {
+  width: min(calc(100vw - 60px), 1500px, calc((100dvh - 150px) * 4 / 3));
+  aspect-ratio: 4 / 3;
 }
 .is-zoomed .plate-viewer__img {
   max-width: none;

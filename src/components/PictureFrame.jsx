@@ -2,11 +2,13 @@
 // stylesheet so that it fits whatever it is put round (see .framed). Its address
 // goes in here because a relative url() in the stylesheet resolves against
 // /assets/.
-export default function PictureFrame({ src, alt }) {
+import Picture from "./Picture";
+
+export default function PictureFrame({ src, alt, light, sizes }) {
   return (
     <figure className="framed">
       <div className="framed__picture">
-        <img src={src} alt={alt} />
+        <Picture src={src} light={light} sizes={sizes} alt={alt} />
       </div>
       <span
         className="framed__moulding"

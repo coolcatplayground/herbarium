@@ -31,6 +31,8 @@ import graftingCases from "../data/graftingCases";
 import { getSizeGroup, SIZE_FORM_PARENT } from "../data/sizeForms";
 import { getSeasonGroup, seasonSpriteUrl } from "../data/seasonForms";
 import { plateUrl, shinyPlateUrl } from "../data/plates";
+import { CASE_SIZES, caseSet } from "../data/light";
+import { slowConnection } from "../data/connection";
 import { hangWall, standingBeside } from "../data/galleryWall";
 import { lastPlace, movedAlong, rememberPlace } from "../data/galleryPlace";
 import useDocumentTitle from "../hooks/useDocumentTitle";
@@ -113,10 +115,13 @@ export default function Specimen() {
   useEffect(() => {
     if (!beside) return;
     for (const s of [beside.next, beside.previous]) if (s) openSheet(s.name).catch(() => {});
-    if (!beside.next || navigator.connection?.saveData) return;
+    if (!beside.next || slowConnection()) return;
     const picture = plateUrl(beside.next.name) ?? spriteUrl(beside.next.id);
     const timer = setTimeout(() => {
-      new Image().src = picture;
+      const next = new Image();
+      const light = caseSet(picture);
+      if (light) Object.assign(next, { sizes: CASE_SIZES, srcset: light });
+      else next.src = picture;
     }, 900);
     return () => clearTimeout(timer);
   }, [beside]);
@@ -233,7 +238,14 @@ export default function Specimen() {
             {/* No catalogue number on the plate — it already sits at the top
                 of this card, and prefixing it forced every name onto two
                 lines at ~6px, which is below reading size. */}
-            <SpecimenCase key={slug} sprite={displaySprite} name={pokemon.name} onSpriteError={onSpriteError} />
+            <SpecimenCase
+              key={slug}
+              sprite={displaySprite}
+              light={caseSet(displaySprite)}
+              sizes={CASE_SIZES}
+              name={pokemon.name}
+              onSpriteError={onSpriteError}
+            />
             {/* The case is the thing to click: it opens the plate full size
                 (see PlateViewer), since at case size the fine work is lost. */}
             <button
@@ -249,7 +261,7 @@ export default function Specimen() {
               Enlarge
             </span>
           </div>
-          {viewing && <PlateViewer src={displaySprite} name={pokemon.name} onClose={() => setViewing(false)} />}
+          {viewing && <PlateViewer src={displaySprite} preview={caseSet(displaySprite)?.split(" ")[0]} name={pokemon.name} onClose={() => setViewing(false)} />}
           {shinySprite && (
             <div style={{ display: "flex", gap: "6px", marginBottom: "14px" }} role="group" aria-label="Colouring">
               <button

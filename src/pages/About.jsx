@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import { plateCardUrl } from "../data/plates";
 import RoomBackdrop from "../components/RoomBackdrop";
+import Picture from "../components/Picture";
+import { cardSet } from "../data/light";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Everything inside CURATOR is plain text and safe to rewrite by hand.
@@ -57,7 +59,7 @@ const picture = (path) => `${import.meta.env.BASE_URL}${path}`;
 const MARGIN = {
   2: (
     <Link to="/specimen/oddish" className="letter__print" aria-label="Oddish, specimen page">
-      <img src={plateCardUrl("oddish")} alt="" />
+      <Picture src={plateCardUrl("oddish")} light={cardSet(plateCardUrl("oddish"))} sizes="180px" alt="" />
     </Link>
   ),
   3: <img className="letter__sprig" src={picture("letter/sprig.webp")} alt="" />,

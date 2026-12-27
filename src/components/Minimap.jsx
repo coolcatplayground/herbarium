@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import Picture from "./Picture";
 import { useLocation, useNavigate } from "react-router-dom";
 import { HABITATS } from "../data/habitatMap";
 import { SPECIMENS } from "../data/collection";
@@ -171,7 +172,7 @@ export default function Minimap() {
       >
         <span className="map__glass" ref={lens}>
           <span className="map__world" ref={world}>
-            <img src={picture("lens")} alt="" width={PLAN} height={PLAN} decoding="async" />
+            <Picture src={picture("lens")} light={`${import.meta.env.BASE_URL}map/lens.avif`} alt="" width={PLAN} height={PLAN} decoding="async" />
             <Cat innerRef={small} />
           </span>
         </span>

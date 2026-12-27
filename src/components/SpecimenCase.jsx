@@ -10,6 +10,8 @@
 //
 // The plate is centred at 50.03% of the image width, i.e. dead centre, so the
 // label is simply centred rather than nudged.
+import Picture from "./Picture";
+import { cardSet } from "../data/light";
 import { onPlateError } from "../data/plates";
 import { specimenName } from "../data/specimenName";
 const CASE_ASPECT = 1448 / 1086;
@@ -99,6 +101,9 @@ export default function SpecimenCase({
   caseNumber,
   engrave = true,
   lazy = false,
+  // lighter copies of the sprite, and how wide it stands: about 0.575 of the case
+  light = cardSet(sprite),
+  sizes = "200px",
   onSpriteError,
 }) {
   const plateLabel = label ?? specimenName(name);
@@ -150,8 +155,10 @@ export default function SpecimenCase({
             paddingBottom: "4%",
           }}
         >
-          <img
+          <Picture
             src={sprite}
+            light={light}
+            sizes={sizes}
             alt={specimenName(name)}
             loading={lazy ? "lazy" : undefined}
             decoding="async"

@@ -18,7 +18,7 @@ import { specimenName } from "../data/specimenName";
 // not used for it: Chromium defers that event to its next rendering step, so in
 // a page that is not being painted it never arrives, the parent never hears,
 // and the case could not be opened a second time.
-export default function PlateViewer({ src, name, onClose }) {
+export default function PlateViewer({ src, preview, name, onClose }) {
   const dialog = useRef(null);
   const stage = useRef(null);
   const img = useRef(null);
@@ -27,6 +27,9 @@ export default function PlateViewer({ src, name, onClose }) {
   // where to centre the magnified view: the clicked point, as fractions
   const focus = useRef({ fx: 0.5, fy: 0.5 });
   const drag = useRef(null);
+  // Until the whole plate is here, the copy from the case stands in for it.
+  const [arrived, setArrived] = useState(false);
+  const standIn = preview && !arrived ? { backgroundImage: `url(${preview})`, backgroundSize: "100% 100%" } : undefined;
 
   useEffect(() => {
     const d = dialog.current;
@@ -130,9 +133,10 @@ export default function PlateViewer({ src, name, onClose }) {
           <img
             ref={img}
             src={src}
+            onLoad={() => setArrived(true)}
             alt={`Botanical plate of ${label}`}
-            className="plate-viewer__img"
-            style={zoomWidth ? { width: `${zoomWidth}px` } : undefined}
+            className={`plate-viewer__img${preview ? " is-plate" : ""}`}
+            style={{ ...standIn, ...(zoomWidth && { width: `${zoomWidth}px` }) }}
             onClick={onPlateClick}
             onError={onPlateError}
             draggable={false}
