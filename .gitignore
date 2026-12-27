@@ -46,11 +46,12 @@ habitat-*.png
 #   room art        -> public/rooms/     via encode-room.ps1
 # Globs, not a list of filenames. A list has to be edited every time a room is
 # painted, and if it is not, the next `git add -A` commits the source — which
-# is exactly how 15 MB of PNGs reached the repo twice. These three cover every
+# is exactly how 15 MB of PNGs reached the repo twice. These cover every
 # room name the project uses and any that follow the same habit.
 *-room.png
 *-hall.png
 *-bench.png
+*-garden.png
 #   *-curator.png   -> public/portraits/ via encode-portrait.ps1
 *-curator.png
 

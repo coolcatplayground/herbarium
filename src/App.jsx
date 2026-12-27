@@ -11,8 +11,11 @@ import GraftingBench from "./pages/GraftingBench";
 import Manuscripts from "./pages/Manuscripts";
 import FutureSpecies from "./pages/FutureSpecies";
 import About from "./pages/About";
+import Notebook from "./pages/Notebook";
+import NotebookPocket from "./components/NotebookPocket";
 import NotFound from "./pages/NotFound";
 import "./styles/tokens.css";
+import "./styles/notebook.css";
 
 export default function App() {
   return (
@@ -20,6 +23,7 @@ export default function App() {
       <ScrollToTop />
       <NavHeader />
       <Minimap />
+      <NotebookPocket />
       <main>
         <Routes>
           <Route path="/" element={<Herbarium />} />
@@ -31,6 +35,7 @@ export default function App() {
           <Route path="/manuscripts" element={<Manuscripts />} />
           <Route path="/future-species" element={<FutureSpecies />} />
           <Route path="/about" element={<About />} />
+          <Route path="/notebook" element={<Notebook />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

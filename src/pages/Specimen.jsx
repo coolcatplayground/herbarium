@@ -14,6 +14,7 @@ import {
 import { findSpecimen, formatNo } from "../data/collection";
 import { specimenName } from "../data/specimenName";
 import { getSpecimenNote } from "../data/specimenNote";
+import { habitatOf } from "../data/notebookLeaves";
 import { loadFieldNotes } from "../data/fieldNotesLoader";
 import { getHabitat, getHabitatBySlug, habitatSlug } from "../data/habitatMap";
 import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
@@ -38,6 +39,7 @@ import { lastPlace, movedAlong, rememberPlace } from "../data/galleryPlace";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import useOwnHeight from "../hooks/useOwnHeight";
 import RoomBackdrop from "../components/RoomBackdrop";
+import StampSpot from "../components/StampSpot";
 
 const STAT_LABELS = {
   hp: "Vigor (HP)",
@@ -383,10 +385,13 @@ export default function Specimen() {
             </div>
           )}
 
-          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-            {canonical.types.map((t) => (
-              <TypeBadge key={t} type={t} size="md" />
-            ))}
+          <div className="spot-row">
+            <div className="spot-row__badges">
+              {canonical.types.map((t) => (
+                <TypeBadge key={t} type={t} size="md" />
+              ))}
+            </div>
+            <StampSpot key={slug} name={slug} habitat={habitatOf(specimen, overrides)} />
           </div>
         </div>
 

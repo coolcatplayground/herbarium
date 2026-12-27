@@ -14,7 +14,7 @@
 //   public/habitats/avif/<key>-<width>.avif
 //   public/rooms/avif/<name>.avif, and <name>-tall-<focus>.avif for a phone
 //   public/plates/card/avif/<slug>-<width>.avif
-//   public/concepts/<id>.avif, public/map/lens.avif
+//   public/concepts/<id>.avif, public/staff/<id>.avif, public/map/lens.avif
 import sharp from "sharp";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
@@ -63,6 +63,7 @@ for (const slug of await list("plates/card", ".webp"))
   }
 
 for (const id of await list("concepts", ".jpg")) add("concepts", `concepts/${id}.jpg`, `concepts/${id}.avif`, () => sharp(original(`${id}-concept`, `concepts/${id}.jpg`)), 62);
+for (const id of (await list("staff", ".webp")).filter((n) => !n.endsWith("-face"))) add("the staff", `staff/${id}.webp`, `staff/${id}.avif`, () => sharp(existsSync(path.join(root, `plates-art/staff/${id}.png`)) ? path.join(root, `plates-art/staff/${id}.png`) : pub(`staff/${id}.webp`)).flatten({ background: "#000" }).resize({ width: 640 }), 60);
 add("the map's lens", "map/lens.webp", "map/lens.avif", () => sharp(pub("map/plan.webp")).resize(760, 760), 55);
 
 const fresh = async ({ web, out }) => !again && existsSync(pub(out)) && (await stat(pub(out))).mtimeMs >= (await stat(pub(web))).mtimeMs;
@@ -82,7 +83,8 @@ await Promise.all(
         await writeFile(pub(job.out), await (await job.make()).avif({ quality: job.quality, effort: 5 }).toBuffer());
         s.made++;
       }
-      s.kb += (await stat(pub(job.out))).size / 1000;
+      const { size } = await stat(pub(job.out));
+      s.kb += size / 1000;
     }
   }),
 );

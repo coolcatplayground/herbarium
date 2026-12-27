@@ -27,6 +27,7 @@ const ROOMS = [
   "propagation-bench", // the Propagation Bench
   "curator-room", // the Curator's Note
   "key-hall", // the Determination Key, and a wrong address
+  "front-garden", // the visitor's notebook
 ];
 
 for (const name of process.argv.length > 2 ? process.argv.slice(2) : ROOMS) {

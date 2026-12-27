@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Picture from "./Picture";
 import { cardSet } from "../data/light";
+import Met from "./Met";
 import { TypeIcon, TYPE_BADGE } from "./TypeIcon";
 import { onSpriteError } from "../api/pokeapi";
 import { onPlateError } from "../data/plates";
@@ -16,12 +17,15 @@ const GLASS = `url(${import.meta.env.BASE_URL}glass-panel.webp)`;
 // glass is cut from the photograph and made taller, which gives the specimen
 // the room, and the base is drawn, with a plate as wide as the name needs. What
 // the card leaves out, the habitat, is the first thing on the specimen's page.
-export default function SmallCard({ no, name, sprite, note, types, tiny, yours }) {
+export default function SmallCard({ no, name, sprite, note, types, tiny, yours, met }) {
   const [failed, setFailed] = useState(false);
   return (
     <Link to={`/specimen/${name}`} state={{ walk: true }} data-specimen={name} className={`small-card plate-frame${yours ? " is-yours" : ""}`}>
       <span className="small-card__top mono">
-        <span>{tiny ? "" : "No. "}{String(no).padStart(4, "0")}</span>
+        <span className="small-card__no">
+          {tiny ? "" : "No. "}{String(no).padStart(4, "0")}
+          {met && <Met {...met} />}
+        </span>
         <span className="small-card__types">
           {types.map((t) => (
             <span key={t} role="img" aria-label={t} title={t} style={{ background: TYPE_BADGE[t]?.background }}>

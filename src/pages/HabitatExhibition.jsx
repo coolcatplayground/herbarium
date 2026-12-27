@@ -15,6 +15,8 @@ import useDocumentTitle from "../hooks/useDocumentTitle";
 import RoomBackdrop from "../components/RoomBackdrop";
 import { habitatSet } from "../data/light";
 import WrongTurn from "../components/WrongTurn";
+import Met from "../components/Met";
+import { countStamps, useNotebook } from "../data/notebook";
 
 // A specimen's real-world counterpart, for the room's index. A curator's
 // reading only: an uncatalogued specimen's analogue is a placeholder, and the
@@ -39,6 +41,8 @@ export default function HabitatExhibition() {
   // Titled by the plain subject the room covers, which is what someone types
   // into a search box; the room's own name heads the page.
   useDocumentTitle(habitat ? habitat.topic : "Habitat");
+
+  const { seen } = useNotebook();
 
   // The two text files the room is written from, once they are read.
   const [files, setFiles] = useState(null);
@@ -73,6 +77,7 @@ export default function HabitatExhibition() {
   }
 
   const loading = !files;
+  const met = countStamps(seen, residents);
 
   return (
     <div className="container" style={{ padding: "24px 24px 90px" }}>
@@ -162,6 +167,14 @@ export default function HabitatExhibition() {
             {loading
               ? "Opening the room…"
               : `${residents.length} specimen${residents.length === 1 ? "" : "s"}`}
+            {met > 0 && (
+              <>
+                {", "}
+                <Link to={`/notebook?leaf=${habitat.slug}`} className="met-link">
+                  {met === residents.length ? "all" : met} in your notebook
+                </Link>
+              </>
+            )}
           </p>
         </div>
 
@@ -178,6 +191,7 @@ export default function HabitatExhibition() {
               <div>
                 <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: 0 }}>
                   {formatNo(r.no)}
+                  {seen[r.name] && <Met habitat={habitat.key} day={seen[r.name]} words />}
                 </p>
                 <h3 style={{ margin: "2px 0 2px", fontSize: "1.05rem" }}>
                   <Link to={`/specimen/${r.name}`} style={{ color: "var(--ink)", textDecoration: "none" }}>

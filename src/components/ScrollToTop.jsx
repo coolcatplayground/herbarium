@@ -9,6 +9,8 @@ export default function ScrollToTop() {
   useEffect(() => {
     // the Gallery finds its own place when somebody comes back to it
     if (isReturning(location, how) && lastPlace()) return;
+    // and so does the notebook
+    if (pathname === "/notebook" && how === "POP") return;
     window.scrollTo(0, 0);
     // Only a change of page counts: a search or an answer in the address is
     // still the same page.

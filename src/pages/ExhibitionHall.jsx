@@ -8,6 +8,10 @@ import useDocumentTitle from "../hooks/useDocumentTitle";
 import RoomBackdrop from "../components/RoomBackdrop";
 import Picture from "../components/Picture";
 import { habitatSet } from "../data/light";
+import Postmark from "../components/Postmark";
+import { useNotebook } from "../data/notebook";
+import { tally } from "../data/notebookLeaves";
+import useShelves from "../hooks/useShelves";
 
 // The index of habitat rooms. Each card is a doorway into one wing; the room
 // itself lives at /habitat/:slug.
@@ -45,6 +49,13 @@ export default function ExhibitionHall() {
       return a.name.localeCompare(b.name);
     });
   }, []);
+
+  const { seen } = useNotebook();
+  const shelves = useShelves();
+  const metIn = (key) => {
+    const shelf = shelves?.find((s) => s.habitat.key === key);
+    return shelf ? tally(shelf.specimens, seen) : { found: 0 };
+  };
 
   const illustrated = rooms.filter((r) => r.image).length;
 
@@ -126,6 +137,7 @@ export default function ExhibitionHall() {
       <div className={`hall-grid${armed ? " is-armed" : ""}`}>
         {rooms.map((room, i) => {
           const residents = counts[room.name];
+          const met = metIn(room.key);
           return (
             <Link
               key={room.slug}
@@ -197,6 +209,13 @@ export default function ExhibitionHall() {
                   {residents === undefined
                     ? "counting…"
                     : `${residents} specimen${residents === 1 ? "" : "s"}`}
+                  {met.found > 0 && (
+                    <span className="met met--room">
+                      <Postmark habitat={room.key} small />
+                      <span>{met.complete ? `all ${met.held}` : met.found} in your notebook</span>
+                      {met.complete && <img src={`${import.meta.env.BASE_URL}letter/seal.webp`} alt="complete" width="20" height="21" />}
+                    </span>
+                  )}
                 </p>
                 <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--ink-soft)" }}>
                   {room.description.split(/(?<=\.)\s/)[0]}

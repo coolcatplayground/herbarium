@@ -4,8 +4,9 @@ import TypeBadge from "./TypeBadge";
 import SpecimenCase from "./SpecimenCase";
 import { onSpriteError } from "../api/pokeapi";
 import { formatNo } from "../data/collection";
+import Met from "./Met";
 
-export default function SpecimenCard({ no, name, sprite, note, types, habitat, yours }) {
+export default function SpecimenCard({ no, name, sprite, note, types, habitat, yours, met }) {
   const [spriteFailed, setSpriteFailed] = useState(false);
   return (
     <Link
@@ -51,6 +52,7 @@ export default function SpecimenCard({ no, name, sprite, note, types, habitat, y
               base note
             </span>
           )}
+          {met && <Met {...met} />}
         </div>
         {sprite && !spriteFailed ? (
           // The plate carries the specimen's name, so the card doesn't repeat

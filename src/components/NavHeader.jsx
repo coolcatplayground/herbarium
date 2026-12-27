@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Link, useLocation } from "react-router-dom";
 import { HABITATS } from "../data/habitatMap";
 import graftingCases from "../data/graftingCases";
+import { SPECIMENS } from "../data/collection";
+import { countStamps, useNotebook } from "../data/notebook";
 
 // The section names are deliberately thematic — a Reading Room and a Grafting
 // Bench, not "Papers" and "Case Studies" — which reads well once you know the
@@ -145,6 +147,7 @@ function useStepAside(held) {
 
 export default function NavHeader() {
   const { pathname, search } = useLocation();
+  const { seen } = useNotebook();
   const active = ITEMS.find((i) => i.to === pathname || (i.inside && pathname.startsWith(i.inside)))?.to;
 
   // On a small screen the tabs fold behind one Menu button, which opens the six
@@ -337,6 +340,19 @@ export default function NavHeader() {
                   </Link>
                 </li>
               ))}
+              {/* Not a room, so it has no tab on a wide screen: there it lies in
+                  the corner of every page. A phone puts that corner away while
+                  you read, and the menu is where people look for things. */}
+              <li className="site-nav__own">
+                <Link to="/notebook" className="site-nav__link" aria-current={pathname === "/notebook" ? "page" : undefined}>
+                  <img className="site-nav__pic" src={opened ? picture("rooms/peek/front-garden.webp") : undefined} alt="" width="640" height="360" />
+                  <img className="site-nav__book" src={opened ? picture("notebook/shut.webp") : undefined} alt="" width="186" height="300" />
+                  <span>
+                    Your Notebook
+                    <span className="site-nav__count">{countStamps(seen)} of {SPECIMENS.length} stamped</span>
+                  </span>
+                </Link>
+              </li>
             </ul>
 
             <div

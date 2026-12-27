@@ -12,6 +12,8 @@ import RoomBackdrop from "../components/RoomBackdrop";
 import SpecimenCard from "../components/SpecimenCard";
 import SmallCard from "../components/SmallCard";
 import IntroFilm from "../components/film/IntroFilm";
+import { useNotebook } from "../data/notebook";
+import { habitatOf } from "../data/notebookLeaves";
 // The nav's own glyph set, reused so the key's entry point here is visually
 // the same object that used to sit in the header.
 import { GLYPHS } from "../components/NavHeader";
@@ -33,6 +35,7 @@ export default function Herbarium() {
   const onPhone = useMediaQuery("(max-width: 640px)");
   const [row, setRow] = useState(rowOnPhone);
   const wall = useRef(null);
+  const { seen } = useNotebook();
 
   useEffect(() => {
     if (readFiles) return;
@@ -303,6 +306,7 @@ export default function Herbarium() {
               note={s.note}
               types={s.type ? ["grass", s.type] : ["grass"]}
               habitat={s.habitat}
+              met={seen[s.name] ? { habitat: habitatOf(s, files.overrides).key, day: seen[s.name] } : null}
               yours={s.name === back?.name}
               {...(onPhone && { tiny: row === 3 })}
             />

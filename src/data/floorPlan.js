@@ -13,10 +13,12 @@ export const ROOMS = {
   reading: { label: "Reading Room", to: "/manuscripts", at: [240, 744], tag: [187, 522], shape: "M187 511 A155 155 0 1 1 186.9 511 Z" },
   grafting: { label: "Grafting Bench", to: "/grafting-bench", at: [1012, 672], tag: [1052, 806], shape: "M902 542 H1203 V806 H902 Z" },
   mounting: { label: "Mounting Room", to: null, at: [476, 916], tag: [493, 1136], shape: "M360 848 H627 V1136 H360 Z" },
-  key: { label: "Key", to: "/key", at: [738, 1030], tag: [761, 1130], shape: "M653 848 H870 V1136 H653 Z" },
+  key: { label: "Key", to: "/key", at: [706, 1046], tag: [761, 1130], shape: "M653 848 H870 V1136 H653 Z" },
   propagation: { label: "Propagation Bench", to: "/future-species", at: [1062, 902], tag: [1052, 1136], shape: "M898 848 H1206 V1136 H898 Z" },
   // in the armchair, where head of security spends most of its shifts
   attic: { label: "Curator's Note", to: "/about", at: [135, 1052], tag: [186, 1156], shape: "M40 962 L187 862 L332 962 V1158 H40 Z" },
+  // outside: the gravel before the front door, where the notebook is read
+  garden: { label: "Notebook", to: "/notebook", at: [756, 1206], tag: [588, 1214], shape: "M704 1146 H808 V1251 H704 Z", place: "the front garden, with your notebook" },
 };
 
 // The doors, each as the two ends of its passage, from the first room to the
@@ -29,6 +31,7 @@ const DOORS = [
   ["gallery", "key", [751, 794], [751, 864]],
   ["grafting", "propagation", [1047, 794], [1047, 864]],
   ["reading", "attic", [184, 788], [184, 884]],
+  ["key", "garden", [760, 1112], [757, 1164]],
 ];
 
 // Where each habitat grows on the hall's floor.
@@ -53,8 +56,8 @@ export const PLOTS = {
   ghost: [982, 374],
 };
 
-// On the gravel outside the front door, which is where a wrong address leaves you.
-const OUTSIDE = { room: "key", at: [756, 1206] };
+// A wrong address leaves you outside the front door too.
+const OUTSIDE = { room: "garden", at: ROOMS.garden.at };
 
 // Where in the building an address stands.
 export function placeOf(pathname, habitats) {

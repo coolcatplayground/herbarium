@@ -6,6 +6,10 @@ import { HABITATS } from "../data/habitatMap";
 import { SPECIMENS } from "../data/collection";
 import { PLAN, PLOTS, ROOMS, placeOf, walk } from "../data/floorPlan";
 import { specimenName } from "../data/specimenName";
+import { useNotebook } from "../data/notebook";
+import { tally } from "../data/notebookLeaves";
+import useShelves from "../hooks/useShelves";
+import { STAFF } from "../data/staff";
 
 const picture = (name) => `${import.meta.env.BASE_URL}map/${name}.webp`;
 const percent = ([x, y]) => ({ left: `${(x / PLAN) * 100}%`, top: `${(y / PLAN) * 100}%` });
@@ -29,6 +33,43 @@ function Cat({ innerRef }) {
   );
 }
 
+// One of the staff at their post: working quietly, in two frames, until somebody
+// points at them. Then they say something, and once more opens their file. A finger
+// cannot point, so its first touch is the pointing.
+function OnDuty({ cat, speaking, onSpeak, onFile }) {
+  const address = `/about?staff=${cat.id}`;
+  return (
+    <div
+      className="post"
+      data-staff={cat.id}
+      style={percent(cat.at)}
+      onPointerEnter={(e) => e.pointerType === "mouse" && onSpeak(cat.id)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && onSpeak(null)}
+    >
+      <button type="button" className="post__cat" aria-expanded={speaking} aria-label={`${cat.name}, ${cat.post.toLowerCase()}`} onClick={() => (speaking ? onFile(address) : onSpeak(cat.id))}>
+        <img src={picture(`${cat.id}-1`)} alt="" width="150" height="150" />
+        <img src={picture(`${cat.id}-2`)} alt="" width="150" height="150" />
+      </button>
+      {speaking && (
+        <div className="post__word">
+          <strong>{cat.name}</strong>
+          <span>{cat.post}</span>
+          <q>{cat.says}</q>
+          <a
+            href={`#${address}`}
+            onClick={(e) => {
+              e.preventDefault();
+              onFile(address);
+            }}
+          >
+            Staff file
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // The herbarium's floor plan, the way a game keeps one in the corner: a lens on
 // the room you are in, which unfolds into the whole building. Every page is a
 // room of it, so it is a second way round, beside the tabs.
@@ -39,9 +80,16 @@ export default function Minimap() {
   // The habitat being pointed at. There is no room on the plan for eighteen
   // names, so only that one is written on it.
   const [pointed, setPointed] = useState(null);
+  // The member of staff who is being spoken to.
+  const [speaking, setSpeaking] = useState(null);
   const here = placeOf(pathname, HABITATS);
   const plot = HABITATS.find((h) => h.key === here.plot);
-  const hereName = plot ? plot.name : pathname === "/key" || here.room !== "key" ? ROOMS[here.room].label : "the garden, by the front door";
+  const outside = here.room === "garden" && pathname !== "/notebook";
+  const hereName = plot ? plot.name : outside ? "the garden, by the front door" : (ROOMS[here.room].place ?? ROOMS[here.room].label);
+  // Which rooms of the hall the visitor has met everybody in, once somebody looks.
+  const { seen } = useNotebook();
+  const shelves = useShelves(open);
+  const progress = Object.fromEntries((shelves ?? []).map((s) => [s.habitat.key, tally(s.specimens, seen)]));
 
   const lens = useRef(null);
   const world = useRef(null);
@@ -120,6 +168,7 @@ export default function Minimap() {
 
   const fold = useCallback(() => {
     closing.current = false;
+    setSpeaking(null);
     if (sheet.current?.contains(document.activeElement)) lens.current.closest("button").focus();
     setOpen(false);
   }, []);
@@ -144,7 +193,10 @@ export default function Minimap() {
   }, [open, put]);
 
   function go(to) {
-    if (to === pathname) return fold();
+    if (to.split("?")[0] === pathname) {
+      if (to !== pathname) navigate(to);
+      return fold();
+    }
     closing.current = true;
     navigate(to);
   }
@@ -155,7 +207,7 @@ export default function Minimap() {
     id,
     to: r.to ?? `/specimen/${table.name}`,
     title: r.to ? r.label : `${r.label}: today's specimen is ${specimenName(table.name)}`,
-    current: id === here.room && !plot && pathname !== "/nowhere" && (id !== "key" || pathname === "/key"),
+    current: id === here.room && !plot && !outside,
   }));
 
   return createPortal(
@@ -182,7 +234,7 @@ export default function Minimap() {
         <>
           <div className="map__scrim" aria-hidden="true" onClick={fold} />
           <section ref={sheet} className="map__sheet" role="dialog" aria-label="Map of the herbarium">
-            <div className="map__plan">
+            <div className="map__plan" onClick={(e) => !e.target.closest(".post") && setSpeaking(null)}>
               <img src={picture("plan")} alt="" width={PLAN} height={PLAN} />
               <svg viewBox={`0 0 ${PLAN} ${PLAN}`}>
                 {rooms.map((r) => (
@@ -190,6 +242,7 @@ export default function Minimap() {
                     key={r.id}
                     href={`#${r.to}`}
                     className="map__room"
+                    data-room={r.id}
                     aria-label={r.title}
                     aria-current={r.current ? "page" : undefined}
                     onClick={(e) => {
@@ -206,7 +259,7 @@ export default function Minimap() {
                     key={h.key}
                     href={`#/habitat/${h.slug}`}
                     className="map__plot"
-                    aria-label={h.name}
+                    aria-label={progress[h.key]?.found ? `${h.name}, ${progress[h.key].found} of ${progress[h.key].held} stamped` : h.name}
                     aria-current={h.key === here.plot ? "page" : undefined}
                     onPointerEnter={() => setPointed(h)}
                     onPointerLeave={() => setPointed(null)}
@@ -221,6 +274,14 @@ export default function Minimap() {
                     <circle className="map__pin" cx={PLOTS[h.key][0]} cy={PLOTS[h.key][1]} r="10" />
                   </a>
                 ))}
+                {/* Gold where the leaf in the notebook is full. Seen on a phone too,
+                    where the hall is one button and has no pins. */}
+                {HABITATS.filter((h) => progress[h.key]?.complete).map((h) => (
+                  <g key={h.key} className="map__done" transform={`translate(${PLOTS[h.key].join(" ")})`} aria-hidden="true">
+                    <circle r="21" />
+                    <path d="M-10 8C-12-6-2-13 12-12 13 2 5 11-10 8ZM-10 8 3-3" />
+                  </g>
+                ))}
               </svg>
               {rooms.map((r) => (
                 <span key={r.id} className="map__tag" aria-hidden="true" data-room={r.id} data-here={r.current || undefined} style={percent(r.tag)}>
@@ -230,8 +291,12 @@ export default function Minimap() {
               {pointed && (
                 <span className="map__tag map__tag--plot" aria-hidden="true" style={percent(PLOTS[pointed.key])}>
                   {pointed.name}
+                  {progress[pointed.key]?.found > 0 && <span className="map__met">{progress[pointed.key].found} of {progress[pointed.key].held}</span>}
                 </span>
               )}
+              {STAFF.map((s) => (
+                <OnDuty key={s.id} cat={s} speaking={speaking === s.id} onSpeak={setSpeaking} onFile={go} />
+              ))}
               <Cat innerRef={large} />
             </div>
             <button type="button" className="map__close" aria-label="Fold the map" onClick={fold}>

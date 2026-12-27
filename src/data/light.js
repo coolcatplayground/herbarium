@@ -17,6 +17,7 @@ export const ROOMS = [
   { image: "rooms/curator-room.webp", focus: "98%" },
   { image: "rooms/key-hall.webp", focus: "2%" }, // the Determination Key
   { image: "rooms/key-hall.webp", focus: "38%" }, // a wrong address
+  { image: "rooms/front-garden.webp", focus: "100%" }, // the visitor's notebook
 ];
 
 // A screen no wider than this many times its height gets the tall copy.

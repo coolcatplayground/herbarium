@@ -3,6 +3,7 @@ import useDocumentTitle from "../hooks/useDocumentTitle";
 import { plateCardUrl } from "../data/plates";
 import RoomBackdrop from "../components/RoomBackdrop";
 import Picture from "../components/Picture";
+import StaffWall from "../components/StaffWall";
 import { cardSet } from "../data/light";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -124,6 +125,8 @@ export default function About() {
           Nintendo, Game Freak, and Creatures Inc. No affiliation is implied.
         </p>
       </article>
+
+      <StaffWall />
 
       <section className="reply">
         <img className="reply__envelope" src={picture("letter/envelope.webp")} alt="" />

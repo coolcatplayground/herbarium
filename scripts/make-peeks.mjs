@@ -21,8 +21,8 @@ async function shrink(folder, into, size, options, quality, only = () => true) {
   console.log(`${folder}/${into}: ${files.length} pictures, ${(total / 1000).toFixed(0)} KB in all`);
 }
 
-// Only the rooms that have a tab.
-const TABS = ["herbarium-hall", "exhibition-hall", "grafting-bench", "reading-room", "propagation-bench", "curator-room"];
+// Only the rooms that have a tab, and the garden, which has a tile in the phone's menu.
+const TABS = ["front-garden", "herbarium-hall", "exhibition-hall", "grafting-bench", "reading-room", "propagation-bench", "curator-room"];
 await shrink("rooms", "peek", { width: 640, height: 360 }, { fit: "cover" }, 74, (name) => TABS.includes(name));
 // The liveliest square of each scene, small enough to read as one colour.
 await shrink("habitats", "peek", { width: 88, height: 88 }, { fit: "cover", position: "attention" }, 76);

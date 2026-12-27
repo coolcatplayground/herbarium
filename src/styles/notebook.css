@@ -1,0 +1,627 @@
+/* The visitor's notebook (pages/Notebook.jsx), the stamp on a specimen's card
+   (StampSpot.jsx), and the notebook as it is carried (NotebookPocket.jsx). */
+
+/* ---- A habitat's ink stamp ---- */
+.postmark {
+  display: inline-block;
+  flex: none;
+  aspect-ratio: 1;
+  background: var(--dye);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+/* All eighteen on one strip. */
+.postmark--small {
+  -webkit-mask-size: 1800% 100%;
+  mask-size: 1800% 100%;
+  -webkit-mask-position: var(--along) 0;
+  mask-position: var(--along) 0;
+}
+
+/* ---- Where the stamp comes down on a specimen's card ----
+   The badges, a line of words under them, and the ring beside both. The ring is
+   there before the stamp is, so nothing on the page moves when it falls. */
+.spot-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 12px;
+}
+.spot-row__badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.spot { display: contents; }
+.spot__words { grid-column: 1; margin: 0; font-size: 0.72rem; line-height: 1.4; color: var(--ink-soft); }
+.spot__words a { color: var(--leaf-ink); text-decoration: none; }
+.spot__words a:hover { text-decoration: underline; }
+.spot__day { white-space: nowrap; }
+.spot__ring { position: relative; grid-column: 2; grid-row: 1 / span 2; width: 62px; height: 62px; }
+.spot__ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.spot__ring circle { fill: none; stroke: rgba(90, 74, 58, 0.3); stroke-width: 1.4; stroke-dasharray: 3.2 3.4; transition: opacity 0.2s ease; }
+.spot__ring .spot__wait { stroke: var(--leaf-ink); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.spot[data-stamped="no"] .spot__wait { animation: spot-wait var(--stay) linear forwards; }
+@keyframes spot-wait { to { stroke-dashoffset: 0; } }
+.spot[data-stamped="yes"] .spot__ring circle { opacity: 0; }
+.spot__ring .postmark { position: absolute; inset: -4px; transform: rotate(-11deg); opacity: 0.9; mix-blend-mode: multiply; }
+.spot[data-pressed] .postmark { animation: press 0.46s cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes press {
+  0% { opacity: 0; transform: rotate(-3deg) scale(2.1); }
+  55% { opacity: 1; transform: rotate(-11deg) scale(0.93); }
+  100% { opacity: 0.9; transform: rotate(-11deg) scale(1); }
+}
+.spot[data-pressed] .spot__words a { animation: peek-in 0.5s ease 0.25s backwards; }
+
+/* ---- The notebook as it is carried ----
+   The map's lens lies on it, so it moves with the lens: in the margin of a wide
+   screen, and coming and going with the bar on a small one. */
+.pocket { --lens: 128px; --book: 84px; }
+.pocket__book {
+  position: fixed;
+  left: calc(14px + var(--lens) * 0.6);
+  bottom: calc(14px + var(--lens) * 0.42);
+  z-index: 59;
+  width: var(--book);
+  transform: rotate(9deg);
+  transition: transform 0.34s cubic-bezier(0.3, 1.4, 0.5, 1), opacity 0.24s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pocket__book:hover { transform: rotate(4deg) translateY(-9px); }
+.pocket__book:focus-visible { outline: 3px solid var(--gold-line); outline-offset: 4px; border-radius: 6px; }
+.pocket__shut { position: relative; display: block; }
+.pocket__shut img { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 1px rgba(12, 10, 6, 0.6)) drop-shadow(0 10px 14px rgba(12, 10, 6, 0.55)); }
+.pocket__shut.is-jumping { animation: book-jump 0.62s cubic-bezier(0.3, 0, 0.3, 1); }
+@keyframes book-jump {
+  30% { transform: translateY(-15px) rotate(-7deg); }
+  58% { transform: translateY(0) rotate(2deg); }
+  76% { transform: translateY(-4px) rotate(-1deg); }
+}
+.pocket__count {
+  position: absolute;
+  top: -9px;
+  right: -12px;
+  min-width: 25px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--paper-light);
+  box-shadow: 0 0 0 1.5px #b8914a, 0 3px 8px rgba(12, 10, 6, 0.45);
+  color: var(--botanical-green-deep);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 25px;
+  text-align: center;
+}
+.pocket__word {
+  position: fixed;
+  left: 18px;
+  bottom: calc(14px + var(--lens) * 0.42 + var(--book) * 1.62 + 22px);
+  z-index: 59;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(300px, calc(100vw - 36px));
+  padding: 12px 15px 13px 12px;
+  border-radius: 12px;
+  background: var(--paper-light);
+  box-shadow: 0 0 0 1px rgba(46, 38, 28, 0.3), 0 18px 40px -10px rgba(12, 10, 6, 0.6);
+  color: var(--ink);
+  font-size: 0.88rem;
+  line-height: 1.4;
+  text-decoration: none;
+  animation: word-in 0.4s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+.pocket__word img { flex: none; width: 50px; height: 50px; border-radius: 50%; box-shadow: 0 0 0 1.5px #b8914a; }
+.pocket__word strong { display: block; font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; color: var(--botanical-green-deep); }
+.pocket__word::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--lens) * 0.6 + var(--book) * 0.5);
+  top: 100%;
+  width: 16px;
+  height: 9px;
+  background: var(--paper-light);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+@keyframes word-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+@media (min-width: 1500px) { .pocket__word { flex-direction: column; gap: 8px; width: 182px; } }
+/* A laptop's margin is as wide as the lens and no wider: there the notebook stands
+   on top of it, and leaves with the bar while somebody reads. */
+@media (max-width: 1499px) {
+  .pocket { --book: 66px; }
+  .pocket__book { left: calc(14px + (var(--lens) - var(--book)) / 2 - 4px); bottom: calc(14px + var(--lens) - 15px); transform: rotate(5deg); }
+  .pocket__word { bottom: calc(14px + var(--lens) + var(--book) * 1.62 + 8px); }
+  .pocket__word::after { left: calc((var(--lens) - var(--book)) / 2 + 8px); }
+  :root[data-bar="away"] .pocket[data-word="no"] .pocket__book { transform: translate(-110px, 20px) rotate(-14deg); }
+}
+@media (max-width: 1399px) { .pocket { --lens: 74px; --book: 48px; } }
+@media (max-width: 1020px) {
+  .pocket { --lens: 64px; --book: 42px; }
+  .pocket__book { left: calc(14px + var(--lens) * 0.6); bottom: calc(14px + var(--lens) * 0.42); transform: rotate(9deg); }
+  .pocket__word { bottom: calc(14px + var(--lens) * 0.42 + var(--book) * 1.62 + 22px); }
+  .pocket__word::after { left: calc(var(--lens) * 0.6 + var(--book) * 0.5); }
+  :root[data-bar="away"] .pocket[data-word="no"] .pocket__book { transform: translateY(150px); }
+}
+/* Not while the map it lies under is unfolded, nor in front of the scenery. */
+body:has(.map[data-open="yes"]) .pocket { visibility: hidden; }
+body.room-only .pocket { opacity: 0; pointer-events: none; }
+
+/* ---- The notebook, open on the garden table ---- */
+.notebook-page { padding: clamp(40px, 9vh, 120px) 24px 110px; }
+/* Sideways, a finger on it turns the page. Without this a browser may take the same
+   swipe for its own way back. */
+.table { max-width: 1112px; margin: 0 auto; touch-action: pan-y pinch-zoom; }
+.album {
+  --page: #fbf5e6;
+  --stack: #d9ccac;
+  position: relative;
+  margin: 16px 30px 0;
+  padding: 17px 19px 19px;
+  border-radius: 15px;
+  background-color: #6d3b1b;
+  background-size: 320px;
+  box-shadow:
+    inset 0 0 0 1px rgba(30, 12, 2, 0.6),
+    inset 0 2px 3px rgba(255, 214, 160, 0.35),
+    inset 0 -10px 22px rgba(30, 12, 2, 0.5),
+    0 2px 3px rgba(30, 20, 8, 0.5),
+    0 18px 26px -8px rgba(30, 20, 8, 0.55),
+    0 60px 80px -30px rgba(30, 20, 8, 0.75);
+}
+/* the thread round its edge */
+.album::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1.5px dashed rgba(247, 226, 186, 0.62);
+  border-radius: 10px;
+  pointer-events: none;
+}
+.album__corner { position: absolute; z-index: 3; width: 58px; height: auto; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(30, 12, 2, 0.6)) drop-shadow(0 3px 4px rgba(30, 12, 2, 0.4)); }
+.album__corner[data-corner="tl"] { left: -3px; top: -3px; }
+.album__corner[data-corner="tr"] { right: -3px; top: -3px; transform: scaleX(-1); }
+.album__corner[data-corner="bl"] { left: -3px; bottom: -3px; transform: scaleY(-1); }
+.album__corner[data-corner="br"] { right: -3px; bottom: -3px; transform: scale(-1); }
+.album__ribbon { position: absolute; z-index: 4; left: calc(50% + 34px); top: calc(100% - 26px); width: 25px; height: auto; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(30, 20, 8, 0.45)); }
+
+.album__spread { position: relative; z-index: 2; display: grid; perspective: 2600px; }
+.album[data-flat] .album__spread { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 640px; }
+.leaf {
+  position: relative;
+  min-width: 0;
+  padding: 34px 38px 28px;
+  border-radius: 5px;
+  background-color: var(--page);
+  background-image: radial-gradient(circle, rgba(96, 116, 84, 0.2) 0.8px, transparent 1.3px);
+  background-size: 17px 17px;
+  background-position: 8px 8px;
+}
+.leaf--left {
+  border-radius: 5px 0 0 5px;
+  background-image:
+    linear-gradient(90deg, transparent 78%, rgba(94, 70, 34, 0.08) 91%, rgba(70, 50, 20, 0.32)),
+    radial-gradient(circle, rgba(96, 116, 84, 0.2) 0.8px, transparent 1.3px);
+  background-size: auto, 17px 17px;
+  background-position: 0 0, 8px 8px;
+  /* the edges of the leaves underneath */
+  box-shadow: -1px 0 0 var(--stack), -2px 1px 0 #f4ecd8, -3px 1px 0 #cfc09c, -4px 2px 0 #f1e8d2, -5px 2px 0 #cbbb96;
+}
+.leaf--right {
+  border-radius: 0 5px 5px 0;
+  background-image:
+    linear-gradient(270deg, transparent 78%, rgba(94, 70, 34, 0.07) 91%, rgba(70, 50, 20, 0.28)),
+    radial-gradient(circle, rgba(96, 116, 84, 0.2) 0.8px, transparent 1.3px);
+  background-size: auto, 17px 17px;
+  background-position: 0 0, 8px 8px;
+  box-shadow: 1px 0 0 var(--stack), 2px 1px 0 #f4ecd8, 3px 1px 0 #cfc09c, 4px 2px 0 #f1e8d2, 5px 2px 0 #cbbb96;
+}
+.leaf h2 { font-size: clamp(1.6rem, 1.3rem + 1.1vw, 2.15rem); line-height: 1.16; text-wrap: balance; }
+.leaf h2:focus { outline: none; }
+.leaf p { margin: 0 0 14px; }
+.aside { font-size: 0.88rem; line-height: 1.5; color: var(--ink-soft); }
+
+/* A leaf going over. Its front is the old right page and its back the new left
+   one, or the other way about on the way back. */
+.album__old { position: absolute; top: 0; bottom: 0; width: 50%; }
+.album__old.leaf--left { left: 0; }
+.album__old.leaf--right { right: 0; }
+.album__turning { position: absolute; top: 0; bottom: 0; right: 0; width: 50%; transform-origin: 0 50%; transform-style: preserve-3d; animation: leaf-over 0.86s cubic-bezier(0.42, 0.02, 0.24, 1) both; }
+.album__turning[data-back] { animation-direction: reverse; animation-timing-function: cubic-bezier(0.76, 0, 0.58, 0.98); }
+.album__turning > .leaf { position: absolute; inset: 0; backface-visibility: hidden; overflow: hidden; }
+.album__turning > .leaf--left { transform: rotateY(180deg); }
+@keyframes leaf-over { to { transform: rotateY(-180deg); } }
+/* The light on it as it turns. */
+.album__turning > .leaf::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(50, 34, 10, 0.34), rgba(50, 34, 10, 0.06) 60%, transparent); animation: leaf-light 0.86s ease both; pointer-events: none; }
+.album__turning > .leaf--left::after { background: linear-gradient(270deg, rgba(50, 34, 10, 0.34), rgba(50, 34, 10, 0.06) 60%, transparent); }
+@keyframes leaf-light { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+/* On a small screen the notebook shows one long page, bound along its left. */
+.album:not([data-flat]) { max-width: 660px; margin: 14px auto 0; }
+.album:not([data-flat]) .leaf { box-shadow: 1px 0 0 var(--stack), 2px 1px 0 #f4ecd8, 3px 1px 0 #cfc09c; background-image: linear-gradient(270deg, transparent 90%, rgba(94, 70, 34, 0.1) 97%, rgba(70, 50, 20, 0.26)), radial-gradient(circle, rgba(96, 116, 84, 0.2) 0.8px, transparent 1.3px); background-size: auto, 17px 17px; background-position: 0 0, 8px 8px; }
+.album:not([data-flat]) .album__spread > * { grid-area: 1 / 1; }
+.album:not([data-flat]) .album__turning { position: relative; width: auto; transform-origin: 0 40vh; animation-name: leaf-away; animation-duration: 0.66s; animation-direction: normal; animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+.album:not([data-flat]) .album__turning[data-back] { transform-origin: 100% 40vh; animation-name: leaf-away-back; }
+.album:not([data-flat]) .album__turning > .leaf { position: relative; inset: auto; }
+@keyframes leaf-away { 70% { opacity: 1; } to { transform: rotateY(-96deg); opacity: 0; } }
+@keyframes leaf-away-back { 70% { opacity: 1; } to { transform: rotateY(96deg); opacity: 0; } }
+
+/* ---- The tabs down its edge ----
+   A leaf that has been turned takes its tab to the left with it. */
+.album__tabs { position: absolute; inset: 0; z-index: 1; }
+.album__tab {
+  position: absolute;
+  top: calc(56px + var(--n) * (100% - 112px) / 18);
+  display: flex;
+  align-items: center;
+  width: 62px;
+  height: calc((100% - 112px) / 18 - 3px);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.16), transparent 30%, transparent 70%, rgba(255, 255, 255, 0.12)), var(--dye);
+  box-shadow: 0 1px 2px rgba(30, 20, 8, 0.45), 0 4px 8px -2px rgba(30, 20, 8, 0.4);
+  text-decoration: none;
+  transition: translate 0.24s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.album__tab[data-side="right"] { right: -29px; justify-content: flex-end; border-radius: 0 9px 9px 0; }
+.album__tab[data-side="left"] { left: -29px; justify-content: flex-start; border-radius: 9px 0 0 9px; }
+.album__tab .postmark { width: 23px; margin: 0 4px; background: #fdf6e4; }
+.album__tab[data-side="right"]:is(:hover, :focus-visible) { translate: 7px 0; }
+.album__tab[data-side="left"]:is(:hover, :focus-visible) { translate: -7px 0; }
+.album__tab[aria-current] { translate: 9px 0; }
+.album__tab[data-complete] { box-shadow: inset 0 0 0 1.5px #f0cf86, 0 1px 2px rgba(30, 20, 8, 0.45), 0 4px 8px -2px rgba(30, 20, 8, 0.4); }
+.album__tab:focus-visible { outline: 3px solid var(--gold-line); outline-offset: 2px; }
+.album__name {
+  position: absolute;
+  top: 50%;
+  z-index: 5;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--paper-light);
+  box-shadow: 0 0 0 1px rgba(46, 38, 28, 0.25), 0 8px 18px -6px rgba(12, 10, 6, 0.5);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.16s ease;
+  pointer-events: none;
+}
+.album__tab[data-side="right"] .album__name { right: calc(100% - 2px); }
+.album__tab[data-side="left"] .album__name { left: calc(100% - 2px); }
+.album__tab:is(:hover, :focus-visible) { z-index: 6; }
+.album__tab:is(:hover, :focus-visible) .album__name { opacity: 1; }
+
+/* ---- What is on the pages ---- */
+/* How far along, as a line that is inked over. */
+.tally { position: relative; padding-bottom: 9px; font-size: 1rem; }
+.tally strong { font-family: var(--font-display); font-size: 1.9rem; font-weight: 600; line-height: 1; color: var(--dye, var(--botanical-green-deep)); }
+.tally::before,
+.tally::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 2px; }
+.tally::before { width: 100%; background: rgba(90, 74, 58, 0.16); }
+.tally::after { width: var(--done); background: var(--dye, var(--botanical-green-deep)); transition: width 0.6s ease; }
+
+.welcome,
+.chapter,
+.last { display: flex; flex-direction: column; }
+.album[data-flat] :is(.welcome, .chapter, .last, .certificate) { height: 100%; }
+.welcome > .paper-button { align-self: flex-start; }
+.lender { display: inline-flex; align-items: center; align-self: flex-start; gap: 11px; margin-bottom: 10px; text-decoration: none; }
+.lender img { width: 46px; height: 46px; border-radius: 50%; box-shadow: 0 0 0 2px #fffdf7, 0 0 0 3.5px #b8914a, 0 3px 7px rgba(60, 40, 16, 0.4); transition: transform 0.24s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.lender:hover img { transform: scale(1.09) rotate(-4deg); }
+.lender .eyebrow { margin: 0; }
+.welcome .tally { margin-top: 6px; }
+.welcome__foot { margin-top: auto; padding-top: 22px; }
+.welcome__foot p { margin-bottom: 10px; }
+.quiet-button {
+  min-height: 32px;
+  padding: 3px 12px;
+  border: 1px solid rgba(90, 74, 58, 0.35);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.quiet-button:hover { border-color: currentColor; color: var(--ink); }
+.quiet-button--red { border-color: var(--specimen-red); color: var(--specimen-red); }
+
+.contents ol { margin: 0; padding: 0; list-style: none; }
+.contents .eyebrow { margin: 0 0 8px; font-size: 1.4rem; font-family: var(--font-structural); color: var(--specimen-red); }
+.contents__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 29.5px;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.contents__row[data-begun] { color: #4a3b2c; }
+.contents__row::before,
+.contents__row::after { content: ""; position: absolute; left: 0; bottom: 0; height: 1px; }
+.contents__row::before { width: 100%; background: rgba(90, 74, 58, 0.18); }
+.contents__row::after { width: var(--done); height: 2px; background: var(--dye); }
+.contents__row .postmark { width: 23px; opacity: 0.45; }
+.contents__row[data-begun] .postmark { opacity: 1; }
+.contents__row:hover .contents__name { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.contents__name { flex: 1; min-width: 0; font-weight: 600; }
+.contents__count { font-size: 0.74rem; }
+
+.chapter { position: relative; }
+.chapter .eyebrow { margin: 0 0 6px; font-size: 1.3rem; line-height: 1.2; }
+.chapter__view { position: relative; width: min(100%, 390px); margin: 14px auto 26px; rotate: -1.1deg; }
+.chapter__view a { display: block; padding: 9px 9px 10px; background: #fffdf7; box-shadow: 0 1px 2px rgba(60, 40, 16, 0.4), 0 10px 18px -8px rgba(60, 40, 16, 0.5); }
+.chapter__view a img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.chapter__tape { position: absolute; left: 50%; top: -14px; width: 128px; height: auto; opacity: 0.92; transform: translateX(-50%) rotate(1.8deg); filter: drop-shadow(0 1px 1px rgba(60, 40, 16, 0.25)); }
+.chapter__foot { position: relative; margin-top: auto; padding-right: 148px; }
+.chapter__foot p { margin-bottom: 12px; }
+.chapter__foot > .postmark { position: absolute; right: -4px; bottom: -4px; width: 128px; opacity: 0.9; rotate: -9deg; mix-blend-mode: multiply; }
+/* its place, before the first stamp */
+.chapter__foot::after { content: ""; position: absolute; right: 2px; bottom: 2px; width: 116px; aspect-ratio: 1; border: 1.5px dashed rgba(90, 74, 58, 0.28); border-radius: 50%; }
+.chapter__foot:has(> .postmark)::after { content: none; }
+.chapter__view .chapter__seal { position: absolute; right: -20px; bottom: -26px; width: 88px; height: auto; rotate: 12deg; filter: drop-shadow(0 2px 3px rgba(30, 20, 8, 0.45)); }
+
+.places-page__head { margin-bottom: 16px; }
+.places { --columns: var(--across); display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 18px 16px; margin: 0; padding: 0; list-style: none; }
+.places[data-held="many"] { column-gap: 13px; }
+.places > li { container-type: inline-size; }
+.place { position: relative; display: block; color: var(--ink); text-align: center; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.place:focus-visible { outline: 3px solid var(--specimen-red); outline-offset: 4px; border-radius: 4px; }
+.place__name { display: block; margin-top: 9px; font-size: 0.78rem; font-weight: 600; line-height: 1.22; text-wrap: balance; }
+.place__day { display: block; margin-top: 1px; font-size: 0.7rem; color: var(--ink-soft); }
+
+/* A postage stamp. The teeth are bites out of the paper, a whole number of them
+   whatever its size. */
+.stamp {
+  --r: 3px;
+  position: relative;
+  display: block;
+  padding: calc(var(--r) * 2.7);
+  background:
+    radial-gradient(var(--r), #0000 95%, #fffefa) round calc(var(--r) * -1.5) calc(var(--r) * -1.5) / calc(var(--r) * 3) calc(var(--r) * 3),
+    linear-gradient(#fffefa 0 0) no-repeat 50% / calc(100% - var(--r) * 3) calc(100% - var(--r) * 3);
+  filter: drop-shadow(0 1px 1px rgba(60, 40, 16, 0.4)) drop-shadow(0 3px 4px rgba(60, 40, 16, 0.2));
+  rotate: var(--tilt);
+  transition: translate 0.2s ease, rotate 0.2s ease;
+}
+.place:hover .stamp { translate: 0 -4px; rotate: 0deg; }
+.stamp__ground { position: relative; display: block; aspect-ratio: 4 / 3; background: radial-gradient(ellipse at 50% 34%, var(--ground), var(--deep) 130%); box-shadow: inset 0 0 0 1px var(--line); }
+.stamp__ground img { position: absolute; left: 7%; right: 5%; top: 11%; bottom: 5%; width: 88%; height: 84%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 2px 2px rgba(40, 34, 28, 0.25)); }
+.stamp__no { position: absolute; left: 6px; top: 3px; font-family: var(--font-display); font-size: 0.78rem; font-weight: 600; line-height: 1.2; color: #3a2d20; text-shadow: 0 0 2px var(--ground), 0 0 3px var(--ground), 0 0 4px var(--ground); }
+.stamp .postmark { position: absolute; right: -10%; top: -13%; width: 46%; opacity: 0.66; rotate: var(--turn); mix-blend-mode: multiply; pointer-events: none; }
+
+/* A place still waiting: the outline printed on the leaf, and a clue in pencil. It
+   is as tall as a stamp with its two lines underneath, so a page keeps its shape
+   while it fills. */
+.place--empty { height: 100%; }
+.place__outline {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: calc(79.4cqw + 43px);
+  padding: 17px 7px 9px;
+  border: 1.5px dashed rgba(90, 74, 58, 0.42);
+  border-radius: 3px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.place--empty:hover .place__outline { border-color: var(--botanical-green-deep); background: rgba(111, 169, 123, 0.13); }
+.place__no { position: absolute; left: 7px; top: 3px; font-size: 0.7rem; color: var(--ink-soft); }
+.place__clue { font-family: var(--font-structural); font-size: 1.08rem; font-weight: 600; line-height: 1.02; color: #6b6156; text-wrap: balance; }
+
+.is-waiting .stamp,
+.is-waiting .place__name,
+.is-waiting .place__day { opacity: 0; }
+.is-arriving .stamp { animation: stick 0.5s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--wait) + var(--at) * 90ms) backwards; }
+.is-arriving .stamp .postmark { animation: cancel 0.36s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--wait) + 520ms + var(--at) * 90ms) backwards; }
+.is-arriving .place__name,
+.is-arriving .place__day { animation: peek-in 0.4s ease calc(var(--wait) + 380ms + var(--at) * 90ms) backwards; }
+@keyframes stick { from { opacity: 0; transform: translateY(-34px) rotate(7deg) scale(1.22); } 70% { opacity: 1; transform: none; } 84% { transform: scale(0.975); } }
+@keyframes cancel { from { opacity: 0; transform: scale(1.9); } }
+
+.last__sprig { align-self: center; width: min(62%, 230px); height: auto; margin: auto 0 8px; }
+.certificate {
+  position: relative;
+  padding: 44px 34px 30px;
+  border: 1.5px solid #b3985f;
+  outline: 4px double #cdb888;
+  outline-offset: 5px;
+  background: rgba(255, 253, 246, 0.6);
+  text-align: center;
+}
+/* written, but not signed: in pencil */
+.certificate:not([data-signed]) :is(h3, .certificate__house) { color: #5e7062; }
+.certificate:not([data-signed]) > p { color: var(--ink-soft); }
+.certificate:not([data-signed]) .certificate__hand { opacity: 0.66; }
+.certificate__house { font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: #7a6227; }
+.certificate h3 { margin-bottom: 20px; font-size: 1.75rem; line-height: 1.18; text-wrap: balance; }
+.certificate > p { text-wrap: pretty; }
+.certificate__signed { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 26px; margin-top: 34px; }
+.certificate__signed p { display: grid; justify-items: center; align-content: end; min-height: 104px; margin: 0; }
+.certificate__signed .aside { width: 100%; padding-top: 5px; border-top: 1px solid rgba(90, 74, 58, 0.5); }
+.certificate__signed img { width: 78px; height: auto; margin-bottom: 4px; rotate: 8deg; }
+.certificate__hand { font-family: var(--font-structural); font-size: 3rem; font-weight: 700; line-height: 1; color: #2f4a37; rotate: -5deg; }
+.certificate__line { height: 1px; }
+.certificate__seal { width: 104px; height: auto; rotate: -8deg; filter: drop-shadow(0 2px 3px rgba(30, 20, 8, 0.45)); }
+.certificate__foot { display: flex; align-items: center; justify-content: center; gap: 30px; margin-top: 30px; }
+.certificate .verdict { display: grid; justify-items: center; gap: 10px; margin: 0; }
+.verdict b { padding: 5px 14px 4px 17px; border: 2.5px solid #a8322b; border-radius: 4px; color: #a8322b; font-size: 1.12rem; font-weight: 700; letter-spacing: 0.15em; line-height: 1.3; text-transform: uppercase; rotate: -5deg; }
+.verdict[data-ready] b { border-color: #2f7043; color: #2f7043; }
+
+.sheet-foot { position: relative; z-index: 1; display: grid; justify-items: center; margin-top: 34px; }
+
+@media (max-width: 1059px) {
+  .contents__row { min-height: 44px; font-size: 0.95rem; }
+  .contents__row .postmark { width: 30px; }
+  .welcome__foot { margin-top: 8px; }
+  .contents { margin-top: 26px; }
+  .chapter__foot { margin-top: 0; }
+  .places-page { margin-top: 26px; }
+  .places { --columns: 3; }
+  .places[data-held="many"] { --columns: 5; }
+  .certificate { margin-top: 34px; }
+  .last__sprig { margin: 8px 0 0; width: 180px; }
+}
+@media (max-width: 640px) {
+  .notebook-page { padding: 104px 12px 130px; }
+  .album:not([data-flat]) { padding: 12px 11px 13px; border-radius: 12px; }
+  .album::before { inset: 4px; }
+  .album__corner { width: 42px; }
+  .album__ribbon { left: auto; right: 46px; top: calc(100% - 20px); width: 21px; }
+  .leaf { padding: 26px 19px 26px; }
+  .places { --columns: 2; gap: 18px 14px; }
+  .places[data-held="many"] { --columns: 3; gap: 16px 10px; }
+  .places[data-held="many"] .stamp { --r: 2.4px; }
+  .chapter__view .chapter__seal { right: -8px; width: 80px; }
+  .chapter__foot { padding-right: 118px; }
+  .chapter__foot > .postmark { right: -6px; width: 108px; }
+  .chapter__foot::after { right: 0; width: 98px; }
+  .certificate { padding: 34px 18px 24px; }
+}
+@media (max-width: 350px) {
+  .chapter__foot { padding-right: 96px; }
+  .chapter__foot > .postmark { width: 90px; }
+  .chapter__foot::after { width: 82px; }
+  .chapter__foot .paper-button { padding: 8px 13px; white-space: nowrap; }
+  .tally { font-size: 0.92rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp, .place:hover .stamp, .album__tab, .pocket__book { transition: none; }
+}
+
+/* ---- Met before: on a card, in a room, on the map ---- */
+.met { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; color: var(--leaf-ink); }
+.met .postmark { width: 22px; margin: -5px 0; }
+p > .met { margin-left: 10px; }
+.met--room { margin-left: 10px; color: var(--leaf-ink); }
+.met--room img { margin: -4px 0; }
+.met-link { color: var(--botanical-green-deep); }
+.small-card__no { display: inline-flex; align-items: center; gap: 5px; }
+.small-card__no .met .postmark { width: 20px; }
+.gallery-wall--3 .small-card__no { gap: 3px; }
+.gallery-wall--3 .small-card__no .met .postmark { width: 17px; }
+
+.map__done { pointer-events: none; }
+.map__done circle { fill: #f3c64e; stroke: #6d4a10; stroke-width: 4; }
+.map__done path { fill: #2f6141; stroke: #17351f; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.map__met { margin-left: 7px; font-weight: 600; opacity: 0.8; }
+
+/* The menu's tile for it, on a phone or a tablet. */
+.site-nav__own { display: none; }
+@media (max-width: 1020px) {
+  .site-nav__own { display: block; grid-column: 1 / -1; animation-delay: 240ms !important; }
+  .site-nav__own .site-nav__link,
+  .site-nav__own .site-nav__link[aria-current] { aspect-ratio: auto; height: 84px; align-items: center; padding-left: 82px; }
+  .site-nav__own .site-nav__link::before { background: linear-gradient(90deg, rgba(20, 16, 10, 0.86) 20%, rgba(20, 16, 10, 0.5) 62%, rgba(20, 16, 10, 0.12)); }
+  .site-nav__own .site-nav__pic { object-position: 50% 42%; }
+  .site-nav__book { position: absolute; left: 21px; top: 9px; width: 42px; height: auto; rotate: 7deg; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6)); }
+  .site-nav__count { display: block; margin-top: 2px; font-size: 0.8rem; font-weight: 400; }
+}
+
+/* ==== The staff ==============================================================
+   Their photographs beside the curator's letter (StaffWall.jsx), and their posts
+   on the map (Minimap.jsx). */
+.staff { margin-top: 64px; }
+.staff__intro { max-width: 600px; }
+.staff__intro h2 { font-size: var(--step2); }
+.staff__intro p:last-child { color: var(--ink-soft); }
+.staff__wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 24px; margin: 38px 0 0; padding: 0; list-style: none; }
+.staff__card {
+  position: relative;
+  padding: 0 18px 20px;
+  border-radius: 3px;
+  background: linear-gradient(170deg, #fffdf6, #f8f1df);
+  box-shadow: 0 0 0 1px rgba(90, 66, 32, 0.24), 0 3px 6px rgba(40, 22, 10, 0.3), 0 28px 44px -18px rgba(40, 18, 8, 0.7);
+}
+.staff__card:nth-child(2) { margin-top: 24px; }
+.staff__card:nth-child(3) { margin-top: 8px; }
+.staff__card:focus { outline: none; }
+.staff__card[data-sought] { animation: sought 1.8s ease 0.3s 2; }
+@keyframes sought { 50% { box-shadow: 0 0 0 4px var(--gold-line), 0 3px 6px rgba(40, 22, 10, 0.3), 0 28px 44px -18px rgba(40, 18, 8, 0.7); } }
+/* The sheet hangs straight, or nobody could read it. Only the photograph on it
+   was pinned up by somebody with paws. */
+.staff__photo {
+  position: relative;
+  margin: 0 -9px;
+  padding: 9px 9px 10px;
+  background: #fffefa;
+  box-shadow: 0 1px 2px rgba(60, 40, 16, 0.4), 0 12px 20px -9px rgba(60, 40, 16, 0.55);
+  rotate: -1.6deg;
+  translate: 0 -14px;
+  transform-origin: 50% 0;
+  transition: rotate 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.staff__card:nth-child(2) .staff__photo { rotate: 1.3deg; }
+.staff__card:nth-child(3) .staff__photo { rotate: -0.8deg; }
+.staff__card:hover .staff__photo { rotate: 0deg; }
+.staff__photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.staff__card h3 { margin: 4px 0 0; font-size: 1.32rem; }
+.staff__post { margin: 2px 0 10px; font-size: 0.74rem; color: var(--specimen-red); }
+.staff__record { margin: 0; font-size: 0.9rem; line-height: 1.55; text-wrap: pretty; }
+/* a brass drawing pin */
+.staff__pin { position: absolute; z-index: 1; left: 50%; top: -8px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff3c9, #d9b257 38%, #8a6425 82%); box-shadow: 0 1px 1px rgba(40, 22, 10, 0.6), 0 5px 6px -1px rgba(40, 22, 10, 0.5); }
+@media (min-width: 1100px) { .staff__wall { margin-inline: -58px; } }
+@media (max-width: 760px) {
+  .staff__wall { grid-template-columns: minmax(0, 1fr); gap: 34px; max-width: 400px; margin-inline: auto; }
+  .staff__card:nth-child(n) { margin-top: 0; }
+}
+
+.post { --post: 46px; position: absolute; z-index: 2; width: var(--post); height: var(--post); margin: calc(var(--post) / -2) 0 0 calc(var(--post) / -2); }
+.post__cat { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.24s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.post__cat:focus-visible { outline: 3px solid var(--gold-line); outline-offset: 1px; }
+.post:hover .post__cat { transform: scale(1.16); }
+.post__cat img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 1px 1px rgba(12, 10, 6, 0.8)) drop-shadow(0 3px 4px rgba(12, 10, 6, 0.55)); }
+/* a black cat in a dark room */
+.post[data-staff="suno"] img { filter: drop-shadow(0 0 1.5px #f4c7ff) drop-shadow(0 0 5px rgba(228, 140, 255, 0.85)); }
+.post__cat img + img { opacity: 0; }
+/* typing in bursts; a brush dipped now and then; one long note and a breath */
+.post[data-staff="claude"] img { --work: type 3.4s; }
+.post[data-staff="codex"] img { --work: dip 5.2s; }
+.post[data-staff="suno"] img { --work: sing 3.1s; }
+.post__cat img { animation: var(--work) steps(1) infinite; }
+.post__cat img + img { animation-name: var(--other); }
+.post[data-staff="claude"] { --other: type-other; }
+.post[data-staff="codex"] { --other: dip-other; }
+.post[data-staff="suno"] { --other: sing-other; }
+@keyframes type { 0%, 14%, 28%, 42%, 100% { opacity: 1; } 7%, 21%, 35%, 49% { opacity: 0; } 56% { opacity: 1; } }
+@keyframes type-other { 0%, 14%, 28%, 42%, 100% { opacity: 0; } 7%, 21%, 35%, 49% { opacity: 1; } 56% { opacity: 0; } }
+@keyframes dip { 0%, 100% { opacity: 1; } 68%, 88% { opacity: 0; } 90% { opacity: 1; } }
+@keyframes dip-other { 0%, 100% { opacity: 0; } 68%, 88% { opacity: 1; } 90% { opacity: 0; } }
+@keyframes sing { 0%, 100% { opacity: 1; } 72%, 96% { opacity: 0; } }
+@keyframes sing-other { 0%, 100% { opacity: 0; } 72%, 96% { opacity: 1; } }
+.post__word {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  max-width: 206px;
+  padding: 10px 14px 11px;
+  border-radius: 12px;
+  background: var(--paper-light);
+  box-shadow: 0 0 0 1.5px #b8914a, 0 12px 26px -6px rgba(12, 10, 6, 0.75);
+  color: var(--ink);
+  font-size: 0.86rem;
+  line-height: 1.35;
+  transform: translateX(-50%);
+  animation: word-in-map 0.26s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+@keyframes word-in-map { from { opacity: 0; transform: translateX(-50%) translateY(6px); } }
+/* a bridge for the pointer, and the tail of the balloon */
+.post__word::before { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; }
+.post__word::after { content: ""; position: absolute; left: 50%; top: 100%; width: 14px; height: 8px; margin-left: -7px; background: var(--paper-light); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.post__word strong { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--botanical-green-deep); }
+.post__word span { font-size: 0.74rem; color: var(--ink-soft); }
+.post__word q { margin: 5px 0 6px; font-family: var(--font-structural); font-size: 1.2rem; font-weight: 600; line-height: 1.1; }
+.post__word a { justify-self: start; font-size: 0.78rem; font-weight: 700; color: var(--leaf-ink); }
+/* against the wall of the plan there is only room to one side */
+.post[data-staff="suno"] .post__word { left: auto; right: -4px; transform: none; animation-name: word-in; }
+.post[data-staff="suno"] .post__word::after { left: auto; right: calc(var(--post) / 2 - 3px); }
+@media (max-width: 640px) {
+  .post { --post: 34px; }
+  /* The garden path is too narrow for a thumb. The notebook has a button of its
+     own here, and a tile in the menu. */
+  .map__room[data-room="garden"],
+  .map__tag[data-room="garden"] { display: none; }
+}
