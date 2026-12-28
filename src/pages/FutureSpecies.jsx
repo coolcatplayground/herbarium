@@ -50,7 +50,7 @@ export default function FutureSpecies() {
   return (
     <div className="container threshold" style={{ padding: "40px 24px 100px" }}>
       <RoomBackdrop image="rooms/propagation-bench.webp" focus="100%" />
-      <section className="page-intro placard" style={{ marginBottom: "28px" }}>
+      <section className="page-intro placard">
         <p className="eyebrow">Nursery &mdash; Not Yet Real</p>
         <h2 style={{ fontSize: "var(--step3)" }}>The Propagation Bench</h2>
         <p style={{ color: "var(--ink-soft)" }}>

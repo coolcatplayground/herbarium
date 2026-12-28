@@ -1,104 +1,22 @@
 import { useState } from "react";
 import RoseSwatch from "./RoseSwatch";
-
-const STAGES = [
-  {
-    key: "biosynthesis",
-    label: "Biosynthesis",
-    genes: "CHS, DFR",
-    description: "Raw anthocyanin production. CHS is the rate-limiting first enzyme in the whole pathway \u2014 the paper's real mutant had this and every other biosynthesis gene upregulated except ANS.",
-  },
-  {
-    key: "stabilization",
-    label: "Stabilization",
-    genes: "UFGT / GT1, glycosylation genes",
-    description: "Raw anthocyanin is chemically unstable and degrades fast. Glycosylation locks it into a stable, transportable form \u2014 without this step, pigment made upstream never survives to accumulate.",
-  },
-  {
-    key: "transport",
-    label: "Vacuolar Transport",
-    genes: "TT12 (MATE family)",
-    description: "Even stabilized pigment is invisible until it's actively pumped into the cell's vacuole. The real mutant had eight TT12 transporter genes upregulated \u2014 pigment has to be made AND moved to actually show as color.",
-  },
-];
-
-function lerpColor(a, b, t) {
-  const parse = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  const [ar, ag, ab] = parse(a);
-  const [br, bg, bb] = parse(b);
-  const round = (x) => Math.round(x).toString(16).padStart(2, "0");
-  return `#${round(ar + (br - ar) * t)}${round(ag + (bg - ag) * t)}${round(ab + (bb - ab) * t)}`;
-}
-
-const PALE = "#f6dde4";
-const DEEP_RED = "#8c1f3a";
-// A muted violet-blue, not a saturated sky blue — real engineered "blue"
-// roses (e.g. Suntory's Applause) read as lavender-mauve, not vivid blue,
-// because residual red pigment and imperfect pH shift keep it from ever
-// being a clean blue. Modeling a fully saturated blue would overstate what
-// the real mechanism actually produces.
-const DEEP_BLUE = "#5b4b8a";
-// A genuinely clean blue, distinct from the muddy DEEP_BLUE above — only
-// reachable in this model by also clearing the competing red pigment via
-// the decomposition slider, since that's the one lever no real rose paper
-// actually tests (real breeders want MORE color, not a degradation pathway
-// that removes it).
-const TRUE_BLUE = "#2f4fa0";
-// Deep purple-red for the Shiny form's left arm — grounded directly in
-// Cheng et al. 2024's real black-red rose data, not new speculation.
-const DEEP_PURPLE = "#3d0f24";
-// Near-black with a whisper of violet undertone, matching the real finding
-// that "black" plant organs are, on inspection, extremely dense dark
-// purple rather than a true black pigment.
-const NEAR_BLACK = "#17121e";
+import PetalStory from "./petal/PetalStory";
+import { START, blueArm, pigment, roseColor, shinyBlue, shinyRed } from "../data/pigmentModel";
 
 export default function GeneExpressionConsole() {
-  const [levels, setLevels] = useState({ biosynthesis: 70, stabilization: 50, transport: 40 });
+  const [levels, setLevels] = useState(START);
   const [delphinidin, setDelphinidin] = useState(0);
   const [phShift, setPhShift] = useState(0);
   const [decomposition, setDecomposition] = useState(0);
   const [flavoneSuppression, setFlavoneSuppression] = useState(0);
 
-  // Bottleneck model: overall pigment output can't exceed whatever stage is
-  // most limiting, softened slightly by the other two stages — a rough
-  // stand-in for how real rate-limiting steps work in a biosynthetic
-  // pathway, not a literal simulation.
-  const values = STAGES.map((s) => levels[s.key]);
-  const bottleneckValue = Math.min(...values);
-  const bottleneckStage = STAGES.find((s) => levels[s.key] === bottleneckValue);
-  const average = values.reduce((a, b) => a + b, 0) / values.length;
-  const intensity = Math.round(bottleneckValue * 0.7 + average * 0.3);
-
-  const swatchColor = lerpColor(PALE, DEEP_RED, intensity / 100);
-
-  // The blue-arm theory reuses the SAME pigment-amount math (intensity) as
-  // the real sliders above — the theory isn't a separate system, it's the
-  // same real pathway with hypothetical steps bolted on, matching how Lee
-  // et al. 2025 needed to add F3'5'H AND pH-shifting NHX genes together,
-  // not either alone.
-  const mutedHue = lerpColor(DEEP_RED, DEEP_BLUE, delphinidin / 100);
-  // Decomposition only matters once there's actual blue pigment to reveal —
-  // clearing red pigment with nothing behind it just gets back to pale, not
-  // blue, so this is gated by delphinidin rather than acting alone.
-  const cleanupFactor = (decomposition / 100) * (delphinidin / 100);
-  const hueTarget = lerpColor(mutedHue, TRUE_BLUE, cleanupFactor);
-  const blueSwatchColor = lerpColor(PALE, hueTarget, intensity / 100);
+  // The model itself lives in data/pigmentModel.js, where the animation finds it too.
+  const { intensity } = pigment(levels);
+  const swatchColor = roseColor(intensity);
+  const { cleanup: cleanupFactor, color: blueSwatchColor } = blueArm(intensity, delphinidin, decomposition);
   const phTooLow = delphinidin > 40 && phShift < 40 && decomposition < 40;
-
-  // Shiny left arm reuses the exact same real intensity math — the paper
-  // this grounds shows a ~1.75x concentration jump (1400 vs 800 µg/g) for
-  // black-red vs pink roses, same pigment types throughout. No new
-  // mechanism, just the same real pathway pushed further.
-  const shinyRedSwatch = lerpColor(PALE, DEEP_PURPLE, intensity / 100);
-
-  // Shiny right arm extends the blue theory with a fourth, also-hypothetical
-  // lever: suppressing a competing pathway (flavone biosynthesis), the real
-  // second mechanism found alongside high anthocyanin in black-pigmented
-  // species. Gated the same way as decomposition — only matters once
-  // there's already meaningful blue pigment to darken.
-  const blackCleanupFactor = (flavoneSuppression / 100) * (delphinidin / 100);
-  const shinyHueTarget = lerpColor(hueTarget, NEAR_BLACK, blackCleanupFactor);
-  const shinyBlueSwatch = lerpColor(PALE, shinyHueTarget, intensity / 100);
+  const shinyRedSwatch = shinyRed(intensity);
+  const shinyBlueSwatch = shinyBlue(intensity, delphinidin, decomposition, flavoneSuppression);
 
   return (
     <div className="plate-frame case-console">
@@ -109,41 +27,7 @@ export default function GeneExpressionConsole() {
         hue is addressed just below.
       </p>
 
-      <div className="console-split console-split--figure-right console-live">
-        <div style={{ display: "grid", gap: "20px" }}>
-          {STAGES.map((s) => (
-            <div key={s.key}>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-                <label htmlFor={s.key} style={{ fontWeight: 600, fontSize: "0.9rem" }}>
-                  {s.label} <span className="mono" style={{ fontWeight: 400, fontSize: "0.72rem", color: "var(--ink-soft)" }}>({s.genes})</span>
-                </label>
-                <span className="mono" style={{ fontSize: "0.8rem", color: "var(--specimen-red)" }}>{levels[s.key]}%</span>
-              </div>
-              <input
-                id={s.key}
-                type="range"
-                className="case-slider"
-                min={0}
-                max={100}
-                value={levels[s.key]}
-                onChange={(e) => setLevels({ ...levels, [s.key]: Number(e.target.value) })}
-                style={{ width: "100%" }}
-              />
-              <p style={{ fontSize: "0.88rem", color: "var(--ink-soft)", margin: "4px 0 0" }}>{s.description}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="console-live__result">
-          <RoseSwatch left={swatchColor} label={`A rose at ${intensity}% pigment intensity`} />
-          <p className="mono" style={{ fontSize: "0.78rem", textAlign: "center", margin: 0 }}>
-            Pigment intensity<br /><strong style={{ fontSize: "1.1rem" }}>{intensity}%</strong>
-          </p>
-          <p className="mono" style={{ fontSize: "0.72rem", color: "var(--specimen-red)", textAlign: "center", margin: 0 }}>
-            Bottleneck: {bottleneckStage.label}
-          </p>
-        </div>
-      </div>
+      <PetalStory levels={levels} setLevels={setLevels} left={swatchColor} right={blueSwatchColor} />
 
       <div style={{ marginTop: "40px", paddingTop: "24px", borderTop: "1.5px dashed var(--paper-shadow)" }}>
         <p className="eyebrow" style={{ marginBottom: "4px", color: "var(--specimen-red)" }}>

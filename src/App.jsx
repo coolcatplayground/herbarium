@@ -16,6 +16,7 @@ import NotebookPocket from "./components/NotebookPocket";
 import NotFound from "./pages/NotFound";
 import "./styles/tokens.css";
 import "./styles/notebook.css";
+import "./styles/petal.css";
 
 export default function App() {
   return (

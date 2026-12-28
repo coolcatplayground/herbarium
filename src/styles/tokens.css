@@ -1249,8 +1249,8 @@ picture { display: contents; }
 }
 .placard > p:last-child { margin-bottom: 0; }
 /* A page's opening words: no wider than reads comfortably, which also leaves
-   more of the room to be seen beside them. */
-.page-intro.placard { max-width: calc(var(--measure) + 56px); }
+   more of the room to be seen beside them. One gap under it, on every page. */
+.page-intro.placard { max-width: calc(var(--measure) + 56px); margin-bottom: 32px; }
 .placard > p:not(.eyebrow) { max-width: var(--measure); text-wrap: pretty; }
 /* A line's own margin on top of the card's padding left a gap up there twice as
    wide as the one at the sides. */
@@ -2774,7 +2774,7 @@ html:has(.plate-viewer[open]) {
 .key-page { padding: 24px 24px 80px; }
 .key-page__back { font-size: 0.8rem; color: var(--ink-soft); text-decoration: none; }
 .key-page__intro { grid-area: intro; }
-.key-page__intro.page-intro { max-width: none; }
+.key-page__intro.page-intro { max-width: none; margin-bottom: 0; }
 .key-page__intro h2 { font-size: clamp(1.75rem, 1.1rem + 2.7vw, 2.8rem); }
 .key-page__intro > p:not(.eyebrow) { color: var(--ink-soft); }
 
@@ -3055,7 +3055,6 @@ html:has(.plate-viewer[open]) {
    each. `--u` is one pixel of the painting at the size it is shown, so the
    cornice, the posts and the board keep their proportions. */
 .reading-page { padding: 40px 24px 100px; }
-.reading-page__intro { max-width: 800px; margin-bottom: 34px; }
 .library { container-type: inline-size; }
 .wood {
   position: absolute;
