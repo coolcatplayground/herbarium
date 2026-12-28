@@ -1,6 +1,6 @@
 // Records the voice that tells a case, and notes when each word is said.
 //
-//   node scripts/record-voice.mjs <folder of the voice tool> <story> [voice] [--to <folder>]
+//   node scripts/record-voice.mjs <folder of the voice tool> <story> [voice] [--pace <1 is natural>] [--to <folder>]
 //
 // The stories are `pigment` and `shiny` (Case 01, part one and two), `drought`
 // (Case 02) and `poison` (Case 03).
@@ -25,14 +25,15 @@ import { STORY as drought } from "../src/data/droughtStory.js";
 import { STORY as poison } from "../src/data/poisonStory.js";
 
 const at = (f) => fileURLToPath(new URL(`../${f}`, import.meta.url));
-const args = process.argv.slice(2), to = args.includes("--to") ? args.splice(args.indexOf("--to"), 2)[1] : null;
+const args = process.argv.slice(2), take = (k) => (args.includes(k) ? args.splice(args.indexOf(k), 2)[1] : null), to = take("--to"), asked = Number(take("--pace"));
 const [tool, part, voice = "am_echo"] = args, story = { pigment, shiny, drought, poison }[part];
 if (!tool || !story) throw new Error("say where the voice tool is, and which story: pigment, shiny, drought or poison");
 const { chapters: CHAPTERS, length: LENGTH } = story, NOTES = { pigment: "src/data/petalVoice.json", shiny: "src/data/petalVoiceShiny.json", drought: "src/data/droughtVoice.json", poison: "src/data/poisonVoice.json" }[part];
-const PACE = { am_echo: 0.87, am_michael: 0.98, bm_george: 0.98, bf_emma: 0.88, af_heart: 0.93 }[voice] ?? 0.92;
+const PACE = asked || ({ am_echo: 1.05, am_michael: 0.98, bm_george: 0.98, bf_emma: 0.88, af_heart: 0.93 }[voice] ?? 0.92);
 
-const LEAD = 0.75; // seconds of picture before the voice begins a chapter
-const PAUSE = 0.42; // between two sentences
+const LEAD = 0.4; // seconds of picture before the voice begins a chapter
+const FIRST = 0.7; // and before it begins at all: the page may still be moving into place
+const PAUSE = 0.3; // between two sentences
 const RATE = 24000;
 // said differently from how they are written ("roh-ZEH-lee-uh", "shah nwahr", "DAL-ee-uhs")
 const SOUNDS = { Roselia: "Ro-zellia", "Chat Noir": "Shah Noir", dahlia: "dallia" };
@@ -70,7 +71,7 @@ const plain = (w) => w.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "")
 const track = new Float32Array(Math.ceil((LENGTH + 0.5) * RATE)), words = {};
 let odd = 0;
 for (const c of CHAPTERS) {
-  let t = LEAD;
+  let t = c === CHAPTERS[0] ? FIRST : LEAD;
   words[c.id] = [];
   for (const p of parts.filter((x) => x.c === c)) {
     const wav = readFileSync(path.join(work, "said", `${p.id}.wav`)), n = (wav.length - 44) / 2, seconds = n / RATE, from = Math.round((c.from + t) * RATE);

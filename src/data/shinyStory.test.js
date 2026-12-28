@@ -16,7 +16,7 @@ const sap = (st) => inkColor(Math.min(st.sap, 1) + Math.max(0, st.sap - 1) * st.
 
 describe("the two roads to a dark hand", () => {
   it("makes more of everything for the purple one", () => {
-    const from = tell(start.more + 5).stage, to = tell(start.more + 13).stage;
+    const from = tell(start.more + 4).stage, to = tell(start.more + 9.5).stage;
     expect(to.hand).toBe("left");
     expect(to.fork).toBe(false);
     expect(to.make).toBeGreaterThan(from.make * 1.6);
@@ -33,7 +33,7 @@ describe("the two roads to a dark hand", () => {
       });
     }
     during("rival", ({ stage }) => expect(stage.rival).toBe(1));
-    expect(tell(start.shut + 14).stage.rival).toBe(0);
+    expect(tell(start.shut + 10).stage.rival).toBe(0);
   });
 
   it("lets the sap darken after the line was shut, not before", () => {
@@ -41,8 +41,8 @@ describe("the two roads to a dark hand", () => {
   });
 
   it("arrives at the colours the console gives the two hands", () => {
-    expect(apart(sap(tell(start.more + 13.5).stage), shinyRed(96))).toBeLessThan(40);
-    expect(apart(sap(tell(start.shut + 14.5).stage), NEAR_BLACK)).toBeLessThan(12);
+    expect(apart(sap(tell(start.more + 10).stage), shinyRed(96))).toBeLessThan(40);
+    expect(apart(sap(tell(start.shut + 10.4).stage), NEAR_BLACK)).toBeLessThan(12);
     const { tints, front } = tell(start.yours - 0.1).stage;
     expect([tints[1], tints[3]]).toEqual([shinyRed(96), shinyBlue(96, 100, 100, 100)]);
     expect(front).toEqual([1, 1]);

@@ -82,11 +82,11 @@ describe.each([["part one", PART_ONE, voiceOne, ONE], ["part two", PART_TWO, voi
   const { chapters: CHAPTERS, length: LENGTH } = story;
   const tell = (t, o = {}) => story.at(t, { yours: BEFORE, left: "#c78999", right: "#c58a99", ...o });
 
-  it("follows on without gaps, and lasts less than two minutes", () => {
+  it("follows on without gaps, and lasts about a minute", () => {
     CHAPTERS.forEach((c, i) => expect(c.from).toBeCloseTo(i ? CHAPTERS[i - 1].from + CHAPTERS[i - 1].seconds : 0));
     expect(LENGTH).toBeCloseTo(CHAPTERS.reduce((sum, c) => sum + c.seconds, 0));
-    expect(LENGTH).toBeGreaterThan(80);
-    expect(LENGTH).toBeLessThan(120);
+    expect(LENGTH).toBeGreaterThan(55);
+    expect(LENGTH).toBeLessThan(85);
     CHAPTERS.forEach((c, i) => {
       expect(tell(c.from).chapter).toBe(i);
       expect(c.still).toBeLessThanOrEqual(c.seconds);
@@ -94,8 +94,14 @@ describe.each([["part one", PART_ONE, voiceOne, ONE], ["part two", PART_TWO, voi
   });
 
   it("gives everybody time to read, also in a language that is not their own", () => {
-    // five words in two seconds, and a second and a half to look
-    for (const c of CHAPTERS.slice(0, -1)) expect(c.seconds, c.id).toBeGreaterThanOrEqual(c.say.split(" ").length / 2.5 + 1.5);
+    // three words in a second, and a second to look
+    for (const c of CHAPTERS.slice(0, -1)) expect(c.seconds, c.id).toBeGreaterThanOrEqual(c.say.split(" ").length / 3 + 1);
+  });
+
+  it("does not keep anybody waiting once a sentence is said", () => {
+    // a second between two chapters is enough, unless the picture still has something to show
+    const shows = { move: 2.8, together: 4.3, more: 2.8, shut: 1.8, yours: 3 };
+    for (const c of CHAPTERS) expect(c.seconds - recording.words[c.id].at(-1), c.id).toBeLessThan((shows[c.id] ?? 1.3) + 0.6);
   });
 
   it("moves without a jump from one moment to the next", () => {
@@ -151,7 +157,7 @@ describe.each([["part one", PART_ONE, voiceOne, ONE], ["part two", PART_TWO, voi
 
   it("lets the picture begin, and is done before the next chapter", () => {
     for (const c of CHAPTERS) {
-      expect(recording.words[c.id][0], c.id).toBeGreaterThan(0.5);
+      expect(recording.words[c.id][0], c.id).toBeGreaterThan(0.3);
       expect(recording.words[c.id].at(-1) + 1, c.id).toBeLessThan(c.seconds);
     }
   });

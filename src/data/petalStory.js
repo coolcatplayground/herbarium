@@ -13,16 +13,16 @@ import { along, chapterIn, clamp, layOut, steady } from "./storyTools.js";
 // where a listener needs what a reader sees in the title. After changing a word,
 // record the voice again: scripts/record-voice.mjs.
 export const CHAPTERS = [
-  { id: "roses", title: "Two roses", seconds: 10.5, still: 9, say: "One is pale. The other is its natural mutant, and it came out deep pink. What changed inside?" },
-  { id: "petal", title: "Look closer", seconds: 9.5, still: 7.5, say: "A petal is a carpet of tiny domes, and every dome is one living cell." },
-  { id: "cell", title: "Inside one cell", seconds: 10, still: 8, say: "Almost all of it is one store of clear sap, the vacuole. Pigment only shows once it is in there." },
-  { id: "make", title: "1. Make it", aloud: "First: make it.", seconds: 11.5, still: 9, say: "Enzymes build the pigment ring by ring. Left as it is, it falls apart almost at once." },
-  { id: "keep", title: "2. Keep it", aloud: "Second: keep it.", seconds: 11.5, still: 9.5, say: "A sugar is clipped on, and now the pigment holds. But it is still waiting outside." },
-  { id: "move", title: "3. Move it", aloud: "Third: move it.", seconds: 13, still: 12, say: "Gates in the skin of the vacuole let it in, piece by piece, and the sap takes on colour." },
-  { id: "together", title: "All three at once", seconds: 14.5, still: 14, say: "The deep pink did not come from one gene switching on. All three stages had been turned up together." },
-  { id: "blue", title: "The blue hand", badge: "our theory", seconds: 11, still: 10.4, say: "This part is our own theory. Real roses lack the enzyme for blue pigment, so none has ever been truly blue." },
-  { id: "shiny", title: "The shiny one", seconds: 8.5, still: 6, say: "Shiny Roselia goes darker still. How it does that is part two, further down." },
-  { id: "yours", title: "Your turn", seconds: 7, still: 7, say: "Move a slider, and watch where the pigment gets stuck." },
+  { id: "roses", title: "Two roses", seconds: 8.6, still: 7.5, say: "One is pale. The other is its natural mutant, and it came out deep pink. What changed inside?" },
+  { id: "petal", title: "Look closer", seconds: 6, still: 5.5, say: "A petal is a carpet of tiny domes, and every dome is one living cell." },
+  { id: "cell", title: "Inside one cell", seconds: 7.8, still: 6.5, say: "Almost all of it is one store of clear sap, the vacuole. Pigment only shows once it is in there." },
+  { id: "make", title: "1. Make it", aloud: "First: make it.", seconds: 8.9, still: 7.5, say: "Enzymes build the pigment ring by ring. Left as it is, it falls apart almost at once." },
+  { id: "keep", title: "2. Keep it", aloud: "Second: keep it.", seconds: 8.3, still: 7.5, say: "A sugar is clipped on, and now the pigment holds. But it is still waiting outside." },
+  { id: "move", title: "3. Move it", aloud: "Third: move it.", seconds: 8.8, still: 8.6, say: "Gates in the skin of the vacuole let it in, piece by piece, and the sap takes on colour." },
+  { id: "together", title: "All three at once", seconds: 10, still: 9.8, say: "The deep pink did not come from one gene switching on. All three stages had been turned up together." },
+  { id: "blue", title: "The blue hand", badge: "our theory", seconds: 8.5, still: 8.2, say: "This part is our own theory. Real roses lack the enzyme for blue pigment, so none has ever been truly blue." },
+  { id: "shiny", title: "The shiny one", seconds: 6.6, still: 5, say: "Shiny Roselia goes darker still. How it does that is part two, further down." },
+  { id: "yours", title: "Your turn", seconds: 5.6, still: 5.6, say: "Move a slider, and watch where the pigment gets stuck." },
 ];
 const { length: LENGTH, start } = layOut(CHAPTERS);
 export { LENGTH };
@@ -44,16 +44,16 @@ export const FOCUS = {
 // in its chapter.
 export const LABELS = {
   wide: {
-    cell: [["vacuole", 1.13, 0.42, 4.2, 10.3], ["nucleus", 0.13, 0.47, 4.8, 10.3]],
-    make: [["enzymes", 0.2, 0.845, 2.2, 11], ["pigment", 0.57, 0.64, 3.4, 11]],
-    keep: [["sugar", 0.5, 0.615, 2.6, 11]],
-    move: [["gate", 0.875, 0.43, 2.4, 6]],
+    cell: [["vacuole", 1.13, 0.42, 3.5, 8.1], ["nucleus", 0.13, 0.47, 4.2, 8.1]],
+    make: [["enzymes", 0.2, 0.845, 2, 8.6], ["pigment", 0.57, 0.64, 2.9, 8.6]],
+    keep: [["sugar", 0.5, 0.615, 2.1, 8]],
+    move: [["gate", 0.875, 0.43, 2, 5]],
   },
   tall: {
-    cell: [["vacuole", 0.91, 0.5, 4.2, 10.3], ["nucleus", 0.24, 0.24, 4.8, 10.3]],
-    make: [["enzymes", 0.18, 0.5, 2.2, 11], ["pigment", 0.47, 0.5, 3.4, 11]],
-    keep: [["sugar", 0.39, 0.5, 2.6, 11]],
-    move: [["gate", 0.63, 0.5, 2.4, 6]],
+    cell: [["vacuole", 0.91, 0.5, 3.5, 8.1], ["nucleus", 0.24, 0.24, 4.2, 8.1]],
+    make: [["enzymes", 0.18, 0.5, 2, 8.6], ["pigment", 0.47, 0.5, 2.9, 8.6]],
+    keep: [["sugar", 0.39, 0.5, 2.1, 8]],
+    move: [["gate", 0.63, 0.5, 2, 5]],
   },
 };
 // The three stages where they happen, under their sliders' names, for when the
@@ -77,26 +77,26 @@ const COLORS = {
 // that is where the story leaves off.
 export function storyAt(t, { tall = false, yours, right }) {
   const F = FOCUS[tall ? "tall" : "wide"], { petal, cell, make, keep, move, together, blue, shiny, yours: end } = start;
-  const level = (key, from) => along([[0, yours[key]], [1.4, LOW], [from + 1.3, LOW], [from + 4, HIGH], [end + 0.3, HIGH], [end + 2.2, yours[key]]], t);
+  const level = (key, from) => along([[0, yours[key]], [1.2, LOW], [from + 0.8, LOW], [from + 3, HIGH], [end + 0.2, HIGH], [end + 2, yours[key]]], t);
   const levels = { biosynthesis: level("biosynthesis", make), stabilization: level("stabilization", keep), transport: level("transport", move) };
-  const look = (k) => along([[make, F.all[k]], [make + 2.2, F.make[k]], [keep, F.make[k]], [keep + 2.4, F.keep[k]], [move, F.keep[k]], [move + 2.4, F.move[k]], [move + 5.6, F.move[k]], [move + 9.4, F.all[k]]], t);
-  const depth = along([[petal + 0.3, 0], [petal + 5.4, 1], [cell + 0.2, 1], [cell + 4.4, 2], [together + 2.2, 2], [together + 5.2, 1], [together + 8.4, 1], [together + 11.4, 0], [end + 1.4, 0], [end + 6, 2]], t, steady);
+  const look = (k) => along([[make, F.all[k]], [make + 1.9, F.make[k]], [keep, F.make[k]], [keep + 2, F.keep[k]], [move, F.keep[k]], [move + 2, F.move[k]], [move + 4.7, F.move[k]], [move + 8, F.all[k]]], t);
+  const depth = along([[petal + 0.2, 0], [petal + 4.8, 1], [cell + 0.1, 1], [cell + 3.8, 2], [together + 0.8, 2], [together + 3.4, 1], [together + 5.8, 1], [together + 8.4, 0], [end + 0.6, 0], [end + 4.9, 2]], t, steady);
 
   const now = pigment(levels), mine = roseColor(now.intensity);
-  let tints = [COLORS.pale, COLORS.deep, COLORS.deep, COLORS.deep], front = [along([[together + 9, 0.44], [together + 13, 1]], t), 0];
-  if (t < together + 5) front = [0, 0];
+  let tints = [COLORS.pale, COLORS.deep, COLORS.deep, COLORS.deep], front = [along([[together + 6.9, 0.44], [together + 9.8, 1]], t), 0];
+  if (t < together + 4.6) front = [0, 0];
   if (t >= blue) {
-    const second = t > blue + 5.4;
+    const second = t > blue + 4.3;
     tints = second ? [COLORS.deep, COLORS.deep, COLORS.muddy, COLORS.blue] : [COLORS.deep, COLORS.deep, COLORS.deep, COLORS.muddy];
-    front = [0, second ? along([[blue + 5.6, 0], [blue + 9, 1]], t) : along([[blue + 0.8, 0], [blue + 4.4, 1]], t)];
+    front = [0, second ? along([[blue + 4.5, 0], [blue + 7.4, 1]], t) : along([[blue + 0.5, 0], [blue + 3.5, 1]], t)];
   }
   if (t >= shiny) {
-    const f = along([[shiny + 1.2, 0], [shiny + 2.6, 1]], t);
+    const f = along([[shiny + 0.8, 0], [shiny + 2.1, 1]], t);
     tints = [COLORS.deep, COLORS.purple, COLORS.blue, COLORS.black];
     front = [f, f];
   }
   if (t >= end) {
-    const f = along([[end, 0], [end + 1.6, 1]], t);
+    const f = along([[end, 0], [end + 1.4, 1]], t);
     tints = [COLORS.purple, mine, COLORS.black, right];
     front = [f, f];
   }
@@ -113,10 +113,12 @@ export function storyAt(t, { tall = false, yours, right }) {
       focus: { u: look("u"), v: look("v"), zoom: look("zoom") },
       tints, front,
       // the morning comes up over them
-      dawn: along([[0, 0.3], [6, 1]], t),
-      shine: clamp((t - shiny - 0.9) / 2.4),
-      wave: t >= end ? [now.intensity / 100, now.intensity / 100, -2] : [LOW / 100, HIGH / 100, t < together ? -2 : along([[together + 4.7, 2.3], [together + 8.8, 40]], t, (x) => clamp(x) ** 1.6)],
-      lean: 1 + 0.05 * clamp(t / 10),
+      dawn: along([[0, 0.3], [5, 1]], t),
+      shine: clamp((t - shiny - 0.7) / 2.2),
+      wave: t >= end ? [now.intensity / 100, now.intensity / 100, -2] : [LOW / 100, HIGH / 100, t < together ? -2 : along([[together + 2.9, 2.3], [together + 6.3, 40]], t, (x) => clamp(x) ** 1.6)],
+      // the sap keeps up with the telling
+      haste: 2,
+      lean: 1 + 0.05 * clamp(t / 8),
     },
   };
 }
@@ -171,7 +173,7 @@ export const STORY = {
   outside: (level) => roseColor(level * 100),
   // the sliders go back to where the visitor had them
   leaves: (yours) => yours,
-  words: { play: "Play the case", step: "Step through the case", minutes: "under 2 min", leave: "To the sliders", short: "Sliders" },
+  words: { play: "Play the case", step: "Step through the case", minutes: "80 seconds", leave: "To the sliders", short: "Sliders" },
   scene: ({ view, values }) => STORY.reading(values)[view],
   hint({ view, told, drawn }) {
     if (!drawn) return ["Pale to deep", "Move the sliders, and the rose follows."];
