@@ -386,10 +386,9 @@ button > .oneof { display: inline-grid; justify-items: center; }
   .petal .petal__btn { min-width: 34px; padding: 6px 3px; font-size: 0.7rem; }
 }
 
-/* the narrowest phones need a line more for the words */
+/* the narrowest phones */
 @media (max-width: 374px) {
   .petal__stage { height: clamp(220px, 40svh, 420px); }
-  .petal { --strip: 232px; }
   .petal__outside { width: 62px; height: 62px; }
   .drought__clock text { font-size: 20px; }
   .drought__clock text[data-day] { font-size: 32px; }
@@ -397,12 +396,15 @@ button > .oneof { display: inline-grid; justify-items: center; }
   .petal .petal__say p { font-size: 0.92rem; }
 }
 
-/* Every caption has its room from the start, so that nothing below ever moves.
-   Those of part two are longer, and the sheet they lie on is narrower. */
-@media (max-width: 411px) { .petal[data-story="shiny"] { --strip: 252px; } }
-@media (max-width: 374px) { .petal[data-story="shiny"] { --strip: 264px; } }
+/* Every caption has its room from the start, so that nothing below ever moves, and
+   under the longest one there is still a line's worth of air. Those of Case 01's
+   part two are longer, and the sheet they lie on is narrower. */
+@media (max-width: 479px) { .petal[data-story="shiny"] { --strip: 242px; } }
+@media (max-width: 411px) { .petal { --strip: 242px; } .petal[data-story="shiny"] { --strip: 268px; } }
+@media (max-width: 374px) { .petal { --strip: 232px; } .petal[data-story="shiny"] { --strip: 280px; } }
 @media (max-width: 343px) {
-  .petal[data-story="shiny"] { --strip: 286px; }
+  .petal { --strip: 240px; }
+  .petal[data-story="shiny"] { --strip: 302px; }
   .petal__outside { width: 54px; height: 54px; }
   .petal__tag { padding: 2px 6px 3px; font-size: 0.7rem; }
 }
