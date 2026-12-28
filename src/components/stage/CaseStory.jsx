@@ -285,11 +285,12 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
       last = time;
       if (!stage || document.hidden) return;
 
-      // A device that cannot keep up gets a coarser picture rather than a jerky one.
+      // A device that cannot keep up gets a coarser picture rather than a jerky one,
+      // though not while one picture gives way to another: that would be cut short.
       if (took < 250) {
         n.slow += took;
-        if (++n.frames === 50) {
-          if (n.slow / 50 > 25 && n.quality > 0.55) {
+        if (++n.frames >= 50 && !stage.fading) {
+          if (n.slow / n.frames > 25 && n.quality > 0.55) {
             n.quality *= 0.8;
             n.fit?.();
           }
