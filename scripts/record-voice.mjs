@@ -1,16 +1,17 @@
-// Records the voice that tells Case 01, and notes when each word is said.
+// Records the voice that tells a case, and notes when each word is said.
 //
-//   node scripts/record-voice.mjs <folder of the voice tool> <pigment | shiny> [voice] [--to <folder>]
+//   node scripts/record-voice.mjs <folder of the voice tool> <story> [voice] [--to <folder>]
 //
-// `pigment` is part one, `shiny` part two.
+// The stories are `pigment` and `shiny` (Case 01, part one and two) and `drought`
+// (Case 02).
 //
 // The voice tool is Kokoro (free, Apache 2.0) in a folder of its own, with
 // say.mjs, which speaks, and hear.py, which listens and gives every word its
 // time. HEAR_PYTHON is the Python that can run hear.py.
 //
-// Writes public/petal/<voice>.mp3, as long as the story itself, so that a second
-// of the one is a second of the other, and src/data/petalVoice*.json with what was
-// said and the moment each word of a caption begins, counted from the start of
+// Writes the voice next to the case's pictures, as long as the story itself, so
+// that a second of the one is a second of the other, and a file in src/data with
+// what was said and the moment each word of a caption begins, counted from the start of
 // its chapter. A unit test compares it with the captions as they are now.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -20,12 +21,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { STORY as pigment } from "../src/data/petalStory.js";
 import { STORY as shiny } from "../src/data/shinyStory.js";
+import { STORY as drought } from "../src/data/droughtStory.js";
 
 const at = (f) => fileURLToPath(new URL(`../${f}`, import.meta.url));
 const args = process.argv.slice(2), to = args.includes("--to") ? args.splice(args.indexOf("--to"), 2)[1] : null;
-const [tool, part, voice = "am_echo"] = args, story = { pigment, shiny }[part];
-if (!tool || !story) throw new Error("say where the voice tool is, and which part: pigment or shiny");
-const { chapters: CHAPTERS, length: LENGTH } = story, NOTES = { pigment: "src/data/petalVoice.json", shiny: "src/data/petalVoiceShiny.json" }[part];
+const [tool, part, voice = "am_echo"] = args, story = { pigment, shiny, drought }[part];
+if (!tool || !story) throw new Error("say where the voice tool is, and which story: pigment, shiny or drought");
+const { chapters: CHAPTERS, length: LENGTH } = story, NOTES = { pigment: "src/data/petalVoice.json", shiny: "src/data/petalVoiceShiny.json", drought: "src/data/droughtVoice.json" }[part];
 const PACE = { am_echo: 0.87, am_michael: 0.98, bm_george: 0.98, bf_emma: 0.88, af_heart: 0.93 }[voice] ?? 0.92;
 
 const LEAD = 0.75; // seconds of picture before the voice begins a chapter
@@ -99,7 +101,7 @@ track.forEach((x, i) => pcm.writeFloatLE(x, i * 4));
 writeFileSync(path.join(work, "track.f32"), pcm);
 const out = to ? path.resolve(to) : null;
 if (out) mkdirSync(out, { recursive: true });
-const mp3 = out ? path.join(out, `${voice}.mp3`) : at(`public/petal/${story.voice}.mp3`);
+const mp3 = out ? path.join(out, `${voice}.mp3`) : at(`public/${story.voice}.mp3`);
 // a little warmth, softer s-sounds, and as loud as spoken films are
 execFileSync("ffmpeg", ["-y", "-v", "error", "-f", "f32le", "-ar", String(RATE), "-ac", "1", "-i", path.join(work, "track.f32"), "-af", "highpass=f=65,equalizer=f=190:t=q:w=1:g=1.5,deesser=i=0.25:m=0.4,acompressor=threshold=-22dB:ratio=2:attack=12:release=180,loudnorm=I=-17:TP=-2:LRA=9,aresample=24000", "-c:a", "libmp3lame", "-b:a", "56k", mp3]);
 writeFileSync(out ? path.join(out, `${voice}.json`) : at(NOTES), `${JSON.stringify({ voice, said: Object.fromEntries(CHAPTERS.map((c) => [c.id, [c.aloud, c.say].filter(Boolean).join(" ")])), words }, null, 1).replace(/\[\s+([\d.,\s]+?)\s+\]/g, (_, l) => `[${l.replace(/\s+/g, " ")}]`)}\n`);

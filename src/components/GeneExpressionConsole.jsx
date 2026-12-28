@@ -1,7 +1,7 @@
 import { useState } from "react";
 import RoseSwatch from "./RoseSwatch";
 import PetalStory from "./petal/PetalStory";
-import { holdOthers } from "./petal/players";
+import { holdOthers } from "./stage/players";
 import { START, STAGES, blueArm, pigment, roseColor, shinyBlue, shinyRed } from "../data/pigmentModel";
 import { STORY as PART_ONE } from "../data/petalStory";
 import { STORY as PART_TWO } from "../data/shinyStory";

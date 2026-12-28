@@ -135,19 +135,37 @@ export function liveAt({ depth, levels, left, right, focus, tall }) {
   };
 }
 
-// Everything the player needs to know about this story (see PetalStory.jsx).
+// Everything the player needs to know about this story (see stage/CaseStory.jsx).
 export const STORY = {
   id: "pigment",
-  voice: "voice",
+  voice: "petal/voice",
   chapters: CHAPTERS,
   length: LENGTH,
   at: storyAt,
-  live: liveAt,
-  labels: LABELS,
-  places: PLACES,
-  // chapters in which the petal can only be seen in the small round picture
-  inside: ["cell", "make", "keep", "move"],
-  // which slider a chapter is about, and where to look when one is moved
+  live: ({ values, ...rest }) => liveAt({ ...rest, levels: values }),
+  // what to look at, and how deep in that is
+  views: [["rose", "Rose", 0], ["petal", "Petal", 1], ["cell", "Cell", 2]],
+  ends: "cell",
+  viewAt: (depth) => (depth > 1.45 ? "cell" : depth > 0.5 ? "petal" : "rose"),
+  // whether the view has come to rest in the cell, and whether life goes on in there
+  rests: (st) => st.depth > 1.94,
+  inside: (st) => st.depth > 1.2,
+  // the painting of the cell has to be there from here on
+  needs: start.cell,
+  // the sliders' places, and which of them holds everything up
+  labels({ shape, chapter, values }) {
+    if (chapter) return LABELS[shape][chapter] ?? [];
+    const { stuck, stuckWords } = STORY.reading(values);
+    return PLACES[shape].map(([name, u, v], i) => (i === stuck ? [`${name}: ${stuckWords}`, u, v, 0, 0, true] : [name, u, v]));
+  },
+  // chapters (and the view) in which the petal can only be seen in the small round
+  // picture, and in which the sap can be stirred
+  round: ["cell", "make", "keep", "move"],
+  stirred: ["cell", "make", "keep", "move"],
+  // where to look in the cell, and where when a slider is moved
+  home: (shape, slider) => FOCUS[shape][slider ? STORY.lean[slider] : "all"],
+  keep: ".case-slider",
+  // which slider a chapter is about, and what it belongs to
   about: { make: "biosynthesis", keep: "stabilization", move: "transport" },
   lean: { biosynthesis: "make", stabilization: "keep", transport: "move" },
   hand: () => "left",
@@ -155,7 +173,8 @@ export const STORY = {
   // the sliders go back to where the visitor had them
   leaves: (yours) => yours,
   words: { play: "Play the case", step: "Step through the case", minutes: "under 2 min", leave: "To the sliders", short: "Sliders" },
-  hint(view, { told, drawn }) {
+  scene: ({ view, values }) => STORY.reading(values)[view],
+  hint({ view, told, drawn }) {
     if (!drawn) return ["Pale to deep", "Move the sliders, and the rose follows."];
     if (view === "rose") return told ? ["The rose", "From out here you see only the result: its colour."] : ["Pale to deep", "Where does a rose keep its colour? Play the case, or go in and look."];
     if (view === "petal") return ["Its petal", "Every dome is one cell, and every cell runs the same three stages."];

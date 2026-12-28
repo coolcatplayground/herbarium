@@ -121,24 +121,39 @@ export function liveAt({ depth, levels, left, right, focus, tall }) {
 // what the sap looks like at a level, for the small round picture
 export const inkColor = (level, { deep, dense }) => (level <= 1 ? lerpColor(PALE, deep, clamp(level)) : lerpColor(deep, dense, clamp(level - 1)));
 
-// Everything the player needs to know about this story (see PetalStory.jsx).
+// Everything the player needs to know about this story (see stage/CaseStory.jsx).
 export const STORY = {
   id: "shiny",
-  voice: "voice-shiny",
+  voice: "petal/voice-shiny",
   chapters: CHAPTERS,
   length: LENGTH,
   at: storyAt,
-  live: liveAt,
-  labels: LABELS,
-  places: PLACES,
-  inside: ["more", "rival", "shut"],
+  live: ({ values, ...rest }) => liveAt({ ...rest, levels: values }),
+  // what to look at, and how deep in that is
+  views: [["rose", "Rose", 0], ["petal", "Petal", 1], ["cell", "Cell", 2]],
+  ends: "cell",
+  viewAt: (depth) => (depth > 1.45 ? "cell" : depth > 0.5 ? "petal" : "rose"),
+  // whether the view has come to rest in the cell, and whether life goes on in there
+  rests: (st) => st.depth > 1.94,
+  inside: (st) => st.depth > 1.2,
+  needs: start.other,
+  labels({ shape, chapter, values }) {
+    if (chapter) return LABELS[shape][chapter] ?? [];
+    const { stuck, stuckWords } = STORY.reading(values);
+    return PLACES[shape].map(([name, u, v], i) => (i === stuck ? [`${name}: ${stuckWords}`, u, v, 0, 0, true] : [name, u, v]));
+  },
+  round: ["more", "rival", "shut", "cell"],
+  stirred: ["more", "rival", "shut", "cell"],
+  home: (shape, slider) => FOCUS[shape][slider ? STORY.lean[slider] : "all"],
+  keep: ".case-slider",
   about: { shut: "flavone" },
   lean: { flavone: "make" },
   hand: (chapter) => (chapter === "more" ? "left" : "right"),
   outside: inkColor,
   leaves: (yours) => ({ ...yours, ...READY }),
   words: { play: "Play part two", step: "Step through part two", minutes: "90 seconds", leave: "To the slider", short: "Slider" },
-  hint(view, { told, drawn, levels }) {
+  scene: ({ view, values }) => STORY.reading(values)[view],
+  hint({ view, told, drawn, values: levels }) {
     if (!drawn) return ["Shiny Roselia", "Move the sliders, and its two hands follow."];
     if (!told && view === "rose") return ["Shiny Roselia", "Two dark hands, and two different ways to get there."];
     if (view !== "rose" && levels.delphinidin < 40) return ["The right hand", "It is still pink in here: the blue theory above has to be turned up first. Part two does that for you."];

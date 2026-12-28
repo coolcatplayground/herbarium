@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { CHAPTERS, HIGH, LENGTH, LOW, STORY as PART_ONE, chapterAt, liveAt, storyAt } from "./petalStory";
-import { STORY as PART_TWO } from "./shinyStory";
+import { CHAPTERS, HIGH, LABELS as ONE, LENGTH, LOW, PLACES, STORY as PART_ONE, chapterAt, liveAt, storyAt } from "./petalStory";
+import { LABELS as TWO, STORY as PART_TWO } from "./shinyStory";
 import { STAGES, START, blueArm, pigment, roseColor, shinyBlue, shinyRed } from "./pigmentModel";
 import { CellLife, MAKERS, PLATES, skinAt } from "../components/petal/cellLife";
 import * as shaders from "../components/petal/shaders";
@@ -78,8 +78,8 @@ describe("the story", () => {
 
 // What holds for either part.
 const BEFORE = { ...START, delphinidin: 0, decomposition: 0, flavone: 0 };
-describe.each([["part one", PART_ONE, voiceOne], ["part two", PART_TWO, voiceTwo]])("%s", (_, story, recording) => {
-  const { chapters: CHAPTERS, length: LENGTH, labels: LABELS, places: PLACES } = story;
+describe.each([["part one", PART_ONE, voiceOne, ONE], ["part two", PART_TWO, voiceTwo, TWO]])("%s", (_, story, recording, LABELS) => {
+  const { chapters: CHAPTERS, length: LENGTH } = story;
   const tell = (t, o = {}) => story.at(t, { yours: BEFORE, left: "#c78999", right: "#c58a99", ...o });
 
   it("follows on without gaps, and lasts less than two minutes", () => {
@@ -117,7 +117,8 @@ describe.each([["part one", PART_ONE, voiceOne], ["part two", PART_TWO, voiceTwo
     for (const shape of ["wide", "tall"]) {
       for (const [id, list] of Object.entries(LABELS[shape])) {
         const c = CHAPTERS.find((x) => x.id === id);
-        expect(story.inside).toContain(id);
+        expect(story.round).toContain(id);
+        expect(story.labels({ shape, chapter: id })).toBe(list);
         expect(list.length).toBeLessThanOrEqual(3);
         for (const [, , , from, to] of list) {
           expect(from).toBeLessThan(to);
@@ -126,6 +127,12 @@ describe.each([["part one", PART_ONE, voiceOne], ["part two", PART_TWO, voiceTwo
       }
       expect(PLACES[shape].length).toBeLessThanOrEqual(3);
     }
+  });
+
+  it("says on the stage where it is held up, and nowhere else", () => {
+    const names = (values) => story.labels({ shape: "wide", chapter: null, values }).filter((l) => l[5]).map((l) => l[0]);
+    expect(names(BEFORE)).toHaveLength(1);
+    expect(names({ biosynthesis: 100, stabilization: 100, transport: 100, delphinidin: 100, decomposition: 100, flavone: 100 })).toEqual([]);
   });
 
   it("has its voice say what the captions say now", () => {
@@ -151,7 +158,7 @@ describe.each([["part one", PART_ONE, voiceOne], ["part two", PART_TWO, voiceTwo
 
   it("is a recording of the whole story, and light enough for a phone", () => {
     // 56 kilobits a second, all the way through
-    const size = readFileSync(new URL(`../../public/petal/${story.voice}.mp3`, import.meta.url)).length, seconds = (size * 8) / 56000;
+    const size = readFileSync(new URL(`../../public/${story.voice}.mp3`, import.meta.url)).length, seconds = (size * 8) / 56000;
     expect(seconds).toBeGreaterThan(LENGTH - 0.5);
     expect(seconds).toBeLessThan(LENGTH + 1.5);
     expect(size).toBeLessThan(900e3);

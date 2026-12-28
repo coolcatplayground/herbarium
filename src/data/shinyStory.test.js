@@ -65,7 +65,7 @@ describe("handing the slider over", () => {
   it("goes on where the story stopped", () => {
     for (const flavone of [0, 60, 100]) {
       const yours = { ...BEFORE, flavone }, end = storyAt(LENGTH, { yours, left: "#5e2140", right: "#231d2c" }).stage;
-      const after = STORY.live({ depth: 2, levels: STORY.leaves(yours), left: "#5e2140", right: "#231d2c" });
+      const after = STORY.live({ depth: 2, values: STORY.leaves(yours), left: "#5e2140", right: "#231d2c" });
       expect(after.rival).toBeCloseTo(end.rival);
       expect(apart(sap(after), sap(end)), `the sap with the slider at ${flavone}`).toBeLessThan(25);
       expect(after.focus).toEqual(end.focus);
@@ -79,7 +79,7 @@ describe("handing the slider over", () => {
         for (const decomposition of [0, 50, 100])
           for (const flavone of [0, 50, 100]) {
             const levels = { biosynthesis: up, stabilization: up, transport: up, delphinidin, decomposition, flavone };
-            const st = STORY.live({ depth: 2, levels, left: "#c78999", right: "#c78999" }), hand = shinyBlue(up, delphinidin, decomposition, flavone);
+            const st = STORY.live({ depth: 2, values: levels, left: "#c78999", right: "#c78999" }), hand = shinyBlue(up, delphinidin, decomposition, flavone);
             worst = Math.max(worst, apart(sap(st), hand));
             expect(apart(sap(st), hand), JSON.stringify(levels)).toBeLessThan(45);
           }
@@ -87,7 +87,7 @@ describe("handing the slider over", () => {
   });
 
   it("explains why nothing happens while the blue theory is still down", () => {
-    expect(STORY.hint("cell", { told: true, drawn: true, levels: BEFORE })[1]).toMatch(/blue theory above has to be turned up first/);
+    expect(STORY.hint({ view: "cell", told: true, drawn: true, values: BEFORE })[1]).toMatch(/blue theory above has to be turned up first/);
     expect(STORY.reading(BEFORE).note).toBe("Right hand: still pink");
     expect(STORY.reading({ ...READY, flavone: 100 }).note).toBe("Right hand: almost black");
   });
