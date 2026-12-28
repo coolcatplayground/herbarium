@@ -10,10 +10,10 @@ const engine = () => import("./stage");
 
 // The round clock in the corner: the day of the drought, and a ring of what water
 // is left. The stage keeps it up to date, thirty times a second in a story.
-function turnRound(el, st) {
+function turnRound(el, st, stage) {
   if (!st.gauge) return;
-  const { day, full } = st.gauge, number = el.querySelector("[data-day]");
-  el.style.setProperty("--full", Math.max(0, full).toFixed(3));
+  const { day, full, drinks } = st.gauge, number = el.querySelector("[data-day]");
+  el.style.setProperty("--full", Math.max(0, drinks ? stage.now.full : full).toFixed(3));
   if (number.textContent !== String(day)) number.textContent = day;
 }
 const clock = () => (

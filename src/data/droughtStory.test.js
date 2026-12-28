@@ -101,6 +101,14 @@ describe("the story of the drought", () => {
       seen = Math.max(seen, gauge.day);
     }
     expect(seen).toBe(45);
+    // and the rain fills the ring of the clock along with the plant
+    let ring = tell(start.wait + 2.7).stage.gauge.full;
+    for (let t = start.wait + 2.7; t < start.yours; t += 1 / 30) {
+      const { gauge } = tell(t).stage;
+      expect(Math.abs(gauge.full - ring), `the ring at ${t.toFixed(1)}`).toBeLessThan(0.04);
+      ring = gauge.full;
+    }
+    expect(ring).toBeCloseTo(1);
   });
 
   it("ends at the visitor's own plant", () => {
@@ -141,6 +149,7 @@ describe("the visitor's plant on the stage", () => {
     expect(saved.full).toBeGreaterThan(0.9);
     // the clock in the corner keeps to the case's numbers
     expect(saved.gauge.full).toBeCloseTo(0.046);
+    expect([saved.gauge.drinks, dry.gauge.drinks]).toEqual([true, false]);
   });
 
   it("is told in words for every state", () => {

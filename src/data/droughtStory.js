@@ -120,8 +120,8 @@ export function storyAt(t, { tall = false, yours } = {}) {
     reveal: clamp((t - 4.5) / 2.4),
     lean: 1 + 0.05 * ease((t - 4) / 7) * (1 - ease((t - tank) / 3)),
     focus: depth < 0 ? { x: tall ? 0 : 0.1, y: tall ? 0.04 : 0.02, zoom: t < rain ? close : 1.12 } : { x: tall ? 0 : 0.08, y: 0, zoom: along([[leak + 5, 1], [night + 2, 1.06], [night + 8, 1]], t) },
-    // the round clock in the corner goes with the drought outside
-    gauge: t >= wait + 2.6 && t < rain + 3.2 ? { day: Math.min(MAX_DAYS, Math.floor(clock)), full: tankAt(clock) } : null,
+    // the round clock in the corner goes with the drought outside, and fills up again in the rain
+    gauge: t >= wait + 2.6 && t < end ? { day: Math.min(MAX_DAYS, Math.floor(clock)), full: t < rain + 3 ? tankAt(clock) : full } : null,
   };
   if (t >= end) {
     // home to the plant the visitor had, at the hour it breathes
@@ -149,7 +149,8 @@ export function liveAt({ depth, values, focus }) {
     husk: now.dead ? 1 : 0,
     rain: saved ? 1 : 0,
     breathes: saved ? "night" : breathes,
-    gauge: { day: now.day, full: clamp(now.water / b.capacity) },
+    // `drinks`: in the rain the ring goes with the plant in the picture
+    gauge: { day: now.day, full: clamp(now.water / b.capacity), drinks: saved },
   };
 }
 
@@ -185,12 +186,14 @@ export const STORY = {
   stirred: ["fold", "stiff", "cells"],
   unhurried: 3,
   keep: ".drought__run",
+  // the visitor's own drought is under way
+  busy: (values) => values?.sim?.day > 0,
   words: { play: "Play the case", step: "Step through the case", minutes: "under 2 min", leave: "To the drought", short: "Drought" },
   hint({ told, drawn, values }) {
     const { sim } = values ?? {};
     if (sim?.day > 0 && !sim.dead && sim.day < MAX_DAYS) return SHORTLY[sim.mode];
     if (sim?.dead) return [sim.cause === "rupture" ? "Torn" : "Dried out", `It lasted ${sim.day} day${sim.day === 1 ? "" : "s"}. Another build may last longer.`];
-    if (sim?.day >= MAX_DAYS) return ["Rain", "The one build of nine that lasts until it rains."];
+    if (sim?.day >= MAX_DAYS) return ["Rain", drawn ? "The one build of nine that lasts until it rains. Now it drinks." : "The one build of nine that lasts until it rains."];
     if (!drawn) return ["Cacnea's drought", "Choose how it is built, then let the days pass."];
     if (!told) return ["Cacnea's drought", "Forty-five days without rain, and three things that carry it through."];
     return ["Your turn", "Choose how it is built, then run the season. One of the nine ways reaches the rain."];

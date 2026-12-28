@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { slowConnection } from "../../data/connection";
+import OneOf from "./OneOf";
 import { holdOthers, join } from "./players";
 
 // A case, told and then handed over. What is told, and everything else that is
@@ -474,6 +475,8 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
   };
 
   const c = CHAPTERS[chapter], drawn = ready === true, about = telling ? c.id : null;
+  // somebody who has begun on their own is watching: the invitation keeps to a corner
+  const aside = Boolean(story.busy?.(values));
   const hint = story.hint({ view, told, drawn, values });
   const lines = story.labels({ shape, chapter: about, depth: DEPTH.current[view], values });
   const scene = telling ? `${c.title}. ${c.say}` : story.scene({ view, values });
@@ -482,7 +485,7 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
   // room for it in the row, so it lies on the picture.
   const voiceButton = (
     <button type="button" className="petal__btn petal__btn--wide petal__voice" onClick={hush}>
-      {quiet ? "Voice on" : "Voice off"}
+      <OneOf now={quiet ? 0 : 1} of={["Voice on", "Voice off"]} />
     </button>
   );
 
@@ -507,7 +510,7 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
         )}
         {telling && tall && voiceButton}
         {!telling && !told && ready !== "never" && (
-          <button type="button" className="petal__begin" onClick={start}>
+          <button key={aside} type="button" className="petal__begin" data-aside={aside} onClick={start}>
             <span className="petal__go">
               <span aria-hidden="true">▶</span> {still ? story.words.step : story.words.play}
             </span>{" "}
@@ -539,7 +542,7 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
               </button>
               {!still && (
                 <button type="button" className="petal__btn petal__btn--wide" onClick={pause}>
-                  {playing ? "Pause" : "Play"}
+                  <OneOf now={playing ? 0 : 1} of={["Pause", "Play"]} />
                 </button>
               )}
               <button type="button" className="petal__btn" onClick={() => (chapter === CHAPTERS.length - 1 ? leave() : goTo(chapter + 1))} aria-label="On to the next chapter">

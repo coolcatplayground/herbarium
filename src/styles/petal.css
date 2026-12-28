@@ -77,6 +77,8 @@
 .petal__go span { font-size: 0.8em; }
 .petal__begin small { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 400; opacity: 0.85; }
 .petal__begin:hover { background: var(--botanical-green-deep); color: var(--paper-light); }
+.petal__begin[data-aside="true"] { left: 16px; bottom: 16px; min-height: 40px; padding: 6px 16px; font-size: 0.88rem; transform: none; animation: petal-card 0.5s ease; }
+.petal__begin[data-aside="true"] small { display: none; }
 
 .petal__tag {
   position: absolute;
@@ -163,6 +165,11 @@
 .petal__btn:disabled { opacity: 0.45; cursor: default; }
 .petal__btn[aria-pressed="true"] { background: var(--botanical-green-deep); border-color: transparent; color: var(--paper-light); }
 .petal__views { flex-wrap: wrap; }
+/* one of several texts, in the room that the longest of them needs (stage/OneOf.jsx) */
+.oneof { display: grid; }
+.oneof > * { grid-area: 1 / 1; min-width: 0; }
+.oneof > [aria-hidden="true"] { visibility: hidden; }
+button > .oneof { display: inline-grid; justify-items: center; }
 .petal__short { display: none; }
 .petal__reading { font-size: 0.78rem; line-height: 1.5; }
 .petal__reading p { margin: 0; }
@@ -260,11 +267,47 @@
 .drought__run { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 22px; margin-top: 14px; }
 .drought__buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .drought__buttons button { min-height: 40px; padding: 8px 16px; }
-.drought__mode { min-height: 4em; margin-top: 12px; }
-.drought__mode p { max-width: 86ch; }
-.drought__choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; margin-top: 18px; }
-.drought__notes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px 32px; align-items: start; margin-top: 26px; }
+/* What it is doing, and how it ended, above the two choices. There is room for the
+   longest of these texts from the start, so that nothing below ever moves. */
+.drought__state, .drought__choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; margin-top: 18px; }
+.drought__state { align-items: start; min-height: 118px; margin-top: 14px; }
+.drought__mode { transition: opacity 0.4s ease; }
+.drought__mode[data-over="true"] { opacity: 0.6; }
+.drought__mode p { margin: 0; font-size: 0.84rem; color: var(--ink-soft); }
+.drought__mode p:first-child { margin-bottom: 2px; font-size: 0.95rem; font-weight: 700; }
+/* heading, buttons and note of the one choice stand level with those of the other */
+.drought__choices > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+.drought__choices .eyebrow { margin-bottom: 8px; font-size: 0.9rem; }
+.drought__choices .mono { font-size: 0.7rem; color: var(--ink-soft); }
+.drought__choices p.mono { margin: 6px 0 0; }
+.drought__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.drought__choice {
+  padding: 9px 12px;
+  border: 1px solid var(--paper-shadow);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.drought__choice span { display: block; }
+.drought__choice .mono { margin-top: 2px; font-weight: 400; }
+/* picking one changes its colour and nothing else */
+.drought__choice[aria-pressed="true"] { background: var(--botanical-green-deep); color: var(--paper-light); }
+.drought__choice[aria-pressed="true"] .mono { color: var(--paper); }
+.drought__choice:disabled { cursor: not-allowed; }
+.drought__choice:disabled:not([aria-pressed="true"]) { opacity: 0.45; }
+/* as wide on day 9 as on day 45 */
+.petal[data-story="drought"] .petal__reading { min-width: 164px; }
+.drought__notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 28px; margin-top: 26px; }
 .drought__notes .drying { margin: 0; }
+/* a page of the notebook, as high as the figure beside it */
+.drought__log { display: flex; flex-direction: column; }
+.drought__log .eyebrow { margin: 0 0 8px; }
+.drought__log [role="log"] { flex: 1 1 160px; overflow-y: auto; padding: 12px 14px; border: 1px solid var(--paper-shadow); border-radius: 10px; background: var(--paper); }
 
 /* a tablet: the words above, everything to press below them */
 @media (max-width: 1180px) {
@@ -278,6 +321,11 @@
   .petal[data-telling="true"] .petal__strip { grid-template-rows: 1fr auto auto; align-content: stretch; }
   .petal__strip { min-height: 198px; }
 }
+
+@media (max-width: 1099px) { .drought__state { min-height: 140px; } }
+@media (max-width: 900px) { .drought__state { grid-template-columns: minmax(0, 1fr); gap: 12px; min-height: 0; } }
+/* columns too narrow for three buttons side by side */
+@media (min-width: 761px) and (max-width: 999px), (max-width: 485px) { .drought__row { grid-template-columns: minmax(0, 1fr); } }
 
 @media (max-width: 760px) {
   /* as wide as the sheet it lies on; the slider comes right after the words */
@@ -303,6 +351,7 @@
   .petal__say { min-width: 0; }
   .petal__stage .petal__voice { position: absolute; left: 10px; top: 10px; z-index: 5; min-height: 36px; box-shadow: 0 2px 8px rgba(38, 30, 20, 0.28); }
   .petal__begin { flex-direction: column; gap: 0; padding: 8px 24px 9px; line-height: 1.25; }
+  .petal__begin[data-aside="true"] { left: 10px; top: 10px; bottom: auto; justify-content: center; padding: 6px 14px; }
   .petal__theory { display: inline-block; margin-left: 8px; vertical-align: 0.15em; }
   .petal__controls { container-type: inline-size; }
   .petal__controls .petal__btn { flex: 1 1 auto; min-height: 42px; }
@@ -321,7 +370,9 @@
   .drought__clock text { font-size: 17px; }
   .drought__clock text[data-day] { font-size: 31px; }
   .drought__run, .drought__choices, .drought__notes { grid-template-columns: minmax(0, 1fr); }
-  .drought__run, .drought__mode, .drought__choices, .petal > [role="status"] { margin-left: 8px; margin-right: 8px; }
+  .drought__choices { margin-top: 4px; }
+  .drought__choices > div + div { margin-top: 18px; }
+  .drought__run, .drought__state, .drought__choices { margin-left: 8px; margin-right: 8px; }
   .drought__buttons { gap: 8px; }
   .drought__buttons button { flex: 1 1 auto; min-height: 44px; padding: 8px 9px; white-space: nowrap; }
 }

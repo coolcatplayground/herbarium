@@ -77,9 +77,11 @@ for (const c of CHAPTERS) {
     if (!p.title) {
       // Each written word gets the time of the word heard in its place. Where the
       // listener heard fewer or more, the times are spread by the letters instead.
-      // "half" and "-made" are one word on the page
-      const ear = heard[p.id].words.reduce((all, w) => (w.w.startsWith("-") && all.length ? [...all.slice(0, -1), { ...all.at(-1), w: all.at(-1).w + w.w }] : [...all, w]), []);
-      const written = p.text.split(" "), same = ear.length === written.length;
+      // The listener writes a hyphen as a word of its own: "half" "-made" is one word on
+      // the page and has to be put together, "four" "-fifths" is two and has not.
+      const written = p.text.split(" "), raw = heard[p.id].words;
+      const ear = raw.length === written.length ? raw : raw.reduce((all, w) => (w.w.startsWith("-") && all.length ? [...all.slice(0, -1), { ...all.at(-1), w: all.at(-1).w + w.w }] : [...all, w]), []);
+      const same = ear.length === written.length;
       const letters = written.map((w) => w.length + 1), all = letters.reduce((a, b) => a + b);
       let sum = 0;
       written.forEach((w, i) => {

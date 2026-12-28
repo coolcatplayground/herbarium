@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { onSpriteError, thumbUrl } from "../api/pokeapi";
 import DroughtStory from "./drought/DroughtStory";
+import OneOf from "./stage/OneOf";
 import { BUILDS, MAX_DAYS, MODES, SCHEDULES, initialSim, stepSim } from "../data/droughtModel";
 
 // Cacnea's case is about a drought, and a drought is something that happens
@@ -18,45 +19,13 @@ import { BUILDS, MAX_DAYS, MODES, SCHEDULES, initialSim, stepSim } from "../data
 
 function ChoiceRow({ options, value, onChange, disabled, label }) {
   return (
-    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }} role="group" aria-label={label}>
-      {options.map((o) => {
-        const active = o.key === value;
-        return (
-          <button
-            key={o.key}
-            onClick={() => onChange(o.key)}
-            disabled={disabled}
-            aria-pressed={active}
-            style={{
-              flex: "1 1 150px",
-              padding: "9px 12px",
-              background: active ? "var(--botanical-green-deep)" : "var(--paper)",
-              color: active ? "var(--paper-light)" : "var(--ink)",
-              border: "1px solid var(--paper-shadow)",
-              borderRadius: "10px",
-              cursor: disabled ? "not-allowed" : "pointer",
-              opacity: disabled && !active ? 0.45 : 1,
-              fontFamily: "var(--font-body)",
-              fontWeight: active ? 700 : 500,
-              fontSize: "0.83rem",
-              textAlign: "left",
-            }}
-          >
-            <span style={{ display: "block" }}>{o.label}</span>
-            <span
-              className="mono"
-              style={{
-                display: "block",
-                fontSize: "0.7rem",
-                marginTop: "2px",
-                color: active ? "var(--paper)" : "var(--ink-soft)",
-              }}
-            >
-              {o.sub}
-            </span>
-          </button>
-        );
-      })}
+    <div className="drought__row" role="group" aria-label={label}>
+      {options.map((o) => (
+        <button key={o.key} type="button" className="drought__choice" onClick={() => onChange(o.key)} disabled={disabled} aria-pressed={o.key === value}>
+          <span>{o.label}</span>
+          <span className="mono">{o.sub}</span>
+        </button>
+      ))}
     </div>
   );
 }
@@ -85,7 +54,8 @@ function AnalogueCard({ name, pokemonName, family, blurb, spriteIds }) {
 
 // The same plant at three points of a drought, painted to one scale because the
 // shrinking is the point. It shows an elastic build, so it keeps step with one;
-// a rigid cortex can't do any of this, and for that the caption says so.
+// a rigid cortex can't do any of this, nor can walls that have torn, and for those
+// the caption says so.
 const DRYING = [
   { key: "full", label: "Full", from: 67, width: 376, height: 495 },
   { key: "half", label: "Half empty", from: 34, width: 292, height: 458 },
@@ -111,13 +81,19 @@ function DryingCactus({ pct, dead, rigid }) {
         ))}
       </div>
       <figcaption>
-        {rigid
-          ? "An elastic build, for comparison: as it empties the ribs fold and the water tissue goes slack. The walls of this one can't."
-          : "As the reserve falls the ribs fold and the water tissue goes slack, and nothing has to tear."}
+        <OneOf
+          now={rigid ? 0 : 1}
+          of={[
+            "An elastic build, for comparison: as it empties the ribs fold and the water tissue goes slack. The walls of this one can't.",
+            "As the reserve falls the ribs fold and the water tissue goes slack, and nothing has to tear.",
+          ]}
+        />
       </figcaption>
     </figure>
   );
 }
+
+const STATES = Object.keys(MODES);
 
 export default function SucculenceConsole({ spriteIds = {} }) {
   const [buildKey, setBuildKey] = useState("moderate");
@@ -130,6 +106,12 @@ export default function SucculenceConsole({ spriteIds = {} }) {
   const [sim, setSim] = useState(() => initialSim(build, schedule));
 
   const finished = sim.dead || sim.day >= MAX_DAYS;
+
+  // the log is read from its last entry
+  const log = useRef(null);
+  useEffect(() => {
+    log.current.scrollTop = log.current.scrollHeight;
+  }, [sim.log.length]);
 
   useEffect(() => {
     if (finished) setPlaying(false);
@@ -151,7 +133,6 @@ export default function SucculenceConsole({ spriteIds = {} }) {
   };
 
   const pct = (sim.water / build.capacity) * 100;
-  const modeSpec = MODES[sim.mode];
   const specimen = useMemo(() => ({ build: buildKey, schedule: scheduleKey, sim }), [buildKey, scheduleKey, sim]);
   const started = sim.day > 0;
 
@@ -210,7 +191,7 @@ export default function SucculenceConsole({ spriteIds = {} }) {
                     fontSize: "0.82rem",
                   }}
                 >
-                  {playing ? "Pause" : "Run the season"}
+                  <OneOf now={playing ? 0 : 1} of={["Pause", "Run the season"]} />
                 </button>
                 <button
                   onClick={() => {
@@ -258,43 +239,52 @@ export default function SucculenceConsole({ spriteIds = {} }) {
                 />
               </div>
             </div>
-            <div className="drought__mode">
-              <p style={{ margin: "0 0 2px", fontWeight: 700, fontSize: "0.95rem", color: modeSpec.tone }}>{modeSpec.label}</p>
-              <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--ink-soft)" }}>{modeSpec.detail}</p>
-            </div>
-            {finished && (
-              <div
-                role="status"
-                style={{
-                  padding: "12px 14px",
-                  borderRadius: "10px",
-                  border: `1.5px solid ${sim.dead ? "var(--specimen-red)" : "var(--botanical-green)"}`,
-                  background: "var(--paper)",
-                }}
-              >
-                <p className="eyebrow" style={{ margin: "0 0 4px", fontSize: "0.88rem", color: sim.dead ? "var(--specimen-red)" : "var(--botanical-green-deep)" }}>
-                  {sim.dead
-                    ? sim.cause === "rupture"
-                      ? "Lost to tissue rupture"
-                      : "Lost to desiccation"
-                    : "Reached the rains"}
-                </p>
-                <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--ink-soft)" }}>
-                  {sim.day} day{sim.day === 1 ? "" : "s"} without rain &middot; {sim.carbon.toFixed(1)} units
-                  of carbon gained.{" "}
-                  {sim.cause === "rupture"
-                    ? `The reserve wasn't the binding constraint here — ${Math.round(pct)}% of the water was still in the tank when the walls gave out.`
-                    : sim.dead
-                    ? `The tank ran dry ${MAX_DAYS - sim.day} day${MAX_DAYS - sim.day === 1 ? "" : "s"} short of the rains.`
-                    : "It made it — and spent most of the season sealed shut earning nothing to do it. Staying alive and growing are not the same achievement."}
-                </p>
+            <div className="drought__state">
+              {/* what it is doing; once it is dead, what it did last */}
+              <div className="drought__mode" data-over={sim.dead}>
+                <OneOf
+                  as="div"
+                  now={STATES.indexOf(sim.mode)}
+                  of={STATES.map((key) => (
+                    <Fragment key={key}>
+                      <p style={{ color: MODES[key].tone }}>{MODES[key].label}</p>
+                      <p>{MODES[key].detail}</p>
+                    </Fragment>
+                  ))}
+                />
               </div>
-            )}
+              {finished && (
+                <div
+                  role="status"
+                  style={{
+                    padding: "12px 14px",
+                    borderRadius: "10px",
+                    border: `1.5px solid ${sim.dead ? "var(--specimen-red)" : "var(--botanical-green)"}`,
+                    background: "var(--paper)",
+                  }}
+                >
+                  <p className="eyebrow" style={{ margin: "0 0 4px", fontSize: "0.88rem", color: sim.dead ? "var(--specimen-red)" : "var(--botanical-green-deep)" }}>
+                    {sim.dead
+                      ? sim.cause === "rupture"
+                        ? "Lost to tissue rupture"
+                        : "Lost to desiccation"
+                      : "Reached the rains"}
+                  </p>
+                  <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--ink-soft)" }}>
+                    {sim.day} day{sim.day === 1 ? "" : "s"} without rain &middot; {sim.carbon.toFixed(1)} units
+                    of carbon gained.{" "}
+                    {sim.cause === "rupture"
+                      ? `The reserve wasn't the binding constraint here — ${Math.round(pct)}% of the water was still in the tank when the walls gave out.`
+                      : sim.dead
+                      ? `The tank ran dry ${MAX_DAYS - sim.day} day${MAX_DAYS - sim.day === 1 ? "" : "s"} short of the rains.`
+                      : "It made it — and spent most of the season sealed shut earning nothing to do it. Staying alive and growing are not the same achievement."}
+                  </p>
+                </div>
+              )}
+            </div>
             <div className="drought__choices">
               <div>
-                <p className="eyebrow" style={{ fontSize: "0.9rem", marginBottom: "8px" }}>
-                  Storage Architecture
-                </p>
+                <p className="eyebrow">Storage Architecture</p>
                 <ChoiceRow
                   options={BUILDS}
                   value={buildKey}
@@ -305,14 +295,12 @@ export default function SucculenceConsole({ spriteIds = {} }) {
                   disabled={started && !finished}
                   label="Storage architecture"
                 />
-                <p className="mono" style={{ fontSize: "0.7rem", color: "var(--ink-soft)", marginTop: "6px" }}>
-                  {build.note}
+                <p className="mono">
+                  <OneOf now={BUILDS.indexOf(build)} of={BUILDS.map((b) => b.note)} />
                 </p>
               </div>
               <div>
-                <p className="eyebrow" style={{ fontSize: "0.9rem", marginBottom: "8px" }}>
-                  Photosynthetic Schedule
-                </p>
+                <p className="eyebrow">Photosynthetic Schedule</p>
                 <ChoiceRow
                   options={SCHEDULES}
                   value={scheduleKey}
@@ -323,8 +311,8 @@ export default function SucculenceConsole({ spriteIds = {} }) {
                   disabled={started && !finished}
                   label="Photosynthetic schedule"
                 />
-                <p className="mono" style={{ fontSize: "0.7rem", color: "var(--ink-soft)", marginTop: "6px" }}>
-                  {schedule.note}
+                <p className="mono">
+                  <OneOf now={SCHEDULES.indexOf(schedule)} of={SCHEDULES.map((s) => s.note)} />
                 </p>
               </div>
             </div>
@@ -333,21 +321,10 @@ export default function SucculenceConsole({ spriteIds = {} }) {
       </DroughtStory>
 
       <div className="drought__notes">
-        <DryingCactus pct={pct} dead={sim.dead} rigid={buildKey === "rigid"} />
-        <div>
-        <p className="eyebrow" style={{ marginBottom: "8px" }}>Field Log</p>
-        <div
-          role="log"
-          aria-label="Drought field log"
-          style={{
-            maxHeight: "160px",
-            overflowY: "auto",
-            padding: "12px 14px",
-            background: "var(--paper)",
-            border: "1px solid var(--paper-shadow)",
-            borderRadius: "10px",
-          }}
-        >
+        <DryingCactus pct={pct} dead={sim.dead} rigid={buildKey === "rigid" || sim.cause === "rupture"} />
+        <div className="drought__log">
+        <p className="eyebrow">Field Log</p>
+        <div ref={log} role="log" aria-label="Drought field log" tabIndex={0}>
           {sim.log.length === 0 ? (
             <p className="mono" style={{ fontSize: "0.75rem", color: "var(--ink-soft)", margin: 0 }}>
               Nothing recorded yet &mdash; advance the calendar to begin the run.
