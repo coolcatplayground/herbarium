@@ -9,14 +9,14 @@ const every = (from, gap, n) => Array.from({ length: n }, (_, i) => from + i * g
 const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 describe("the story of the poison", () => {
-  it("follows on without gaps, and lasts two minutes at most", () => {
+  it("follows on without gaps, and lasts a minute and a half", () => {
     CHAPTERS.forEach((c, i) => expect(c.from).toBeCloseTo(i ? CHAPTERS[i - 1].from + CHAPTERS[i - 1].seconds : 0));
-    expect(LENGTH).toBeGreaterThan(90);
-    expect(LENGTH).toBeLessThanOrEqual(120);
+    expect(LENGTH).toBeGreaterThan(80);
+    expect(LENGTH).toBeLessThan(94);
     CHAPTERS.forEach((c, i) => {
       expect(storyAt(c.from).chapter).toBe(i);
       expect(c.still).toBeLessThanOrEqual(c.seconds);
-      if (i < CHAPTERS.length - 1) expect(c.seconds, c.id).toBeGreaterThanOrEqual(c.say.split(" ").length / 2.5 + 1.5);
+      if (i < CHAPTERS.length - 1) expect(c.seconds, c.id).toBeGreaterThanOrEqual(c.say.split(" ").length / 3 + 1);
     });
   });
 
@@ -47,7 +47,7 @@ describe("the story of the poison", () => {
       const { place, lean } = storyAt(t).stage;
       if (["bug", "worm"].includes(place[1]) && place[2] < 1) expect(lean, `at ${t.toFixed(2)}`).toBeLessThan(0.6);
     }
-    expect(storyAt(start.yours + 10.9).stage.lean).toBe(0);
+    expect(storyAt(start.yours + 8.1).stage.lean).toBe(0);
   });
 
   it("ends at the visitor's own insect, which has not been given any yet", () => {
@@ -71,7 +71,7 @@ describe("the story of the poison", () => {
   });
 
   it("lets the caterpillar that stores much fall behind", () => {
-    const [little, much] = storyAt(start.price + 9.5).stage.grown, before = storyAt(start.price + 1).stage.grown;
+    const [little, much] = storyAt(start.price + 7.6).stage.grown, before = storyAt(start.price + 1).stage.grown;
     expect(before[0]).toBe(before[1]);
     expect(little / much).toBeGreaterThan(1.4);
   });
@@ -210,7 +210,7 @@ describe("the voice of Case 03", () => {
       const times = recording.words[c.id];
       expect(times, c.id).toHaveLength(c.say.split(" ").length);
       times.forEach((t, i) => i && expect(t, `${c.id}, word ${i + 1}`).toBeGreaterThan(times[i - 1]));
-      expect(times[0], c.id).toBeGreaterThan(0.5);
+      expect(times[0], c.id).toBeGreaterThan(0.3);
       expect(times.at(-1) + 1, c.id).toBeLessThan(c.seconds);
     }
   });

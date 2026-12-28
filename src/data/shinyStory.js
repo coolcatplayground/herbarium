@@ -17,7 +17,7 @@ export const CHAPTERS = [
   { id: "two", title: "Shiny Roselia", seconds: 7.6, still: 6, say: "Shiny Roselia has one purple hand, and one that looks black. They get there by two different roads." },
   { id: "more", title: "The purple hand", seconds: 10.2, still: 9.8, say: "The first road we know already. The real rose Black Magic holds nearly twice as much pigment as a pink one." },
   { id: "other", title: "The black hand", badge: "our theory", seconds: 9.2, still: 9, say: "The black hand works differently. No petal is truly black: this is blue pigment, packed so tightly that hardly any light comes back." },
-  { id: "rival", title: "1. The rival line", badge: "seen in dahlias", aloud: "First: the rival line.", seconds: 10, still: 9, say: "Halfway along, the ribbon has a fork. The rival line takes some of the half-made pieces, and makes something colourless." },
+  { id: "rival", title: "1. The rival line", badge: "seen in dahlias", aloud: "First: the rival line.", seconds: 10, still: 9, say: "Halfway along, the ribbon has a fork. The rival line takes some half-made pieces, and makes something colourless." },
   { id: "shut", title: "2. Shut it", badge: "seen in dahlias", aloud: "Second: shut it.", seconds: 10.6, still: 10.4, say: "In most black dahlias, the pigment line was never turned up. The rival line was shut, so every piece became pigment." },
   { id: "black", title: "Almost black", seconds: 10.2, still: 10, say: "So this hand goes dark, cell by cell. In one black dahlia, the rival line measured zero. It is called Chat Noir: black cat." },
   { id: "yours", title: "Your turn", seconds: 5.8, still: 5.8, say: "Shut the rival line yourself. The slider is right below." },

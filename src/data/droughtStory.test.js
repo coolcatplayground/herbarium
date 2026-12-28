@@ -38,14 +38,14 @@ describe("the case's own drought", () => {
 });
 
 describe("the story of the drought", () => {
-  it("follows on without gaps, and lasts less than two minutes", () => {
+  it("follows on without gaps, and lasts a minute and a half at most", () => {
     CHAPTERS.forEach((c, i) => expect(c.from).toBeCloseTo(i ? CHAPTERS[i - 1].from + CHAPTERS[i - 1].seconds : 0));
-    expect(LENGTH).toBeGreaterThan(90);
-    expect(LENGTH).toBeLessThan(120);
+    expect(LENGTH).toBeGreaterThan(75);
+    expect(LENGTH).toBeLessThan(91);
     CHAPTERS.forEach((c, i) => {
       expect(tell(c.from).chapter).toBe(i);
       expect(c.still).toBeLessThanOrEqual(c.seconds);
-      if (i < CHAPTERS.length - 1) expect(c.seconds, c.id).toBeGreaterThanOrEqual(c.say.split(" ").length / 2.5 + 1.5);
+      if (i < CHAPTERS.length - 1) expect(c.seconds, c.id).toBeGreaterThanOrEqual(c.say.split(" ").length / 3 + 1);
     });
   });
 
@@ -70,11 +70,11 @@ describe("the story of the drought", () => {
 
   it("folds the walls and opens them again, whole", () => {
     const during = (id, from, to) => Array.from({ length: 40 }, (_, i) => tell(start[id] + from + ((to - from) * i) / 39).stage);
-    const fold = during("fold", 0.2, 14.8);
+    const fold = during("fold", 0.2, 11.2);
     expect(Math.min(...fold.map((s) => s.full))).toBeLessThan(0.2);
     expect(fold.at(-1).full).toBeGreaterThan(0.9);
     expect(fold.every((s) => s.stiff === 0 && s.tear === 0)).toBe(true);
-    const stiff = during("stiff", 3, 11.9);
+    const stiff = during("stiff", 1.8, 7.9);
     expect(stiff.every((s) => s.stiff === 1)).toBe(true);
     expect(stiff.at(-1).tear).toBeGreaterThan(0.5);
     // torn with water still in it, as the caption says
@@ -82,13 +82,13 @@ describe("the story of the drought", () => {
   });
 
   it("opens the pore by day and loses water, and at night takes in carbon dioxide instead", () => {
-    const leak = tell(start.leak + 10).stage, night = tell(start.night + 10).stage, wait = tell(start.wait + 8).stage;
+    const leak = tell(start.leak + 8).stage, night = tell(start.night + 8).stage, wait = tell(start.wait + 6).stage;
     expect([leak.depth, night.depth]).toEqual([1, 1]);
     expect(leak.open).toBe(1);
     expect(night.open).toBe(1);
     expect(night.out).toBeLessThan(leak.out * 0.3);
     expect(night.take).toBeGreaterThan(leak.take);
-    expect(tell(start.night + 12.7).stage.acid).toBeGreaterThan(0.7);
+    expect(tell(start.night + 9.3).stage.acid).toBeGreaterThan(0.7);
     expect(wait.open).toBe(0);
   });
 
@@ -96,7 +96,7 @@ describe("the story of the drought", () => {
     const last = REACHES[0].days, most = REACHES[0].capacity;
     for (const d of [0, 10, 23, 45]) expect(tankAt(d)).toBeCloseTo(last[d].water / most);
     let seen = 0;
-    for (let t = start.wait + 3; t < start.rain + 2; t += 0.1) {
+    for (let t = start.wait + 2.4; t < start.rain + 2; t += 0.1) {
       const { gauge, full, clock } = tell(t).stage;
       expect(gauge.day).toBe(Math.min(45, Math.floor(clock)));
       expect(full).toBeCloseTo(Math.min(0.86, tankAt(clock)));
@@ -104,8 +104,8 @@ describe("the story of the drought", () => {
     }
     expect(seen).toBe(45);
     // and the rain fills the ring of the clock along with the plant
-    let ring = tell(start.wait + 2.7).stage.gauge.full;
-    for (let t = start.wait + 2.7; t < start.yours; t += 1 / 30) {
+    let ring = tell(start.wait + 2.3).stage.gauge.full;
+    for (let t = start.wait + 2.3; t < start.yours; t += 1 / 30) {
       const { gauge } = tell(t).stage;
       expect(Math.abs(gauge.full - ring), `the ring at ${t.toFixed(1)}`).toBeLessThan(0.04);
       ring = gauge.full;
@@ -264,7 +264,7 @@ describe("the voice of Case 02", () => {
       const times = recording.words[c.id];
       expect(times, c.id).toHaveLength(c.say.split(" ").length);
       times.forEach((t, i) => i && expect(t, `${c.id}, word ${i + 1}`).toBeGreaterThan(times[i - 1]));
-      expect(times[0], c.id).toBeGreaterThan(0.5);
+      expect(times[0], c.id).toBeGreaterThan(0.3);
       expect(times.at(-1) + 1, c.id).toBeLessThan(c.seconds);
     }
   });

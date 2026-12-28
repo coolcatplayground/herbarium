@@ -218,7 +218,8 @@ export function createStage(canvas, art, { tall = false, light = false, onLost =
         life.reset(now.acid);
         for (let i = 0; i < 70; i++) life.step(1 / 20, go);
       }
-      life.step(dt, { ...go, take: life.stock < now.acid || now.use > 0.5 ? go.take : go.take * 0.25, use: life.stock > now.acid ? go.use : 0 });
+      // while a story runs, more passes through the pore in the same time
+      life.step(dt * (st.haste ?? 1), { ...go, take: life.stock < now.acid || now.use > 0.5 ? go.take : go.take * 0.25, use: life.stock > now.acid ? go.use : 0 });
     } else if (awake === 1) awake = 0;
     if (st.depth < -0.4) {
       // water on its way from the tank to the green cells

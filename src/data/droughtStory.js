@@ -20,15 +20,15 @@ import { along, chapterIn, clamp, ease, layOut, steady } from "./storyTools.js";
 // where a listener needs what a reader sees in the title. After changing a word,
 // record the voice again: scripts/record-voice.mjs.
 export const CHAPTERS = [
-  { id: "dry", title: "No rain", seconds: 11, still: 10.5, say: "No rain for forty-five days. A cactus cannot walk to the water. So how does it get through?" },
-  { id: "tank", title: "Cut it open", seconds: 10, still: 9.6, say: "Inside, a cactus is mostly one big tank: soft cells, filled with water." },
-  { id: "fold", title: "1. Walls that fold", aloud: "First: walls that fold.", seconds: 15, still: 7.6, say: "As the water leaves, the cell walls fold up neatly, like a paper fan. When rain comes, they simply open again." },
-  { id: "stiff", title: "A stiff wall", seconds: 12, still: 10, say: "A stiff wall cannot do that. It tears, and the cells die with water still in the tank." },
-  { id: "leak", title: "The leak", seconds: 14, still: 12.5, say: "To take in air, a plant opens tiny pores. But by day, hot and dry air pulls the water out through them." },
-  { id: "night", title: "2. Open at night", aloud: "Second: open at night.", seconds: 15.5, still: 12.6, say: "So a cactus opens them after dark, when the air is cool. It takes in carbon dioxide, and stores it until morning." },
-  { id: "wait", title: "3. Shut, and wait", aloud: "Third: shut, and wait.", seconds: 14, still: 13, say: "When the tank runs low, the pores stay shut, day and night. It does not grow. It only waits." },
-  { id: "rain", title: "Rain", seconds: 14, still: 8.4, say: "Then the rain comes, and the walls unfold. Real cacti have lost four fifths of their water, and lived." },
-  { id: "yours", title: "Your turn", seconds: 9, still: 8.6, say: "There are nine ways to build a cactus below. Only one of them reaches the rain." },
+  { id: "dry", title: "No rain", seconds: 8.3, still: 8, say: "No rain for forty-five days. A cactus cannot walk to the water. So how does it get through?" },
+  { id: "tank", title: "Cut it open", seconds: 7.4, still: 7.2, say: "Inside, a cactus is mostly one big tank: soft cells, filled with water." },
+  { id: "fold", title: "1. Walls that fold", aloud: "First: walls that fold.", seconds: 11.4, still: 6.2, say: "As the water leaves, the cell walls fold up neatly, like a paper fan. When rain comes, they simply open again." },
+  { id: "stiff", title: "A stiff wall", seconds: 8, still: 7.7, say: "A stiff wall cannot do that. It tears, and the cells die with water still in the tank." },
+  { id: "leak", title: "The leak", seconds: 9.4, still: 9, say: "To take in air, a plant opens tiny pores. But by day, hot and dry air pulls the water out through them." },
+  { id: "night", title: "2. Open at night", aloud: "Second: open at night.", seconds: 11.8, still: 9.4, say: "So a cactus opens them after dark, when the air is cool. It takes in carbon dioxide, and stores it until morning." },
+  { id: "wait", title: "3. Shut, and wait", aloud: "Third: shut, and wait.", seconds: 10.8, still: 10.2, say: "When the tank runs low, the pores stay shut, day and night. It does not grow. It only waits." },
+  { id: "rain", title: "Rain", seconds: 10.4, still: 6.6, say: "Then the rain comes, and the walls unfold. Real cacti have lost four fifths of their water, and lived." },
+  { id: "yours", title: "Your turn", seconds: 6.8, still: 6.6, say: "There are nine ways to build a cactus below. Only one of them reaches the rain." },
 ];
 export const { length: LENGTH, start } = layOut(CHAPTERS);
 
@@ -54,16 +54,16 @@ const NOON = 0.5, MIDNIGHT = 1;
 // at the pore they are pixels of the painting.
 export const LABELS = {
   wide: {
-    fold: [["wall", -0.16, 0.34, 2.4, 14.6], ["green cells: still full", 0.7, 0.74, 3.6, 14.6]],
-    stiff: [["stiff wall", 0.02, 0.44, 2.4, 6.4], ["torn", 0.02, 0.44, 7.2, 11.4]],
-    leak: [["pore", 1010, 96, 6.6, 13.8], ["water", 1020, -96, 7.6, 13.8]],
-    night: [["carbon dioxide", 702, -96, 5.6, 13], ["stored as acid", 1343, 244, 7.2, 13.6]],
+    fold: [["wall", -0.16, 0.34, 2, 11.1], ["green cells: still full", 0.7, 0.74, 3, 11.1]],
+    stiff: [["stiff wall", 0.02, 0.44, 1.8, 4.6], ["torn", 0.02, 0.44, 5.1, 7.7]],
+    leak: [["pore", 1010, 96, 5.8, 9.2], ["water", 1020, -96, 6.3, 9.2]],
+    night: [["carbon dioxide", 702, -96, 4.4, 9.7], ["stored as acid", 1343, 244, 6.8, 10.3]],
   },
   tall: {
-    fold: [["wall", -0.5, 0.06, 2.4, 14.6], ["green cells: still full", 0.3, 0.86, 3.6, 14.6]],
-    stiff: [["stiff wall", -0.3, 0.06, 2.4, 6.4], ["torn", -0.3, 0.06, 7.2, 11.4]],
-    leak: [["pore", 1040, 128, 6.6, 13.8], ["water", 1010, -46, 7.6, 13.8]],
-    night: [["carbon dioxide", 780, -20, 5.6, 13], ["stored as acid", 902, 306, 7.2, 13.6]],
+    fold: [["wall", -0.5, 0.06, 2, 11.1], ["green cells: still full", 0.3, 0.86, 3, 11.1]],
+    stiff: [["stiff wall", -0.3, 0.06, 1.8, 4.6], ["torn", -0.3, 0.06, 5.1, 7.7]],
+    leak: [["pore", 1040, 128, 5.8, 9.2], ["water", 1010, -46, 6.3, 9.2]],
+    night: [["carbon dioxide", 780, -20, 4.4, 9.7], ["stored as acid", 902, 306, 6.8, 10.3]],
   },
 };
 // The same places once the plant is the visitor's own.
@@ -77,56 +77,57 @@ const PLACES = {
 export function storyAt(t, { tall = false, yours } = {}) {
   const { tank, fold, stiff, leak, night, wait, rain, yours: end } = start, chapter = chapterIn(CHAPTERS, t);
   const depth = along([
-    [tank + 3.6, 0], [tank + 8.4, -1], [leak + 0.1, -1], [leak + 2.6, 0], [leak + 3, 0], [leak + 6.4, 1],
-    [wait + 0.2, 1], [wait + 3.4, 0], [rain + 2.6, 0], [rain + 5.8, -1], [rain + 10, -1], [rain + 13.2, 0],
+    [tank + 2.4, 0], [tank + 6.5, -1], [leak + 0.1, -1], [leak + 2.6, 0], [leak + 2.8, 0], [leak + 5.7, 1],
+    [wait + 0.2, 1], [wait + 3.1, 0], [rain + 1.8, 0], [rain + 4.9, -1], [rain + 7.1, -1], [rain + 10.1, 0],
   ], t, steady);
 
   // the sky: a morning, a noon at the pore and the night after it, and then every
   // day of the drought, until the rain
   const dawn = 0.262, last = MAX_DAYS + 0.42, over = MAX_DAYS + NOON;
   const clock = along([
-    [0, dawn], [tank, 0.37], [leak, 0.46], [night, NOON], [night + 0.3, NOON], [night + 4.4, MIDNIGHT - 0.02], [night + 12.8, MIDNIGHT + 0.03], [night + 15.4, 1.31],
-    [wait + 2.4, 1.36], [wait + 12.6, last], [end, over],
-  ], t, (x) => (t > wait + 2.4 && t < wait + 12.6 ? (x + ease(x) * 2) / 3 : steady(x)));
+    [0, dawn], [tank, 0.37], [leak, 0.46], [night, NOON], [night + 0.2, NOON], [night + 3.6, MIDNIGHT - 0.02], [night + 9.5, MIDNIGHT + 0.03], [night + 11.7, 1.31],
+    [wait + 2, 1.36], [wait + 9.6, last], [end, over],
+  ], t, (x) => (t > wait + 2 && t < wait + 9.6 ? (x + ease(x) * 2) / 3 : steady(x)));
 
   // the water: folded down and opened again once, then lost behind stiff walls;
   // outside, as the case reckons it. On the way out of the torn tissue the cells stay
   // as they are until they are out of sight, and the plant itself is whole already.
   let full = 1;
-  if (t >= fold && t < stiff) full = along([[fold + 1, 1], [fold + 7, 0.13], [fold + 8, 0.13], [fold + 12.8, 0.94]], t);
-  else if (t >= stiff && t < leak + 1.9) full = along([[stiff + 1.6, 0.94], [stiff + 8, 0.34]], t);
+  if (t >= fold && t < stiff) full = along([[fold + 0.8, 1], [fold + 5.8, 0.13], [fold + 6.6, 0.13], [fold + 10.4, 0.94]], t);
+  else if (t >= stiff && t < leak + 1.9) full = along([[stiff + 1.2, 0.94], [stiff + 6, 0.34]], t);
   else if (t >= leak + 1.9 && t < wait + 0.6) full = 0.86;
-  else if (t >= wait + 0.6 && t < rain + 3) full = Math.min(0.86, tankAt(clock));
-  else if (t >= rain + 3) full = along([[rain + 5.4, tankAt(MAX_DAYS)], [rain + 11.6, 1]], t);
+  else if (t >= wait + 0.6 && t < rain + 2.4) full = Math.min(0.86, tankAt(clock));
+  else if (t >= rain + 2.4) full = along([[rain + 4.4, tankAt(MAX_DAYS)], [rain + 9, 1]], t);
   const torn = t < leak + 1.9;
 
-  const open = t < night ? along([[leak + 5.2, 0], [leak + 7, 1], [night, 1]], t) : along([[night + 0.2, 1], [night + 2, 0], [night + 3.6, 0], [night + 5.2, 1], [night + 13.1, 1], [night + 14.6, 0]], t);
-  const close = along([[fold, 1], [fold + 3, 1.22], [stiff, 1.22], [stiff + 3, 1.1], [leak, 1.1]], t);
+  const open = t < night ? along([[leak + 4.6, 0], [leak + 6.1, 1], [night, 1]], t) : along([[night + 0.2, 1], [night + 1.6, 0], [night + 2.6, 0], [night + 3.9, 1], [night + 9.8, 1], [night + 11.1, 0]], t);
+  const close = along([[fold, 1], [fold + 2.4, 1.22], [stiff, 1.22], [stiff + 2.4, 1.1], [leak, 1.1]], t);
 
   const stage = {
     depth, clock, full,
     outside: t >= fold && t < wait + 0.6 ? 0.86 : full,
     // the weeks melt into one long exposure
-    lapse: along([[wait + 1.4, 0], [wait + 2.5, 1], [wait + 12.6, 1], [wait + 13.8, 0]], t),
-    stiff: torn ? along([[stiff + 0.1, 0], [stiff + 2, 1]], t) : 0,
-    tear: torn ? along([[stiff + 4.6, 0], [stiff + 10.8, 0.6]], t) : 0,
+    lapse: along([[wait + 1, 0], [wait + 2.1, 1], [wait + 9.6, 1], [wait + 10.7, 0]], t),
+    stiff: torn ? along([[stiff + 0.1, 0], [stiff + 1.7, 1]], t) : 0,
+    tear: torn ? along([[stiff + 2.8, 0], [stiff + 7.3, 0.6]], t) : 0,
     husk: 0,
-    rain: along([[rain - 0.2, 0], [rain + 2.4, 1], [rain + 11, 1], [end + 1, 0.12], [end + 2.6, 0]], t),
+    rain: along([[rain - 0.2, 0], [rain + 1.9, 1], [rain + 8, 1], [end + 0.8, 0.12], [end + 2.1, 0]], t),
     open: t < wait + 1 ? open : 0,
+    haste: along([[leak, 1.2], [night + 1.6, 1.2], [night + 3, 1.6], [night + 9.4, 1.6], [night + 11, 1.2]], t),
     // day air pulls hard; the night air hardly
-    out: t < night ? 1 : along([[night, 1], [night + 4, 0.22]], t),
-    take: t < night ? 0.35 : t < night + 13 ? 1 : 0,
-    use: t < night ? 1 : along([[night + 13.4, 0], [night + 14.8, 0.8]], t),
-    acid: t < night ? 0 : along([[night + 5, 0.02], [night + 12.8, 0.8], [night + 13.6, 0.8], [night + 15.4, 0.4]], t),
-    cut: along([[tank + 0.6, 0], [tank + 3.4, 1]], t),
-    lean: 1 + 0.05 * ease(t / 11) * (1 - ease((t - tank) / 3)),
-    focus: depth < 0 ? { x: tall ? 0 : 0.1, y: tall ? 0.04 : 0.02, zoom: t < rain ? close : 1.12 } : { x: tall ? 0 : 0.08, y: 0, zoom: along([[leak + 5, 1], [night + 2, 1.06], [night + 8, 1]], t) },
+    out: t < night ? 1 : along([[night, 1], [night + 3.3, 0.22]], t),
+    take: t < night ? 0.35 : t < night + 9.7 ? 1 : 0,
+    use: t < night ? 1 : along([[night + 10, 0], [night + 11.2, 0.8]], t),
+    acid: t < night ? 0 : along([[night + 3.6, 0.02], [night + 9, 0.8], [night + 10.2, 0.8], [night + 11.7, 0.4]], t),
+    cut: along([[tank + 0.3, 0], [tank + 2.5, 1]], t),
+    lean: 1 + 0.05 * ease(t / 8.3) * (1 - ease((t - tank) / 2.4)),
+    focus: depth < 0 ? { x: tall ? 0 : 0.1, y: tall ? 0.04 : 0.02, zoom: t < rain ? close : 1.12 } : { x: tall ? 0 : 0.08, y: 0, zoom: along([[leak + 4.3, 1], [night + 1.7, 1.06], [night + 6.6, 1]], t) },
     // the round clock in the corner goes with the drought outside, and fills up again in the rain
-    gauge: t >= wait + 2.6 && t < end ? { day: Math.min(MAX_DAYS, Math.floor(clock)), full: t < rain + 3 ? tankAt(clock) : full } : null,
+    gauge: t >= wait + 2.2 && t < end ? { day: Math.min(MAX_DAYS, Math.floor(clock)), full: t < rain + 2.4 ? tankAt(clock) : full } : null,
   };
   if (t >= end) {
     // home to the plant the visitor had, at the hour it breathes
-    const own = liveAt({ depth: 0, values: yours }), k = ease((t - end - 1) / 5), way = ((own.clock - over) % 1 + 1) % 1;
+    const own = liveAt({ depth: 0, values: yours }), k = ease((t - end - 0.7) / 4.4), way = ((own.clock - over) % 1 + 1) % 1;
     stage.clock = stage.clock + way * k;
     for (const key of ["full", "stiff", "tear", "husk"]) stage[key] += (own[key] - stage[key]) * k;
     stage.outside = stage.full;
@@ -188,7 +189,7 @@ export const STORY = {
   rests: (st) => Math.abs(st.depth) > 0.985 || st.depth === 0,
   inside: (st) => Math.abs(st.depth) > 0.4,
   // from when on the paintings of the inside have to be there
-  needs: start.tank + 5,
+  needs: start.tank + 3.6,
   labels: ({ shape, chapter, depth = 0 }) => (chapter ? LABELS[shape][chapter] ?? [] : PLACES[shape][Math.round(depth)] ?? []),
   // chapters and views with the round clock in the corner, and those where the cells
   // give way to a finger
@@ -198,7 +199,7 @@ export const STORY = {
   keep: ".drought__run",
   // the visitor's own drought is under way
   busy: (values) => values?.sim?.day > 0,
-  words: { play: "Play the case", step: "Step through the case", minutes: "under 2 min", leave: "To the drought", short: "Drought" },
+  words: { play: "Play the case", step: "Step through the case", minutes: "90 seconds", leave: "To the drought", short: "Drought" },
   hint({ told, drawn, values }) {
     const { sim } = values ?? {};
     if (sim?.day > 0 && !sim.dead && sim.day < MAX_DAYS) return SHORTLY[sim.mode];
