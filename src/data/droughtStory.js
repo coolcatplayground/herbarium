@@ -60,7 +60,7 @@ export const LABELS = {
     night: [["carbon dioxide", 702, -96, 4.4, 9.7], ["stored as acid", 1343, 244, 6.8, 10.3]],
   },
   tall: {
-    fold: [["wall", -0.5, 0.06, 2, 11.1], ["green cells: still full", 0.3, 0.86, 3, 11.1]],
+    fold: [["wall", -0.5, 0.06, 2, 11.1], ["green cells: full", 0.3, 0.86, 3, 11.1]],
     stiff: [["stiff wall", -0.3, 0.06, 1.8, 4.6], ["torn", -0.3, 0.06, 5.1, 7.7]],
     leak: [["pore", 1040, 128, 5.8, 9.2], ["water", 1010, -46, 6.3, 9.2]],
     night: [["carbon dioxide", 780, -20, 4.4, 9.7], ["stored as acid", 902, 306, 6.8, 10.3]],
