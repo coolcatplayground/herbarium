@@ -493,7 +493,7 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
 
   const c = CHAPTERS[chapter], drawn = ready === true, about = telling ? c.id : null;
   // somebody who has begun on their own is watching: the invitation keeps to a corner
-  const aside = Boolean(story.busy?.(values));
+  const aside = Boolean(story.busy?.(values, view));
   const hint = story.hint({ view, told, drawn, values });
   const lines = story.labels({ shape, chapter: about, depth: DEPTH.current[view], values });
   const scene = telling ? `${c.title}. ${c.say}` : story.scene({ view, values });

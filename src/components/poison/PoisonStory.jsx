@@ -2,7 +2,7 @@ import { useRef } from "react";
 import CaseStory from "../stage/CaseStory";
 import { DOSE, STORY } from "../../data/poisonStory";
 import { words } from "../../data/poisonVoice.json";
-import { inside } from "./life";
+import { ROOM, inside } from "./life";
 
 // Case 03 on its stage: a poisonous flower, and three insects that live with a
 // poison like that, each in its own way. After the story the visitor picks one of
@@ -52,8 +52,9 @@ export default function PoisonStory({ way, dose, onStart, children }) {
       values={values.current}
       onStart={onStart}
       poster={
-        <div className="petal__poster poison__poster" style={{ backgroundImage: `url(${base}poison/plain.webp)`, "--meadow": `url(${base}poison/meadow.webp)` }}>
-          {/* only where nothing can be drawn */}
+        <div className="petal__poster poison__poster" style={{ backgroundImage: `url(${base}poison/plain.webp)` }}>
+          {/* only where nothing can be drawn: the insect in its meadow */}
+          <span style={{ backgroundImage: `url(${base}poison/meadow.webp)` }} />
           <img src={`${base}cases/${way}.webp`} alt={STORY.scene({ view: "insect", values: values.current })} loading="lazy" />
         </div>
       }
@@ -66,7 +67,7 @@ export default function PoisonStory({ way, dose, onStart, children }) {
           </p>
           <p className="petal__held">
             <span ref={said} className="poison__count" />
-            <span className="poison__end">{count(way, dose, 0)}</span>
+            <span className="poison__end">{count(way, dose, way === "detox" ? 0 : Math.min(way === "sequestration" ? ROOM : Infinity, dose * DOSE))}</span>
           </p>
         </>
       }

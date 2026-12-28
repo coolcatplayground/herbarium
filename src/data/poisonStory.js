@@ -77,7 +77,7 @@ export const LABELS = {
   break: [["poison from the nectar", "bee", 950, 676, 3.2, 5.9, [1100, 690]], ["enzyme", "cell", 1320, 560, 9.1, 15]],
   old: [["an unknown poison", "cell", 1318, 332, 5.6, 11.6, [1150, 158]]],
   key: [["pump", "nerve", 1190, 826, 2.8, 13.6], ["jammed", "nerve", 840, 372, 5.2, 13.6, [840, 350]]],
-  lock: [["poison in its blood", "bug", 900, 545, 3, 5.2], ["changed spot", "nerve2", 1015, 432, 8.3, 15.2, [840, 318]]],
+  lock: [["poison in its blood", "bug", 800, 545, 3, 5.2, [900, 545]], ["changed spot", "nerve2", 1015, 432, 8.3, 15.2, [840, 318]]],
   same: [["leaf beetle", "guests", 622, 470, 3, 11.2], ["milkweed bug", "guests", 700, 912, 3.6, 11.2], ["fly", "guests", 1345, 895, 4.2, 11.2], ["monarch", "guests", 1118, 84, 4.8, 11.2, [1100, 60]]],
   keep: [["pockets in its skin", "worm", 700, 700, 3.6, 7.2, [700, 740]], ["stored poison", "skin", 1010, 676, 10.4, 15.2]],
   price: [["stores little", "pair", 0, 0, 3, 11.2], ["stores much", "pair", 1, 0, 3, 11.2]],
@@ -152,7 +152,7 @@ export const STORY = {
   labels({ shape, chapter, depth = 0, values }) {
     const tall = shape === "tall", lay = ([name, scene, x, y, from, to, other]) => {
       const at = tall && other ? other : [x, y];
-      return [name, ...(scene === "pair" ? on(STANDS.pair(tall)[x], [768, 940]) : ["bee", "bug", "worm"].includes(scene) ? on(stand(scene, tall), at) : scene === "cell" && tall ? [closer(at[0]), at[1]] : at), from, to];
+      return [name, ...(scene === "pair" ? on(STANDS.pair(tall)[x], [1330, 866]) : ["bee", "bug", "worm"].includes(scene) ? on(stand(scene, tall), at) : scene === "cell" && tall ? [closer(at[0]), at[1]] : at), from, to];
     };
     if (chapter) return (LABELS[chapter] ?? []).map(lay);
     const { animal, close } = WAYS[values?.way ?? "detox"];
@@ -163,7 +163,8 @@ export const STORY = {
   unhurried: 2.8,
   keep: ".poison__give",
   words: { play: "Play the case", step: "Step through the case", minutes: "2 min", leave: "To the insects", short: "Insects" },
-  busy: (values) => values?.dose > 0,
+  // somebody who looks at an insect has begun, and needs no button in front of it
+  busy: (values, view) => values?.dose > 0 || view !== "flower",
   hint({ view, told, values }) {
     const chosen = values?.way ?? "detox";
     if (values?.dose >= MOST.sequestration && chosen === "sequestration") return ["Full", "Ten pockets, ten grains. A bird that bites it now will not do so twice."];
