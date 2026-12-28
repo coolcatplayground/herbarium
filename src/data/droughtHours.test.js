@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BUILDS, MAX_DAYS, SCHEDULES, initialSim, stepSim } from "./droughtModel";
 import { LENGTH, liveAt, start, storyAt } from "./droughtStory";
-import { MORNING, follow, hour } from "../components/drought/hours";
+import { MORNING, follow, hour, isSet } from "../components/drought/hours";
 
 const FPS = 60, DAY = 0.38; // the console lets a day pass every 380 milliseconds
 
@@ -70,6 +70,18 @@ describe("the light of a season", () => {
       expect(mostInOneSecond(flashes(curve)), `a day every ${gap} s`).toBeLessThanOrEqual(2);
       expect(flashes(curve).length, `a day every ${gap} s`).toBeLessThanOrEqual(3);
     }
+  });
+});
+
+describe("another drought", () => {
+  it("sets the clock back, which the stage is told, and a day more does not", () => {
+    const at = (day) => liveAt({ depth: 0, values: { build: "elastic", schedule: "obligate", sim: { ...initialSim(BUILDS[2], SCHEDULES[2]), day } } }), now = { ...MORNING };
+    for (let i = 0; i < 600; i++) follow(now, 1 / FPS, at(4));
+    expect(isSet(now, at(5))).toBe(false);
+    expect(isSet(now, at(0))).toBe(true);
+    follow(now, 1 / FPS, at(0));
+    expect(now.clock).toBe(at(0).clock);
+    expect(isSet(now, at(0))).toBe(false);
   });
 });
 

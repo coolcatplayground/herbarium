@@ -11,7 +11,7 @@ import * as S from "./shaders";
 import BODIES from "./bodies.json";
 import { FULL } from "../stage/glsl";
 import { clamp, createEasel, fetchPicture, mix } from "../stage/easel";
-import { MORNING, follow, hour } from "./hours";
+import { MORNING, follow, hour, isSet } from "./hours";
 import { Tissue, smooth } from "./tissue";
 import { PORE, PoreLife } from "./pore";
 
@@ -232,6 +232,7 @@ export function createStage(canvas, art, { tall = false, light = false, onLost =
   // before the view first enters, what lives there has already begun
   function step(dt, st) {
     time += dt;
+    if (shown && isSet(now, st)) easel.keep((to) => draw(shown, to));
     easel.fade(dt);
     follow(now, dt, st);
     tissue.press(dt);

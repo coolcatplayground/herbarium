@@ -26,6 +26,10 @@ const WHOLE = { cut: 1, gather: 1, reveal: 1, lean: 1 };
 // their lines hardly move.
 const turn = (now, days) => (now.turn += days * TURN * (1 - 0.985 * now.lapse));
 
+// Another drought begins, or the visitor's own takes over from the story: its clock is
+// set, not moved on. The stage lets the last picture fade into the new one then.
+export const isSet = (now, st) => Boolean(st.live) && (st.clock < now.clock - 0.01 || st.clock > now.clock + 6);
+
 export function follow(now, dt, st) {
   if (!st.live) {
     const went = st.clock - now.clock, lost = now.full - st.full;
@@ -38,7 +42,7 @@ export function follow(now, dt, st) {
     return;
   }
   // the days: one at a time they pass so slowly that a night can be seen
-  const ahead = st.clock - now.clock, far = ahead < -0.01 || ahead > 6, days = far || ahead < 0.001 ? 0 : Math.min(ahead, clamp(0.16 + ahead * 1.15, 0, 3.6) * dt);
+  const ahead = st.clock - now.clock, far = isSet(now, st), days = far || ahead < 0.001 ? 0 : Math.min(ahead, clamp(0.16 + ahead * 1.15, 0, 3.6) * dt);
   if (far) now.clock = st.clock;
   else now.clock += days;
   turn(now, days);
