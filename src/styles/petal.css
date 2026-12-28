@@ -405,7 +405,12 @@ button > .oneof { display: inline-grid; justify-items: center; }
    under the longest one there is still a line's worth of air. Those of Case 01's
    part two are longer, and the sheet they lie on is narrower. */
 @media (max-width: 479px) { .petal[data-story="shiny"] { --strip: 242px; } }
-@media (max-width: 411px) { .petal { --strip: 242px; } .petal[data-story="shiny"] { --strip: 268px; } }
+@media (max-width: 411px) {
+  .petal { --strip: 242px; }
+  .petal[data-story="shiny"] { --strip: 268px; }
+  /* and its slider still comes into view with it */
+  .petal[data-story="shiny"] .petal__stage { height: clamp(220px, 40svh, 420px); }
+}
 @media (max-width: 374px) { .petal { --strip: 232px; } .petal[data-story="shiny"] { --strip: 280px; } }
 @media (max-width: 343px) {
   .petal { --strip: 238px; }
