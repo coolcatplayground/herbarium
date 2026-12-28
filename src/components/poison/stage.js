@@ -135,7 +135,7 @@ export function createStage(canvas, art, { tall = false, onLost }) {
   // the way in, from each picture into the next
   const doors = {
     "flower>bee": [960, 505], "flower>bug": [960, 505], "flower>worm": [960, 505],
-    "bee>cell": on(place.bee, BEE.door), "bug>nerve2": on(place.bug, BUG.door), "worm>skin": on(place.worm, WORM.door),
+    "bee>cell": on(place.bee, BEE.door), "bug>nerve": on(place.bug, BUG.door), "bug>nerve2": on(place.bug, BUG.door), "worm>skin": on(place.worm, WORM.door),
     "guests>nerve2": GUESTS[1].at, "guests>worm": GUESTS[3].at, "pair>skin": on(pair[1], WORM.door), "pair>worm": on(pair[1], WORM.door),
   };
   const stage = createPictures(canvas, art, { tall, onLost, scenes, doors });
