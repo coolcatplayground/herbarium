@@ -77,13 +77,17 @@ export function createPictures(canvas, first, { tall = false, onLost = () => {},
   const easel = createEasel(canvas, { ground: [FULL, GROUND], sprite: [SPRITE_V, SPRITE_F], disc: [SPRITE_V, DISC_F] }, { onLost });
   if (!easel) return null;
   const { gl, P, use, texture, full, shape, send, begin, end, over, prepared } = easel;
-  const pics = {}, hang = (art) => { for (const [name, img] of Object.entries(art)) if (name !== "later") pics[name] = Object.assign(texture(img), { size: [img.naturalWidth ?? img.width, img.naturalHeight ?? img.height] }); };
-  hang(first);
-  let all = false;
-  first.later.then((art) => {
-    if (easel.gone) return;
-    hang(art);
-    all = true;
+  const pics = {}, waiting = [];
+  const hang = (name, img) => { pics[name] = Object.assign(texture(img), { size: [img.naturalWidth ?? img.width, img.naturalHeight ?? img.height] }); };
+  const { later, ...now } = first;
+  for (const name in now) hang(name, now[name]);
+  const [always] = Object.values(pics);
+  // What comes later is hung one picture at a time (in `step`), so that nothing stands
+  // still for it.
+  let all = false, came = false, since = 0;
+  later.then((art) => {
+    waiting.push(...Object.entries(art));
+    came = true;
   }, () => !easel.gone && onLost("art"));
 
   const MOST = 400, data = new Float32Array(MOST * 12), batch = shape([{ at: 0, sizes: [4, 4, 4], each: 1, live: MOST }]);
@@ -114,7 +118,7 @@ export function createPictures(canvas, first, { tall = false, onLost = () => {},
       views[name] = uView;
       begin(s);
       const uGround = scene.far ? behind(uView, scene, { x: SIZE[0] / 2, y: SIZE[1] / 2, zoom: 1, ...scene.camera?.({ tall, aspect, st: {}, time }) }) : uView;
-      full(P.ground, { ...base, uView: uGround, uPic: pics[scene.ground] ?? pics.stand, uSize: SIZE, uTime: time, uWave: scene.wave ?? 0, uLight: scene.light ?? 1 });
+      full(P.ground, { ...base, uView: uGround, uPic: pics[scene.ground] ?? always, uSize: SIZE, uTime: time, uWave: scene.wave ?? 0, uLight: scene.light ?? 1 });
       over();
       // things on one sheet that follow each other are drawn together
       const flush = () => {
@@ -169,6 +173,12 @@ export function createPictures(canvas, first, { tall = false, onLost = () => {},
     get inside() { return all; },
     step(dt) {
       time += dt;
+      since += dt;
+      if (came && !all && since > 0.06) {
+        since = 0;
+        if (waiting.length) hang(...waiting.shift());
+        all = !waiting.length;
+      }
       easel.fade(dt);
     },
     // A graphics card takes a moment over a painting it draws for the first time.

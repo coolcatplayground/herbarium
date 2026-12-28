@@ -198,7 +198,7 @@ export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {}
         select one to see how it actually works and the real study behind it.
       </p>
 
-      <PoisonStory way={activeKey} dose={dose}>
+      <PoisonStory way={activeKey} dose={dose} onStart={() => setDose(0)}>
         {({ take, look, view, about }) => {
           // from the flower, or out of the story, it goes to the insect; who is
           // already looking inside one looks inside the next

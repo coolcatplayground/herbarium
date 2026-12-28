@@ -74,9 +74,9 @@ const BORN = {
 // because it does not stand in the same spot on a phone; where a phone needs another
 // place altogether, that comes last.
 export const LABELS = {
-  break: [["poison from the nectar", "bee", 1100, 690, 3.2, 5.9], ["enzyme", "cell", 1320, 560, 9.1, 15]],
-  old: [["an unknown poison", "cell", 1318, 332, 5.6, 11.6, [1080, 158]]],
-  key: [["pump", "nerve", 1190, 826, 2.8, 13.6], ["jammed", "nerve", 840, 372, 5.2, 13.6]],
+  break: [["poison from the nectar", "bee", 950, 676, 3.2, 5.9, [1100, 690]], ["enzyme", "cell", 1320, 560, 9.1, 15]],
+  old: [["an unknown poison", "cell", 1318, 332, 5.6, 11.6, [1150, 158]]],
+  key: [["pump", "nerve", 1190, 826, 2.8, 13.6], ["jammed", "nerve", 840, 372, 5.2, 13.6, [840, 350]]],
   lock: [["poison in its blood", "bug", 900, 545, 3, 5.2], ["changed spot", "nerve2", 1015, 432, 8.3, 15.2, [840, 318]]],
   same: [["leaf beetle", "guests", 622, 470, 3, 11.2], ["milkweed bug", "guests", 700, 912, 3.6, 11.2], ["fly", "guests", 1345, 895, 4.2, 11.2], ["monarch", "guests", 1118, 84, 4.8, 11.2, [1100, 60]]],
   keep: [["pockets in its skin", "worm", 700, 700, 3.6, 7.2, [700, 740]], ["stored poison", "skin", 1010, 676, 10.4, 15.2]],

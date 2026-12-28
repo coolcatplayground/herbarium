@@ -169,6 +169,7 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
   }, [state, label]);
 
   // A picture without movement: what lives inside has lived for a while, unseen.
+  const resettle = useRef(null);
   const settle = useCallback((seconds = 5) => {
     if (!engine.current) return;
     const st = state();
@@ -176,7 +177,15 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
     if (story.inside(st) || st.live) for (let i = 0; i < seconds * 24; i++) engine.current.step(1 / 24, st);
     else engine.current.step(1 / 60, st);
     show();
+    // what it should show has not all arrived yet: once more in a moment
+    clearTimeout(now.current.again);
+    if (!engine.current.inside) now.current.again = setTimeout(() => resettle.current?.(seconds), 500);
   }, [state, show, story]);
+  useEffect(() => {
+    const n = now.current;
+    resettle.current = settle;
+    return () => clearTimeout(n.again);
+  }, [settle]);
 
   // ---- the voice
   // The words up to this moment are said, the rest are still to come.

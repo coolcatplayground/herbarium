@@ -317,6 +317,8 @@ button > .oneof { display: inline-grid; justify-items: center; }
 /* and where nothing can be drawn, the insect as it was painted for the case */
 .petal__stage[data-plain="true"] .poison__poster { background-image: var(--meadow) !important; }
 .petal__stage[data-plain="true"] .poison__poster img { display: block; height: 88%; margin: auto 0; object-fit: contain; }
+/* going in, it leaves at once */
+.petal[data-story="poison"] .petal__outside[style*="opacity: 0"] { transition-delay: 0s; }
 .poison__window .drought__ring { stroke: rgba(90, 74, 58, 0.17); }
 .poison__ring { stroke: #b3245f; stroke-linecap: round; stroke-dasharray: 1.001; stroke-dashoffset: calc(1.001 - var(--full, 0)); transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 0.4s ease; }
 .petal__outside:not([style*="--full"]) .poison__ring, .petal__outside[style*="--full: 0.00"] .poison__ring { stroke: none; }
@@ -383,8 +385,9 @@ button > .oneof { display: inline-grid; justify-items: center; }
 
 @media (max-width: 1099px) { .drought__state { min-height: 140px; } }
 @media (max-width: 900px) { .drought__state { min-height: 162px; } }
-/* three in a row, the picture above the name */
+/* what they are given comes below them, and the stage makes room for it */
 @media (max-width: 1099px) {
+  .petal[data-story="poison"] { --more: 66px; }
   .poison__run { grid-template-columns: minmax(0, 1fr); }
   .poison__give { grid-template: none / 1fr 112px; }
   .poison__give button { min-height: 44px; }

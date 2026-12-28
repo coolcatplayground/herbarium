@@ -23,20 +23,21 @@ const window_ = () => (
 const count = (way, dose, n) => ({ detox: `broken ${Math.max(0, dose * DOSE - n)}`, insensitivity: `in its blood ${n}`, sequestration: `stored ${n}` })[way];
 
 // way: which of the three; dose: how often it was given poison
+// onStart: the story begins, and ends at an insect that has not been given any yet
 export default function PoisonStory({ way, dose, onStart, children }) {
   const values = useRef(null), said = useRef(null), base = import.meta.env.BASE_URL;
   if (values.current?.way !== way || values.current?.dose !== dose) values.current = { way, dose };
 
   function turnRound(el, st, stage) {
+    // told, it is there only while the whole insect is in sight
+    const there = st.live || st.gauge ? "" : "0";
+    if (el.style.opacity !== there) el.style.opacity = there;
+    if (there) return;
     const feed = st.gauge ?? stage.feed, n = feed?.way ? inside(feed.way, feed.now, feed.born) : 0, number = el.querySelector("[data-day]");
     if (number.textContent !== String(n)) {
       number.textContent = n;
       el.style.setProperty("--full", (n / 10).toFixed(2));
     }
-    // told, it is there only while the whole insect is in sight
-    const there = st.live || st.gauge ? "" : "0";
-    if (el.style.opacity !== there) el.style.opacity = there;
-    if (there) return;
     if (said.current && st.live) {
       const text = feed?.way === way ? count(way, dose, n) : count(way, 0, 0);
       if (said.current.textContent !== text) said.current.textContent = text;
