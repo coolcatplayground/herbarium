@@ -3,6 +3,7 @@ import RoseSwatch from "../RoseSwatch";
 import { slowConnection } from "../../data/connection";
 import { CHAPTERS, FOCUS, LABELS, LENGTH, PLACES, liveAt, storyAt } from "../../data/petalStory";
 import { DEEP_RED, PALE, STAGES, pigment, roseColor } from "../../data/pigmentModel";
+import { words as SPOKEN } from "../../data/petalVoice.json";
 
 // Case 01, told and then handed over.
 //
@@ -11,6 +12,10 @@ import { DEEP_RED, PALE, STAGES, pigment, roseColor } from "../../data/pigmentMo
 // mean has been seen by the time they are the visitor's. After that the same
 // stage answers to them.
 //
+// A voice reads the story out, and the words light up as it says them. The
+// recording is exactly as long as the story, so a second of the one is a second
+// of the other, and while it speaks the picture keeps to its time.
+//
 // What draws is a file of its own, fetched when the case comes into view (on a
 // slow connection: when somebody asks). Until then, and wherever it cannot run,
 // the rose stands here as a picture and takes the sliders' colour as it always did.
@@ -18,6 +23,15 @@ import { DEEP_RED, PALE, STAGES, pigment, roseColor } from "../../data/pigmentMo
 const VIEWS = [["rose", "Rose"], ["petal", "Petal"], ["cell", "Cell"]];
 const DEPTH = { rose: 0, petal: 1, cell: 2 };
 const MINUTES = "under 2 min";
+// whether somebody has asked for silence, here or on an earlier visit
+const QUIET = "cc-herbarium-voice-off";
+const quietBefore = () => {
+  try {
+    return window.localStorage.getItem(QUIET) === "1";
+  } catch {
+    return false;
+  }
+};
 // which slider a chapter is about
 const ABOUT = { make: 0, keep: 1, move: 2 };
 
@@ -40,8 +54,8 @@ const smooth = (x) => {
 
 export default function PetalStory({ levels, setLevels, left, right }) {
   const box = useRef(null), canvas = useRef(null), bloom = useRef(null), track = useRef(null), tags = useRef([]);
-  const engine = useRef(null);
-  const tall = useMedia("(max-width: 760px)"), still = useMedia("(prefers-reduced-motion: reduce)");
+  const engine = useRef(null), voice = useRef(null), said = useRef(null);
+  const tall = useMedia("(max-width: 760px)"), still = useMedia("(prefers-reduced-motion: reduce)"), narrow = useMedia("(max-width: 374px)");
   const shape = tall ? "tall" : "wide";
 
   const [wanted, setWanted] = useState(false);
@@ -54,12 +68,13 @@ export default function PetalStory({ levels, setLevels, left, right }) {
   const [told, setTold] = useState(false);
   const [again, setAgain] = useState(0); // how often it had to be set up anew
   const asked = useRef(false); // Play was pressed before the stage was ready
+  const [quiet, setQuiet] = useState(quietBefore);
 
   // what the running clock needs to read, and what it alone writes
-  const now = useRef({ t: 0, depth: 0, from: 0, to: 0, tween: 1, u: 0.76, v: 0.5, zoom: 1, touched: -9, which: -1, yours: levels, last: null, quality: 1, slow: 0, frames: 0, sent: 0, redrawn: 0, idle: 0, size: [1, 1] });
+  const now = useRef({ t: 0, depth: 0, from: 0, to: 0, tween: 1, u: 0.76, v: 0.5, zoom: 1, touched: -9, which: -1, yours: levels, last: null, quality: 1, slow: 0, frames: 0, sent: 0, redrawn: 0, idle: 0, size: [1, 1], waiting: false });
   const props = useRef({});
   useEffect(() => {
-    props.current = { levels, setLevels, left, right, tall, still };
+    props.current = { levels, setLevels, left, right, tall, still, quiet };
   });
 
   // ---- fetching it, once the case is near
@@ -152,6 +167,55 @@ export default function PetalStory({ levels, setLevels, left, right }) {
     show();
   }, [state, show]);
 
+  // ---- the voice
+  // The words up to this moment are said, the rest are still to come.
+  const light = useCallback((t) => {
+    if (!said.current) return;
+    const n = now.current, times = SPOKEN[CHAPTERS[n.chapter ?? 0].id] ?? [], local = t - CHAPTERS[n.chapter ?? 0].from;
+    let k = 0;
+    while (k < times.length && times[k] <= local + 0.06) k++;
+    [...said.current.children].forEach((el, i) => i < k !== (el.dataset.said === "true") && (el.dataset.said = i < k));
+  }, []);
+
+  // It may only start from a press of a button, so every button that starts or
+  // moves the story comes through here at once.
+  const speak = useCallback((on) => {
+    const v = voice.current;
+    if (!v) return;
+    if (!on) return v.pause();
+    const t = now.current.t;
+    if (Math.abs(v.currentTime - t) > 0.15) v.currentTime = t;
+    v.play().catch(() => {}); // not allowed, or not there: the story goes on without it
+  }, []);
+
+  useEffect(() => {
+    if (!telling) return;
+    const look = () => {
+      const on = telling && (playing || still) && !quiet && near && !document.hidden;
+      if (!on || !still) speak(on);
+    };
+    look();
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      document.removeEventListener("visibilitychange", look);
+      speak(false);
+    };
+  }, [telling, playing, quiet, near, still, speak]);
+
+  // Without movement each step has its own words, and then waits.
+  useEffect(() => {
+    if (!telling || !still || quiet) return;
+    const v = voice.current, c = CHAPTERS[chapter], end = c.from + (SPOKEN[c.id]?.at(-1) ?? 0) + 1.4;
+    const hear = () => {
+      light(v.currentTime);
+      if (v.currentTime >= Math.min(end, c.from + c.seconds)) v.pause();
+    };
+    v.currentTime = c.from + 0.3;
+    v.play().catch(() => {});
+    v.addEventListener("timeupdate", hear);
+    return () => v.removeEventListener("timeupdate", hear);
+  }, [telling, still, quiet, chapter, light]);
+
   // ---- its size
   useEffect(() => {
     if (ready !== true) return;
@@ -224,8 +288,15 @@ export default function PetalStory({ levels, setLevels, left, right }) {
       }
       if (n.telling) {
         // no walking into the cell before it is there
-        const wait = !stage.inside && n.t > CHAPTERS[2].from;
-        if (!wait) n.t += dt;
+        const wait = !stage.inside && n.t > CHAPTERS[2].from, v = voice.current;
+        if (wait !== n.waiting) {
+          n.waiting = wait;
+          if (!p.quiet) speak(!wait);
+        }
+        // the ear notices a gap sooner than the eye, so the picture follows the voice
+        const off = v && !v.paused && v.readyState > 2 ? v.currentTime - n.t : 0;
+        if (Math.abs(off) > 1.5) speak(true);
+        if (!wait) n.t += dt * (Math.abs(off) > 1.5 ? 1 : 1 + Math.max(-0.6, Math.min(0.6, off * 2)));
         if (n.t >= LENGTH) {
           publish(n.yours, true);
           setTold(true);
@@ -239,6 +310,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
         }
         track.current?.style.setProperty("--along", ((n.t - c.from) / c.seconds).toFixed(3));
         publish(s.levels);
+        light(n.t);
         stage.step(dt, s.stage);
         stage.draw(s.stage);
         label(s.stage);
@@ -260,7 +332,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [ready, near, still, state, label, publish, hand, show]);
+  }, [ready, near, still, state, label, publish, hand, show, light, speak]);
 
   // without movement: a new picture whenever something was changed
   useEffect(() => {
@@ -287,6 +359,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
     stage.cut(was);
     n.t = c.from + (still ? c.still : 0.02);
     n.chapter = i;
+    if (!still && n.playing && !props.current.quiet) speak(true);
     setChapter(i);
     track.current?.style.setProperty("--along", still ? "1" : "0");
     const s = storyAt(n.t, { tall, yours: n.yours, right });
@@ -297,7 +370,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
       stage.step(1 / 60, s.stage);
       show();
     }
-  }, [state, still, tall, right, publish, settle, show]);
+  }, [state, still, tall, right, publish, settle, show, speak]);
 
   // stage, words and sliders all belong to the story, so all of them come into view
   const bring = useCallback(() => {
@@ -309,6 +382,8 @@ export default function PetalStory({ levels, setLevels, left, right }) {
   const start = useCallback(() => {
     if (!engine.current) {
       asked.current = true;
+      // a phone lets a voice speak later only if it was woken by the press itself
+      if (!props.current.quiet) voice.current?.play().then(() => voice.current?.pause(), () => {});
       setWanted(true);
       return;
     }
@@ -331,7 +406,17 @@ export default function PetalStory({ levels, setLevels, left, right }) {
 
   const pause = () => {
     now.current.playing = !playing;
+    if (!quiet) speak(!playing);
     setPlaying(!playing);
+  };
+  const hush = () => {
+    if (quiet && (playing || still)) speak(true);
+    setQuiet(!quiet);
+    try {
+      window.localStorage.setItem(QUIET, quiet ? "0" : "1");
+    } catch {
+      /* then it is asked again next time */
+    }
   };
   const leave = () => {
     engine.current?.cut(state());
@@ -370,6 +455,14 @@ export default function PetalStory({ levels, setLevels, left, right }) {
   const lines = telling ? LABELS[shape][c.id] ?? [] : PLACES[shape];
   const scene = telling ? `${c.title}. ${c.say}` : view === "rose" ? `Roselia's rose at ${intensity}% pigment intensity` : view === "petal" ? `The cells of the petal at ${intensity}% pigment intensity` : `The inside of a petal cell. Pigment intensity ${intensity}%, held up at ${bottleneck.label}`;
 
+  // It says what it will do, as every toggle here does. On a phone there is no
+  // room for it in the row, so it lies on the picture.
+  const voiceButton = (
+    <button type="button" className="petal__btn petal__btn--wide petal__voice" onClick={hush}>
+      {quiet ? "Voice on" : "Voice off"}
+    </button>
+  );
+
   return (
     <div className="petal" ref={box} data-telling={telling}>
       <div className="petal__stage" data-drawn={drawn} data-water={inCell} onPointerMove={stir} onPointerLeave={() => (now.current.last = null)}>
@@ -390,22 +483,33 @@ export default function PetalStory({ levels, setLevels, left, right }) {
             </div>
           </>
         )}
+        {telling && tall && voiceButton}
         {!telling && !told && ready !== "never" && (
           <button type="button" className="petal__begin" onClick={start}>
-            <span aria-hidden="true">▶</span> {still ? "Step through the case" : "Play the case"} {!still && <small>{MINUTES}</small>}
+            <span className="petal__go">
+              <span aria-hidden="true">▶</span> {still ? "Step through the case" : "Play the case"}
+            </span>{" "}
+            {!still && <small>{quiet ? MINUTES : `${MINUTES}, with voice`}</small>}
           </button>
         )}
       </div>
 
+      <audio ref={voice} src={`${import.meta.env.BASE_URL}petal/voice.mp3`} preload="none" />
+
       <div className="petal__strip">
         {telling ? (
           <>
-            <div className="petal__say" aria-live="polite">
+            {/* read out by the voice, or else by whatever reads the page */}
+            <div className="petal__say" aria-live={quiet ? "polite" : "off"}>
               <p className="petal__title">
                 {c.title}
                 {c.theory && <span className="petal__theory mono">our theory</span>}
               </p>
-              <p>{c.say}</p>
+              <p key={c.id} ref={said} className="petal__words" data-aloud={!quiet}>
+                {c.say.split(" ").map((w, i) => (
+                  <span key={i}>{w} </span>
+                ))}
+              </p>
             </div>
             <div className="petal__controls">
               <button type="button" className="petal__btn" onClick={() => goTo(Math.max(0, chapter - 1))} disabled={chapter === 0} aria-label="Back one chapter">
@@ -419,8 +523,9 @@ export default function PetalStory({ levels, setLevels, left, right }) {
               <button type="button" className="petal__btn" onClick={() => (chapter === CHAPTERS.length - 1 ? leave() : goTo(chapter + 1))} aria-label="On to the next chapter">
                 →
               </button>
+              {!tall && voiceButton}
               <button type="button" className="petal__btn petal__btn--wide" onClick={leave}>
-                To the sliders
+                {narrow ? "Sliders" : "To the sliders"}
               </button>
             </div>
             <ol className="petal__track" ref={track}>

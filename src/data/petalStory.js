@@ -6,15 +6,18 @@
 // turned up in the mutant. The blue bloom and the shiny one are the case's
 // theory, and the story says so.
 
-import { blueArm, pigment, roseColor, shinyBlue, shinyRed, STAGES } from "./pigmentModel";
+import { blueArm, pigment, roseColor, shinyBlue, shinyRed, STAGES } from "./pigmentModel.js";
 
+// `say` is what stands in the picture and is read out; `aloud` is said before it
+// where a listener needs what a reader sees in the title. After changing a word,
+// record the voice again: scripts/record-voice.mjs.
 export const CHAPTERS = [
   { id: "roses", title: "Two roses", seconds: 10.5, still: 9, say: "One is pale. The other is its natural mutant, and it came out deep pink. What changed inside?" },
   { id: "petal", title: "Look closer", seconds: 9.5, still: 7.5, say: "A petal is a carpet of tiny domes, and every dome is one living cell." },
   { id: "cell", title: "Inside one cell", seconds: 10, still: 8, say: "Almost all of it is one store of clear sap, the vacuole. Pigment only shows once it is in there." },
-  { id: "make", title: "1. Make it", seconds: 11.5, still: 9, say: "Enzymes build the pigment ring by ring. Left as it is, it falls apart almost at once." },
-  { id: "keep", title: "2. Keep it", seconds: 11.5, still: 9.5, say: "A sugar is clipped on, and now the pigment holds. But it is still waiting outside." },
-  { id: "move", title: "3. Move it", seconds: 13, still: 12, say: "Gates in the skin of the vacuole let it in, piece by piece, and the sap takes on colour." },
+  { id: "make", title: "1. Make it", aloud: "First: make it.", seconds: 11.5, still: 9, say: "Enzymes build the pigment ring by ring. Left as it is, it falls apart almost at once." },
+  { id: "keep", title: "2. Keep it", aloud: "Second: keep it.", seconds: 11.5, still: 9.5, say: "A sugar is clipped on, and now the pigment holds. But it is still waiting outside." },
+  { id: "move", title: "3. Move it", aloud: "Third: move it.", seconds: 13, still: 12, say: "Gates in the skin of the vacuole let it in, piece by piece, and the sap takes on colour." },
   { id: "together", title: "All three at once", seconds: 14.5, still: 14, say: "The deep pink did not come from one gene switching on. All three stages had been turned up together." },
   { id: "blue", title: "The blue hand", theory: true, seconds: 11, still: 10.4, say: "This part is our own theory. Real roses lack the enzyme for blue pigment, so none has ever been truly blue." },
   { id: "shiny", title: "The shiny one", theory: true, seconds: 8.5, still: 6, say: "Shiny Roselia takes the same road further: so much pigment that it looks almost black." },
@@ -34,9 +37,10 @@ export const chapterAt = (t) => CHAPTERS.findLastIndex((c) => t >= c.from - 1e-6
 export const LOW = 18;
 export const HIGH = 96;
 
-// Where to look inside the cell, on a wide stage and on an upright one.
+// Where to look inside the cell, on a wide stage and on an upright one. On a wide
+// one the words lie over the lower left, so what a chapter is about stays clear of it.
 export const FOCUS = {
-  wide: { all: { u: 0.76, v: 0.512, zoom: 1 }, make: { u: 0.36, v: 0.69, zoom: 1.7 }, keep: { u: 0.56, v: 0.52, zoom: 1.6 }, move: { u: 0.8, v: 0.5, zoom: 1.5 } },
+  wide: { all: { u: 0.76, v: 0.512, zoom: 1 }, make: { u: 0.36, v: 0.62, zoom: 1.5 }, keep: { u: 0.5, v: 0.57, zoom: 1.45 }, move: { u: 0.7, v: 0.5, zoom: 1.45 } },
   tall: { all: { u: 0.66, v: 0.5, zoom: 1 }, make: { u: 0.34, v: 0.68, zoom: 1.45 }, keep: { u: 0.56, v: 0.5, zoom: 1.25 }, move: { u: 0.8, v: 0.5, zoom: 1.25 } },
 };
 
@@ -44,13 +48,13 @@ export const FOCUS = {
 // in its chapter.
 export const LABELS = {
   wide: {
-    cell: [["vacuole", 1.13, 0.42, 4.2, 10.3], ["nucleus", 0.15, 0.27, 4.8, 10.3]],
-    make: [["enzymes", 0.2, 0.838, 2.2, 11], ["pigment", 0.5, 0.585, 3.4, 11]],
-    keep: [["sugar", 0.505, 0.4, 2.6, 11]],
-    move: [["gate", 0.665, 0.425, 2.4, 6]],
+    cell: [["vacuole", 1.13, 0.42, 4.2, 10.3], ["nucleus", 0.13, 0.47, 4.8, 10.3]],
+    make: [["enzymes", 0.2, 0.845, 2.2, 11], ["pigment", 0.57, 0.64, 3.4, 11]],
+    keep: [["sugar", 0.5, 0.615, 2.6, 11]],
+    move: [["gate", 0.875, 0.43, 2.4, 6]],
   },
   tall: {
-    cell: [["vacuole", 0.98, 0.5, 4.2, 10.3], ["nucleus", 0.24, 0.24, 4.8, 10.3]],
+    cell: [["vacuole", 0.91, 0.5, 4.2, 10.3], ["nucleus", 0.24, 0.24, 4.8, 10.3]],
     make: [["enzymes", 0.18, 0.5, 2.2, 11], ["pigment", 0.47, 0.5, 3.4, 11]],
     keep: [["sugar", 0.39, 0.5, 2.6, 11]],
     move: [["gate", 0.63, 0.5, 2.4, 6]],

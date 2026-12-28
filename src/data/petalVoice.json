@@ -1,0 +1,27 @@
+{
+ "voice": "am_echo",
+ "said": {
+  "roses": "One is pale. The other is its natural mutant, and it came out deep pink. What changed inside?",
+  "petal": "A petal is a carpet of tiny domes, and every dome is one living cell.",
+  "cell": "Almost all of it is one store of clear sap, the vacuole. Pigment only shows once it is in there.",
+  "make": "First: make it. Enzymes build the pigment ring by ring. Left as it is, it falls apart almost at once.",
+  "keep": "Second: keep it. A sugar is clipped on, and now the pigment holds. But it is still waiting outside.",
+  "move": "Third: move it. Gates in the skin of the vacuole let it in, piece by piece, and the sap takes on colour.",
+  "together": "The deep pink did not come from one gene switching on. All three stages had been turned up together.",
+  "blue": "This part is our own theory. Real roses lack the enzyme for blue pigment, so none has ever been truly blue.",
+  "shiny": "Shiny Roselia takes the same road further: so much pigment that it looks almost black.",
+  "yours": "Move a slider, and watch where the pigment gets stuck."
+ },
+ "words": {
+  "roses": [0.75, 1.13, 1.39, 2.71, 2.89, 3.1, 3.39, 3.56, 4.03, 4.72, 4.93, 5.03, 5.25, 5.46, 5.79, 6.87, 7.17, 7.77],
+  "petal": [0.75, 0.91, 1.23, 1.37, 1.47, 1.85, 2.09, 2.47, 3.21, 3.51, 3.85, 4.17, 4.47, 4.73, 5.01],
+  "cell": [0.75, 1.19, 1.47, 1.61, 1.73, 1.93, 2.19, 2.51, 2.73, 3.07, 3.77, 3.99, 5.21, 5.65, 6.04, 6.5, 6.99, 7.27, 7.46, 7.71],
+  "make": [2.61, 3.29, 3.61, 3.77, 4.17, 4.71, 4.95, 5.98, 6.3, 6.54, 6.72, 7.2, 7.3, 7.6, 8.06, 8.58, 8.86],
+  "keep": [2.66, 2.84, 3.18, 3.4, 3.74, 4.2, 4.42, 4.7, 4.92, 5.26, 6.46, 6.64, 6.76, 6.92, 7.24, 7.66],
+  "move": [2.53, 2.89, 3.07, 3.19, 3.45, 3.61, 3.71, 4.19, 4.41, 4.51, 5.01, 5.37, 5.59, 6.17, 6.39, 6.51, 6.77, 7.09, 7.27],
+  "together": [0.75, 0.91, 1.15, 1.49, 1.79, 2.05, 2.31, 2.51, 2.81, 3.15, 3.65, 4.65, 4.97, 5.27, 5.83, 6.23, 6.39, 6.69, 6.91],
+  "blue": [0.75, 1.03, 1.41, 1.67, 1.83, 2.09, 3.36, 3.72, 4.25, 4.63, 4.8, 5.24, 5.5, 5.74, 6.45, 6.72, 7, 7.3, 7.54, 7.74, 8.14],
+  "shiny": [0.75, 1.15, 1.75, 2.17, 2.35, 2.63, 2.97, 3.61, 3.97, 4.23, 4.63, 4.89, 5.01, 5.27, 5.63],
+  "yours": [0.75, 1.07, 1.19, 1.61, 1.97, 2.33, 2.51, 2.63, 2.97, 3.37]
+ }
+}

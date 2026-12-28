@@ -4,6 +4,7 @@ import { CHAPTERS, HIGH, LABELS, LENGTH, LOW, PLACES, chapterAt, liveAt, storyAt
 import { STAGES, START, blueArm, pigment, roseColor, shinyBlue, shinyRed } from "./pigmentModel";
 import { CellLife, MAKERS, PLATES, skinAt } from "../components/petal/cellLife";
 import * as shaders from "../components/petal/shaders";
+import recording from "./petalVoice.json";
 
 const at = (id, late = 0) => CHAPTERS.find((c) => c.id === id).from + late;
 const tell = (t, o = {}) => storyAt(t, { yours: START, right: "#c58a99", ...o });
@@ -104,6 +105,37 @@ describe("the story", () => {
       }
       expect(PLACES[shape]).toHaveLength(STAGES.length);
     }
+  });
+});
+
+describe("the voice", () => {
+  it("says what the captions say now", () => {
+    // changed a word? node scripts/record-voice.mjs <folder of the voice tool>
+    for (const c of CHAPTERS) expect(recording.said[c.id], c.id).toBe([c.aloud, c.say].filter(Boolean).join(" "));
+    expect(Object.keys(recording.said)).toHaveLength(CHAPTERS.length);
+  });
+
+  it("has a moment for every word, one after another", () => {
+    for (const c of CHAPTERS) {
+      const times = recording.words[c.id];
+      expect(times, c.id).toHaveLength(c.say.split(" ").length);
+      times.forEach((t, i) => i && expect(t, `${c.id}, word ${i + 1}`).toBeGreaterThan(times[i - 1]));
+    }
+  });
+
+  it("lets the picture begin, and is done before the next chapter", () => {
+    for (const c of CHAPTERS) {
+      expect(recording.words[c.id][0], c.id).toBeGreaterThan(0.5);
+      expect(recording.words[c.id].at(-1) + 1, c.id).toBeLessThan(c.seconds);
+    }
+  });
+
+  it("is a recording of the whole story, and light enough for a phone", () => {
+    // 56 kilobits a second, all the way through
+    const size = readFileSync(new URL("../../public/petal/voice.mp3", import.meta.url)).length, seconds = (size * 8) / 56000;
+    expect(seconds).toBeGreaterThan(LENGTH - 0.5);
+    expect(seconds).toBeLessThan(LENGTH + 1.5);
+    expect(size).toBeLessThan(900e3);
   });
 });
 
