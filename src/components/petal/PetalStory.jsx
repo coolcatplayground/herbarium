@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import RoseSwatch from "../RoseSwatch";
+import { holdOthers, join } from "./players";
 import { slowConnection } from "../../data/connection";
-import { CHAPTERS, FOCUS, LABELS, LENGTH, PLACES, liveAt, storyAt } from "../../data/petalStory";
-import { DEEP_RED, PALE, STAGES, pigment, roseColor } from "../../data/pigmentModel";
-import { words as SPOKEN } from "../../data/petalVoice.json";
+import { FOCUS } from "../../data/petalStory";
+import { DEEP_RED, PALE } from "../../data/pigmentModel";
+import { words as pigmentWords } from "../../data/petalVoice.json";
+import { words as shinyWords } from "../../data/petalVoiceShiny.json";
 
-// Case 01, told and then handed over.
+// Case 01, told and then handed over: part one (data/petalStory.js) and part two,
+// the shiny form (data/shinyStory.js). `story` holds all that differs.
 //
 // The stage shows a rose, the cells of its petal, or the inside of one cell. The
 // story runs through all three and moves the sliders while it does, so what they
@@ -22,7 +25,7 @@ import { words as SPOKEN } from "../../data/petalVoice.json";
 
 const VIEWS = [["rose", "Rose"], ["petal", "Petal"], ["cell", "Cell"]];
 const DEPTH = { rose: 0, petal: 1, cell: 2 };
-const MINUTES = "under 2 min";
+const WORDS = { pigment: pigmentWords, shiny: shinyWords };
 // whether somebody has asked for silence, here or on an earlier visit
 const QUIET = "cc-herbarium-voice-off";
 const quietBefore = () => {
@@ -32,8 +35,6 @@ const quietBefore = () => {
     return false;
   }
 };
-// which slider a chapter is about
-const ABOUT = { make: 0, keep: 1, move: 2 };
 
 const asks = (query) => window.matchMedia?.(query).matches ?? false;
 function useMedia(query) {
@@ -52,10 +53,13 @@ const smooth = (x) => {
   return t * t * (3 - 2 * t);
 };
 
-export default function PetalStory({ levels, setLevels, left, right }) {
+// levels: where every slider the story touches stands; sliders: the ones that lie
+// under this stage; children: what is said between the stage and them.
+export default function PetalStory({ story, levels, setLevels, left, right, sliders, children }) {
+  const CHAPTERS = story.chapters, SPOKEN = WORDS[story.id];
   const box = useRef(null), canvas = useRef(null), bloom = useRef(null), track = useRef(null), tags = useRef([]);
   const engine = useRef(null), voice = useRef(null), said = useRef(null);
-  const tall = useMedia("(max-width: 760px)"), still = useMedia("(prefers-reduced-motion: reduce)"), narrow = useMedia("(max-width: 374px)");
+  const tall = useMedia("(max-width: 760px)"), still = useMedia("(prefers-reduced-motion: reduce)");
   const shape = tall ? "tall" : "wide";
 
   const [wanted, setWanted] = useState(false);
@@ -71,7 +75,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
   const [quiet, setQuiet] = useState(quietBefore);
 
   // what the running clock needs to read, and what it alone writes
-  const now = useRef({ t: 0, depth: 0, from: 0, to: 0, tween: 1, u: 0.76, v: 0.5, zoom: 1, touched: -9, which: -1, yours: levels, last: null, quality: 1, slow: 0, frames: 0, sent: 0, redrawn: 0, idle: 0, size: [1, 1], waiting: false });
+  const now = useRef({ t: 0, depth: 0, from: 0, to: 0, tween: 1, u: 0.76, v: 0.5, zoom: 1, touched: -9, which: null, yours: levels, last: null, quality: 1, slow: 0, frames: 0, sent: 0, redrawn: 0, idle: 0, size: [1, 1], waiting: false });
   const props = useRef({});
   useEffect(() => {
     props.current = { levels, setLevels, left, right, tall, still, quiet };
@@ -130,13 +134,13 @@ export default function PetalStory({ levels, setLevels, left, right }) {
   // ---- what the stage should show at this moment
   const state = useCallback(() => {
     const n = now.current, p = props.current;
-    if (n.telling) return storyAt(n.t, { tall: p.tall, yours: n.yours, right: p.right }).stage;
-    return liveAt({ depth: n.depth, levels: p.levels, left: p.left, right: p.right, focus: { u: n.u, v: n.v, zoom: n.zoom }, tall: p.tall });
-  }, []);
+    if (n.telling) return story.at(n.t, { tall: p.tall, yours: n.yours, left: p.left, right: p.right }).stage;
+    return story.live({ depth: n.depth, levels: p.levels, left: p.left, right: p.right, focus: { u: n.u, v: n.v, zoom: n.zoom }, tall: p.tall });
+  }, [story]);
 
   const label = useCallback((st) => {
     const n = now.current, p = props.current, key = p.tall ? "tall" : "wide";
-    const c = CHAPTERS[n.chapter ?? 0], list = n.telling ? LABELS[key][c.id] ?? [] : PLACES[key], local = n.t - c.from;
+    const c = CHAPTERS[n.chapter ?? 0], list = n.telling ? story.labels[key][c.id] ?? [] : story.places[key], local = n.t - c.from;
     tags.current.forEach((el, i) => {
       if (!el) return;
       const it = list[i], on = it && st.depth > 1.94 && (!n.telling || (local > it[3] && local < it[4]));
@@ -144,11 +148,17 @@ export default function PetalStory({ levels, setLevels, left, right }) {
       if (!on) return;
       // a label stays whole, also when what it names is half out of the picture
       if (el.measured !== el.textContent) Object.assign(el, { measured: el.textContent, half: [el.offsetWidth / 2 + 6, el.offsetHeight / 2 + 6] });
-      const [w, h] = n.size, at = engine.current.where(it[1], it[2]), [x, y] = [Math.min(w - el.half[0], Math.max(el.half[0], at[0])), Math.min(h - el.half[1], Math.max(el.half[1], at[1]))];
+      const [w, h] = n.size, at = engine.current.where(it[1], it[2]), x = Math.min(w - el.half[0], Math.max(el.half[0], at[0]));
+      let y = Math.min(h - el.half[1], Math.max(el.half[1], at[1]));
+      // and on a phone it keeps below the small round picture in the corner
+      const round = p.tall && bloom.current;
+      if (round) n.round ??= [round.offsetLeft, round.offsetTop + round.offsetHeight];
+      if (round && x + el.half[0] > n.round[0]) y = Math.max(y, n.round[1] + el.half[1]);
       el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
     });
-    if (bloom.current) bloom.current.style.setProperty("--petal", roseColor(engine.current.mean * 100));
-  }, []);
+    // on the way in, nothing has run inside the cell yet that could say what is in it
+    if (bloom.current) bloom.current.style.setProperty("--petal", story.outside(st.depth > 1.2 ? engine.current.mean : st.sap, st));
+  }, [story, CHAPTERS]);
 
   const show = useCallback(() => {
     if (!engine.current) return;
@@ -175,7 +185,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
     let k = 0;
     while (k < times.length && times[k] <= local + 0.06) k++;
     [...said.current.children].forEach((el, i) => i < k !== (el.dataset.said === "true") && (el.dataset.said = i < k));
-  }, []);
+  }, [CHAPTERS, SPOKEN]);
 
   // It may only start from a press of a button, so every button that starts or
   // moves the story comes through here at once.
@@ -202,6 +212,15 @@ export default function PetalStory({ levels, setLevels, left, right }) {
     };
   }, [telling, playing, quiet, near, still, speak]);
 
+  const wait = useCallback(() => {
+    const n = now.current;
+    if (!n.telling) return;
+    speak(false);
+    n.playing = false;
+    setPlaying(false);
+  }, [speak]);
+  useEffect(() => join(wait), [wait]);
+
   // Without movement each step has its own words, and then waits.
   useEffect(() => {
     if (!telling || !still || quiet) return;
@@ -214,7 +233,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
     v.play().catch(() => {});
     v.addEventListener("timeupdate", hear);
     return () => v.removeEventListener("timeupdate", hear);
-  }, [telling, still, quiet, chapter, light]);
+  }, [telling, still, quiet, chapter, light, CHAPTERS, SPOKEN]);
 
   // ---- its size
   useEffect(() => {
@@ -222,7 +241,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
     const el = canvas.current.parentElement;
     const fit = () => {
       const w = el.clientWidth, h = el.clientHeight;
-      now.current.size = [w, h];
+      Object.assign(now.current, { size: [w, h], round: null });
       const most = Math.sqrt((tall ? 0.9e6 : 2.3e6) / (w * h));
       engine.current?.resize(w, h, Math.min(window.devicePixelRatio || 1, 2, most) * now.current.quality);
       show();
@@ -238,8 +257,8 @@ export default function PetalStory({ levels, setLevels, left, right }) {
   const publish = useCallback((next, force) => {
     const n = now.current, p = props.current;
     if (!force && performance.now() - n.sent < 60) return;
-    const whole = Object.fromEntries(STAGES.map((s) => [s.key, Math.round(next[s.key])]));
-    if (STAGES.every((s) => whole[s.key] === p.levels[s.key])) return;
+    const whole = Object.fromEntries(Object.entries(next).map(([key, x]) => [key, Math.round(x)]));
+    if (Object.keys(whole).every((key) => whole[key] === p.levels[key])) return;
     n.sent = performance.now();
     p.setLevels(whole);
   }, []);
@@ -297,13 +316,13 @@ export default function PetalStory({ levels, setLevels, left, right }) {
         const off = v && !v.paused && v.readyState > 2 ? v.currentTime - n.t : 0;
         if (Math.abs(off) > 1.5) speak(true);
         if (!wait) n.t += dt * (Math.abs(off) > 1.5 ? 1 : 1 + Math.max(-0.6, Math.min(0.6, off * 2)));
-        if (n.t >= LENGTH) {
-          publish(n.yours, true);
+        if (n.t >= story.length) {
+          publish(story.leaves(n.yours), true);
           setTold(true);
           hand("cell");
           return;
         }
-        const s = storyAt(n.t, { tall: p.tall, yours: n.yours, right: p.right }), c = CHAPTERS[s.chapter];
+        const s = story.at(n.t, { tall: p.tall, yours: n.yours, left: p.left, right: p.right }), c = CHAPTERS[s.chapter];
         if (s.chapter !== n.chapter) {
           n.chapter = s.chapter;
           setChapter(s.chapter);
@@ -322,7 +341,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
         n.depth = n.from + (n.to - n.from) * ((n.tween + smooth(n.tween)) / 2);
       }
       // lean toward the stage whose slider is moving, then back
-      const F = FOCUS[p.tall ? "tall" : "wide"], lean = n.which >= 0 && time - n.touched < 2600 ? F[["make", "keep", "move"][n.which]] : null, k = 1 - Math.exp(-dt * 2.2);
+      const F = FOCUS[p.tall ? "tall" : "wide"], lean = n.which && time - n.touched < 2600 ? F[story.lean[n.which]] : null, k = 1 - Math.exp(-dt * 2.2);
       for (const key of ["u", "v", "zoom"]) n[key] += ((lean ? F.all[key] + (lean[key] - F.all[key]) * 0.5 : F.all[key]) - n[key]) * k;
       const st = state();
       if (n.depth === 0 && n.tween === 1 && ++n.idle % 20 === 0) stage.warm(st);
@@ -332,7 +351,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [ready, near, still, state, label, publish, hand, show, light, speak]);
+  }, [ready, near, still, state, label, publish, hand, show, light, speak, story, CHAPTERS]);
 
   // without movement: a new picture whenever something was changed
   useEffect(() => {
@@ -362,7 +381,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
     if (!still && n.playing && !props.current.quiet) speak(true);
     setChapter(i);
     track.current?.style.setProperty("--along", still ? "1" : "0");
-    const s = storyAt(n.t, { tall, yours: n.yours, right });
+    const s = story.at(n.t, { tall, yours: n.yours, left, right });
     publish(s.levels, true);
     if (s.stage.depth > 1.2) stage.restart();
     if (still) settle(7);
@@ -370,7 +389,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
       stage.step(1 / 60, s.stage);
       show();
     }
-  }, [state, still, tall, right, publish, settle, show, speak]);
+  }, [state, still, tall, left, right, publish, settle, show, speak, story, CHAPTERS]);
 
   // stage, words and sliders all belong to the story, so all of them come into view
   const bring = useCallback(() => {
@@ -388,6 +407,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
       return;
     }
     const n = now.current;
+    holdOthers(wait);
     n.yours = props.current.levels;
     engine.current.cut(state());
     n.telling = true;
@@ -396,7 +416,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
     setPlaying(!still);
     goTo(0);
     bring();
-  }, [state, still, goTo, bring]);
+  }, [state, still, goTo, bring, wait]);
 
   useEffect(() => {
     if (ready !== true || !asked.current) return;
@@ -405,6 +425,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
   }, [ready, start]);
 
   const pause = () => {
+    if (!playing) holdOthers(wait);
     now.current.playing = !playing;
     if (!quiet) speak(!playing);
     setPlaying(!playing);
@@ -420,7 +441,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
   };
   const leave = () => {
     engine.current?.cut(state());
-    publish(now.current.yours, true);
+    publish(story.leaves(now.current.yours), true);
     setTold(true);
     hand("cell");
     engine.current?.restart();
@@ -431,17 +452,18 @@ export default function PetalStory({ levels, setLevels, left, right }) {
     Object.assign(n, { from: n.depth, to: DEPTH[to], tween: 0 });
     if (n.from === n.to) n.tween = 1;
   };
-  const turn = (i, value) => {
+  const turn = (key, value) => {
     const n = now.current;
+    holdOthers(wait);
     n.touched = performance.now();
-    n.which = i;
+    n.which = key;
     if (telling) {
       const d = state().depth;
       engine.current?.cut(state());
       setTold(true);
       hand(d > 1.45 ? "cell" : d > 0.5 ? "petal" : "rose");
     }
-    setLevels({ ...levels, [STAGES[i].key]: value });
+    setLevels({ ...levels, [key]: value });
   };
   const stir = (e) => {
     const n = now.current, r = canvas.current.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
@@ -449,11 +471,11 @@ export default function PetalStory({ levels, setLevels, left, right }) {
     n.last = [x, y];
   };
 
-  const { intensity, bottleneck } = pigment(levels), c = CHAPTERS[chapter];
-  const drawn = ready === true, inCell = telling ? ["cell", "make", "keep", "move"].includes(c.id) : view === "cell";
-  const hint = !drawn || (view === "rose" && !told) ? ["Pale to deep", drawn ? "Where does a rose keep its colour? Play the case, or go in and look." : "Move the sliders, and the rose follows."] : view === "petal" ? ["Its petal", "Every dome is one cell, and every cell runs the same three stages."] : view === "rose" ? ["The rose", "From out here you see only the result: its colour."] : ["Your turn", "Move a slider, and watch where the pigment gets stuck. You can stir the sap, too."];
-  const lines = telling ? LABELS[shape][c.id] ?? [] : PLACES[shape];
-  const scene = telling ? `${c.title}. ${c.say}` : view === "rose" ? `Roselia's rose at ${intensity}% pigment intensity` : view === "petal" ? `The cells of the petal at ${intensity}% pigment intensity` : `The inside of a petal cell. Pigment intensity ${intensity}%, held up at ${bottleneck.label}`;
+  const read = story.reading(levels), c = CHAPTERS[chapter];
+  const drawn = ready === true, inCell = telling ? story.inside.includes(c.id) : view === "cell", side = telling ? story.hand(c.id) : story.hand();
+  const hint = story.hint(view, { told, drawn, levels });
+  const lines = telling ? story.labels[shape][c.id] ?? [] : story.places[shape];
+  const scene = telling ? `${c.title}. ${c.say}` : read[view];
 
   // It says what it will do, as every toggle here does. On a phone there is no
   // room for it in the row, so it lies on the picture.
@@ -464,22 +486,22 @@ export default function PetalStory({ levels, setLevels, left, right }) {
   );
 
   return (
-    <div className="petal" ref={box} data-telling={telling}>
+    <div className="petal" ref={box} data-story={story.id} data-telling={telling}>
       <div className="petal__stage" data-drawn={drawn} data-water={inCell} onPointerMove={stir} onPointerLeave={() => (now.current.last = null)}>
         <div className="petal__poster" style={{ backgroundImage: `url(${import.meta.env.BASE_URL}petal/bench.webp)` }}>
-          <RoseSwatch left={left} right={right} label={`Roselia's rose at ${intensity}% pigment intensity`} />
+          <RoseSwatch left={left} right={right} label={read.rose} />
         </div>
         <canvas key={`${shape} ${again}`} ref={canvas} className="petal__canvas" role="img" aria-label={scene} />
         {drawn && (
           <>
             {[0, 1, 2].map((i) => (
-              <span key={i} ref={(el) => void (tags.current[i] = el)} className="petal__tag mono" data-on="false" data-stuck={!telling && STAGES[i] === bottleneck && intensity < 90} aria-hidden="true">
+              <span key={i} ref={(el) => void (tags.current[i] = el)} className="petal__tag mono" data-on="false" data-stuck={!telling && i === read.stuck} aria-hidden="true">
                 {lines[i]?.[0]}
-                {!telling && STAGES[i] === bottleneck && intensity < 90 && ": held up here"}
+                {!telling && i === read.stuck && `: ${read.stuckWords}`}
               </span>
             ))}
             <div className="petal__outside" ref={bloom} data-on={inCell} aria-hidden="true">
-              <RoseSwatch left="var(--petal)" label="" />
+              <RoseSwatch {...{ [side]: "var(--petal)" }} label="" />
             </div>
           </>
         )}
@@ -487,14 +509,14 @@ export default function PetalStory({ levels, setLevels, left, right }) {
         {!telling && !told && ready !== "never" && (
           <button type="button" className="petal__begin" onClick={start}>
             <span className="petal__go">
-              <span aria-hidden="true">▶</span> {still ? "Step through the case" : "Play the case"}
+              <span aria-hidden="true">▶</span> {still ? story.words.step : story.words.play}
             </span>{" "}
-            {!still && <small>{quiet ? MINUTES : `${MINUTES}, with voice`}</small>}
+            {!still && <small>{quiet ? story.words.minutes : `${story.words.minutes}, with voice`}</small>}
           </button>
         )}
       </div>
 
-      <audio ref={voice} src={`${import.meta.env.BASE_URL}petal/voice.mp3`} preload="none" />
+      <audio ref={voice} src={`${import.meta.env.BASE_URL}petal/${story.voice}.mp3`} preload="none" />
 
       <div className="petal__strip">
         {telling ? (
@@ -503,7 +525,7 @@ export default function PetalStory({ levels, setLevels, left, right }) {
             <div className="petal__say" aria-live={quiet ? "polite" : "off"}>
               <p className="petal__title">
                 {c.title}
-                {c.theory && <span className="petal__theory mono">our theory</span>}
+                {c.badge && <span className="petal__theory mono">{c.badge}</span>}
               </p>
               <p key={c.id} ref={said} className="petal__words" data-aloud={!quiet}>
                 {c.say.split(" ").map((w, i) => (
@@ -525,7 +547,8 @@ export default function PetalStory({ levels, setLevels, left, right }) {
               </button>
               {!tall && voiceButton}
               <button type="button" className="petal__btn petal__btn--wide" onClick={leave}>
-                {narrow ? "Sliders" : "To the sliders"}
+                <span className="petal__long">{story.words.leave}</span>
+                <span className="petal__short">{story.words.short}</span>
               </button>
             </div>
             <ol className="petal__track" ref={track}>
@@ -544,9 +567,9 @@ export default function PetalStory({ levels, setLevels, left, right }) {
             </div>
             <div className="petal__reading mono">
               <p>
-                Pigment intensity <strong>{intensity}%</strong>
+                {read.main[0]} <strong>{read.main[1]}</strong>
               </p>
-              <p className="petal__held">Bottleneck: {bottleneck.label}</p>
+              <p className="petal__held">{read.note}</p>
             </div>
             {drawn && (
               <div className="petal__views" role="group" aria-label="What to look at">
@@ -566,16 +589,18 @@ export default function PetalStory({ levels, setLevels, left, right }) {
         )}
       </div>
 
-      <div className="petal__sliders">
-        {STAGES.map((s, i) => (
-          <div key={s.key} className="petal__slider" data-now={telling && ABOUT[c.id] === i}>
+      {children}
+
+      <div className="petal__sliders" data-count={sliders.length}>
+        {sliders.map((s) => (
+          <div key={s.key} className="petal__slider" data-now={telling && story.about[c.id] === s.key}>
             <div className="petal__name">
               <label htmlFor={s.key}>
                 {s.label} <span className="mono">({s.genes})</span>
               </label>
               <span className="mono petal__level">{levels[s.key]}%</span>
             </div>
-            <input id={s.key} type="range" className="case-slider" min={0} max={100} value={levels[s.key]} onChange={(e) => turn(i, Number(e.target.value))} />
+            <input id={s.key} type="range" className="case-slider" min={0} max={100} value={levels[s.key]} onChange={(e) => turn(s.key, Number(e.target.value))} />
             <p>{s.description}</p>
           </div>
         ))}

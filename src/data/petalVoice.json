@@ -9,7 +9,7 @@
   "move": "Third: move it. Gates in the skin of the vacuole let it in, piece by piece, and the sap takes on colour.",
   "together": "The deep pink did not come from one gene switching on. All three stages had been turned up together.",
   "blue": "This part is our own theory. Real roses lack the enzyme for blue pigment, so none has ever been truly blue.",
-  "shiny": "Shiny Roselia takes the same road further: so much pigment that it looks almost black.",
+  "shiny": "Shiny Roselia goes darker still. How it does that is part two, further down.",
   "yours": "Move a slider, and watch where the pigment gets stuck."
  },
  "words": {
@@ -21,7 +21,7 @@
   "move": [2.53, 2.89, 3.07, 3.19, 3.45, 3.61, 3.71, 4.19, 4.41, 4.51, 5.01, 5.37, 5.59, 6.17, 6.39, 6.51, 6.77, 7.09, 7.27],
   "together": [0.75, 0.91, 1.15, 1.49, 1.79, 2.05, 2.31, 2.51, 2.81, 3.15, 3.65, 4.65, 4.97, 5.27, 5.83, 6.23, 6.39, 6.69, 6.91],
   "blue": [0.75, 1.03, 1.41, 1.67, 1.83, 2.09, 3.36, 3.72, 4.25, 4.63, 4.8, 5.24, 5.5, 5.74, 6.45, 6.72, 7, 7.3, 7.54, 7.74, 8.14],
-  "shiny": [0.75, 1.15, 1.75, 2.17, 2.35, 2.63, 2.97, 3.61, 3.97, 4.23, 4.63, 4.89, 5.01, 5.27, 5.63],
+  "shiny": [0.75, 1.17, 1.93, 2.41, 2.85, 3.99, 4.21, 4.37, 4.53, 4.75, 4.91, 5.21, 5.97, 6.13],
   "yours": [0.75, 1.07, 1.19, 1.61, 1.97, 2.33, 2.51, 2.63, 2.97, 3.37]
  }
 }

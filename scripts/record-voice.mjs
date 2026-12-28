@@ -1,45 +1,69 @@
-// Records the voice that tells Case 01's story, and notes when each word is said.
+// Records the voice that tells Case 01, and notes when each word is said.
 //
-//   node scripts/record-voice.mjs <folder of the voice tool> [voice] [--to <folder>]
+//   node scripts/record-voice.mjs <folder of the voice tool> <pigment | shiny> [voice] [--to <folder>]
+//
+// `pigment` is part one, `shiny` part two.
 //
 // The voice tool is Kokoro (free, Apache 2.0) in a folder of its own, with
 // say.mjs, which speaks, and hear.py, which listens and gives every word its
 // time. HEAR_PYTHON is the Python that can run hear.py.
 //
-// Writes public/petal/voice.mp3, as long as the story itself, so that a second
-// of the one is a second of the other, and src/data/petalVoice.json with what was
+// Writes public/petal/<voice>.mp3, as long as the story itself, so that a second
+// of the one is a second of the other, and src/data/petalVoice*.json with what was
 // said and the moment each word of a caption begins, counted from the start of
 // its chapter. A unit test compares it with the captions as they are now.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CHAPTERS, LENGTH } from "../src/data/petalStory.js";
+import { STORY as pigment } from "../src/data/petalStory.js";
+import { STORY as shiny } from "../src/data/shinyStory.js";
 
 const at = (f) => fileURLToPath(new URL(`../${f}`, import.meta.url));
 const args = process.argv.slice(2), to = args.includes("--to") ? args.splice(args.indexOf("--to"), 2)[1] : null;
-const [tool, voice = "am_echo"] = args;
-if (!tool) throw new Error("which folder is the voice tool in?");
+const [tool, part, voice = "am_echo"] = args, story = { pigment, shiny }[part];
+if (!tool || !story) throw new Error("say where the voice tool is, and which part: pigment or shiny");
+const { chapters: CHAPTERS, length: LENGTH } = story, NOTES = { pigment: "src/data/petalVoice.json", shiny: "src/data/petalVoiceShiny.json" }[part];
 const PACE = { am_echo: 0.87, am_michael: 0.98, bm_george: 0.98, bf_emma: 0.88, af_heart: 0.93 }[voice] ?? 0.92;
 
 const LEAD = 0.75; // seconds of picture before the voice begins a chapter
 const PAUSE = 0.42; // between two sentences
 const RATE = 24000;
-// said differently from how they are written ("roh-ZEH-lee-uh")
-const SOUNDS = { Roselia: "Ro-zellia" };
+// said differently from how they are written ("roh-ZEH-lee-uh", "shah nwahr", "DAL-ee-uhs")
+const SOUNDS = { Roselia: "Ro-zellia", "Chat Noir": "Shah Noir", dahlia: "dallia" };
+const special = (w) => Object.keys(SOUNDS).some((k) => k.split(" ").some((part) => w.startsWith(part)));
 const aloud = (text) => Object.entries(SOUNDS).reduce((t, [word, sound]) => t.replaceAll(word, sound), text);
 
 const sentences = (text) => text.match(/[^.?!]+[.?!]+/g).map((s) => s.trim());
 const parts = CHAPTERS.flatMap((c) => [...(c.aloud ? [{ c, text: c.aloud, title: true }] : []), ...sentences(c.say).map((text) => ({ c, text }))]).map((p, i) => ({ ...p, id: `${String(i).padStart(2, "0")}-${p.c.id}` }));
 
 const work = mkdtempSync(path.join(tmpdir(), "voice-"));
-writeFileSync(path.join(work, "jobs.json"), JSON.stringify(parts.map(({ id, text }) => ({ id, voice, speed: PACE, text: aloud(text) }))));
-execFileSync("node", [path.join(tool, "say.mjs"), path.join(work, "jobs.json"), path.join(work, "said")], { stdio: ["ignore", "ignore", "inherit"] });
-execFileSync(process.env.HEAR_PYTHON ?? "python", [path.join(tool, "hear.py"), path.join(work, "said"), path.join(work, "heard.json")], { stdio: ["ignore", "ignore", "ignore"], env: { ...process.env, PYTHONIOENCODING: "utf8" } });
-const heard = JSON.parse(readFileSync(path.join(work, "heard.json"), "utf8"));
+const said = path.join(work, "said"), heard = {};
+mkdirSync(said);
+// A sentence spoken and heard once is kept in the tool's folder, so changing one
+// word of a caption costs one sentence and not the whole story.
+const shelf = path.join(tool, "cache");
+mkdirSync(shelf, { recursive: true });
+for (const p of parts) p.kept = path.join(shelf, createHash("sha1").update([voice, PACE, aloud(p.text)].join("|")).digest("hex").slice(0, 16));
+const fresh = parts.filter((p) => !existsSync(`${p.kept}.json`));
+if (fresh.length) {
+  writeFileSync(path.join(work, "jobs.json"), JSON.stringify(fresh.map(({ id, text }) => ({ id, voice, speed: PACE, text: aloud(text) }))));
+  execFileSync("node", [path.join(tool, "say.mjs"), path.join(work, "jobs.json"), said], { stdio: ["ignore", "ignore", "inherit"] });
+  execFileSync(process.env.HEAR_PYTHON ?? "python", [path.join(tool, "hear.py"), said, path.join(work, "heard.json")], { stdio: ["ignore", "ignore", "ignore"], env: { ...process.env, PYTHONIOENCODING: "utf8" } });
+  const ears = JSON.parse(readFileSync(path.join(work, "heard.json"), "utf8"));
+  for (const p of fresh) {
+    copyFileSync(path.join(said, `${p.id}.wav`), `${p.kept}.wav`);
+    writeFileSync(`${p.kept}.json`, JSON.stringify(ears[p.id]));
+  }
+}
+for (const p of parts) {
+  copyFileSync(`${p.kept}.wav`, path.join(said, `${p.id}.wav`));
+  heard[p.id] = JSON.parse(readFileSync(`${p.kept}.json`, "utf8"));
+}
 
-const plain = (w) => w.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "").replace("colour", "color");
+const plain = (w) => w.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "").replace("colour", "color").replace(/^2$/, "two");
 const track = new Float32Array(Math.ceil((LENGTH + 0.5) * RATE)), words = {};
 let odd = 0;
 for (const c of CHAPTERS) {
@@ -51,13 +75,15 @@ for (const c of CHAPTERS) {
     if (!p.title) {
       // Each written word gets the time of the word heard in its place. Where the
       // listener heard fewer or more, the times are spread by the letters instead.
-      const written = p.text.split(" "), ear = heard[p.id].words, same = ear.length === written.length;
+      // "half" and "-made" are one word on the page
+      const ear = heard[p.id].words.reduce((all, w) => (w.w.startsWith("-") && all.length ? [...all.slice(0, -1), { ...all.at(-1), w: all.at(-1).w + w.w }] : [...all, w]), []);
+      const written = p.text.split(" "), same = ear.length === written.length;
       const letters = written.map((w) => w.length + 1), all = letters.reduce((a, b) => a + b);
       let sum = 0;
       written.forEach((w, i) => {
         const guess = (sum / all) * seconds;
         sum += letters[i];
-        if (same && plain(ear[i].w) !== plain(w) && !SOUNDS[w.replace(/[^\w]/g, "")]) console.log(`  heard "${ear[i].w}" for "${w}" in ${c.id}`, odd++ ? "" : "");
+        if (same && plain(ear[i].w) !== plain(w) && !special(w)) console.log(`  heard "${ear[i].w}" for "${w}" in ${c.id}`, odd++ ? "" : "");
         words[c.id].push(Number((t + (same ? ear[i].a : guess)).toFixed(2)));
       });
       if (!same) console.log(`  ${c.id}: ${written.length} words written, ${ear.length} heard: ${ear.map((e) => e.w).join(" ")}`, odd++ ? "" : "");
@@ -73,9 +99,9 @@ track.forEach((x, i) => pcm.writeFloatLE(x, i * 4));
 writeFileSync(path.join(work, "track.f32"), pcm);
 const out = to ? path.resolve(to) : null;
 if (out) mkdirSync(out, { recursive: true });
-const mp3 = out ? path.join(out, `${voice}.mp3`) : at("public/petal/voice.mp3");
+const mp3 = out ? path.join(out, `${voice}.mp3`) : at(`public/petal/${story.voice}.mp3`);
 // a little warmth, softer s-sounds, and as loud as spoken films are
 execFileSync("ffmpeg", ["-y", "-v", "error", "-f", "f32le", "-ar", String(RATE), "-ac", "1", "-i", path.join(work, "track.f32"), "-af", "highpass=f=65,equalizer=f=190:t=q:w=1:g=1.5,deesser=i=0.25:m=0.4,acompressor=threshold=-22dB:ratio=2:attack=12:release=180,loudnorm=I=-17:TP=-2:LRA=9,aresample=24000", "-c:a", "libmp3lame", "-b:a", "56k", mp3]);
-writeFileSync(out ? path.join(out, `${voice}.json`) : at("src/data/petalVoice.json"), `${JSON.stringify({ voice, said: Object.fromEntries(CHAPTERS.map((c) => [c.id, [c.aloud, c.say].filter(Boolean).join(" ")])), words }, null, 1).replace(/\[\s+([\d.,\s]+?)\s+\]/g, (_, l) => `[${l.replace(/\s+/g, " ")}]`)}\n`);
+writeFileSync(out ? path.join(out, `${voice}.json`) : at(NOTES), `${JSON.stringify({ voice, said: Object.fromEntries(CHAPTERS.map((c) => [c.id, [c.aloud, c.say].filter(Boolean).join(" ")])), words }, null, 1).replace(/\[\s+([\d.,\s]+?)\s+\]/g, (_, l) => `[${l.replace(/\s+/g, " ")}]`)}\n`);
 rmSync(work, { recursive: true });
-console.log(`${path.basename(mp3)}: ${(readFileSync(mp3).length / 1000).toFixed(0)} KB, ${parts.length} pieces${odd ? `, ${odd} to look at` : ", every word heard as written"}`);
+console.log(`${path.basename(mp3)}: ${(readFileSync(mp3).length / 1000).toFixed(0)} KB, ${parts.length} sentences, ${fresh.length} of them new${odd ? `, ${odd} to look at` : ", every word heard as written"}`);

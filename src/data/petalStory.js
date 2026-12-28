@@ -7,6 +7,7 @@
 // theory, and the story says so.
 
 import { blueArm, pigment, roseColor, shinyBlue, shinyRed, STAGES } from "./pigmentModel.js";
+import { along, chapterIn, clamp, layOut, steady } from "./storyTools.js";
 
 // `say` is what stands in the picture and is read out; `aloud` is said before it
 // where a listener needs what a reader sees in the title. After changing a word,
@@ -19,19 +20,14 @@ export const CHAPTERS = [
   { id: "keep", title: "2. Keep it", aloud: "Second: keep it.", seconds: 11.5, still: 9.5, say: "A sugar is clipped on, and now the pigment holds. But it is still waiting outside." },
   { id: "move", title: "3. Move it", aloud: "Third: move it.", seconds: 13, still: 12, say: "Gates in the skin of the vacuole let it in, piece by piece, and the sap takes on colour." },
   { id: "together", title: "All three at once", seconds: 14.5, still: 14, say: "The deep pink did not come from one gene switching on. All three stages had been turned up together." },
-  { id: "blue", title: "The blue hand", theory: true, seconds: 11, still: 10.4, say: "This part is our own theory. Real roses lack the enzyme for blue pigment, so none has ever been truly blue." },
-  { id: "shiny", title: "The shiny one", theory: true, seconds: 8.5, still: 6, say: "Shiny Roselia takes the same road further: so much pigment that it looks almost black." },
+  { id: "blue", title: "The blue hand", badge: "our theory", seconds: 11, still: 10.4, say: "This part is our own theory. Real roses lack the enzyme for blue pigment, so none has ever been truly blue." },
+  { id: "shiny", title: "The shiny one", seconds: 8.5, still: 6, say: "Shiny Roselia goes darker still. How it does that is part two, further down." },
   { id: "yours", title: "Your turn", seconds: 7, still: 7, say: "Move a slider, and watch where the pigment gets stuck." },
 ];
-let sum = 0;
-for (const c of CHAPTERS) {
-  c.from = sum;
-  sum += c.seconds;
-}
-export const LENGTH = sum;
-const start = Object.fromEntries(CHAPTERS.map((c) => [c.id, c.from]));
+const { length: LENGTH, start } = layOut(CHAPTERS);
+export { LENGTH };
 
-export const chapterAt = (t) => CHAPTERS.findLastIndex((c) => t >= c.from - 1e-6);
+export const chapterAt = (t) => chapterIn(CHAPTERS, t);
 
 // How far each stage is turned up: in the pale rose, and in its mutant.
 export const LOW = 18;
@@ -66,19 +62,6 @@ export const PLACES = {
   wide: [["Biosynthesis", 0.24, 0.5], ["Stabilization", 0.5, 0.385], ["Transport", 0.905, 0.43]],
   tall: [["Biosynthesis", 0.27, 0.48], ["Stabilization", 0.375, 0.3], ["Transport", 0.865, 0.5]],
 };
-
-const clamp = (x) => Math.min(1, Math.max(0, x));
-const ease = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
-// from one value to the next, resting before, between and after
-function along(keys, t, step = ease) {
-  if (t <= keys[0][0]) return keys[0][1];
-  for (let i = 1; i < keys.length; i++) {
-    const [b, to] = keys[i], [a, from] = keys[i - 1];
-    if (t < b) return from + (to - from) * step((t - a) / (b - a));
-  }
-  return keys.at(-1)[1];
-}
-const steady = (x) => (x + ease(x)) / 2;
 
 const COLORS = {
   pale: roseColor(LOW),
@@ -152,4 +135,42 @@ export function liveAt({ depth, levels, left, right, focus, tall }) {
   };
 }
 
-export const stageOf = (levels) => STAGES.findIndex((s) => s === pigment(levels).bottleneck);
+// Everything the player needs to know about this story (see PetalStory.jsx).
+export const STORY = {
+  id: "pigment",
+  voice: "voice",
+  chapters: CHAPTERS,
+  length: LENGTH,
+  at: storyAt,
+  live: liveAt,
+  labels: LABELS,
+  places: PLACES,
+  // chapters in which the petal can only be seen in the small round picture
+  inside: ["cell", "make", "keep", "move"],
+  // which slider a chapter is about, and where to look when one is moved
+  about: { make: "biosynthesis", keep: "stabilization", move: "transport" },
+  lean: { biosynthesis: "make", stabilization: "keep", transport: "move" },
+  hand: () => "left",
+  outside: (level) => roseColor(level * 100),
+  // the sliders go back to where the visitor had them
+  leaves: (yours) => yours,
+  words: { play: "Play the case", step: "Step through the case", minutes: "under 2 min", leave: "To the sliders", short: "Sliders" },
+  hint(view, { told, drawn }) {
+    if (!drawn) return ["Pale to deep", "Move the sliders, and the rose follows."];
+    if (view === "rose") return told ? ["The rose", "From out here you see only the result: its colour."] : ["Pale to deep", "Where does a rose keep its colour? Play the case, or go in and look."];
+    if (view === "petal") return ["Its petal", "Every dome is one cell, and every cell runs the same three stages."];
+    return ["Your turn", "Move a slider, and watch where the pigment gets stuck. You can stir the sap, too."];
+  },
+  reading(levels) {
+    const { intensity, bottleneck } = pigment(levels);
+    return {
+      main: ["Pigment intensity", `${intensity}%`],
+      note: `Bottleneck: ${bottleneck.label}`,
+      stuck: intensity < 90 ? STAGES.indexOf(bottleneck) : -1,
+      stuckWords: "held up here",
+      rose: `Roselia's rose at ${intensity}% pigment intensity`,
+      petal: `The cells of the petal at ${intensity}% pigment intensity`,
+      cell: `The inside of a petal cell. Pigment intensity ${intensity}%, held up at ${bottleneck.label}`,
+    };
+  },
+};

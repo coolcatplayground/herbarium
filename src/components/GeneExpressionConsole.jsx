@@ -1,7 +1,24 @@
 import { useState } from "react";
 import RoseSwatch from "./RoseSwatch";
 import PetalStory from "./petal/PetalStory";
-import { START, blueArm, pigment, roseColor, shinyBlue, shinyRed } from "../data/pigmentModel";
+import { holdOthers } from "./petal/players";
+import { START, STAGES, blueArm, pigment, roseColor, shinyBlue, shinyRed } from "../data/pigmentModel";
+import { STORY as PART_ONE } from "../data/petalStory";
+import { STORY as PART_TWO } from "../data/shinyStory";
+
+// A slider moved by hand: a story that happens to be running waits.
+const byHand = (set) => (e) => {
+  holdOthers();
+  set(Number(e.target.value));
+};
+
+// The one slider of the shiny form.
+const FLAVONE = {
+  key: "flavone",
+  label: "Hypothetical Flavone Pathway Suppression",
+  genes: "a second, real mechanism found alongside high anthocyanin in black-pigmented species",
+  description: "Needs the delphinidin and decomposition levers from the blue theory already turned up \u2014 suppressing a competing pathway only darkens pigment that's already there to darken.",
+};
 
 export default function GeneExpressionConsole() {
   const [levels, setLevels] = useState(START);
@@ -18,6 +35,15 @@ export default function GeneExpressionConsole() {
   const shinyRedSwatch = shinyRed(intensity);
   const shinyBlueSwatch = shinyBlue(intensity, delphinidin, decomposition, flavoneSuppression);
 
+  // Part two runs on all of them: its own slider does nothing until the others are up.
+  const everything = { ...levels, delphinidin, decomposition, flavone: flavoneSuppression };
+  const setEverything = ({ delphinidin: d, decomposition: c, flavone: f, ...stages }) => {
+    setLevels(stages);
+    setDelphinidin(d);
+    setDecomposition(c);
+    setFlavoneSuppression(f);
+  };
+
   return (
     <div className="plate-frame case-console">
       <p className="eyebrow" style={{ marginBottom: "4px" }}>Test the Hypothesis Yourself</p>
@@ -27,7 +53,7 @@ export default function GeneExpressionConsole() {
         hue is addressed just below.
       </p>
 
-      <PetalStory levels={levels} setLevels={setLevels} left={swatchColor} right={blueSwatchColor} />
+      <PetalStory story={PART_ONE} levels={levels} setLevels={setLevels} left={swatchColor} right={blueSwatchColor} sliders={STAGES} />
 
       <div style={{ marginTop: "40px", paddingTop: "24px", borderTop: "1.5px dashed var(--paper-shadow)" }}>
         <p className="eyebrow" style={{ marginBottom: "4px", color: "var(--specimen-red)" }}>
@@ -66,7 +92,7 @@ export default function GeneExpressionConsole() {
                   <label htmlFor="delphinidin" style={{ fontWeight: 600, fontSize: "0.9rem" }}>
                     Hypothetical Delphinidin Pathway <span className="mono" style={{ fontWeight: 400, fontSize: "0.72rem", color: "var(--ink-soft)" }}>(F3'5'H-like activity &mdash; absent in every real rose)</span>
                   </label>
-                  <span className="mono" style={{ fontSize: "0.8rem", color: "var(--specimen-red)" }}>{delphinidin}%</span>
+                  <span className="mono petal__level">{delphinidin}%</span>
                 </div>
                 <input
                   id="delphinidin"
@@ -75,7 +101,7 @@ export default function GeneExpressionConsole() {
                   min={0}
                   max={100}
                   value={delphinidin}
-                  onChange={(e) => setDelphinidin(Number(e.target.value))}
+                  onChange={byHand(setDelphinidin)}
                   style={{ width: "100%" }}
                 />
               </div>
@@ -85,7 +111,7 @@ export default function GeneExpressionConsole() {
                   <label htmlFor="ph" style={{ fontWeight: 600, fontSize: "0.9rem" }}>
                     Vacuolar pH Shift <span className="mono" style={{ fontWeight: 400, fontSize: "0.72rem", color: "var(--ink-soft)" }}>(NHX-like activity)</span>
                   </label>
-                  <span className="mono" style={{ fontSize: "0.8rem", color: "var(--specimen-red)" }}>{phShift}%</span>
+                  <span className="mono petal__level">{phShift}%</span>
                 </div>
                 <input
                   id="ph"
@@ -94,7 +120,7 @@ export default function GeneExpressionConsole() {
                   min={0}
                   max={100}
                   value={phShift}
-                  onChange={(e) => setPhShift(Number(e.target.value))}
+                  onChange={byHand(setPhShift)}
                   style={{ width: "100%" }}
                 />
               </div>
@@ -104,7 +130,7 @@ export default function GeneExpressionConsole() {
                   <label htmlFor="decomposition" style={{ fontWeight: 600, fontSize: "0.9rem" }}>
                     Anthocyanin Decomposition Pathway <span className="mono" style={{ fontWeight: 400, fontSize: "0.72rem", color: "var(--ink-soft)" }}>(ADE/POD activity &mdash; naturally suppressed in real roses)</span>
                   </label>
-                  <span className="mono" style={{ fontSize: "0.8rem", color: "var(--specimen-red)" }}>{decomposition}%</span>
+                  <span className="mono petal__level">{decomposition}%</span>
                 </div>
                 <input
                   id="decomposition"
@@ -113,7 +139,7 @@ export default function GeneExpressionConsole() {
                   min={0}
                   max={100}
                   value={decomposition}
-                  onChange={(e) => setDecomposition(Number(e.target.value))}
+                  onChange={byHand(setDecomposition)}
                   style={{ width: "100%" }}
                 />
                 <p style={{ fontSize: "0.88rem", color: "var(--ink-soft)", margin: "6px 0 0" }}>
@@ -186,39 +212,12 @@ export default function GeneExpressionConsole() {
             </p>
           </div>
 
-          <div className="console-pair">
-            <div style={{ gridColumn: "1 / -1" }}>
-              <RoseSwatch left={shinyRedSwatch} right={shinyBlueSwatch} label="Shiny Roselia's two blooms, in the colors the sliders give" />
-              <div className="rose-arms mono">
-                <p>Left arm &mdash; driven by the biosynthesis, stabilization, and transport sliders above</p>
-                <p>Right arm &mdash; driven by delphinidin, decomposition, and flavone suppression</p>
-              </div>
+          <PetalStory story={PART_TWO} levels={everything} setLevels={setEverything} left={shinyRedSwatch} right={shinyBlueSwatch} sliders={[FLAVONE]}>
+            <div className="rose-arms mono">
+              <p>Left arm &mdash; driven by the biosynthesis, stabilization, and transport sliders above</p>
+              <p>Right arm &mdash; driven by delphinidin, decomposition, and flavone suppression</p>
             </div>
-
-            <div style={{ gridColumn: "1 / -1" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-                <label htmlFor="flavone" style={{ fontWeight: 600, fontSize: "0.9rem" }}>
-                  Hypothetical Flavone Pathway Suppression <span className="mono" style={{ fontWeight: 400, fontSize: "0.72rem", color: "var(--ink-soft)" }}>(a second, real mechanism found alongside high anthocyanin in black-pigmented species)</span>
-                </label>
-                <span className="mono" style={{ fontSize: "0.8rem", color: "var(--specimen-red)" }}>{flavoneSuppression}%</span>
-              </div>
-              <input
-                id="flavone"
-                type="range"
-                className="case-slider"
-                min={0}
-                max={100}
-                value={flavoneSuppression}
-                onChange={(e) => setFlavoneSuppression(Number(e.target.value))}
-                style={{ width: "100%" }}
-              />
-              <p style={{ fontSize: "0.88rem", color: "var(--ink-soft)", margin: "6px 0 0" }}>
-                Needs the delphinidin and decomposition levers from the blue theory already turned up
-                &mdash; suppressing a competing pathway only darkens pigment that's already there to
-                darken.
-              </p>
-            </div>
-          </div>
+          </PetalStory>
         </div>
       </div>
     </div>

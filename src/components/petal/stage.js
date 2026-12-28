@@ -47,6 +47,13 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
   canvas.addEventListener("webglcontextlost", () => !gone && onLost("card"));
   const fine = gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float");
   const PALE = rgb(pale), DEEP = rgb(deep);
+  // The colours a story asks for: the hand's own, and the same pigment packed
+  // twice as close. Part one never gets there, it only shades off a little.
+  const inks = (st) => {
+    const d = st.deep ? rgb(st.deep) : DEEP;
+    return { uPale: PALE, uDeep: d, uDense: st.dense ? rgb(st.dense) : [d[0] * 0.8, d[1] * 0.52, d[2] * 0.64] };
+  };
+  const inkAt = ({ uPale, uDeep, uDense }, level) => uPale.map((p, i) => (level <= 1 ? mix(p, uDeep[i], level) : mix(uDeep[i], uDense[i], clamp(level - 1))));
   // On a phone the same painting is half as large, so what moves in it is drawn larger.
   const scale = tall ? 1.55 : 1;
 
@@ -307,14 +314,15 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
     }
   }
 
-  function flow(dt, want, move) {
+  function flow(dt, want, move, haste = 1) {
+    const used = USED * haste;
     const at = new Float32Array(32), push = new Float32Array(32), wide = (0.032 + 0.03 * want) * Math.sqrt(scale), rate = Math.max(life.let, 0.7);
     // Part of what the colour needs comes in at the gates before our eyes, and
     // the rest everywhere, as it does from the gates we don't see. A gate that is
     // nearly shut lets in less than its part. (Half of that part is counted twice:
     // what lies in a dense cloud colours less than the same amount spread out.)
     const part = SEEN[0] + (SEEN[1] - SEEN[0]) * smooth((mean / Math.max(want, 0.05) - 0.62) / 0.36);
-    const need = (part * USED * want * LAKE) / rate, load = Math.min(need, (0.16 + 1.5 * want * want + 0.5 * want) * Math.PI * wide * wide);
+    const need = (part * used * want * LAKE) / rate, load = Math.min(need, (0.16 + 1.5 * want * want + 0.5 * want) * Math.PI * wide * wide);
     let n = 0;
     for (const e of life.ink) pours.push({ ...e, left: 1 });
     for (const e of pours) {
@@ -332,7 +340,7 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
       n++;
       hand = null;
     }
-    const stays = Math.exp(-USED * dt), seep = want * (1 - 0.5 * part * (need ? load / need : 0)) * (1 - stays);
+    const stays = Math.exp(-used * dt), seep = want * (1 - 0.5 * part * (need ? load / need : 0)) * (1 - stays);
     mean = want + (mean - want) * stays;
     if (!wet) return;
     gl.disable(gl.BLEND);
@@ -357,8 +365,10 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
     const w = tall ? aspect * 0.99 : Math.min(1.3 * 1.294, aspect * 0.86), h = w / 1.294;
     return [0, tall ? 0.03 : 0.47 - h / 2, w, h];
   };
-  function roseCam(depth, lean) {
-    const s = spray(), z = Math.exp(Math.log(13) * smooth(depth / 0.5)) * lean, aim = [s[0] + (0.213 - 0.5) * s[2], s[1] - (0.31 - 0.5) * s[3]], k = 1 - z ** -1.7;
+  // straight at a petal in the front of the bloom we are going into
+  const FRONT = { left: [0.213, 0.31], right: [0.735, 0.29] };
+  function roseCam(depth, lean, hand = "left") {
+    const s = spray(), z = Math.exp(Math.log(13) * smooth(depth / 0.5)) * lean, [x, y] = FRONT[hand], aim = [s[0] + (x - 0.5) * s[2], s[1] - (y - 0.5) * s[3]], k = 1 - z ** -1.7;
     return [aim[0] * k, aim[1] * k, z];
   }
   function carpetCam(depth) {
@@ -413,7 +423,7 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
 
   function rose(s, st) {
     begin(s);
-    const uCam = roseCam(st.depth, st.lean ?? 1), uSpray = spray(), base = { uCam, uAspect: aspect, uTime: time };
+    const uCam = roseCam(st.depth, st.lean ?? 1, st.hand), uSpray = spray(), base = { uCam, uAspect: aspect, uTime: time };
     full(P.room, { ...base, uPic: pics.bench, uTall: tall ? 1 : 0, uDawn: st.dawn });
     over();
     const blooms = { ...base, uSpray, uPic: pics.spray, uMask: pics.mask, uTint: st.tints.flatMap(rgb), uFront: st.front, uReveal: st.reveal, uGather: st.gather, uPx: px(), uShine: st.shine, uDawn: st.dawn };
@@ -437,10 +447,10 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
 
   function petal(s, st) {
     begin(s);
-    const c = carpetCam(st.depth), level = mix(st.wave[0], st.wave[1], smooth(st.wave[2] / 12)), haze = [0, 1, 2].map((i) => mix([0.99, 0.905, 0.84][i], mix(PALE[i], DEEP[i], level), 0.10 + 0.12 * level));
+    const c = carpetCam(st.depth), level = mix(st.wave[0], st.wave[1], smooth(st.wave[2] / 12)), ink = inks(st), mist = inkAt(ink, level), haze = [0, 1, 2].map((i) => mix([0.99, 0.905, 0.84][i], mist[i], 0.10 + 0.12 * Math.min(level, 1.4)));
     full(P.sky, { uF: c.F, uR: c.R, uU: c.U, uSun: SUN, uHaze: haze, uTan: c.tan });
     gl.enable(gl.DEPTH_TEST);
-    use(P.dome, { uSee: c.see, uEye: c.eye, uTime: time, uWave: st.wave, uPale: PALE, uDeep: DEEP, uSun: SUN, uHaze: haze, uFocus: c.focus, uInto: smooth((st.depth - 1.22) / 0.24) * 0.9 });
+    use(P.dome, { uSee: c.see, uEye: c.eye, uTime: time, uWave: st.wave, ...ink, uSun: SUN, uHaze: haze, uFocus: c.focus, uInto: smooth((st.depth - 1.22) / 0.24) * 0.9, uCool: st.blue ?? 0 });
     for (const d of domes) {
       gl.bindVertexArray(d.vao);
       gl.drawElementsInstanced(gl.TRIANGLES, d.vao.n, gl.UNSIGNED_SHORT, 0, d.n);
@@ -454,10 +464,17 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
   }
 
   // each helper: place, size, turn, which of the six pictures, how clear, how bright
-  function helpers() {
+  function helpers(st) {
     let n = 0;
-    const big = life.plate.helper;
     const add = (u, v, w, h, turn, pic, clear, bright) => helperData.set([u, v, w, h, turn, pic, clear, bright], n++ * 8);
+    const big = life.plate.helper;
+    // The rivals, as pale as what they make. Shut, they are hardly there.
+    if (st.fork) {
+      for (const r of life.rivals) {
+        const size = (0.066 + 0.007 * r.work) * big * (0.86 + 0.14 * r.awake);
+        add(r.u, r.v + 0.003 * Math.sin(time * 0.9 + r.seed * 30), size, size, -0.5 + 0.12 * Math.sin(time * 0.5 + r.seed * 20), 6 + r.kind, 0.24 + 0.76 * r.awake, r.work);
+      }
+    }
     for (const m of life.makers) {
       const size = (0.072 + 0.007 * m.work) * big;
       add(m.u - 0.012 * big, m.v + 0.004 + 0.003 * Math.sin(time * 1.1 + m.seed * 30), size, size, m.turn + 0.1 * Math.sin(time * 0.6 + m.seed * 20), m.kind, 1, m.work);
@@ -479,11 +496,13 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
     return n;
   }
 
-  const GLASS = [0.965, 0.975, 0.90], RUBY = [0, 1, 2].map((i) => mix(DEEP[i], [0.98, 0.22, 0.42][i], 0.62)), AMBER = [1, 0.70, 0.20];
+  const GLASS = [0.965, 0.975, 0.90], RUBY = [0, 1, 2].map((i) => mix(DEEP[i], [0.98, 0.22, 0.42][i], 0.62)), SAPPHIRE = [0.25, 0.43, 0.90], AMBER = [1, 0.70, 0.20], PLAIN = [0.87, 0.88, 0.97];
+  const pigment = (st) => RUBY.map((x, i) => mix(x, SAPPHIRE[i], st.blue ?? 0));
   // the molecule, ring by ring: where each sits, seen from the middle one
   const RINGS = [[2.2, 1.27], [-1.732, 0], [0, 0], [2.2, -1.27]];
-  function rings() {
+  function rings(st) {
     let n = 0;
+    const own = pigment(st);
     const add = (...v) => n < MOST_RINGS && ringData.set(v, n++ * 14);
     for (const p of life.pieces) {
       if (p.alpha < 0.01) continue;
@@ -504,7 +523,7 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
       const mid = p.u + size * ox * A[0], midV = p.v + size * ox * A[1];
       if (all > 0.5 && whole > 0.5) add(mid, midV, size, 1, ...A, ...B, 1, 1, 1, p.alpha * (whole * 2 - 1), 0, 0);
       if (p.sugar > 0.5 && whole > 0.5) add(mid, midV, size, 2, ...A, ...B, 1, 1, 1, p.alpha * (whole * 2 - 1), 0, 0);
-      const col = GLASS.map((g, i) => mix(g, RUBY[i], p.lit));
+      const col = GLASS.map((g, i) => mix(mix(g, own[i], p.lit), PLAIN[i], p.plain));
       put(0, col, p.rings[0]);
       if (p.rings[1] > 0.01) put(1, col, p.rings[1]);
       if (all > 0.01) put(2, col, all);
@@ -518,23 +537,23 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
     begin(s);
     if (!wet) {
       gl.bindTexture(gl.TEXTURE_2D, plain);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([mean * 255, 0, 0, 255]));
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([(mean / 3) * 255, 0, 0, 255]));
     }
     cellCam(st.focus, st.depth);
     const here = place(), zoom = cam.k / (tall ? Math.max(aspect * 1.05, 0.7) : Math.max((aspect * 1.05) / 1.5, 1.05)), uPx = px() * Math.min(zoom, 2.4);
-    full(P.cell, { ...here, uPic: pics.cell, uDye: wet ? sap.now.t : plain, uFar: wet ? haze.t : plain, uSap: mean, uLight: tall ? 1 / 0.871 : 1 / 0.902, uPale: PALE, uDeep: DEEP });
+    full(P.cell, { ...here, uPic: pics.cell, uDye: wet ? sap.now.t : plain, uFar: wet ? haze.t : plain, uSap: mean, uLight: tall ? 1 / 0.871 : 1 / 0.902, uPacked: st.packed ?? -1, uInk: wet ? 1 : 3, uCool: st.blue ?? 0, ...inks(st) });
     over();
     use(P.speck, { ...here, uPx });
     gl.bindVertexArray(none);
     gl.drawArrays(gl.POINTS, 0, light ? 40 : 80);
     use(P.helper, { ...here, uPic: pics.helpers });
     gl.bindVertexArray(helperShape);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, helpers());
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, helpers(st));
     use(P.ring, here);
     gl.bindVertexArray(ringShape);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, rings());
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, rings(st));
     send(grainShape, life.grains.data, life.grains.n * 10);
-    use(P.grain, { ...here, uPx: uPx * (tall ? 1.2 : 1), uPigment: RUBY });
+    use(P.grain, { ...here, uPx: uPx * (tall ? 1.2 : 1), uPigment: pigment(st) });
     gl.bindVertexArray(grainShape);
     gl.drawArrays(gl.POINTS, 0, life.grains.n);
     end(s);
@@ -562,7 +581,7 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
     }
     life.time = time - dt;
     life.step(dt, st);
-    flow(dt, st.sap, st.move);
+    flow(dt, st.sap, st.move, st.haste);
   }
 
   function draw(st, to = null) {

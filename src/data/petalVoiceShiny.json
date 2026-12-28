@@ -1,0 +1,21 @@
+{
+ "voice": "am_echo",
+ "said": {
+  "two": "Shiny Roselia has one purple hand, and one that looks black. They get there by two different roads.",
+  "more": "The first road we know already. The real rose Black Magic holds nearly twice as much pigment as a pink one.",
+  "other": "The black hand works differently. No petal is truly black: this is blue pigment, packed so tightly that hardly any light comes back.",
+  "rival": "First: the rival line. Halfway along, the ribbon has a fork. A rival line takes some of the half-made pieces, and makes something colourless.",
+  "shut": "Second: shut it. In most black dahlias, the pigment line was never turned up. The rival line was shut, so every piece became pigment.",
+  "black": "So this hand goes dark, cell by cell. In one black dahlia, the rival line measured zero. It is called Chat Noir: black cat.",
+  "yours": "Shut the rival line yourself. The slider is right below."
+ },
+ "words": {
+  "two": [0.75, 1.17, 1.79, 2.13, 2.39, 2.77, 3.41, 3.69, 3.89, 4.11, 4.37, 5.33, 5.54, 5.77, 5.99, 6.27, 6.61, 6.93],
+  "more": [0.75, 0.91, 1.25, 1.63, 1.89, 2.17, 3.37, 3.53, 3.85, 4.27, 4.69, 5.15, 5.75, 6.05, 6.49, 6.81, 7.05, 7.51, 7.97, 8.07, 8.31],
+  "other": [0.75, 0.91, 1.23, 1.65, 2.07, 3.5, 3.76, 4.14, 4.3, 4.64, 5.3, 5.58, 5.72, 5.98, 6.64, 7.04, 7.29, 7.67, 7.99, 8.38, 8.63, 8.88, 9.14],
+  "rival": [2.93, 3.45, 4.11, 4.19, 4.53, 4.79, 4.93, 6.05, 6.29, 6.57, 6.95, 7.29, 7.51, 7.61, 7.73, 8.29, 8.77, 9.33, 9.55, 9.91],
+  "shut": [2.65, 2.83, 3.09, 3.47, 4.25, 4.39, 4.73, 5.13, 5.39, 5.67, 6.01, 6.99, 7.15, 7.47, 7.81, 8.03, 8.55, 8.81, 9.15, 9.49, 9.87],
+  "black": [0.75, 0.93, 1.17, 1.49, 1.77, 2.43, 2.79, 3.01, 4.13, 4.3, 4.58, 4.92, 5.67, 5.79, 6.13, 6.46, 6.88, 8.08, 8.3, 8.44, 8.72, 9.02, 9.6, 10.02],
+  "yours": [0.75, 1.05, 1.23, 1.65, 2.07, 3.27, 3.49, 3.95, 4.33, 4.67]
+ }
+}

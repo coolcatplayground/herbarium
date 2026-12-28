@@ -20,6 +20,9 @@ export const PLATES = {
     ],
     fixers: [[0.535, 0.735], [0.5, 0.5], [0.545, 0.275]],
     gates: [0.22, 0.36, 0.5, 0.64, 0.78],
+    // where a rival stands beside the fork in its ribbon, and which way goes what it makes
+    rival: [0.052, -0.05],
+    away: [0.1, -0.022],
     helper: 1,
     skin: [0.735, 0.085],
   },
@@ -31,6 +34,8 @@ export const PLATES = {
     ],
     fixers: [[0.53, 0.78], [0.49, 0.5], [0.53, 0.22]],
     gates: [0.17, 0.39, 0.61, 0.83],
+    rival: [0.03, -0.092],
+    away: [0.1, -0.05],
     helper: 1.3,
     skin: [0.735, 0.085],
   },
@@ -38,6 +43,8 @@ export const PLATES = {
 
 // where along a ribbon the three makers sit
 export const MAKERS = [0.26, 0.52, 0.78];
+// how much of what comes by a rival takes, while it is at work
+const SHARE = 0.55;
 
 // The skin of the vacuole breathes a little. The painting's shader draws it with
 // this same line (see `skin` in shaders.js): change one, change both.
@@ -110,9 +117,15 @@ export class CellLife {
       })
     );
     this.fixers = this.plate.fixers.map(([u, v]) => ({ u, v, at: [u, v], work: 0, seed: this.random() }));
+    // with dice of their own, so that a story without them goes as if they were not there
+    const own = dice(this.seed + 1);
+    this.rivals = this.roads.map((r, i) => {
+      const [u, v] = r.spot(MAKERS[1] - 0.04), [du, dv] = this.plate.rival;
+      return { u: u + du, v: v + dv, kind: (i + 2) % 3, awake: 0, work: 0, seed: own() };
+    });
     this.gates = this.plate.gates.map((v) => ({ v, u: skinAt(this.plate.skin, v, 0), swing: 0, work: 0, rest: this.random(), guest: null }));
     this.let = 0; // pieces let in per second, lately
-    this.count = { made: 0, lost: 0, kept: 0, moved: 0 };
+    this.count = { made: 0, lost: 0, kept: 0, moved: 0, taken: 0 };
   }
 
   between(a, b) {
@@ -133,13 +146,13 @@ export class CellLife {
     this.pieces.push({
       state: "track", track, s: 0, pace: this.between(0.94, 1.06), u: 0, v: 0, du: 0, dv: 0, z: this.between(-1, 1),
       turn: this.between(0, 6.28), spin: this.between(-0.5, 0.5), tip: [this.between(0, 6.28), this.between(0, 6.28)],
-      rings: [1, 0, 0], lit: 0, sugar: 0, alpha: 0, broken: 0, age: 0, p: 0, seed: this.random(), off: this.between(-1, 1),
+      rings: [1, 0, 0], lit: 0, plain: 0, sugar: 0, alpha: 0, broken: 0, age: 0, p: 0, seed: this.random(), off: this.between(-1, 1),
     });
     this.count.made++;
   }
 
-  // levels: how far each stage is turned up, 0 to 1
-  step(dt, { make, keep, move }) {
+  // levels: how far each stage is turned up, and how far the rival line is open, 0 to 1
+  step(dt, { make, keep, move, rival = 0 }) {
     this.time += dt;
     this.ink.length = 0;
     const { plate, scale } = this, t = this.time, skin = (v) => skinAt(plate.skin, v, t);
@@ -151,6 +164,10 @@ export class CellLife {
     }
 
     for (const m of this.makers) m.work *= Math.exp(-dt * 5);
+    for (const r of this.rivals) {
+      r.work *= Math.exp(-dt * 4);
+      r.awake += (rival - r.awake) * (1 - Math.exp(-dt * 3));
+    }
     for (const [i, f] of this.fixers.entries()) {
       f.work *= Math.exp(-dt * 5);
       f.u = f.at[0] + 0.014 * Math.sin(t * 0.43 + i * 2.1);
@@ -170,7 +187,8 @@ export class CellLife {
     for (const p of this.pieces) {
       p.age += dt;
       p.turn += p.spin * dt;
-      if (p.state === "track") this.along(p, dt, make, keep);
+      if (p.state === "track") this.along(p, dt, make, keep, rival);
+      else if (p.state === "taken") this.aside(p, dt);
       else if (p.state === "raw" || p.state === "wanted" || p.state === "held") this.drift(p, dt, skin, wait, move);
       else if (p.state === "gate") this.through(p, dt, skin);
       else if (p.state === "ink") {
@@ -196,7 +214,7 @@ export class CellLife {
     }
 
     this.jostle(dt);
-    this.pieces = this.pieces.filter((p) => !((p.state === "ink" || p.state === "dust") && p.p >= 1));
+    this.pieces = this.pieces.filter((p) => p.state !== "gone" && !((p.state === "ink" || p.state === "dust") && p.p >= 1));
 
     // The queue has an end. Pigment that finds no way in does not last for ever
     // in a real cell either.
@@ -222,7 +240,7 @@ export class CellLife {
     this.let += (0 - this.let) * (1 - Math.exp(-dt / 1.6));
   }
 
-  along(p, dt, make, keep) {
+  along(p, dt, make, keep, rival) {
     const road = this.roads[p.track], was = p.s;
     p.s += (dt * p.pace * (0.2 + 0.1 * make)) / (road.length / 0.42);
     const [u, v] = road.spot(p.s), k = p.off * 0.006;
@@ -231,6 +249,12 @@ export class CellLife {
     p.u = u;
     p.v = v + k + 0.011 * this.scale;
     p.alpha = smooth(p.s * 14);
+    // the fork: from here a half-made piece may go the other way
+    if (rival > 0 && was < MAKERS[1] - 0.04 && p.s >= MAKERS[1] - 0.04 && this.random() < rival * SHARE) {
+      Object.assign(p, { state: "taken", p: 0, from: [p.u, p.v] });
+      this.count.taken++;
+      return;
+    }
     MAKERS.forEach((s, i) => {
       if (was < s && p.s >= s) {
         this.makers[p.track * MAKERS.length + i].work = 1;
@@ -256,6 +280,35 @@ export class CellLife {
     const busy = this.fixers.map(() => 0);
     for (const q of this.pieces) if (q.state === "wanted") busy[q.fixer]++;
     p.fixer = this.fixers.map((f, i) => [busy[i] * 0.2 + Math.hypot(f.u - p.u, f.v - p.v) * 0.3 + this.between(0, 0.22), i]).sort((a, b) => a[0] - b[0])[0][1];
+  }
+
+  // What the rival makes of it has all three rings, and no colour. It goes its own
+  // way and is lost to the pigment.
+  aside(p, dt) {
+    const r = this.rivals[p.track], t = this.time, w = p.seed * 50;
+    p.p += dt;
+    if (p.p < 0.7) {
+      const k = smooth(p.p / 0.62);
+      p.u = p.from[0] + (r.u + 0.016 - p.from[0]) * k;
+      p.v = p.from[1] + (r.v - p.from[1]) * k;
+      return;
+    }
+    const [du, dv] = this.plate.away;
+    if (!p.plain) {
+      r.work = 1;
+      p.du = du * 0.5;
+      p.dv = 0;
+    }
+    p.plain = Math.min(1, p.plain + dt * 3);
+    p.rings[1] = Math.max(p.rings[1], p.plain);
+    p.rings[2] = p.plain;
+    const k = 1 - Math.exp(-dt * 1.4);
+    p.du += (du + 0.02 * Math.sin(t * 0.7 + w) - p.du) * k;
+    p.dv += (dv + 0.03 * Math.sin(t * 0.8 + w * 1.3) - p.dv) * k;
+    p.u += p.du * dt;
+    p.v += p.dv * dt;
+    p.alpha = 1 - smooth((p.p - 3.4) / 1.6);
+    if (p.p > 5) p.state = "gone";
   }
 
   drift(p, dt, skin, wait, move) {

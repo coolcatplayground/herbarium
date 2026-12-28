@@ -21,14 +21,13 @@ float noise(vec2 p) {
 float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + vec2(17.1, 9.2); a *= .5; } return s; }
 `;
 
-// The case's own two colours, and what lies past the deep one when the pigment
-// is packed closer than the model ever goes. \`d\` is how much of the sap the
-// light has come through: more of it, and the same pigment looks deeper.
+// The case's own two colours, and what the deep one becomes when the same pigment
+// is packed up to twice as close (levels from 1 to 2). `d` is how much of the sap
+// the light has come through: more of it, and the same pigment looks deeper.
 const PIGMENT = `
-uniform vec3 uPale, uDeep;
+uniform vec3 uPale, uDeep, uDense;
 vec3 stain(float level, float d) {
-  vec3 c = mix(uPale, uDeep, min(level, 1.));
-  c *= mix(vec3(1), vec3(.80, .52, .64), clamp(level - 1., 0., 1.));
+  vec3 c = mix(mix(uPale, uDeep, min(level, 1.)), uDense, clamp(level - 1., 0., 1.));
   return pow(c, vec3(d));
 }
 `;
@@ -82,7 +81,7 @@ vec2 seen(vec2 p) { return (p - uCam.xy) * uCam.z * vec2(2. / uAspect, 2.); }
 const PETAL = `
 uniform vec3 uTint[4];             // left bloom now and next, right bloom now and next
 uniform vec2 uFront;               // how far the next colour has climbed in each
-const vec2 FOOT_L = vec2(.276, .31), FOOT_R = vec2(.995, .34);
+const vec2 FOOT_L = vec2(.276, .31), FOOT_R = vec2(.951, .30);
 float climb(vec2 uv) { return distance(uv * vec2(1.294, 1.), uv.x < .49 ? FOOT_L : FOOT_R); }
 vec3 tintAt(vec2 uv, float n) {
   bool left = uv.x < .49;
@@ -239,6 +238,7 @@ out vec4 o;
 uniform vec3 uEye, uSun, uHaze;
 uniform vec2 uFocus;                    // how far away it is sharp, and how fast that goes
 uniform float uInto;                    // about to go in: the cell lights up
+uniform float uCool;                    // blue and black want no warm light on them
 void main() {
   vec3 V = uEye - vP;
   float far = length(V);
@@ -257,7 +257,7 @@ void main() {
   vec3 c = sap * (.36 + .42 * lit + .40 * (N.y * .5 + .5)) + stain(level, .48) * glow * .50 * vec3(1.06, .97, .92);
   c = mix(c, mix(stain(level, .30), vec3(1., .975, .95), .55), rim * .58);
   c *= mix(stain(max(level, .30), .9) * .70, vec3(1), smoothstep(-.02, .46, vK.y));
-  c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1.16) * vec3(1.03, 1., .97);
+  c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1.16) * mix(vec3(1.03, 1., .97), vec3(.94, .98, 1.12), uCool);
   vec3 h = normalize(uSun + V);
   float spot = smoothstep(.978, .992, dot(vN, h));
   c += vec3(1., .97, .90) * (spot * .55 + pow(max(dot(N, h), 0.), 14.) * .13);
@@ -309,8 +309,8 @@ float skin(float v) { return uSkin.x + uSkin.y * (v - .5) * (v - .5) * 4. + .006
 export const CELL = `${HEAD}${NOISE}${PIGMENT}${PLACE}
 in vec2 vUv; out vec4 o;
 uniform sampler2D uPic, uDye, uFar;
-uniform float uSap, uLight;
-float dye(vec2 p) { return texture(uDye, vec2(p.x / 1.5, p.y)).r; }
+uniform float uSap, uLight, uPacked, uInk, uCool;
+float dye(vec2 p) { return texture(uDye, vec2(p.x / 1.5, p.y)).r * uInk; }
 void main() {
   vec2 d = (vUv - .5) * vec2(uCam.w, 1.) / uCam.z;
   if (uTall > .5) d = d.yx;
@@ -329,19 +329,21 @@ void main() {
 
   // the living side: morning light, warmed up to the skin and coloured a little by what lies behind it
   vec3 warm = mix(pic, vec3(l) * vec3(.965, .875, .725), smoothstep(.42, .66, p.x) * .92);
-  warm *= mix(vec3(1), stain(uSap, .55), .55 * exp(min(e, 0.) * 5.5));
+  warm *= mix(vec3(1), stain(uSap, .55), mix(.55, .20, uCool) * exp(min(e, 0.) * 5.5));
 
   // the water: neutral light, seen through the pigment
   // What is near is sharp; behind it the same colour lies out of focus, which is
   // how the eye knows that there is a depth to look into.
-  float veil = texture(uFar, vec2(p.x / 1.5, p.y)).r, all = c * .62 + veil * .38, level = all < 1. ? all : 1. + 1.1 * (1. - exp((1. - all) * .8));
+  float veil = texture(uFar, vec2(p.x / 1.5, p.y)).r * uInk, all = c * .62 + veil * .38, more = max(all - 1., 0.);
+  // What is over the full colour only shades it off, until a story packs it closer.
+  float level = min(all, 1.) + (uPacked < 0. ? 1.1 * (1. - exp(-more * .8)) : more * uPacked);
   float shaft = .94 + .12 * noise(vec2(p.x * 2.2 + p.y * 3.4, uTime * .13)), hot = smoothstep(1.015, 1.10, l), thin = smoothstep(.90, 1.07, l);
   vec3 water = stain(level, mix(1.32, .80, thin)) * (.24 + .72 * min(l, .97 + .4 * (l - .97))) * shaft;
   // the brightest ripples come through in the clear colour of the sap
   water += mix(vec3(.95), stain(level, .40) * 1.15, min(level * 1.6, .94)) * hot * mix(.07, .34, min(level, 1.));
   // and the light tires on its way across
   water *= 1.05 - .20 * smoothstep(.75, 1.5, p.x) * min(veil, 1.) - .10 * exp(-max(e, 0.) * 26.);
-  water = mix(vec3(dot(water, vec3(.3, .59, .11))), water, 1.17) * vec3(1.02, 1., .975);
+  water = mix(vec3(dot(water, vec3(.3, .59, .11))), water, 1.17) * mix(vec3(1.02, 1., .975), vec3(.95, .98, 1.10), uCool);
 
   vec3 col = mix(warm, water, lake);
 
@@ -359,22 +361,27 @@ void main() {
 export const HELPER_V = `${HEAD}${PLACE}
 layout(location = 0) in vec4 aAt;       // u, v, width, height
 layout(location = 1) in vec4 aHow;      // turn, which picture, how clear, how bright
-out vec2 vUv; out vec2 vHow;
+out vec2 vUv; out vec2 vHow; out float vPearl;
 void main() {
   vec2 q = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)), l = (q - .5) * aAt.zw;
   float a = aHow.x;
   l = mat2(cos(a), sin(a), -sin(a), cos(a)) * l;
+  // from 6 on the same six again, as pale as pearl
   float n = floor(aHow.y + .5);
+  vPearl = step(5.5, n);
+  n -= vPearl * 6.;
   vUv = (vec2(mod(n, 3.), floor(n / 3.)) + vec2(q.x, 1. - q.y)) / vec2(3, 2);
   vHow = aHow.zw;
   gl_Position = vec4(place(aAt.xy + l), 0, 1);
 }`;
 
 export const HELPER_F = `${HEAD}
-in vec2 vUv, vHow; out vec4 o;
+in vec2 vUv, vHow; in float vPearl; out vec4 o;
 uniform sampler2D uPic;
 void main() {
   vec4 c = texture(uPic, vUv);
+  float l = dot(c.rgb, vec3(.3, .59, .11));
+  c.rgb = mix(c.rgb, (vec3(.86, .85, .95) * (.26 * c.a + .92 * l)), vPearl);
   o = vec4(c.rgb * (1. + vHow.y * .16) + c.a * vHow.y * vec3(.05, .04, .02), c.a) * vHow.x;
 }`;
 
