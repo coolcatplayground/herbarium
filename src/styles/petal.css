@@ -408,7 +408,7 @@ button > .oneof { display: inline-grid; justify-items: center; }
 @media (max-width: 411px) { .petal { --strip: 242px; } .petal[data-story="shiny"] { --strip: 268px; } }
 @media (max-width: 374px) { .petal { --strip: 232px; } .petal[data-story="shiny"] { --strip: 280px; } }
 @media (max-width: 343px) {
-  .petal { --strip: 240px; }
+  .petal { --strip: 238px; }
   .petal[data-story="shiny"] { --strip: 302px; }
   .petal__outside { width: 54px; height: 54px; }
   .petal__tag { padding: 2px 6px 3px; font-size: 0.7rem; }
