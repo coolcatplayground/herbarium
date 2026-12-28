@@ -6,6 +6,7 @@
 /* two lines of the case's own lie between this stage and its slider */
 .petal[data-story="shiny"] { --more: 50px; }
 .petal[data-story="drought"] { --more: 6px; }
+.petal[data-story="poison"] { --more: 22px; }
 
 .petal__stage {
   position: relative;
@@ -309,6 +310,64 @@ button > .oneof { display: inline-grid; justify-items: center; }
 .drought__log .eyebrow { margin: 0 0 8px; }
 .drought__log [role="log"] { flex: 1 1 160px; overflow-y: auto; padding: 12px 14px; border: 1px solid var(--paper-shadow); border-radius: 10px; background: var(--paper); }
 
+/* --- Case 03: the poison --- */
+/* what is there before the stage is: its own first picture */
+.poison__poster { background-position: 100% 50%; }
+.poison__poster img { display: none; }
+/* and where nothing can be drawn, the insect as it was painted for the case */
+.petal__stage[data-plain="true"] .poison__poster { background-image: var(--meadow) !important; }
+.petal__stage[data-plain="true"] .poison__poster img { display: block; height: 88%; margin: auto 0; object-fit: contain; }
+.poison__window .drought__ring { stroke: rgba(90, 74, 58, 0.17); }
+.poison__ring { stroke: #b3245f; stroke-linecap: round; stroke-dasharray: 1.001; stroke-dashoffset: calc(1.001 - var(--full, 0)); transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 0.4s ease; }
+.petal__outside:not([style*="--full"]) .poison__ring, .petal__outside[style*="--full: 0.00"] .poison__ring { stroke: none; }
+/* how it ends is only said here where no stage counts it */
+.petal[data-story="poison"] .petal__reading { min-width: 164px; }
+.poison__end { display: none; }
+.petal__stage[data-plain="true"] ~ .petal__strip .poison__count { display: none; }
+.petal__stage[data-plain="true"] ~ .petal__strip .poison__end { display: inline; }
+/* the three insects, and what they are given */
+.poison__run { display: grid; grid-template-columns: minmax(0, 1fr) 146px; gap: 12px 16px; margin-top: 14px; }
+.poison__insects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.poison__insect {
+  display: grid;
+  grid-template: "pic who" auto "pic label" auto "pic tagline" 1fr / 70px minmax(0, 1fr);
+  align-items: start;
+  column-gap: 10px;
+  padding: 8px 8px 9px;
+  border: 1px solid var(--paper-shadow);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.poison__insect img { grid-area: pic; align-self: center; width: 70px; height: 62px; padding: 2px; border-radius: 7px; background: #e9eedb; object-fit: contain; }
+.poison__who { grid-area: who; font-size: 0.72rem; color: var(--specimen-red); }
+.poison__label { grid-area: label; font-size: 0.87rem; font-weight: 600; line-height: 1.25; }
+.poison__tagline { grid-area: tagline; margin-top: 2px; font-size: 0.7rem; line-height: 1.35; color: var(--ink-soft); }
+/* picking one changes its colour and nothing else */
+.poison__insect:hover { border-color: var(--botanical-green); }
+.poison__insect[aria-pressed="true"] { background: var(--botanical-green-deep); color: var(--paper-light); }
+.poison__insect[aria-pressed="true"] :is(.poison__who, .poison__tagline) { color: var(--paper); }
+.poison__give { display: grid; grid-template-rows: 1fr auto; gap: 8px; }
+.poison__give button {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid var(--paper-shadow);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.poison__give .poison__main { background: var(--specimen-red); color: #fffdf6; font-size: 0.95rem; }
+.poison__give .poison__main:disabled { background: var(--paper); color: var(--ink-soft); cursor: default; }
+
 /* a tablet: the words above, everything to press below them */
 @media (max-width: 1180px) {
   .petal__stage { max-height: max(300px, calc(100svh - 312px - var(--more))); }
@@ -324,6 +383,12 @@ button > .oneof { display: inline-grid; justify-items: center; }
 
 @media (max-width: 1099px) { .drought__state { min-height: 140px; } }
 @media (max-width: 900px) { .drought__state { min-height: 162px; } }
+/* three in a row, the picture above the name */
+@media (max-width: 1099px) {
+  .poison__run { grid-template-columns: minmax(0, 1fr); }
+  .poison__give { grid-template: none / 1fr 112px; }
+  .poison__give button { min-height: 44px; }
+}
 /* columns too narrow for three buttons side by side */
 @media (min-width: 761px) and (max-width: 999px), (max-width: 485px) { .drought__row { grid-template-columns: minmax(0, 1fr); } }
 
@@ -378,6 +443,13 @@ button > .oneof { display: inline-grid; justify-items: center; }
   .drought__state { display: contents; }
   .drought__mode { margin: 14px 8px 0; }
   .drought__state > [role="status"] { order: 1; margin: 20px 8px 0; }
+  .poison__run { margin: 14px 8px 0; gap: 10px; }
+  .poison__insects { gap: 8px; }
+  .poison__insect { grid-template: "pic" auto "label" 1fr / minmax(0, 1fr); justify-items: center; gap: 6px; padding: 7px 4px 8px; text-align: center; }
+  .poison__insect img { width: calc(100% - 6px); height: 58px; }
+  .poison__who, .poison__tagline { display: none; }
+  .poison__label { align-self: center; font-size: clamp(0.72rem, 3.3vw, 0.86rem); }
+  .poison__text { margin-left: 8px; margin-right: 8px; }
   .drought__buttons { gap: 8px; }
   .drought__buttons button { flex: 1 1 auto; min-height: 44px; padding: 8px 9px; white-space: nowrap; }
 }

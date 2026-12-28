@@ -13,6 +13,7 @@ import { loadManuscripts } from "../data/manuscriptsLoader";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import RoomBackdrop from "../components/RoomBackdrop";
 import DoiLink from "../components/DoiLink";
+import MoreSources from "../components/MoreSources";
 
 // Every picture a case can show, by picture number: the specimens held here and
 // the insects that only appear beside them.
@@ -286,21 +287,7 @@ export default function GraftingBench() {
             <p className="mono" style={{ fontSize: "0.8rem", color: "var(--ink-soft)", margin: 0 }}>Loading citation&hellip;</p>
           )}
           {/* what the animation says beyond that paper */}
-          {trait.also && (
-            <div className="case-sources">
-              <p>Also behind the animation</p>
-              <ul>
-                {trait.also.map((s) => (
-                  <li key={s.doi}>
-                    {s.says}
-                    <span className="mono">
-                      {s.who} &middot; {s.year} &middot; {s.journal}&ensp;<DoiLink doi={s.doi} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {trait.also && <MoreSources of={trait.also} />}
         </div>
         )}
 

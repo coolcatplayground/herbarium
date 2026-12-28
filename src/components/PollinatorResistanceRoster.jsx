@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { onSpriteError, thumbUrl } from "../api/pokeapi";
 import DoiLink from "./DoiLink";
+import MoreSources from "./MoreSources";
+import PoisonStory from "./poison/PoisonStory";
+import OneOf from "./stage/OneOf";
+import { MOST, SOURCES, WAYS } from "../data/poisonStory";
 
 // Three real, independently-evolved strategies insects use against toxic
 // plant compounds. None of the three cited papers studies Vileplume or
@@ -24,7 +28,6 @@ const STRATEGIES = [
     label: "Enzymatic Detoxification",
     tagline: "Break the toxin down before it acts",
     manuscriptId: "haas-2023-cyp336-detox",
-    diagram: "detox",
     summary: [
       {
         tag: "Mechanism",
@@ -59,7 +62,6 @@ const STRATEGIES = [
     label: "Target-Site Insensitivity",
     tagline: "Redesign the lock so the toxin's key doesn't fit",
     manuscriptId: "dobler-2012-atpase-convergence",
-    diagram: "insensitivity",
     summary: [
       {
         tag: "Mechanism",
@@ -94,7 +96,6 @@ const STRATEGIES = [
     label: "Sequestration",
     tagline: "Store the toxin, don't fight it",
     manuscriptId: "agrawal-2021-monarch-sequestration-cost",
-    diagram: "sequestration",
     summary: [
       {
         tag: "Mechanism",
@@ -135,256 +136,6 @@ const STRATEGIES = [
     ],
   },
 ];
-
-// Each strategy gets a loop that acts out its mechanism rather than labelling
-// it. The three share a palette and a rhythm so they read as one family: the
-// toxin is always specimen-red, the insect's own machinery is always deep
-// green, and every loop runs 6s so switching between strategies feels like
-// three takes on one problem rather than three unrelated widgets.
-//
-// The animation is the explanation. A still diagram of sequestration and a
-// still diagram of detoxification look nearly identical — a molecule, a body,
-// some arrows. What separates them is what HAPPENS to the molecule, and that
-// is a thing over time. Same argument the drought console makes.
-//
-// Motion lives in tokens.css (`vres-*`) because keyframes cannot be expressed
-// inline, and every one of them is disabled under prefers-reduced-motion,
-// where each panel still reads correctly as a still.
-const VB_W = 240;
-const VB_H = 168;
-
-function Arrowhead({ id }) {
-  return (
-    <marker id={id} markerWidth="8" markerHeight="8" refX="5.5" refY="3" orient="auto">
-      <path d="M0,0 L6,3 L0,6 Z" fill="var(--ink-soft)" />
-    </marker>
-  );
-}
-
-function Diagram({ type }) {
-  if (type === "detox") {
-    return (
-      <svg
-        viewBox={`0 0 ${VB_W} ${VB_H}`}
-        width="100%"
-        height="230"
-        role="img"
-        aria-label="A toxin molecule meets an enzyme and leaves as harmless fragments"
-      >
-        <defs>
-          <Arrowhead id="vres-arrow-detox" />
-        </defs>
-
-        {/* The gut, drawn only as the channel the toxin travels along — the
-            organ is not the subject, the interception is. */}
-        <path
-          d="M6 84 H210"
-          stroke="var(--paper-shadow)"
-          strokeWidth="26"
-          strokeLinecap="round"
-        />
-
-        {/* The enzyme sits astride the channel and closes on the toxin as it
-            passes. Its clamp is on the same 6s clock as the toxin's travel, so
-            it shuts exactly when the molecule is inside it. */}
-        <g className="vres-clamp">
-          <rect
-            x="96"
-            y="56"
-            width="52"
-            height="56"
-            rx="12"
-            fill="var(--paper-light)"
-            stroke="var(--botanical-green-deep)"
-            strokeWidth="2.5"
-          />
-          <text
-            x="122"
-            y="88"
-            textAnchor="middle"
-            fontSize="10"
-            fontFamily="var(--font-mono)"
-            fill="var(--botanical-green-deep)"
-          >
-            enzyme
-          </text>
-        </g>
-
-        {/* Whole on the way in. */}
-        <circle className="vres-tox-in" cx="0" cy="84" r="11" fill="var(--specimen-red)" />
-
-        {/* In pieces on the way out. Three fragments rather than two, so it
-            reads as broken up rather than merely halved. */}
-        <g className="vres-frags">
-          <circle cx="0" cy="72" r="5" fill="var(--moss)" />
-          <circle cx="14" cy="88" r="4" fill="var(--moss)" />
-          <circle cx="28" cy="76" r="3.5" fill="var(--moss)" />
-        </g>
-
-        <text
-          x={VB_W / 2}
-          y="150"
-          textAnchor="middle"
-          fontSize="11"
-          fontFamily="var(--font-mono)"
-          fill="var(--ink-soft)"
-        >
-          goes in whole, leaves in pieces
-        </text>
-      </svg>
-    );
-  }
-
-  if (type === "insensitivity") {
-    return (
-      <svg
-        viewBox={`0 0 ${VB_W} ${VB_H}`}
-        width="100%"
-        height="230"
-        role="img"
-        aria-label="A toxin approaches a receptor whose shape has changed, fails to fit, and rebounds away"
-      >
-        <defs>
-          <Arrowhead id="vres-arrow-insens" />
-        </defs>
-
-        {/* The pump the toxin is trying to jam. The pocket it used to dock in
-            is drawn as a dashed ghost beside the real one: showing the shape
-            that USED to fit is the only way a still frame carries the idea
-            that something changed. Without it this is just a molecule missing
-            a target for no visible reason. */}
-        <rect
-          x="132"
-          y="40"
-          width="82"
-          height="88"
-          rx="14"
-          fill="var(--paper-light)"
-          stroke="var(--botanical-green-deep)"
-          strokeWidth="2.5"
-        />
-        <path
-          d="M132 74 q16 10 0 20"
-          fill="none"
-          stroke="var(--botanical-green-deep)"
-          strokeWidth="2.5"
-        />
-        <path
-          d="M132 74 q-14 10 0 20"
-          fill="none"
-          stroke="var(--ink-soft)"
-          strokeWidth="1.6"
-          strokeDasharray="3 3"
-          opacity="0.75"
-        />
-        <text
-          x="173"
-          y="120"
-          textAnchor="middle"
-          fontSize="9.5"
-          fontFamily="var(--font-mono)"
-          fill="var(--ink-soft)"
-        >
-          binding site
-        </text>
-
-        {/* Approach, refusal, rebound — one molecule, one path, on a loop. */}
-        <circle className="vres-tox-bounce" cx="0" cy="0" r="11" fill="var(--specimen-red)" />
-
-        <text
-          x={VB_W / 2}
-          y="150"
-          textAnchor="middle"
-          fontSize="11"
-          fontFamily="var(--font-mono)"
-          fill="var(--ink-soft)"
-        >
-          the lock changed shape
-        </text>
-      </svg>
-    );
-  }
-
-  // sequestration
-  return (
-    <svg
-      viewBox={`0 0 ${VB_W} ${VB_H}`}
-      width="100%"
-      height="230"
-      role="img"
-      aria-label="Toxin molecules enter an insect, collect in storage, and the insect itself becomes toxic"
-    >
-      <defs>
-        <Arrowhead id="vres-arrow-seq" />
-      </defs>
-
-      {/* The body takes on the toxin's own colour as the stores fill. That
-          shift is the whole point of sequestration and the previous diagram
-          did not show it: the animal does not merely survive the poison, it
-          becomes poisonous. Warning colouration is the reason the strategy
-          pays for itself. */}
-      <ellipse
-        className="vres-body"
-        cx="150"
-        cy="82"
-        rx="62"
-        ry="44"
-        fill="var(--paper-light)"
-        stroke="var(--botanical-green-deep)"
-        strokeWidth="2.5"
-      />
-
-      {/* Three arrivals, staggered, each parking in its own store. */}
-      <circle className="vres-seq vres-seq--1" cx="0" cy="0" r="9" fill="var(--specimen-red)" />
-      <circle className="vres-seq vres-seq--2" cx="0" cy="0" r="9" fill="var(--specimen-red)" />
-      <circle className="vres-seq vres-seq--3" cx="0" cy="0" r="9" fill="var(--specimen-red)" />
-
-      {/* Centred on the panel, not on the insect. Centring this at the body's
-          own cx=150 pushed it off the right edge of a 240-wide viewBox and the
-          last word was clipped. Mono runs ~6.8 units per character at this
-          size, so a caption centred here has room for about 31 characters
-          before it reaches the edge — worth counting rather than eyeballing,
-          since SVG text does not wrap and gives no warning when it overruns. */}
-      <text
-        x={VB_W / 2}
-        y="150"
-        textAnchor="middle"
-        fontSize="11"
-        fontFamily="var(--font-mono)"
-        fill="var(--ink-soft)"
-      >
-        kept whole, used as a defence
-      </text>
-    </svg>
-  );
-}
-
-// The strategy as it looks in an animal that uses it, beside the diagram of how
-// it works. The poison is the same magenta grain in all three.
-const ANIMALS = {
-  detox: {
-    name: "Honeybee",
-    alt: "A honeybee drinking at a flower, its gut shown through its side: magenta grains of toxin go in whole and end as pale crumbs",
-  },
-  insensitivity: {
-    name: "Milkweed bug",
-    alt: "A milkweed bug on a leaf, beside a magnified pump in the wall of one of its cells, whose pocket the grain of toxin no longer fits",
-  },
-  sequestration: {
-    name: "Monarch caterpillar",
-    alt: "A monarch caterpillar eating a milkweed leaf, with grains of toxin kept in a row just under its skin",
-  },
-};
-
-function Animal({ type }) {
-  const { name, alt } = ANIMALS[type];
-  return (
-    <figure className="animal">
-      <img src={`${import.meta.env.BASE_URL}cases/${type}.webp`} alt={alt} />
-      <figcaption className="mono">{name}</figcaption>
-    </figure>
-  );
-}
 
 function SpeciesChip({ name, pokemonName, spriteIds }) {
   const id = spriteIds[pokemonName];
@@ -428,10 +179,15 @@ function CohabitatPanel({ cohabitat, spriteIds }) {
   );
 }
 
+// Three answers, each in an insect that lives by it. The stage (poison/PoisonStory.jsx)
+// tells how they work, and then the visitor picks one and gives it some poison: what
+// separates the three is what becomes of the poison, and that takes time to happen.
 export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {} }) {
   const [activeKey, setActiveKey] = useState("detox");
+  const [dose, setDose] = useState(0);
   const active = STRATEGIES.find((s) => s.key === activeKey);
   const citation = manuscripts[active.manuscriptId];
+  const enough = dose >= MOST[activeKey];
 
   return (
     <div className="plate-frame case-console">
@@ -442,65 +198,74 @@ export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {}
         select one to see how it actually works and the real study behind it.
       </p>
 
-      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "20px" }}>
-        {STRATEGIES.map((s) => {
-          const isActive = s.key === activeKey;
+      <PoisonStory way={activeKey} dose={dose}>
+        {({ take, look, view, about }) => {
+          // from the flower, or out of the story, it goes to the insect; who is
+          // already looking inside one looks inside the next
+          const meet = () => {
+            take();
+            if (about || view === "flower") look("insect");
+          };
           return (
-            <button
-              key={s.key}
-              onClick={() => setActiveKey(s.key)}
-              style={{
-                padding: "10px 14px",
-                background: isActive ? "var(--botanical-green-deep)" : "var(--paper)",
-                color: isActive ? "var(--paper-light)" : "var(--ink)",
-                border: "1px solid var(--paper-shadow)",
-                borderRadius: "10px",
-                cursor: "pointer",
-                fontFamily: "var(--font-body)",
-                fontWeight: isActive ? 700 : 500,
-                fontSize: "0.85rem",
-                textAlign: "left",
-              }}
-            >
-              <span style={{ display: "block" }}>{s.label}</span>
-              <span
-                className="mono"
-                style={{
-                  display: "block",
-                  fontSize: "0.72rem",
-                  marginTop: "2px",
-                  color: isActive ? "var(--paper)" : "var(--ink-soft)",
-                }}
-              >
-                {s.tagline}
-              </span>
-            </button>
+            <>
+              <div className="poison__run">
+                <div className="poison__insects" role="group" aria-label="Three answers to a toxic plant">
+                  {STRATEGIES.map((s) => (
+                    <button
+                      key={s.key}
+                      type="button"
+                      className="poison__insect"
+                      aria-pressed={s.key === activeKey}
+                      onClick={() => {
+                        meet();
+                        if (s.key === activeKey) return;
+                        setActiveKey(s.key);
+                        setDose(0);
+                      }}
+                    >
+                      <img src={`${import.meta.env.BASE_URL}poison/${WAYS[s.key].animal}-small.webp`} alt="" width="108" height="72" />
+                      <span className="poison__who mono">{WAYS[s.key].name}</span>
+                      <span className="poison__label">{s.label}</span>
+                      <span className="poison__tagline mono">{s.tagline}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="poison__give">
+                  <button
+                    type="button"
+                    className="poison__main"
+                    disabled={enough}
+                    onClick={() => {
+                      meet();
+                      setDose((d) => d + 1);
+                    }}
+                  >
+                    <OneOf now={!enough ? 0 : activeKey === "sequestration" ? 2 : 1} of={["Give it poison", "That is enough", "It is full"]} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      take();
+                      setDose(0);
+                    }}
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+
+              <div className="case-summary poison__text">
+                {active.summary.map((s) => (
+                  <p key={s.tag} style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
+                    <span className="eyebrow">{s.tag}</span>
+                    {s.text}
+                  </p>
+                ))}
+              </div>
+            </>
           );
-        })}
-      </div>
-
-      <div className="case-strategy">
-        <Animal type={active.diagram} />
-        <div
-          style={{
-            background: "var(--paper)",
-            border: "1px solid var(--paper-shadow)",
-            borderRadius: "12px",
-            padding: "12px",
-          }}
-        >
-          <Diagram type={active.diagram} />
-        </div>
-
-        <div className="case-strategy__text">
-          {active.summary.map((s) => (
-            <p key={s.tag} style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
-              <span className="eyebrow" style={{ fontSize: "0.88rem", marginRight: "8px" }}>{s.tag}</span>
-              {s.text}
-            </p>
-          ))}
-        </div>
-      </div>
+        }}
+      </PoisonStory>
 
       <div style={{ marginTop: "22px", paddingTop: "18px", borderTop: "1.5px dashed var(--paper-shadow)" }}>
         <p className="eyebrow" style={{ marginBottom: "10px", color: "var(--specimen-red)" }}>
@@ -554,6 +319,7 @@ export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {}
         ) : (
           <p className="mono" style={{ fontSize: "0.8rem", color: "var(--ink-soft)", margin: 0 }}>Loading citation&hellip;</p>
         )}
+        <MoreSources of={SOURCES} />
       </div>
     </div>
   );

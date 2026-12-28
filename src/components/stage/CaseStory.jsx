@@ -55,7 +55,8 @@ const nothing = {};
 //   which keeps it up to date; reading: what can be read off, in the strip below
 // onStart: called when somebody has the story told
 // children: what lies under all this. It is given `take`, to be called when the
-//   visitor lays a hand on something, and which chapter is being told
+//   visitor lays a hand on something, `look`, to go to another view, the view we are
+//   in, and which chapter is being told
 export default function CaseStory({ story, spoken, engine: fetchEngine, paint = nothing, values, setValues, extra = nothing, poster, round, turnRound, reading, onStart, children }) {
   const CHAPTERS = story.chapters, DEPTH = useRef(Object.fromEntries(story.views.map(([key, , depth]) => [key, depth])));
   const box = useRef(null), canvas = useRef(null), corner = useRef(null), track = useRef(null), tags = useRef([]);
@@ -152,7 +153,7 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
       const [w, h] = n.size, at = engine.current.where(it[1], it[2]), x = Math.min(w - el.half[0], Math.max(el.half[0], at[0]));
       let y = Math.min(h - el.half[1], Math.max(el.half[1], at[1]));
       // and on a phone it keeps below the small round picture in the corner
-      const r = p.tall && corner.current;
+      const r = p.tall && corner.current?.dataset.on === "true" && corner.current.style.opacity !== "0" && corner.current;
       if (r) n.round ??= [r.offsetLeft, r.offsetTop + r.offsetHeight];
       if (r && x + el.half[0] > n.round[0]) y = Math.max(y, n.round[1] + el.half[1]);
       el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
@@ -498,12 +499,12 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
 
   return (
     <div className="petal" ref={box} data-story={story.id} data-telling={telling}>
-      <div className="petal__stage" data-drawn={drawn} data-water={telling ? story.stirred.includes(c.id) : story.stirred.includes(view)} onPointerMove={stir} onPointerLeave={() => (now.current.last = null)}>
+      <div className="petal__stage" data-drawn={drawn} data-plain={ready === "never"} data-water={telling ? story.stirred.includes(c.id) : story.stirred.includes(view)} onPointerMove={stir} onPointerLeave={() => (now.current.last = null)}>
         {poster}
         <canvas key={`${shape} ${again}`} ref={canvas} className="petal__canvas" role="img" aria-label={scene} />
         {drawn && (
           <>
-            {[0, 1, 2].map((i) => (
+            {[0, 1, 2, 3].map((i) => (
               <span key={i} ref={(el) => void (tags.current[i] = el)} className="petal__tag mono" data-on="false" data-stuck={Boolean(!telling && lines[i]?.[5])} aria-hidden="true">
                 {lines[i]?.[0]}
               </span>
@@ -594,7 +595,7 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
         )}
       </div>
 
-      {children({ take, about })}
+      {children({ take, look, view, about })}
     </div>
   );
 }

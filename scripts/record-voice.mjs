@@ -2,8 +2,8 @@
 //
 //   node scripts/record-voice.mjs <folder of the voice tool> <story> [voice] [--to <folder>]
 //
-// The stories are `pigment` and `shiny` (Case 01, part one and two) and `drought`
-// (Case 02).
+// The stories are `pigment` and `shiny` (Case 01, part one and two), `drought`
+// (Case 02) and `poison` (Case 03).
 //
 // The voice tool is Kokoro (free, Apache 2.0) in a folder of its own, with
 // say.mjs, which speaks, and hear.py, which listens and gives every word its
@@ -22,12 +22,13 @@ import { fileURLToPath } from "node:url";
 import { STORY as pigment } from "../src/data/petalStory.js";
 import { STORY as shiny } from "../src/data/shinyStory.js";
 import { STORY as drought } from "../src/data/droughtStory.js";
+import { STORY as poison } from "../src/data/poisonStory.js";
 
 const at = (f) => fileURLToPath(new URL(`../${f}`, import.meta.url));
 const args = process.argv.slice(2), to = args.includes("--to") ? args.splice(args.indexOf("--to"), 2)[1] : null;
-const [tool, part, voice = "am_echo"] = args, story = { pigment, shiny, drought }[part];
-if (!tool || !story) throw new Error("say where the voice tool is, and which story: pigment, shiny or drought");
-const { chapters: CHAPTERS, length: LENGTH } = story, NOTES = { pigment: "src/data/petalVoice.json", shiny: "src/data/petalVoiceShiny.json", drought: "src/data/droughtVoice.json" }[part];
+const [tool, part, voice = "am_echo"] = args, story = { pigment, shiny, drought, poison }[part];
+if (!tool || !story) throw new Error("say where the voice tool is, and which story: pigment, shiny, drought or poison");
+const { chapters: CHAPTERS, length: LENGTH } = story, NOTES = { pigment: "src/data/petalVoice.json", shiny: "src/data/petalVoiceShiny.json", drought: "src/data/droughtVoice.json", poison: "src/data/poisonVoice.json" }[part];
 const PACE = { am_echo: 0.87, am_michael: 0.98, bm_george: 0.98, bf_emma: 0.88, af_heart: 0.93 }[voice] ?? 0.92;
 
 const LEAD = 0.75; // seconds of picture before the voice begins a chapter
