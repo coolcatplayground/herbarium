@@ -112,9 +112,8 @@ export function storyAt(t, { tall = false, yours, right }) {
       sap: now.intensity / 100,
       focus: { u: look("u"), v: look("v"), zoom: look("zoom") },
       tints, front,
-      gather: clamp(t / 5),
-      reveal: clamp((t - 4.5) / 2.4),
-      dawn: along([[5.2, 0], [9.4, 1]], t),
+      // the morning comes up over them
+      dawn: along([[0, 0.3], [6, 1]], t),
       shine: clamp((t - shiny - 0.9) / 2.4),
       wave: t >= end ? [now.intensity / 100, now.intensity / 100, -2] : [LOW / 100, HIGH / 100, t < together ? -2 : along([[together + 4.7, 2.3], [together + 8.8, 40]], t, (x) => clamp(x) ** 1.6)],
       lean: 1 + 0.05 * clamp(t / 10),
@@ -131,7 +130,7 @@ export function liveAt({ depth, levels, left, right, focus, tall }) {
     sap: level,
     focus: focus ?? FOCUS[tall ? "tall" : "wide"].all,
     tints: [left, left, right, right], front: [0, 0],
-    gather: 1, reveal: 1, dawn: 1, shine: 0, wave: [level, level, -2], lean: 1,
+    dawn: 1, shine: 0, wave: [level, level, -2], lean: 1,
   };
 }
 

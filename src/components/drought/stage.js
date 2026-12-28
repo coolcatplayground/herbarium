@@ -27,7 +27,7 @@ export async function loadArt(base) {
 
 export function createStage(canvas, art, { tall = false, light = false, onLost = () => {} }) {
   const easel = createEasel(canvas, {
-    heaven: [FULL, S.HEAVEN], land: [FULL, S.LAND], rain: [FULL, S.RAIN], body: [S.BODY_V, S.BODY_F], dust: [S.DUST_V, S.DUST_F], part: [S.PART_V, S.PART_F],
+    heaven: [FULL, S.HEAVEN], land: [FULL, S.LAND], rain: [FULL, S.RAIN], body: [S.BODY_V, S.BODY_F], part: [S.PART_V, S.PART_F],
     back: [FULL, S.BACK], flesh: [S.FLESH_V, S.FLESH_F], wall: [S.WALL_V, S.WALL_F], knot: [S.KNOT_V, S.KNOT_F], orb: [S.ORB_V, S.ORB_F],
     air: [FULL, S.AIR], skin: [FULL, S.SKIN],
   }, { onLost });
@@ -59,26 +59,6 @@ export function createStage(canvas, art, { tall = false, light = false, onLost =
     return [s, t, ...spot("full"), ...spot("half"), ...spot("empty"), ...on("whole", s, t).uv];
   });
   const bodyShape = shape([{ at: 0, data: bodyNet, sizes: [2, 4, 4, 4, 2] }], bodyIndex);
-  const dustCount = light ? 6000 : 14000;
-  const dustShape = (() => {
-    const w = 556, h = Math.round((w * BODIES.height) / BODIES.width), c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    const x = c.getContext("2d", { willReadFrequently: true });
-    x.drawImage(art.cacti, 0, 0, w, h);
-    const m = x.getImageData(0, 0, w, h).data, out = new Float32Array(dustCount * 10);
-    for (let i = 0; i < dustCount; i++) {
-      let q, tries = 0, s = 0, t = 0;
-      do {
-        s = chance() * 2.3 - 1.15;
-        t = chance() * 1.16 - 0.15;
-        q = on("whole", s, t);
-      } while (m[(Math.min(h - 1, Math.floor(q.uv[1] * h)) * w + Math.min(w - 1, Math.floor(q.uv[0] * w))) * 4 + 3] < 130 && ++tries < 60);
-      out.set([...on("full", s, t).at, ...q.uv, ...on("full", s, t).uv, chance(), chance(), chance(), chance()], i * 10);
-    }
-    return shape([{ at: 0, data: out, sizes: [4, 2, 4] }]);
-  })();
-
   // ---- the tissue and the pore
   const tissue = new Tissue({ reach: tall ? [1.95, 0.78] : [4.6, 0.86] });
   const live = (sizes, n, words = 0) => {
@@ -143,7 +123,6 @@ export function createStage(canvas, art, { tall = false, light = false, onLost =
     const h = hour(now.clock, now.lapse), at = (w, high) => [mix(-0.62, 0.62, w) * aspect, ground.horizon + high * Math.sin(Math.PI * clamp(w)) - 0.015, smooth(w / 0.02) * smooth((1 - w) / 0.02)];
     return { ...h, uDay: h.day, uDusk: h.dusk * (1 - now.rain), uRain: now.rain, uSun: at(h.way, 0.47), uMoon: at(h.late, 0.44), uTurn: now.turn % (Math.PI * 2), uLapse: now.lapse, uHorizon: ground.horizon, uAspect: aspect, uTime: time };
   };
-  const px = () => H / (tall ? 420 : 500);
   const part = (u, box, crop, { turn = 0, clear = 1, sand = 0 } = {}) => {
     use(P.part, { ...u, uBox: box, uCrop: crop, uTurnBy: turn, uClear: clear, uSand: sand, uPic: pics.parts });
     gl.bindVertexArray(none);
@@ -157,21 +136,13 @@ export function createStage(canvas, art, { tall = false, light = false, onLost =
     full(P.heaven, base);
     over();
     const wide = 300 * ground.k * mix(0.62, 1, now.outside), long = -side * (0.10 + 0.5 * (1 - clamp(w.high)));
-    full(P.land, { ...base, uPic: pics.land, uLand: ground.land, uShade: [fx, fy + 0.012, Math.abs(long) < 0.02 ? 0.02 : long, wide * 1.12], uThere: smooth(now.gather * 0.35 + now.reveal * 0.65) });
-    const body = { ...base, uAt: [fx, fy, ground.k], uFull: now.outside, uHusk: now.husk, uPic: pics.cacti, uCut: now.cut, uReveal: now.reveal, uGather: now.gather, uSide: side, uPx: px() };
-    if (now.reveal > 0) {
-      use(P.body, body);
-      gl.bindVertexArray(bodyShape);
-      gl.drawElements(gl.TRIANGLES, bodyShape.n, gl.UNSIGNED_SHORT, 0);
-    }
-    if (now.gather < 1 || now.reveal < 1 || (now.cut > 0 && now.cut < 1)) {
-      use(P.dust, body);
-      gl.bindVertexArray(dustShape);
-      gl.drawArrays(gl.POINTS, 0, dustCount);
-    }
+    full(P.land, { ...base, uPic: pics.land, uLand: ground.land, uShade: [fx, fy + 0.012, Math.abs(long) < 0.02 ? 0.02 : long, wide * 1.12] });
+    use(P.body, { ...base, uAt: [fx, fy, ground.k], uFull: now.outside, uHusk: now.husk, uPic: pics.cacti, uCut: now.cut, uSide: side });
+    gl.bindVertexArray(bodyShape);
+    gl.drawElements(gl.TRIANGLES, bodyShape.n, gl.UNSIGNED_SHORT, 0);
     // a little sand has blown up against its foot
     const h = 0.30 * (tall ? 0.86 : 1);
-    part(base, [fx + 0.012, fy + 0.012, h * 3.05, h * 0.52], [185 / 1024, 322 / 512, 838 / 1024, 505 / 512], { clear: smooth((now.reveal - 0.1) / 0.6), sand: 1 });
+    part(base, [fx + 0.012, fy + 0.012, h * 3.05, h * 0.52], [185 / 1024, 322 / 512, 838 / 1024, 505 / 512], { sand: 1 });
     if (now.rain > 0.01) full(P.rain, base);
     end(s);
   }

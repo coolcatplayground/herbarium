@@ -95,7 +95,7 @@ in vec2 vUv; out vec4 o;
 uniform sampler2D uPic;
 uniform vec3 uCam, uLand;           // where the painting lies: its middle, its upper edge, stage heights in a pixel
 uniform vec4 uShade;                // the shadow of the cactus: foot, length to the side, half width
-uniform float uAspect, uTime, uThere;
+uniform float uAspect, uTime;
 void main() {
   vec2 p = (vUv - .5) * vec2(uAspect, 1.) / uCam.z + uCam.xy;
   vec2 uv = vec2((p.x - uLand.x) / (1536. * uLand.z) + .5, (uLand.y - p.y) / (464. * uLand.z));
@@ -111,7 +111,7 @@ void main() {
   vec2 d = p - uShade.xy;
   float way = clamp(d.x / uShade.z, 0., 1.), w = uShade.w * (1. - .35 * way);
   float shadow = smoothstep(1.15, .55, length(vec2((d.x - uShade.z * way) / w, d.y / (w * .24))));
-  c *= 1. - .46 * shadow * ground * uThere * (1. - .75 * uRain) * mix(.45, 1., uDay);
+  c *= 1. - .46 * shadow * ground * (1. - .75 * uRain) * mix(.45, 1., uDay);
   c = grade(c);
   // little pools that hold the grey sky
   float pool = smoothstep(.70, .80, noise(p * vec2(7., 38.) + 7.) * .75 + noise(p * vec2(19., 90.)) * .25) * ground * smoothstep(.5, 1., uRain);
@@ -185,18 +185,29 @@ in vec2 vGrid, vWhole, vA, vB;
 in float vK;
 out vec4 o;
 uniform sampler2D uPic;
-uniform float uCut, uReveal, uHusk, uSide, uTime;
+uniform float uCut, uHusk, uSide, uTime;
+// How the cut opens: a slit down the middle first, which widens until it is the
+// opening of the painting, whose outline this follows.
+float opened(vec2 g, float k) {
+  float half_ = .77 * pow(sin(1.5708 * clamp((g.y - .27) / .44, 0., 1.)), 1.3) * mix(1., .845, smoothstep(.73, .80, g.y)) + .05;
+  float side = smoothstep(.03, -.03, abs(g.x - .035) - half_ * smoothstep(.06, .92, k)), ends = smoothstep(.06, -.06, abs(g.y - .64) - mix(-.06, .52, smoothstep(0., .4, k)));
+  return side * ends;
+}
 void main() {
   float n = fbm(vGrid * vec2(8., 11.) + 2.);
   vec4 s = mix(texture(uPic, vA), texture(uPic, vB), vK);
-  s = mix(texture(uPic, vWhole), s, smoothstep(n * .72, n * .72 + .2, uCut));
+  // the skin around it is the other painting's too in the end, once nothing moves any more
+  float cut = opened(vGrid, uCut), open = max(cut, smoothstep(.70, 1., uCut));
+  s = mix(texture(uPic, vWhole), s, open);
   // the foot stands in the sand
-  float a = s.a * smoothstep(1.075, 1.01, vGrid.y + .02 * n) * smoothstep(n * .7, n * .7 + .3, uReveal);
+  float a = s.a * smoothstep(1.075, 1.01, vGrid.y + .02 * n);
   if (a < .004) discard;
   vec3 c = s.rgb / max(s.a, .01);
   // the light comes from where the sun is
   float round_ = clamp(vGrid.x, -1., 1.);
   c *= 1. + uSide * round_ * .22 - .10 * abs(uSide) * round_ * round_;
+  // the edge of the cut, as thick as the skin is
+  c *= 1. - .9 * open * (1. - open) * step(.001, cut);
   float l = dot(c, vec3(.3, .59, .11));
   c = mix(c, vec3(l) * vec3(1.16, .95, .66) * .92, uHusk * .78);
   c = grade(c);
@@ -204,44 +215,6 @@ void main() {
   // wet skin shines
   c += vec3(.62, .70, .76) * uRain * .30 * smoothstep(.62, .80, noise(vec2(vGrid.x * 15., vGrid.y * 7. - uTime * .9))) * (1. - abs(round_)) * mix(.4, 1., uDay);
   o = vec4(c * a, a);
-}`;
-
-// The grains it gathers from, and the skin that turns to dust where it is opened.
-export const DUST_V = `${HEAD}${NOISE}${GRADE}${BODY}
-layout(location = 0) in vec4 aHome;   // place, and where on the sheet
-layout(location = 1) in vec2 aOpen;   // the same spot on the painting that is cut open
-layout(location = 2) in vec4 aSeed;
-uniform sampler2D uPic;
-uniform float uGather, uReveal, uCut, uPx, uTime;
-out vec4 vCol;
-void main() {
-  vec4 s = textureLod(uPic, aHome.zw, 1.), t = textureLod(uPic, aOpen, 2.);
-  vec3 c = s.rgb / max(s.a, .3), pale = t.rgb / max(t.a, .3);
-  vec2 heart = vec2(0., 300.), home = aHome.xy;
-  float g = clamp(uGather * 1.75 - aSeed.x * .75, 0., 1.);
-  g = 1. - pow(1. - g, 3.);
-  float far = 1. - g, a = far * (2.4 + 1.6 * aSeed.y);
-  vec2 d = (home - heart) * (1. + far * (.8 + 2.7 * aSeed.z * aSeed.z));
-  d = mat2(cos(a), sin(a), -sin(a), cos(a)) * d;
-  vec2 p = heart + d + far * far * vec2(260. * sin(aSeed.w * 6.28) - 120., 150. * cos(aSeed.w * 6.28 + 1.));
-  p += far * 46. * vec2(sin(p.y * .012 + uTime * .9 + aSeed.w * 2.), cos(p.x * .011 - uTime * .8 + aSeed.y * 2.));
-  float alpha = smoothstep(0., .22, uGather) * (.55 + .45 * g) * (1. - smoothstep(.55, 1., uReveal));
-  // where the pale tissue will show, the skin lifts off and is blown away
-  float here = smoothstep(.30, .46, min(pale.r, pale.b)) * step(.001, uCut), n = fbm(vec2(aHome.x / 72., aHome.y / 55.) + 2.);
-  float gone = clamp((uCut * 1.25 - n * .72 - aSeed.x * .12) / .42, 0., 1.);
-  float dust = here * smoothstep(0., .06, gone) * (1. - gone) * step(aSeed.y, .7);
-  p += here * gone * gone * vec2(170. + 260. * aSeed.z, 60. + 190. * (aSeed.w - .25)) + here * gone * 26. * vec2(sin(uTime * 2. + aSeed.w * 30.), cos(uTime * 1.7 + aSeed.z * 30.));
-  alpha = max(alpha, dust * .9);
-  vCol = vec4(grade(c * (1.05 + .35 * far * aSeed.x + .25 * dust)), alpha);
-  gl_Position = vec4(seen(uAt.xy + p * uAt.z), 0, 1);
-  gl_PointSize = uPx * (1.7 + 2.3 * aSeed.y * aSeed.y + far * 1.6 + dust * .8) * sqrt(uCam.z);
-}`;
-export const DUST_F = `${HEAD}
-in vec4 vCol; out vec4 o;
-void main() {
-  float r = length(gl_PointCoord - .5) * 2., a = vCol.a * smoothstep(1., .45, r);
-  if (a < .01) discard;
-  o = vec4(vCol.rgb * a, a);
 }`;
 
 // a single picture off the sheet of small parts

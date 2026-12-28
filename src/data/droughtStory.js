@@ -83,7 +83,7 @@ export function storyAt(t, { tall = false, yours } = {}) {
 
   // the sky: a morning, a noon at the pore and the night after it, and then every
   // day of the drought, until the rain
-  const dawn = 0.235, last = MAX_DAYS + 0.42, over = MAX_DAYS + NOON;
+  const dawn = 0.262, last = MAX_DAYS + 0.42, over = MAX_DAYS + NOON;
   const clock = along([
     [0, dawn], [tank, 0.37], [leak, 0.46], [night, NOON], [night + 0.3, NOON], [night + 4.4, MIDNIGHT - 0.02], [night + 12.8, MIDNIGHT + 0.03], [night + 15.4, 1.31],
     [wait + 2.4, 1.36], [wait + 12.6, last], [end, over],
@@ -118,10 +118,8 @@ export function storyAt(t, { tall = false, yours } = {}) {
     take: t < night ? 0.35 : t < night + 13 ? 1 : 0,
     use: t < night ? 1 : along([[night + 13.4, 0], [night + 14.8, 0.8]], t),
     acid: t < night ? 0 : along([[night + 5, 0.02], [night + 12.8, 0.8], [night + 13.6, 0.8], [night + 15.4, 0.4]], t),
-    cut: along([[tank + 0.5, 0], [tank + 3.9, 1]], t, clamp),
-    gather: clamp(t / 5.2),
-    reveal: clamp((t - 4.5) / 2.4),
-    lean: 1 + 0.05 * ease((t - 4) / 7) * (1 - ease((t - tank) / 3)),
+    cut: along([[tank + 0.6, 0], [tank + 3.4, 1]], t),
+    lean: 1 + 0.05 * ease(t / 11) * (1 - ease((t - tank) / 3)),
     focus: depth < 0 ? { x: tall ? 0 : 0.1, y: tall ? 0.04 : 0.02, zoom: t < rain ? close : 1.12 } : { x: tall ? 0 : 0.08, y: 0, zoom: along([[leak + 5, 1], [night + 2, 1.06], [night + 8, 1]], t) },
     // the round clock in the corner goes with the drought outside, and fills up again in the rain
     gauge: t >= wait + 2.6 && t < end ? { day: Math.min(MAX_DAYS, Math.floor(clock)), full: t < rain + 3 ? tankAt(clock) : full } : null,

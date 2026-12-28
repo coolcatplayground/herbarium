@@ -29,9 +29,9 @@ const LAKE = 0.7; // how large the vacuole is on the painting, in its own units
 
 export function createStage(canvas, art, { tall = false, light = false, pale, deep, onLost = () => {} }) {
   const easel = createEasel(canvas, {
-    room: [FULL, S.ROOM], spray: [S.SPRAY_V, S.SPRAY_F], dust: [S.DUST_V, S.DUST_F], star: [S.STAR_V, S.STAR_F],
-    sky: [FULL, S.SKY], dome: [S.DOME_V, S.DOME_F], mote: [S.MOTE_V, S.MOTE_F],
-    cell: [FULL, S.CELL], helper: [S.HELPER_V, S.HELPER_F], ring: [S.RING_V, S.RING_F], grain: [S.GRAIN_V, S.GRAIN_F], speck: [S.SPECK_V, S.MOTE_F],
+    room: [FULL, S.ROOM], spray: [S.SPRAY_V, S.SPRAY_F], star: [S.STAR_V, S.STAR_F],
+    sky: [FULL, S.SKY], dome: [S.DOME_V, S.DOME_F],
+    cell: [FULL, S.CELL], helper: [S.HELPER_V, S.HELPER_F], ring: [S.RING_V, S.RING_F], grain: [S.GRAIN_V, S.GRAIN_F], speck: [S.SPECK_V, S.SPECK_F],
     flow: [FULL, S.FLOW], spread: [FULL, S.SPREAD], press: [FULL, S.PRESS], settle: [FULL, S.SETTLE], ink: [FULL, S.INK], mist: [FULL, S.MIST],
   }, { onLost });
   if (!easel) return null;
@@ -67,28 +67,6 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
 
   const [sprayNet, sprayIndex] = net(26, 20, (x, y) => [x, y]);
   const sprayShape = shape([{ at: 0, data: sprayNet, sizes: [2] }], sprayIndex);
-
-  // the grains that gather into the rose, each with a place on a petal to go to
-  const dustCount = light ? 6500 : 15000;
-  const dustShape = (() => {
-    const w = 256, h = 198, c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    const x = c.getContext("2d", { willReadFrequently: true });
-    x.drawImage(art.mask, 0, 0, w, h);
-    const m = x.getImageData(0, 0, w, h).data, out = new Float32Array(dustCount * 6);
-    for (let i = 0; i < dustCount; i++) {
-      let u = 0, v = 0, tries = 0;
-      do {
-        u = chance();
-        v = chance() * 0.5;
-        const o = (Math.floor(v * h) * w + Math.floor(u * w)) * 4;
-        if (Math.max(m[o], m[o + 1]) > 120) break;
-      } while (++tries < 60);
-      out.set([u, v, chance(), chance(), chance(), chance()], i * 6);
-    }
-    return shape([{ at: 0, data: out, sizes: [2, 4] }]);
-  })();
 
   // the carpet: cells side by side like a honeycomb, finer ones only close by
   const carpet = [[], []];
@@ -238,17 +216,10 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
     const uCam = roseCam(st.depth, st.lean ?? 1, st.hand), uSpray = spray(), base = { uCam, uAspect: aspect, uTime: time };
     full(P.room, { ...base, uPic: pics.bench, uTall: tall ? 1 : 0, uDawn: st.dawn });
     over();
-    const blooms = { ...base, uSpray, uPic: pics.spray, uMask: pics.mask, uTint: st.tints.flatMap(rgb), uFront: st.front, uReveal: st.reveal, uGather: st.gather, uPx: px(), uShine: st.shine, uDawn: st.dawn };
-    if (st.reveal > 0) {
-      use(P.spray, blooms);
-      gl.bindVertexArray(sprayShape);
-      gl.drawElements(gl.TRIANGLES, sprayShape.n, gl.UNSIGNED_SHORT, 0);
-    }
-    if (st.reveal < 1 || st.front.some((f) => f > 0 && f < 1)) {
-      use(P.dust, blooms);
-      gl.bindVertexArray(dustShape);
-      gl.drawArrays(gl.POINTS, 0, dustCount);
-    }
+    const blooms = { ...base, uSpray, uPic: pics.spray, uMask: pics.mask, uTint: st.tints.flatMap(rgb), uFront: st.front, uPx: px(), uShine: st.shine, uDawn: st.dawn };
+    use(P.spray, blooms);
+    gl.bindVertexArray(sprayShape);
+    gl.drawElements(gl.TRIANGLES, sprayShape.n, gl.UNSIGNED_SHORT, 0);
     if (st.shine > 0 && st.shine < 1) {
       use(P.star, blooms);
       gl.bindVertexArray(none);
@@ -268,10 +239,6 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
       gl.drawElementsInstanced(gl.TRIANGLES, d.vao.n, gl.UNSIGNED_SHORT, 0, d.n);
     }
     gl.disable(gl.DEPTH_TEST);
-    over();
-    use(P.mote, { uSee: c.see, uTime: time, uPx: px() });
-    gl.bindVertexArray(none);
-    gl.drawArrays(gl.POINTS, 0, light ? 34 : 60);
     end(s);
   }
 

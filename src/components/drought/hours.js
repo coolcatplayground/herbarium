@@ -19,8 +19,8 @@ export function hour(clock, lapse = 0) {
   };
 }
 
-export const MORNING = { clock: 0.36, turn: 0, lapse: 0, full: 1, outside: 1, stiff: 0, tear: 0, husk: 0, rain: 0, open: 0, drain: 0, cut: 1, gather: 1, reveal: 1, lean: 1, acid: 0, out: 0, take: 0, use: 0 };
-const WHOLE = { cut: 1, gather: 1, reveal: 1, lean: 1 };
+export const MORNING = { clock: 0.36, turn: 0, lapse: 0, full: 1, outside: 1, stiff: 0, tear: 0, husk: 0, rain: 0, open: 0, drain: 0, cut: 1, lean: 1, acid: 0, out: 0, take: 0, use: 0 };
+const WHOLE = { cut: 1, lean: 1 };
 
 // The stars go round with the hours, but where many nights lie over each other
 // their lines hardly move.
@@ -36,7 +36,7 @@ export function follow(now, dt, st) {
     now.drain += ((st.drain ?? clamp((lost / Math.max(dt, 1e-3)) * 5)) - now.drain) * (1 - Math.exp(-dt * 4));
     now.lapse = st.lapse ?? 0;
     if (Math.abs(went) < 0.6) turn(now, went);
-    for (const key of ["clock", "full", "stiff", "tear", "husk", "rain", "open", "acid", "out", "take", "use", "cut", "gather", "reveal", "lean"]) now[key] = st[key] ?? WHOLE[key] ?? 0;
+    for (const key of ["clock", "full", "stiff", "tear", "husk", "rain", "open", "acid", "out", "take", "use", "cut", "lean"]) now[key] = st[key] ?? WHOLE[key] ?? 0;
     // the plant seen from outside, where that is not what its cells are shown as
     now.outside = st.outside ?? now.full;
     return;

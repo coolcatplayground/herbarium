@@ -91,7 +91,7 @@ export const storyAt = (t, { tall = false, yours, right, left }) => {
       sap, packed, haste: 1.6,
       focus: { u: look("u"), v: look("v"), zoom: look("zoom") },
       tints, front,
-      gather: 1, reveal: 1, dawn: 1,
+      dawn: 1,
       shine: Math.max(clamp((t - 2.3) / 2.4), 0) * (t < more ? 1 : 0) + (t > black + 8 ? clamp((t - black - 9.4) / 2.4) : 0),
       wave: side === HAND.left ? [sap, sap, -2] : t < end ? [BLUE, BLACK, t < black ? -2 : along([[black + 3.6, 2.3], [black + 7.4, 40]], t, (x) => clamp(x) ** 1.6)] : [sap, sap, -2],
       lean: 1,
@@ -114,7 +114,7 @@ export function liveAt({ depth, levels, left, right, focus, tall }) {
     sap: amount * (1 + near * tight * 1.2), packed: LOOSE + (1 - LOOSE) * tight, haste: 1.3,
     focus: focus ?? FOCUS[tall ? "tall" : "wide"].all,
     tints: [left, left, right, right], front: [0, 0],
-    gather: 1, reveal: 1, dawn: 1, shine: 0, wave: [level, level, -2], lean: 1,
+    dawn: 1, shine: 0, wave: [level, level, -2], lean: 1,
   };
 }
 

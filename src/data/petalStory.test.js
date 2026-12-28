@@ -107,7 +107,7 @@ describe.each([["part one", PART_ONE, voiceOne, ONE], ["part two", PART_TWO, voi
         for (const k of ["u", "v", "zoom"]) expect(Math.abs(is.focus[k] - was.focus[k]), `${k} at ${t.toFixed(2)}`).toBeLessThan(0.03);
         // from one hand to the other everything may change, as long as nobody is inside
         if (is.hand !== was.hand) expect(is.depth, "changing hands").toBe(0);
-        else for (const k of ["make", "keep", "move", "sap", "packed", "rival", "gather", "reveal", "dawn"]) if (k in is) expect(Math.abs(is[k] - was[k]), `${k} at ${t.toFixed(2)}`).toBeLessThan(0.06);
+        else for (const k of ["make", "keep", "move", "sap", "packed", "rival", "dawn"]) if (k in is) expect(Math.abs(is[k] - was[k]), `${k} at ${t.toFixed(2)}`).toBeLessThan(0.06);
         was = is;
       }
     }

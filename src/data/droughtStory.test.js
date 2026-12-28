@@ -56,7 +56,7 @@ describe("the story of the drought", () => {
         const is = tell(t, { tall }).stage, at = t.toFixed(2);
         expect(Math.abs(is.depth - was.depth), `depth at ${at}`).toBeLessThan(0.05);
         expect(is.clock, `the clock at ${at}`).toBeGreaterThanOrEqual(was.clock - 1e-9);
-        for (const k of ["rain", "open", "cut", "gather", "reveal", "lean"]) expect(Math.abs(is[k] - was[k]), `${k} at ${at}`).toBeLessThan(0.06);
+        for (const k of ["rain", "open", "cut", "lean"]) expect(Math.abs(is[k] - was[k]), `${k} at ${at}`).toBeLessThan(0.06);
         // cells and plant may only change where they are out of sight (see `draw` in stage.js)
         const cells = Math.min(is.depth, was.depth) < -0.42, plant = Math.min(Math.abs(is.depth), Math.abs(was.depth)) < 0.53;
         for (const k of ["full", "stiff", "tear"]) if (cells) expect(Math.abs(is[k] - was[k]), `${k} at ${at}, depth ${is.depth.toFixed(2)}`).toBeLessThan(0.05);
