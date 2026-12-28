@@ -133,7 +133,7 @@ export default function SucculenceConsole({ spriteIds = {} }) {
   };
 
   const pct = (sim.water / build.capacity) * 100;
-  const specimen = useMemo(() => ({ build: buildKey, schedule: scheduleKey, sim }), [buildKey, scheduleKey, sim]);
+  const specimen = useMemo(() => ({ build: buildKey, schedule: scheduleKey, sim, running: playing }), [buildKey, scheduleKey, sim, playing]);
   const started = sim.day > 0;
 
   return (

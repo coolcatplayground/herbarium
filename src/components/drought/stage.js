@@ -1,8 +1,8 @@
 // Case 02's animation, drawn live: a cactus on a dry plain, its water tissue, and
 // one pore in its skin. The page tells it what to show in every frame and it draws
-// exactly that. How the tissue folds is in tissue.js, what passes through the pore
-// in pore.js, and how everything looks in shaders.js. Loaded only when somebody
-// gets this far.
+// exactly that. What time it is there is reckoned in hours.js, how the tissue folds
+// in tissue.js, what passes through the pore in pore.js, and how everything looks is
+// in shaders.js. Loaded only when somebody gets this far.
 //
 // `depth` says where we are: 0 outside, -1 in the tissue, 1 at the pore. From one
 // inside to the other the way leads out again and past the whole plant.
@@ -11,6 +11,7 @@ import * as S from "./shaders";
 import BODIES from "./bodies.json";
 import { FULL } from "../stage/glsl";
 import { clamp, createEasel, fetchPicture, mix } from "../stage/easel";
+import { MORNING, follow, hour } from "./hours";
 import { Tissue, smooth } from "./tissue";
 import { PORE, PoreLife } from "./pore";
 
@@ -22,17 +23,6 @@ export async function loadArt(base) {
   const later = Promise.all(["cells", "skin"].map((n) => sure(base, n)));
   later.catch(() => {});
   return { cacti, land, parts, later };
-}
-
-const TURN = Math.PI * 2;
-// The sky at any moment of the drought: how high the sun stands, and what that means.
-export function hour(clock, lapse = 0) {
-  const f = clock - Math.floor(clock), high = Math.sin((f - 0.25) * TURN), way = (f - 0.235) / 0.53, late = ((f + 0.5) % 1 - 0.235) / 0.53;
-  return {
-    high, way, late,
-    day: mix(smooth((high + 0.07) / 0.36), 0.8, lapse),
-    dusk: mix(Math.exp(-((high / 0.18) ** 2)), 0.12, lapse),
-  };
 }
 
 export function createStage(canvas, art, { tall = false, light = false, onLost = () => {} }) {
@@ -123,46 +113,15 @@ export function createStage(canvas, art, { tall = false, light = false, onLost =
     awake = 0;
   }
 
-  // ---- what it shows right now. A story says everything; when the plant is the
-  // visitor's own, it only says what day it is, and the rest follows by itself.
-  const now = { clock: 0.36, lapse: 0, full: 1, stiff: 0, tear: 0, husk: 0, rain: 0, open: 0, drain: 0, cut: 1, gather: 1, reveal: 1, lean: 1, acid: 0, out: 0, take: 0, use: 0 };
+  // ---- what it shows right now (hours.js)
+  const now = { ...MORNING };
   let time = 0, awake = 0, grains = [], hand = null, shown = null;
-  const SAME = ["cut", "gather", "reveal", "lean"];
-
-  function follow(dt, st) {
-    if (!st.live) {
-      const went = st.clock - now.clock, speed = Math.abs(went) > 0.6 ? 0 : Math.abs(went) / Math.max(dt, 1e-3);
-      now.lapse += (smooth((speed - 0.4) / 0.9) - now.lapse) * (1 - Math.exp(-dt * 3.4));
-      const lost = now.full - st.full;
-      now.drain += ((st.drain ?? clamp((lost / Math.max(dt, 1e-3)) * 5)) - now.drain) * (1 - Math.exp(-dt * 4));
-      for (const key of ["clock", "full", "stiff", "tear", "husk", "rain", "open", "acid", "out", "take", "use", ...SAME]) now[key] = st[key] ?? { lean: 1, cut: 1, gather: 1, reveal: 1 }[key] ?? 0;
-      return;
-    }
-    // the days: one at a time they pass so slowly that a night can be seen
-    const ahead = st.clock - now.clock, speed = ahead < -0.01 || ahead > 6 ? 0 : clamp(0.16 + ahead * 1.15, 0, 3.6) * (ahead > 0.001 ? 1 : 0);
-    if (ahead < -0.01 || ahead > 6) now.clock = st.clock;
-    else now.clock = Math.min(st.clock, now.clock + speed * dt);
-    now.lapse += (smooth((speed - 1.5) / 1.1) - now.lapse) * (1 - Math.exp(-dt * 3));
-    const near = 1 - Math.exp(-dt * 4.5), slow = 1 - Math.exp(-dt * 1.6), lost = now.full - st.full;
-    now.drain += (clamp(lost * 26) - now.drain) * near;
-    now.full += (st.full - now.full) * near;
-    for (const key of ["stiff", "tear", "husk", "rain"]) now[key] += (st[key] - now[key]) * slow;
-    for (const key of SAME) now[key] = 1;
-    // the pore keeps the plant's own hours
-    const { day } = hour(now.clock, 0), night = 1 - day, f = now.clock - Math.floor(now.clock);
-    const open = st.breathes === "day" ? day : st.breathes === "night" ? night : 0;
-    now.open += (mix(open, st.breathes === "none" ? 0 : 0.6, now.lapse) - now.open) * near;
-    now.acid = st.breathes === "night" ? 0.86 * (f > 0.75 ? (f - 0.75) / 0.5 : f < 0.25 ? (f + 0.25) / 0.5 : 1 - smooth((f - 0.29) / 0.36)) : 0;
-    now.out = mix(0.2, 1, day) * (1 - 0.8 * now.rain);
-    now.take = st.breathes === "none" ? 0 : 1;
-    now.use = st.breathes === "day" ? 1 : day;
-  }
 
   // ---- cameras
   // straight at the pale tissue in the opening, or at a green rib
   const AIM = { "-1": [-0.4, 0.5], 1: [0.52, 0.31] };
   function bodyAt(s, t) {
-    const f = now.full, a = on("full", s, t).at, b = on("half", s, t).at, c = on("empty", s, t).at, up = clamp((f - 0.5) / 0.5), low = clamp((f - 0.08) / 0.42);
+    const f = now.outside, a = on("full", s, t).at, b = on("half", s, t).at, c = on("empty", s, t).at, up = clamp((f - 0.5) / 0.5), low = clamp((f - 0.08) / 0.42);
     const p = f > 0.5 ? [0, 1].map((i) => mix(b[i], a[i], up)) : [0, 1].map((i) => mix(c[i], b[i], low));
     return [ground.foot[0] + p[0] * ground.k, ground.foot[1] + p[1] * ground.k];
   }
@@ -182,7 +141,7 @@ export function createStage(canvas, art, { tall = false, light = false, onLost =
 
   const weather = () => {
     const h = hour(now.clock, now.lapse), at = (w, high) => [mix(-0.62, 0.62, w) * aspect, ground.horizon + high * Math.sin(Math.PI * clamp(w)) - 0.015, smooth(w / 0.02) * smooth((1 - w) / 0.02)];
-    return { ...h, uDay: h.day, uDusk: h.dusk * (1 - now.rain), uRain: now.rain, uSun: at(h.way, 0.47), uMoon: at(h.late, 0.44), uTurn: now.clock * TURN, uLapse: now.lapse, uHorizon: ground.horizon, uAspect: aspect, uTime: time };
+    return { ...h, uDay: h.day, uDusk: h.dusk * (1 - now.rain), uRain: now.rain, uSun: at(h.way, 0.47), uMoon: at(h.late, 0.44), uTurn: now.turn % (Math.PI * 2), uLapse: now.lapse, uHorizon: ground.horizon, uAspect: aspect, uTime: time };
   };
   const px = () => H / (tall ? 420 : 500);
   const part = (u, box, crop, { turn = 0, clear = 1, sand = 0 } = {}) => {
@@ -197,9 +156,9 @@ export function createStage(canvas, art, { tall = false, light = false, onLost =
     const w = weather(), uCam = plainCam(st.depth), [fx, fy] = ground.foot, side = clamp(((w.uSun[0] - fx) / aspect) * 2.2, -1, 1) * (1 - now.lapse), base = { ...w, uCam };
     full(P.heaven, base);
     over();
-    const wide = 300 * ground.k * mix(0.62, 1, now.full), long = -side * (0.10 + 0.5 * (1 - clamp(w.high)));
+    const wide = 300 * ground.k * mix(0.62, 1, now.outside), long = -side * (0.10 + 0.5 * (1 - clamp(w.high)));
     full(P.land, { ...base, uPic: pics.land, uLand: ground.land, uShade: [fx, fy + 0.012, Math.abs(long) < 0.02 ? 0.02 : long, wide * 1.12], uThere: smooth(now.gather * 0.35 + now.reveal * 0.65) });
-    const body = { ...base, uAt: [fx, fy, ground.k], uFull: now.full, uHusk: now.husk, uPic: pics.cacti, uCut: now.cut, uReveal: now.reveal, uGather: now.gather, uSide: side, uPx: px() };
+    const body = { ...base, uAt: [fx, fy, ground.k], uFull: now.outside, uHusk: now.husk, uPic: pics.cacti, uCut: now.cut, uReveal: now.reveal, uGather: now.gather, uSide: side, uPx: px() };
     if (now.reveal > 0) {
       use(P.body, body);
       gl.bindVertexArray(bodyShape);
@@ -274,7 +233,7 @@ export function createStage(canvas, art, { tall = false, light = false, onLost =
   function step(dt, st) {
     time += dt;
     easel.fade(dt);
-    follow(dt, st);
+    follow(now, dt, st);
     tissue.press(dt);
     if (hand) {
       if (st.depth < -0.9) Object.assign(tissue.poke, { x: hand[0] / cam.z + cam.x, y: hand[1] / cam.z + cam.y, want: Math.min(1, tissue.poke.want + 0.45) });

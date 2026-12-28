@@ -56,7 +56,7 @@ vec3 sky(vec2 p) {
 
   vec3 warm = mix(vec3(1., .965, .86), vec3(1., .69, .40), uDusk);
   float d = distance(p, uSun.xy);
-  c += warm * (exp(-d * 4.) * .26 + exp(-d * 16.) * .42) * uSun.z * (1. - uLapse * .7);
+  c += warm * (exp(-d * 4.) * .26 + exp(-d * 16.) * .42) * uSun.z * (1. - uLapse);
   c = mix(c, warm * 1.08, smoothstep(.034, .0285, d) * uSun.z * (1. - uLapse));
   // the moon, a little less than full
   vec2 m = p - uMoon.xy;

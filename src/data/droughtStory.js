@@ -83,28 +83,31 @@ export function storyAt(t, { tall = false, yours } = {}) {
 
   // the sky: a morning, a noon at the pore and the night after it, and then every
   // day of the drought, until the rain
-  const dawn = 0.235, last = MAX_DAYS + 0.42;
+  const dawn = 0.235, last = MAX_DAYS + 0.42, over = MAX_DAYS + NOON;
   const clock = along([
     [0, dawn], [tank, 0.37], [leak, 0.46], [night, NOON], [night + 0.3, NOON], [night + 4.4, MIDNIGHT - 0.02], [night + 12.8, MIDNIGHT + 0.03], [night + 15.4, 1.31],
-    [wait + 2.4, 1.36], [wait + 12.6, last], [end, last + 0.14], [end + 2, last + 0.16],
+    [wait + 2.4, 1.36], [wait + 12.6, last], [end, over],
   ], t, (x) => (t > wait + 2.4 && t < wait + 12.6 ? (x + ease(x) * 2) / 3 : steady(x)));
 
   // the water: folded down and opened again once, then lost behind stiff walls;
-  // outside, as the case reckons it
+  // outside, as the case reckons it. On the way out of the torn tissue the cells stay
+  // as they are until they are out of sight, and the plant itself is whole already.
   let full = 1;
   if (t >= fold && t < stiff) full = along([[fold + 1, 1], [fold + 7, 0.13], [fold + 8, 0.13], [fold + 12.8, 0.94]], t);
-  else if (t >= stiff && t < leak + 1.4) full = along([[stiff + 1.6, 0.94], [stiff + 8, 0.34]], t);
-  else if (t >= leak + 1.4 && t < wait + 0.6) full = 0.86;
+  else if (t >= stiff && t < leak + 1.9) full = along([[stiff + 1.6, 0.94], [stiff + 8, 0.34]], t);
+  else if (t >= leak + 1.9 && t < wait + 0.6) full = 0.86;
   else if (t >= wait + 0.6 && t < rain + 3) full = Math.min(0.86, tankAt(clock));
   else if (t >= rain + 3) full = along([[rain + 5.4, tankAt(MAX_DAYS)], [rain + 11.6, 1]], t);
-  // still inside the torn tissue on the way out, the plant itself is whole
-  const torn = t < leak + 1.4;
+  const torn = t < leak + 1.9;
 
   const open = t < night ? along([[leak + 5.2, 0], [leak + 7, 1], [night, 1]], t) : along([[night + 0.2, 1], [night + 2, 0], [night + 3.6, 0], [night + 5.2, 1], [night + 13.1, 1], [night + 14.6, 0]], t);
   const close = along([[fold, 1], [fold + 3, 1.22], [stiff, 1.22], [stiff + 3, 1.1], [leak, 1.1]], t);
 
   const stage = {
     depth, clock, full,
+    outside: t >= fold && t < wait + 0.6 ? 0.86 : full,
+    // the weeks melt into one long exposure
+    lapse: along([[wait + 1.4, 0], [wait + 2.5, 1], [wait + 12.6, 1], [wait + 13.8, 0]], t),
     stiff: torn ? along([[stiff + 0.1, 0], [stiff + 2, 1]], t) : 0,
     tear: torn ? along([[stiff + 4.6, 0], [stiff + 10.8, 0.6]], t) : 0,
     husk: 0,
@@ -125,23 +128,25 @@ export function storyAt(t, { tall = false, yours } = {}) {
   };
   if (t >= end) {
     // home to the plant the visitor had, at the hour it breathes
-    const own = liveAt({ depth: 0, values: yours }), k = ease((t - end - 1) / 5), way = ((own.clock - last - 0.16) % 1 + 1) % 1;
+    const own = liveAt({ depth: 0, values: yours }), k = ease((t - end - 1) / 5), way = ((own.clock - over) % 1 + 1) % 1;
     stage.clock = stage.clock + way * k;
     for (const key of ["full", "stiff", "tear", "husk"]) stage[key] += (own[key] - stage[key]) * k;
+    stage.outside = stage.full;
     stage.rain += (own.rain - stage.rain) * k;
   }
   return { chapter, stage };
 }
 
 // The stage as the console has it. It only says what day it is and how the plant
-// is; hours and pores follow by themselves (see `follow` in stage.js).
+// is, and whether a whole season is running; hours and pores follow by themselves (see
+// drought/hours.js).
 export function liveAt({ depth, values, focus }) {
   const { build, schedule, sim } = values ?? {}, b = BUILDS.find((x) => x.key === build) ?? BUILDS[1], s = SCHEDULES.find((x) => x.key === schedule) ?? SCHEDULES[1];
   const now = sim ?? initialSim(b, s), breathes = now.dead ? "none" : MODES[now.mode].stomata, saved = now.day >= MAX_DAYS && !now.dead;
   const torn = now.cause === "rupture", strain = b.ruptureAfter === Infinity ? 0 : clamp(now.stressDays / b.ruptureAfter);
   return {
     live: true, depth, focus: focus ?? { x: 0.04, y: 0, zoom: 1.06 },
-    clock: now.day + (breathes === "night" ? MIDNIGHT : NOON),
+    clock: now.day + (breathes === "night" ? MIDNIGHT : NOON), running: Boolean(values?.running),
     full: saved ? 0.92 : clamp(now.water / b.capacity),
     // a stiff build is stiff from the start; a middling one gives out where it is strained
     stiff: b.key === "rigid" ? 1 : torn ? 0.85 : strain * 0.4,

@@ -57,9 +57,11 @@ describe("the story of the drought", () => {
         expect(Math.abs(is.depth - was.depth), `depth at ${at}`).toBeLessThan(0.05);
         expect(is.clock, `the clock at ${at}`).toBeGreaterThanOrEqual(was.clock - 1e-9);
         for (const k of ["rain", "open", "cut", "gather", "reveal", "lean"]) expect(Math.abs(is[k] - was[k]), `${k} at ${at}`).toBeLessThan(0.06);
-        // the tissue may change while we are on the way between two places and everything is a blur
-        const unseen = Math.abs(is.depth) > 0.03 && Math.abs(is.depth) < 0.62;
-        for (const k of ["full", "stiff", "tear"]) if (!unseen) expect(Math.abs(is[k] - was[k]), `${k} at ${at}, depth ${is.depth.toFixed(2)}`).toBeLessThan(0.05);
+        // cells and plant may only change where they are out of sight (see `draw` in stage.js)
+        const cells = Math.min(is.depth, was.depth) < -0.42, plant = Math.min(Math.abs(is.depth), Math.abs(was.depth)) < 0.53;
+        for (const k of ["full", "stiff", "tear"]) if (cells) expect(Math.abs(is[k] - was[k]), `${k} at ${at}, depth ${is.depth.toFixed(2)}`).toBeLessThan(0.05);
+        if (plant) expect(Math.abs(is.outside - was.outside), `the plant at ${at}, depth ${is.depth.toFixed(2)}`).toBeLessThan(0.05);
+        expect(Math.abs(is.lapse - was.lapse), `lapse at ${at}`).toBeLessThan(0.08);
         for (const k of ["x", "y", "zoom"]) if (is.depth * was.depth > 0) expect(Math.abs(is.focus[k] - was.focus[k]), `${k} at ${at}`).toBeLessThan(0.03);
         was = is;
       }
