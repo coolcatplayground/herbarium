@@ -323,7 +323,7 @@ button > .oneof { display: inline-grid; justify-items: center; }
 }
 
 @media (max-width: 1099px) { .drought__state { min-height: 140px; } }
-@media (max-width: 900px) { .drought__state { grid-template-columns: minmax(0, 1fr); gap: 12px; min-height: 0; } }
+@media (max-width: 900px) { .drought__state { min-height: 162px; } }
 /* columns too narrow for three buttons side by side */
 @media (min-width: 761px) and (max-width: 999px), (max-width: 485px) { .drought__row { grid-template-columns: minmax(0, 1fr); } }
 
@@ -372,7 +372,12 @@ button > .oneof { display: inline-grid; justify-items: center; }
   .drought__run, .drought__choices, .drought__notes { grid-template-columns: minmax(0, 1fr); }
   .drought__choices { margin-top: 4px; }
   .drought__choices > div + div { margin-top: 18px; }
-  .drought__run, .drought__state, .drought__choices { margin-left: 8px; margin-right: 8px; }
+  .drought__run, .drought__choices { margin-left: 8px; margin-right: 8px; }
+  /* The result comes after the choices here. Picking another build takes it away
+     again, and nothing may move under the finger that does so. */
+  .drought__state { display: contents; }
+  .drought__mode { margin: 14px 8px 0; }
+  .drought__state > [role="status"] { order: 1; margin: 20px 8px 0; }
   .drought__buttons { gap: 8px; }
   .drought__buttons button { flex: 1 1 auto; min-height: 44px; padding: 8px 9px; white-space: nowrap; }
 }
