@@ -410,3 +410,11 @@ button > .oneof { display: inline-grid; justify-items: center; }
 @media (prefers-reduced-motion: reduce) {
   .petal__canvas, .petal__tag, .petal__outside, .petal__outside[data-on="true"] { transition: none; }
 }
+
+/* Under a case's paper: what else its animation goes back to. */
+.case-sources { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--paper-shadow); }
+.case-sources p { margin: 0 0 6px; font-size: 0.84rem; font-weight: 600; }
+.case-sources ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.case-sources li { max-width: var(--measure); font-size: 0.84rem; color: var(--ink-soft); }
+.case-sources li > .mono { display: block; margin-top: 1px; font-size: 0.72rem; }
+.case-sources .doi-link { white-space: nowrap; }

@@ -121,6 +121,13 @@ export function liveAt({ depth, levels, left, right, focus, tall }) {
 // what the sap looks like at a level, for the small round picture
 export const inkColor = (level, { deep, dense }) => (level <= 1 ? lerpColor(PALE, deep, clamp(level)) : lerpColor(deep, dense, clamp(level - 1)));
 
+// What it says beyond the case's own paper, and where that can be checked. The page
+// prints it under the paper.
+export const SOURCES = [
+  { says: "The black-red rose Black Magic, with 1400 micrograms of pigment in a gram of petal; a pink rose had 800", who: "Cheng et al.", year: 2024, journal: "Plants", doi: "10.3390/plants13233353" },
+  { says: "Black dahlias: in 13 of 14 kinds the enzyme of the rival line was weak", who: "Thill et al.", year: 2012, journal: "BMC Plant Biology", doi: "10.1186/1471-2229-12-225" },
+];
+
 // Everything the player needs to know about this story (see stage/CaseStory.jsx).
 export const STORY = {
   id: "shiny",

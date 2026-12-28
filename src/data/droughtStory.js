@@ -162,6 +162,13 @@ const SHORTLY = {
   idling: ["Shut, and waiting", "It earns nothing now, and loses next to nothing."],
 };
 
+// What it says beyond the case's own paper, and where that can be checked. The page
+// prints it under the paper.
+export const SOURCES = [
+  { says: "Pores that stay shut, day and night, while a drought lasts", who: "Szarek, Johnson & Ting", year: 1973, journal: "Plant Physiology", doi: "10.1104/pp.52.6.539" },
+  { says: "Three kinds of cactus that lived through losing 81 percent of the water in their stems", who: "Barcikowski & Nobel", year: 1984, journal: "Botanical Gazette", doi: "10.1086/337433" },
+];
+
 // Everything the player needs to know about this story (see stage/CaseStory.jsx).
 export const STORY = {
   id: "drought",

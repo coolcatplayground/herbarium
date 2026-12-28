@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHAPTERS, LENGTH, READY, STORY, inkColor, start, storyAt } from "./shinyStory";
+import { SOURCES, CHAPTERS, LENGTH, READY, STORY, inkColor, start, storyAt } from "./shinyStory";
 import { NEAR_BLACK, START, shinyBlue, shinyRed } from "./pigmentModel";
 import { CellLife, PLATES } from "../components/petal/cellLife";
 
@@ -140,5 +140,16 @@ describe("the rival line inside the cell", () => {
     for (let i = 0; i < 600; i++) life.step(1 / 30, LEVELS);
     expect(life.count.taken).toBe(0);
     expect(life.pieces.some((p) => p.plain)).toBe(false);
+  });
+});
+
+describe("its sources", () => {
+  it("can be looked up", () => {
+    for (const s of SOURCES) {
+      expect(s.doi).toMatch(/^10\.\d{4,}\/\S+$/);
+      expect(s.year).toBeGreaterThan(1900);
+      expect([s.says, s.who, s.journal].every(Boolean)).toBe(true);
+    }
+    expect(new Set(SOURCES.map((s) => s.doi)).size).toBe(SOURCES.length);
   });
 });

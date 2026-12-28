@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { BUILDS, MAX_DAYS, MODES, SCHEDULES, initialSim, stepSim } from "./droughtModel";
-import { CHAPTERS, LABELS, LENGTH, REACHES, RUNS, STORY, liveAt, start, storyAt, tankAt } from "./droughtStory";
+import { SOURCES, CHAPTERS, LABELS, LENGTH, REACHES, RUNS, STORY, liveAt, start, storyAt, tankAt } from "./droughtStory";
 import { PoreLife, ROOM, STORES } from "../components/drought/pore";
 import { Tissue } from "../components/drought/tissue";
 import recording from "./droughtVoice.json";
@@ -272,5 +272,16 @@ describe("the voice of Case 02", () => {
     expect(seconds).toBeGreaterThan(LENGTH - 0.5);
     expect(seconds).toBeLessThan(LENGTH + 1.5);
     expect(size).toBeLessThan(900e3);
+  });
+});
+
+describe("its sources", () => {
+  it("can be looked up", () => {
+    for (const s of SOURCES) {
+      expect(s.doi).toMatch(/^10\.\d{4,}\/\S+$/);
+      expect(s.year).toBeGreaterThan(1900);
+      expect([s.says, s.who, s.journal].every(Boolean)).toBe(true);
+    }
+    expect(new Set(SOURCES.map((s) => s.doi)).size).toBe(SOURCES.length);
   });
 });

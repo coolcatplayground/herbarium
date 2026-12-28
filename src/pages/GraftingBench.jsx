@@ -3,6 +3,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import GeneExpressionConsole from "../components/GeneExpressionConsole";
 import PollinatorResistanceRoster from "../components/PollinatorResistanceRoster";
 import SucculenceConsole from "../components/SucculenceConsole";
+import { SOURCES as SHINY } from "../data/shinyStory";
+import { SOURCES as DROUGHT } from "../data/droughtStory";
 import { onSpriteError, thumbUrl } from "../api/pokeapi";
 import { SPECIMENS } from "../data/collection";
 import { COMPANIONS } from "../data/companions";
@@ -28,6 +30,7 @@ const TRAITS = {
     specimenName: "roselia",
     manuscriptId: "lu-2021-rose-anthocyanin",
     interactionType: "expression",
+    also: SHINY,
     summary: [
       {
         tag: "Abstract",
@@ -49,6 +52,7 @@ const TRAITS = {
     specimenName: "cacnea",
     manuscriptId: "fraderasoler-2022-succulent-cell-walls",
     interactionType: "succulence",
+    also: DROUGHT,
     summary: [
       {
         tag: "Abstract",
@@ -246,7 +250,7 @@ export default function GraftingBench() {
             Reading Room exists to avoid. */}
         {trait.interactionType !== "resistance" && (
         <div style={{ marginTop: "24px", padding: "16px 18px", background: "var(--paper)", borderRadius: "10px", border: "1px solid var(--paper-shadow)" }}>
-          <p className="eyebrow" style={{ marginBottom: "8px" }}>Supporting Literature</p>
+          <p className="eyebrow" style={{ margin: "0 0 8px" }}>Supporting Literature</p>
           {citation ? (
             <>
               <p style={{ margin: "0 0 4px", fontWeight: 600, fontSize: "0.9rem" }}>{citation.title}</p>
@@ -280,6 +284,22 @@ export default function GraftingBench() {
             </>
           ) : (
             <p className="mono" style={{ fontSize: "0.8rem", color: "var(--ink-soft)", margin: 0 }}>Loading citation&hellip;</p>
+          )}
+          {/* what the animation says beyond that paper */}
+          {trait.also && (
+            <div className="case-sources">
+              <p>Also behind the animation</p>
+              <ul>
+                {trait.also.map((s) => (
+                  <li key={s.doi}>
+                    {s.says}
+                    <span className="mono">
+                      {s.who} &middot; {s.year} &middot; {s.journal}&ensp;<DoiLink doi={s.doi} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
         )}
