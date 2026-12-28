@@ -365,6 +365,12 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
     return () => clearTimeout(soon);
   }, [ready, still, telling, view, values, extra, settle]);
 
+  // and once more as soon as the labels have their new words, which may be longer:
+  // with movement the next picture puts them right, here there is none
+  useEffect(() => {
+    if (ready === true && still) show();
+  }, [ready, still, telling, chapter, view, show]);
+
   // back from another tab: the picture is drawn once more, in case it was let go
   useEffect(() => {
     if (ready !== true) return;

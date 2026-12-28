@@ -272,7 +272,7 @@ button > .oneof { display: inline-grid; justify-items: center; }
 .drought__state, .drought__choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; margin-top: 18px; }
 .drought__state { align-items: start; min-height: 118px; margin-top: 14px; }
 .drought__mode { transition: opacity 0.4s ease; }
-.drought__mode[data-over="true"] { opacity: 0.6; }
+.drought__mode[data-over="true"] { opacity: 0.7; }
 .drought__mode p { margin: 0; font-size: 0.84rem; color: var(--ink-soft); }
 .drought__mode p:first-child { margin-bottom: 2px; font-size: 0.95rem; font-weight: 700; }
 /* heading, buttons and note of the one choice stand level with those of the other */

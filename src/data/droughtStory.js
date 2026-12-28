@@ -23,7 +23,7 @@ export const CHAPTERS = [
   { id: "dry", title: "No rain", seconds: 11, still: 10.5, say: "No rain for forty-five days. A cactus cannot walk to the water. So how does it get through?" },
   { id: "tank", title: "Cut it open", seconds: 10, still: 9.6, say: "Inside, a cactus is mostly one big tank: soft cells, filled with water." },
   { id: "fold", title: "1. Walls that fold", aloud: "First: walls that fold.", seconds: 15, still: 7.6, say: "As the water leaves, the cell walls fold up neatly, like a paper fan. When rain comes, they simply open again." },
-  { id: "stiff", title: "A stiff wall", seconds: 12, still: 10, say: "A stiff wall cannot do that. It tears, and the cell is lost with water still inside." },
+  { id: "stiff", title: "A stiff wall", seconds: 12, still: 10, say: "A stiff wall cannot do that. It tears, and the cells die with water still in the tank." },
   { id: "leak", title: "The leak", seconds: 14, still: 12.5, say: "To take in air, a plant opens tiny pores. But by day, hot and dry air pulls the water out through them." },
   { id: "night", title: "2. Open at night", aloud: "Second: open at night.", seconds: 15.5, still: 12.6, say: "So a cactus opens them after dark, when the air is cool. It takes in carbon dioxide, and stores it until morning." },
   { id: "wait", title: "3. Shut, and wait", aloud: "Third: shut, and wait.", seconds: 14, still: 13, say: "When the tank runs low, the pores stay shut, day and night. It does not grow. It only waits." },
