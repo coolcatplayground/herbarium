@@ -4,6 +4,11 @@
 //
 //   npm run plates:import            every original in plates-art/
 //   npm run plates:import oddish     just the ones named
+//   ... -- --like <commit>           a plate that was painted anew, on white: it is cut
+//                                    out with the help of the one it had in that
+//                                    commit (plate-cutout.mjs), and its shiny copy
+//                                    takes that one's colours (see reshined)
+//   ... -- --like <commit> --shiny   and only that copy is made again
 //
 // The originals are painted by Codex image generation (from each plate
 // module's brief, with its drawn plate as the reference). A plate has to
@@ -25,9 +30,11 @@
 // render never overwrites a painting.
 import { readdir, readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { paletteFor, hexToRgb, rgbToHex, rgbToLab, labToRgb, shift } from "../plates-src/shiny.mjs";
+import { cutOut, LOOSE } from "./plate-cutout.mjs";
 import { figSplit } from "./plate-measure.mjs";
 
 const ART = new URL("../plates-art/", import.meta.url);
@@ -37,7 +44,7 @@ for (const u of [...Object.values(OUT), ...Object.values(CARD_OUT)]) await mkdir
 
 // the same output as the drawn plates (see render-plates.mjs for why)
 const W = 1500, H = 1125;
-const AVIF = { quality: 80, chromaSubsampling: "4:4:4", effort: 6 };
+const AVIF = { quality: 80, chromaSubsampling: "4:4:4", effort: process.argv.includes("--like") ? 4 : 6 }; // a whole set at once: a third of the time, hardly larger
 const CARD_PX = 640;
 const cardOf = (png) =>
   sharp(png).resize(CARD_PX, null, { kernel: "lanczos3" }).webp({ quality: 88, alphaQuality: 92, effort: 6, smartSubsample: true }).toBuffer();
@@ -121,7 +128,8 @@ function unpaper(data, w, h) {
 
 // ── 2. mounted like the drawn plates ─────────────────────────────────────
 const FILL_W = 0.94, TOP = 0.06, GROUND = 0.975, MAX_UP = 1.25;
-async function mounted(rgba, w, h) {
+// `paint`, if given, is what is mounted, in the place that `rgba` takes up.
+async function mounted(rgba, w, h, paint = rgba) {
   let x0 = w, y0 = h, x1 = -1, y1 = -1;
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++)
@@ -135,7 +143,7 @@ async function mounted(rgba, w, h) {
   const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
   const k = Math.min((FILL_W * W) / bw, ((GROUND - TOP) * H) / bh, MAX_UP);
   const sw = Math.round(bw * k), sh = Math.round(bh * k);
-  const part = await sharp(rgba, { raw: { width: w, height: h, channels: 4 } })
+  const part = await sharp(paint, { raw: { width: w, height: h, channels: 4 } })
     .extract({ left: x0, top: y0, width: bw, height: bh })
     .resize(sw, sh, { kernel: "lanczos3" })
     .png()
@@ -339,6 +347,129 @@ function recolourPixels(rgba, palette, keep = [], fig = null) {
   return out;
 }
 
+// A plate that was painted anew, with everything where it was but in calmer colours.
+// The palette was checked against the old painting, plate by plate, and lies too far
+// from the new one: Roselia's right hand stayed blue, Oddish's tuber too. The old
+// pair of copies knows better. Around every spot of the new plate it is looked up
+// what colour stood there before, of this kind, and what it became in the shiny
+// copy; the new colour takes the same change. The fig. 2 did not change, so it stays.
+//
+// All of it is reckoned in the colours one sees on the paper. A new plate comes on white
+// and is unpapered, so a pale petal of it is a darker colour, half see-through: compared
+// as stored, Vileplume's orange came out brown.
+//
+// And where a part did change, the new colour keeps close to what the old one became:
+// a painting strays around its colours, and with the whole of that carried along the
+// pink light on Exeggcute's green eggs stayed pink. A part that did not change is left.
+// Near grey there is no hue to turn, so there the plain difference takes over, by
+// degrees: a hard border between the two showed as steps in Celebi's highlight.
+const follow = (c, n, s) => {
+  const [cc, cn, cs] = [c, n, s].map((v) => Math.hypot(v[1], v[2])), angle = (v) => Math.atan2(v[2], v[1]);
+  const L = Math.max(0, Math.min(100, c[0] + s[0] - n[0])), stray = Math.atan2(Math.sin(angle(c) - angle(n)), Math.cos(angle(c) - angle(n)));
+  const changed = Math.min(1, Math.hypot(n[0] - s[0], n[1] - s[1], n[2] - s[2]) / 20), hued = smoothstep(4, 14, cn);
+  const h = angle(s) + (1 - 0.7 * changed) * stray, C = cs * Math.min(3, cc / Math.max(cn, 1)) ** (1 - 0.3 * changed);
+  return [L, ...[Math.cos, Math.sin].map((f, k) => hued * C * f(h) + (1 - hued) * (c[k + 1] + s[k + 1] - n[k + 1]))];
+};
+const onPaper = (d, q) => [0, 1, 2].map((k) => 255 + ((d[q + k] - 255) * d[q + 3]) / 255);
+const CELL = 4, AROUND = 14; // looked up on a quarter of the size, so many cells far
+const now = new URL("../", import.meta.url);
+async function earlier(commit, name) {
+  const file = execFileSync("git", ["show", `${commit}:public/plates/${name}.avif`], { cwd: fileURLToPath(now), maxBuffer: 1 << 26 });
+  const small = await sharp(file).ensureAlpha().resize(Math.round(W / CELL), Math.round(H / CELL), { fit: "fill" }).raw().toBuffer({ resolveWithObject: true });
+  const w = small.info.width, h = small.info.height, lab = new Float32Array(w * h * 3), own = new Float32Array(w * h * 3), alpha = new Uint8Array(w * h), solid = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    alpha[i] = small.data[i * 4 + 3];
+    solid[i] = alpha[i] > 110 ? 1 : 0;
+    own.set(rgbToLab([...small.data.subarray(i * 4, i * 4 + 3)]), i * 3);
+    lab.set(rgbToLab(onPaper(small.data, i * 4)), i * 3);
+  }
+  return { w, h, lab, own, alpha, solid };
+}
+// where the paint is, so that a plate mounted a little larger or smaller still fits
+function extent(w, h, painted) {
+  let [l, t, r, b] = [w, h, 0, 0];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (painted(y * w + x)) { l = Math.min(l, x); r = Math.max(r, x + 1); t = Math.min(t, y); b = Math.max(b, y + 1); }
+  return [l, t, r, b];
+}
+// from a pixel of the new plate to the same place on the old one
+function placeOn(old, rgba) {
+  const [l, t, r, b] = extent(old.w, old.h, (i) => old.solid[i]), [nl, nt, nr, nb] = extent(W, H, (i) => rgba[i * 4 + 3] > 110);
+  return (x, y) => [l + ((x - nl) / (nr - nl)) * (r - l), t + ((y - nt) / (nb - nt)) * (b - t)];
+}
+// The ground of a plate: what is faint and can be reached from the edge. Faint inside
+// the outline is pale paint, the light on an egg, and is recoloured too. But paper can
+// be shut in as well, between two stems: then most of it is clean, or shadow where the
+// old plate had no paint either.
+const FAINT = 96;
+function groundOf(rgba, wasPaint) {
+  const ground = new Uint8Array(W * H), seen = new Uint8Array(W * H), stack = [];
+  const visit = (i) => { if (!seen[i] && rgba[i * 4 + 3] < FAINT) { seen[i] = 1; stack.push(i); } };
+  const flood = () => {
+    const region = [];
+    while (stack.length) {
+      const i = stack.pop(), x = i % W;
+      region.push(i);
+      if (x > 0) visit(i - 1);
+      if (x < W - 1) visit(i + 1);
+      if (i >= W) visit(i - W);
+      if (i < W * (H - 1)) visit(i + W);
+    }
+    return region;
+  };
+  for (let x = 0; x < W; x++) { visit(x); visit((H - 1) * W + x); }
+  for (let y = 0; y < H; y++) { visit(y * W); visit(y * W + W - 1); }
+  for (const i of flood()) ground[i] = 1;
+  for (let s = 0; s < W * H; s++) {
+    visit(s);
+    if (!stack.length) continue;
+    const region = flood();
+    const share = (test) => region.reduce((n, i) => n + (test(i) ? 1 : 0), 0) / region.length;
+    if (share((i) => rgba[i * 4 + 3] < 8) > 0.5 || share((i) => wasPaint(i % W, Math.floor(i / W))) < 0.5) for (const i of region) ground[i] = 1;
+  }
+  return ground;
+}
+async function reshined(rgba, slug, commit) {
+  const [was, became] = [await earlier(commit, slug), await earlier(commit, `shiny/${slug}`)], out = Buffer.from(rgba), { w, h } = was;
+  const at = placeOn(was, rgba), place = (x, y) => at(x, y).map(Math.round);
+  const ground = groundOf(rgba, (x, y) => { const [cx, cy] = place(x, y); return cx >= 0 && cy >= 0 && cx < w && cy < h && was.solid[cy * w + cx]; });
+  // Here and there a pale grain of the old plate kept its colour while all around it
+  // turned, and in the mean the two cancelled out to grey: what turned counts for more.
+  const counts = Float32Array.from(was.solid, (s, p) => s && 0.08 + Math.min(1, Math.hypot(...[0, 1, 2].map((k) => was.lab[p * 3 + k] - became.lab[p * 3 + k])) / 25));
+  const near = [];
+  for (let j = -AROUND; j <= AROUND; j += 2) for (let i = -AROUND; i <= AROUND; i += 2) near.push([i, j, Math.exp(-(i * i + j * j) / 98)]);
+  const seen = new Map();
+  const change = (x, y, c) => {
+    const [cx, cy] = place(x, y), from = [0, 0, 0], to = [0, 0, 0];
+    let sum = 0;
+    for (const [i, j, close] of near) {
+      const px = cx + i, py = cy + j, p = py * w + px;
+      if (px < 0 || py < 0 || px >= w || py >= h || !counts[p]) continue;
+      const q = p * 3, dl = 0.35 * (c[0] - was.lab[q]), da = c[1] - was.lab[q + 1], db = c[2] - was.lab[q + 2];
+      const g = close * counts[p] * (Math.exp(-(dl * dl + da * da + db * db) / 512) + 1e-5);
+      sum += g;
+      for (let k = 0; k < 3; k++) { from[k] += g * was.lab[q + k]; to[k] += g * became.lab[q + k]; }
+    }
+    return sum ? [from.map((v) => v / sum), to.map((v) => v / sum)] : null;
+  };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const q = (y * W + x) * 4, a = rgba[q + 3], outside = ground[y * W + x];
+    if (a < (outside ? 24 : 1)) continue;
+    const was = onPaper(rgba, q), c = rgbToLab(was);
+    if (c[0] < 24 && Math.hypot(c[1], c[2]) < 12) continue; // ink
+    const key = ((((y >> 2) * 400 + (x >> 2)) * 32 + (was[0] >> 3)) * 32 + (was[1] >> 3)) * 32 + (was[2] >> 3);
+    let pair = seen.get(key);
+    if (pair === undefined) seen.set(key, (pair = change(x, y, c)));
+    if (!pair) continue;
+    // white stays white: a glint, or a bit of paper too small to be cut out
+    const by = (outside ? (a - 24) / (FAINT - 24) : 1) * smoothstep(2, 10, 255 - Math.min(...was)), turned = labToRgb(follow(c, pair[0], pair[1]));
+    const seenNow = was.map((v, k) => Math.max(0, Math.min(255, v + by * (turned[k] - v))));
+    const cover = Math.max(a, Math.ceil(255 - Math.min(...seenNow))); // a darker colour needs more paint
+    for (let k = 0; k < 3; k++) out[q + k] = Math.max(0, Math.min(255, Math.round(255 + ((seenNow[k] - 255) * 255) / cover)));
+    out[q + 3] = cover;
+  }
+  return out;
+}
+
 // The fig. 2 is a separate study — often a different organism, Amoonguss's
 // death cap — and keeps its own colours in the shiny plate, as it does on the
 // drawn plates. The painting follows its drawn plate's layout only roughly,
@@ -385,7 +516,8 @@ async function write(set, slug, png) {
   return `${set} ${Math.round(avif.length / 1024)} KB`;
 }
 
-const only = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const args = process.argv.slice(2), like = args.includes("--like") ? args.splice(args.indexOf("--like"), 2)[1] : null, shinyOnly = args.includes("--shiny");
+const only = args.filter((a) => !a.startsWith("--"));
 const slugs = (existsSync(ART) ? await readdir(ART) : [])
   .filter((f) => f.endsWith(".png"))
   .map((f) => f.slice(0, -4))
@@ -401,6 +533,16 @@ function ownAlpha(rgba) {
   for (let q = 3; q < out.length; q += 4) out[q] = Math.min(255, Math.round((out[q] * 255) / ALPHA_TOP));
   return out;
 }
+// The painting whole, its paper turned from the generator's 253 or so to white.
+function onWhite(rgba) {
+  const n = rgba.length / 4, tops = [0, 1, 2].map((c) => {
+    const v = Array.from({ length: 400 }, (_, k) => rgba[k * 4 + c]).sort((a, b) => a - b);
+    return v[200];
+  });
+  const out = Buffer.alloc(rgba.length, 255);
+  for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.min(255, Math.round((rgba[i * 4 + c] * 255) / tops[c]));
+  return out;
+}
 const transparentShare = (rgba) => {
   let clear = 0;
   for (let q = 3; q < rgba.length; q += 4) if (rgba[q] === 0) clear++;
@@ -408,18 +550,36 @@ const transparentShare = (rgba) => {
 };
 
 for (const slug of slugs) {
+  if (like && shinyOnly) {
+    const { data: px } = await sharp(fileURLToPath(new URL(`${slug}.avif`, OUT.plain))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const shiny = await sharp(await reshined(px, slug, like), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 1 }).toBuffer();
+    console.log(`  ${slug.padEnd(24)} ${await write("shiny", slug, shiny)}, as in ${like}`);
+    continue;
+  }
   let figAt = null;
   const file = fileURLToPath(new URL(`${slug}.png`, ART));
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const clear = transparentShare(data) > 0.05;
   let rgba;
-  if (transparentShare(data) > 0.05) rgba = ownAlpha(data);
+  if (clear) rgba = ownAlpha(data);
   else {
     const { data: rgb } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     rgba = unpaper(rgb, info.width, info.height);
   }
-  const plain = await mounted(rgba, info.width, info.height);
+  let plain = await mounted(rgba, info.width, info.height);
+  if (like && !clear) {
+    // Painted on white: mounted once more as painted, and then cut out in earnest.
+    const old = await earlier(like, slug), { data: faint } = await sharp(plain).raw().toBuffer({ resolveWithObject: true });
+    const whole = await mounted(rgba, info.width, info.height, onWhite(data));
+    const { data: px } = await sharp(whole).raw().toBuffer({ resolveWithObject: true });
+    plain = await sharp(cutOut(px, W, H, old, placeOn(old, faint), LOOSE[slug]), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 1 }).toBuffer();
+  }
   const report = [await write("plain", slug, plain)];
-  if (derived[slug]?.length) {
+  if (like) {
+    const { data: px } = await sharp(plain).raw().toBuffer({ resolveWithObject: true });
+    const shiny = await sharp(await reshined(px, slug, like), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 1 }).toBuffer();
+    report.push(await write("shiny", slug, shiny));
+  } else if (derived[slug]?.length) {
     const { palette, keep } = paletteFor(slug, derived, overrides);
     const { data: px } = await sharp(plain).raw().toBuffer({ resolveWithObject: true });
     const fig = await figSplit(slug).catch(() => null);

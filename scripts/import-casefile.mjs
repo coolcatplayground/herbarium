@@ -159,6 +159,13 @@ for (const plant of Object.keys(cases)) {
     if (a > 0.012) [r3, g3, b3].forEach((v, c) => { clear[p * 4 + c] = clamp(Math.round((v - 255 * (1 - a)) / a), 0, 255); });
     clear[p * 4 + 3] = a > 0.012 ? Math.round(255 * a) : 0;
   }
+  // and only what hangs together with the plant stays: the small figure's shadow is
+  // fainter than ink at its end, and two crumbs of it were left on the paper
+  const stays = new Uint8Array(w * h), next = [];
+  const keep = (x, y) => { const p = y * w + x; if (x >= 0 && y >= 0 && x < w && y < h && !stays[p] && clear[p * 4 + 3]) { stays[p] = 1; next.push(p); } };
+  for (let y = 0; y < mh * Z; y++) for (let x = 0; x < mw * Z; x++) { const o = owner[Math.floor(y / Z) * mw + Math.floor(x / Z)]; if (o === plant_ || (o >= 0 && size[o] <= 12)) keep(x, y); }
+  while (next.length) { const p = next.pop(), x = p % w, y = (p - x) / w; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) keep(x + i, y + j); }
+  for (let p = 0; p < w * h; p++) if (!stays[p]) clear[p * 4 + 3] = 0;
   for (const kind of ["webp", "avif"]) await save(sharp(clear, { raw: { width: w, height: h, channels: 4 } }).extract({ left: l, top: t, width: Math.min(r, w) - l, height: Math.min(b, h) - t }).resize({ width: 480, height: 480, fit: "inside" }), `files/plants/${plant}.${kind}`, kind === "avif" ? { quality: 60 } : { quality: 82, alphaQuality: 70 });
 }
 console.log(`together ${(total / 1000).toFixed(0)} KB`);
