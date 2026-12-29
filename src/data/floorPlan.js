@@ -6,17 +6,18 @@
 export const PLAN = 1254;
 
 // `shape` is the room's outline, `at` the spot where the cat settles in it, and
-// `tag` where its name hangs, on a wall.
+// `tag` where its name hangs, on a wall. `guest` is where another cat stands when it comes
+// to visit (strolls.js).
 export const ROOMS = {
-  hall: { label: "Exhibition Hall", to: "/exhibition", at: [631, 458], tag: [631, 42], shape: "M132 500 V196 Q132 30 300 30 H955 Q1122 30 1122 196 V500 Z" },
-  gallery: { label: "Gallery", to: "/", at: [627, 676], tag: [619, 806], shape: "M378 542 H860 V806 H378 Z" },
-  reading: { label: "Reading Room", to: "/manuscripts", at: [240, 744], tag: [187, 522], shape: "M187 511 A155 155 0 1 1 186.9 511 Z" },
-  grafting: { label: "Grafting Bench", to: "/grafting-bench", at: [1012, 672], tag: [1052, 806], shape: "M902 542 H1203 V806 H902 Z" },
-  mounting: { label: "Mounting Room", to: null, at: [476, 916], tag: [493, 1136], shape: "M360 848 H627 V1136 H360 Z" },
-  key: { label: "Key", to: "/key", at: [706, 1046], tag: [761, 1130], shape: "M653 848 H870 V1136 H653 Z" },
-  propagation: { label: "Propagation Bench", to: "/future-species", at: [1062, 902], tag: [1052, 1136], shape: "M898 848 H1206 V1136 H898 Z" },
+  hall: { label: "Exhibition Hall", to: "/exhibition", at: [631, 458], guest: [484, 462], tag: [631, 42], shape: "M132 500 V196 Q132 30 300 30 H955 Q1122 30 1122 196 V500 Z" },
+  gallery: { label: "Gallery", to: "/", at: [627, 676], guest: [756, 640], tag: [619, 806], shape: "M378 542 H860 V806 H378 Z" },
+  reading: { label: "Reading Room", to: "/manuscripts", at: [240, 744], guest: [136, 640], tag: [187, 522], shape: "M187 511 A155 155 0 1 1 186.9 511 Z" },
+  grafting: { label: "Grafting Bench", to: "/grafting-bench", at: [1012, 672], guest: [1128, 716], tag: [1052, 806], shape: "M902 542 H1203 V806 H902 Z" },
+  mounting: { label: "Mounting Room", to: null, at: [476, 916], guest: [434, 1040], tag: [493, 1136], shape: "M360 848 H627 V1136 H360 Z" },
+  key: { label: "Key", to: "/key", at: [706, 1046], guest: [764, 930], tag: [761, 1130], shape: "M653 848 H870 V1136 H653 Z" },
+  propagation: { label: "Propagation Bench", to: "/future-species", at: [1062, 902], guest: [984, 1012], tag: [1052, 1136], shape: "M898 848 H1206 V1136 H898 Z" },
   // in the armchair, where head of security spends most of its shifts
-  attic: { label: "Curator's Note", to: "/about", at: [135, 1052], tag: [186, 1156], shape: "M40 962 L187 862 L332 962 V1158 H40 Z" },
+  attic: { label: "Curator's Note", to: "/about", at: [135, 1052], guest: [248, 1060], tag: [186, 1156], shape: "M40 962 L187 862 L332 962 V1158 H40 Z" },
   // outside: the gravel before the front door, where the notebook is read
   garden: { label: "Notebook", to: "/notebook", at: [756, 1206], tag: [588, 1214], shape: "M704 1146 H808 V1251 H704 Z", place: "the front garden, with your notebook" },
 };
@@ -88,4 +89,21 @@ export function walk(from, to) {
   const steps = [];
   for (let r = to.room; before[r]; r = before[r].room) steps.unshift(...before[r].through);
   return [from.at, ...steps, to.at];
+}
+
+// The same way as a clock walks it, off softly and softly to a stop: from 0 to 1 it says
+// where that is, and how far to the right (or the left, below zero) this stretch leads.
+export function stretch(path) {
+  const lengths = path.slice(1).map(([x, y], i) => Math.hypot(x - path[i][0], y - path[i][1]));
+  const whole = lengths.reduce((a, b) => a + b, 0);
+  return {
+    whole,
+    at(p) {
+      let gone = whole * (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
+      let i = 0;
+      while (i < lengths.length - 1 && gone > lengths[i]) gone -= lengths[i++];
+      const k = lengths[i] ? Math.min(1, gone / lengths[i]) : 1, [a, b] = [path[i], path[i + 1]];
+      return { spot: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], across: b[0] - a[0] };
+    },
+  };
 }

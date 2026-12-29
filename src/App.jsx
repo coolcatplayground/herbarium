@@ -13,6 +13,7 @@ import FutureSpecies from "./pages/FutureSpecies";
 import About from "./pages/About";
 import Notebook from "./pages/Notebook";
 import NotebookPocket from "./components/NotebookPocket";
+import VisitingCat from "./components/VisitingCat";
 import NotFound from "./pages/NotFound";
 import "./styles/tokens.css";
 import "./styles/notebook.css";
@@ -26,6 +27,7 @@ export default function App() {
       <NavHeader />
       <Minimap />
       <NotebookPocket />
+      <VisitingCat />
       <main>
         <Routes>
           <Route path="/" element={<Herbarium />} />

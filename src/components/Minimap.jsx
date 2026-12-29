@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Picture from "./Picture";
 import { useLocation, useNavigate } from "react-router-dom";
 import { HABITATS } from "../data/habitatMap";
 import { SPECIMENS } from "../data/collection";
-import { PLAN, PLOTS, ROOMS, placeOf, walk } from "../data/floorPlan";
+import { PLAN, PLOTS, ROOMS, placeOf, stretch, walk } from "../data/floorPlan";
 import { specimenName } from "../data/specimenName";
 import { useNotebook } from "../data/notebook";
 import { tally } from "../data/notebookLeaves";
 import useShelves from "../hooks/useShelves";
 import { STAFF } from "../data/staff";
+import { MEOWS } from "../data/meows";
+import { useStrolls } from "../data/strolls";
 
 const picture = (name) => `${import.meta.env.BASE_URL}map/${name}.webp`;
 const percent = ([x, y]) => ({ left: `${(x / PLAN) * 100}%`, top: `${(y / PLAN) * 100}%` });
@@ -36,25 +38,70 @@ function Cat({ innerRef }) {
 // One of the staff at their post: working quietly, in two frames, until somebody
 // points at them. Then they say something, and once more opens their file. A finger
 // cannot point, so its first touch is the pointing.
-function OnDuty({ cat, speaking, onSpeak, onFile }) {
+//
+// Unless they are out (strolls.js): then their post is empty and they sit in the room
+// they went to. Whoever has the map open at the right moment sees them walk.
+function OnDuty({ cat, trip, speaking, onSpeak, onFile }) {
   const address = `/about?staff=${cat.id}`;
+  const out = trip?.cat === cat.id ? trip.room : null;
+  const spot = useMemo(() => (out ? { room: out, at: ROOMS[out].guest } : { room: cat.room, at: cat.at }), [out, cat]);
+  const me = useRef(null);
+  const before = useRef(spot);
+  const [walking, setWalking] = useState(false);
+  useLayoutEffect(() => {
+    const from = before.current;
+    before.current = spot;
+    const put = (at) => Object.assign(me.current.style, percent(at));
+    if (from === spot || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      put(spot.at);
+      return undefined;
+    }
+    const way = stretch(walk(from, spot));
+    const time = 1100 + way.whole * 3.2; // it is in no hurry
+    const start = performance.now();
+    let frame = 0;
+    const step = (t) => {
+      const p = Math.min(1, (t - start) / time), { spot: at, across } = way.at(p);
+      put(at);
+      if (Math.abs(across) > 4) me.current.dataset.facing = across < 0 ? "left" : "right";
+      if (p < 1) frame = requestAnimationFrame(step);
+      else setWalking(false);
+    };
+    setWalking(true);
+    frame = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(frame);
+      setWalking(false);
+    };
+  }, [spot]);
   return (
     <div
+      ref={me}
       className="post"
       data-staff={cat.id}
-      style={percent(cat.at)}
+      data-doing={walking ? "walking" : out ? "visiting" : "working"}
+      data-side={spot.at[0] > PLAN * 0.8 ? "left" : spot.at[0] < PLAN * 0.2 ? "right" : undefined}
       onPointerEnter={(e) => e.pointerType === "mouse" && onSpeak(cat.id)}
       onPointerLeave={(e) => e.pointerType === "mouse" && onSpeak(null)}
     >
       <button type="button" className="post__cat" aria-expanded={speaking} aria-label={`${cat.name}, ${cat.post.toLowerCase()}`} onClick={() => (speaking ? onFile(address) : onSpeak(cat.id))}>
-        <img src={picture(`${cat.id}-1`)} alt="" width="150" height="150" />
-        <img src={picture(`${cat.id}-2`)} alt="" width="150" height="150" />
+        {walking || out ? (
+          <>
+            <img src={picture(`${cat.id}-${walking ? "walk-1" : "sits"}`)} alt="" width="150" height="150" />
+            {walking && <img src={picture(`${cat.id}-walk-2`)} alt="" width="150" height="150" />}
+          </>
+        ) : (
+          <>
+            <img src={picture(`${cat.id}-1`)} alt="" width="150" height="150" />
+            <img src={picture(`${cat.id}-2`)} alt="" width="150" height="150" />
+          </>
+        )}
       </button>
       {speaking && (
         <div className="post__word">
           <strong>{cat.name}</strong>
-          <span>{cat.post}</span>
-          <q>{cat.says}</q>
+          <span>{out ? `Visiting: ${ROOMS[out].label}` : cat.post}</span>
+          <q>{out ? MEOWS[cat.id].sound : cat.says}</q>
           <a
             href={`#${address}`}
             onClick={(e) => {
@@ -80,6 +127,8 @@ export default function Minimap() {
   // The habitat being pointed at. There is no room on the plan for eighteen
   // names, so only that one is written on it.
   const [pointed, setPointed] = useState(null);
+  // Who of them is out.
+  const { trip } = useStrolls();
   // The member of staff who is being spoken to.
   const [speaking, setSpeaking] = useState(null);
   const here = placeOf(pathname, HABITATS);
@@ -126,10 +175,8 @@ export default function Minimap() {
       return () => clearTimeout(id);
     }
 
-    const path = walk(from, now);
-    const lengths = path.slice(1).map(([x, y], i) => Math.hypot(x - path[i][0], y - path[i][1]));
-    const whole = lengths.reduce((a, b) => a + b, 0);
-    const time = Math.min(1700, 420 + whole * 1.25);
+    const way = stretch(walk(from, now));
+    const time = Math.min(1700, 420 + way.whole * 1.25);
     const cats = [small.current, large.current].filter(Boolean);
     cats.forEach((c) => (c.dataset.awake = "yes"));
     const start = performance.now();
@@ -137,14 +184,9 @@ export default function Minimap() {
     let after = 0;
     const step = (t) => {
       const p = Math.min(1, (t - start) / time);
-      // Off softly, and softly to a stop.
-      let gone = whole * (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
-      let i = 0;
-      while (i < lengths.length - 1 && gone > lengths[i]) gone -= lengths[i++];
-      const k = lengths[i] ? Math.min(1, gone / lengths[i]) : 1;
-      put([path[i][0] + (path[i + 1][0] - path[i][0]) * k, path[i][1] + (path[i + 1][1] - path[i][1]) * k]);
+      const { spot, across } = way.at(p);
+      put(spot);
       // It is painted walking to the right. Straight up or down it keeps its side.
-      const across = path[i + 1][0] - path[i][0];
       if (Math.abs(across) > 4) cats.forEach((c) => (c.dataset.facing = across < 0 ? "left" : "right"));
       if (p < 1) return void (frame = requestAnimationFrame(step));
       cats.forEach((c) => delete c.dataset.awake);
@@ -295,7 +337,7 @@ export default function Minimap() {
                 </span>
               )}
               {STAFF.map((s) => (
-                <OnDuty key={s.id} cat={s} speaking={speaking === s.id} onSpeak={setSpeaking} onFile={go} />
+                <OnDuty key={s.id} cat={s} trip={trip} speaking={speaking === s.id} onSpeak={setSpeaking} onFile={go} />
               ))}
               <Cat innerRef={large} />
             </div>

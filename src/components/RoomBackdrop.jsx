@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Picture from "./Picture";
 import { TALL, roomFile } from "../data/light";
+import { LIVES_IN, emptied, useStrolls } from "../data/strolls";
 
 // The room a page is standing in, and a way to clear the furniture out of it.
 //
@@ -16,8 +17,13 @@ import { TALL, roomFile } from "../data/light";
 // `focus` is for a phone, which sees a quarter of the painting's width: how far
 // along it to stand, so that a visitor meets the sunset and not a table leg. It is
 // sent only that part (see data/light.js, which has to list the same focus).
-export default function RoomBackdrop({ image, focus = "50%" }) {
+//
+// Where one of the cats is painted at work and is out just now, it is the same room with
+// an empty chair.
+export default function RoomBackdrop({ image: painting, focus = "50%" }) {
   const [bare, setBare] = useState(false);
+  const { trip } = useStrolls();
+  const image = trip && LIVES_IN[painting] === trip.cat ? emptied(painting) : painting;
 
   // The class lives on <body> rather than in React's tree because what it
   // hides — the header, the footer, the page's own content — sits outside this

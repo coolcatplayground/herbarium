@@ -632,3 +632,89 @@ p > .met { margin-left: 10px; }
   .map__room[data-room="garden"],
   .map__tag[data-room="garden"] { display: none; }
 }
+
+/* ==== A cat comes by =========================================================
+   Out of its room and into the one the visitor is in (VisitingCat.jsx): it looks over
+   the bottom edge of the window, its paws on it. Right of the placards on a wide screen,
+   and on a phone in the middle, between the map's lens and the button that clears the
+   room. */
+.visit {
+  --cat: 206px;
+  position: fixed;
+  left: 67%;
+  bottom: 0;
+  z-index: 58;
+  width: var(--cat);
+  margin-left: calc(var(--cat) / -2);
+  pointer-events: none;
+}
+.visit__cat {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transform-origin: 50% 100%;
+  animation: visit-up 0.72s cubic-bezier(0.2, 1.25, 0.4, 1) backwards;
+  -webkit-tap-highlight-color: transparent;
+}
+.visit__cat:focus-visible { outline: 3px solid var(--gold-line); outline-offset: -4px; border-radius: 16px; }
+.visit__cat img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 1px rgba(12, 10, 6, 0.7)) drop-shadow(0 -2px 12px rgba(12, 10, 6, 0.45));
+}
+@keyframes visit-up { from { transform: translateY(104%); } }
+/* two meows, and now and then the slow blink of a cat that has nothing against you */
+.visit__open { opacity: 0; animation: visit-meow 1.5s steps(1) 0.7s 1; }
+.visit__blink { opacity: 0; animation: visit-blink 4.2s steps(1) 2.6s infinite; }
+@keyframes visit-meow { 0%, 34%, 58%, 100% { opacity: 0; } 6%, 40% { opacity: 1; } }
+@keyframes visit-blink { 0%, 7%, 100% { opacity: 0; } 1% { opacity: 1; } }
+.visit__word {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - var(--cat) * 0.03);
+  width: max-content;
+  max-width: min(290px, calc(100vw - 40px));
+  margin: 0;
+  padding: 11px 17px 13px;
+  border-radius: 14px;
+  background: var(--paper-light);
+  box-shadow: 0 0 0 1.5px #b8914a, 0 16px 34px -8px rgba(12, 10, 6, 0.75);
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.42;
+  text-wrap: pretty;
+  transform: translateX(-50%);
+  animation: visit-word 0.34s cubic-bezier(0.22, 0.9, 0.3, 1) 0.62s backwards;
+}
+@keyframes visit-word { from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.96); } }
+.visit__word::after { content: ""; position: absolute; left: 50%; top: calc(100% - 0.5px); width: 18px; height: 10px; margin-left: -9px; background: var(--paper-light); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.visit__word strong { display: block; font-family: var(--font-structural); font-size: 0.74rem; font-weight: 700; color: var(--specimen-red); }
+.visit__word q { quotes: none; font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; color: var(--botanical-green-deep); }
+.visit[data-leaving] .visit__cat { transform: translateY(104%); transition: transform 0.46s cubic-bezier(0.5, 0, 0.8, 0.4); }
+.visit[data-leaving] .visit__word { opacity: 0; transition: opacity 0.18s ease; }
+@media (max-width: 1000px) { .visit { left: 60%; } }
+@media (max-width: 760px) {
+  .visit { --cat: 148px; left: 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visit__cat, .visit__cat img, .visit__word { animation: none; }
+  .visit[data-leaving] .visit__cat { transition: none; }
+}
+@media print { .visit { display: none; } }
+
+/* ---- and on the map: walking there, and sitting in the room they went to */
+.post[data-doing="walking"] { z-index: 3; }
+.post[data-doing="walking"] img { animation: step-1 0.44s steps(1) infinite; }
+.post[data-doing="walking"] img + img { animation-name: step-2; }
+.post[data-doing="walking"][data-facing="left"] img { scale: -1 1; }
+.post[data-doing="visiting"] img { animation: none; }
+@keyframes step-1 { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes step-2 { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
