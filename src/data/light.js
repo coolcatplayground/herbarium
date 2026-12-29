@@ -21,7 +21,7 @@ export const ROOMS = [
   // the same rooms while the cat that works there is out (strolls.js)
   { image: "rooms/key-hall-away.webp", focus: "2%" },
   { image: "rooms/key-hall-away.webp", focus: "38%" },
-  { image: "rooms/mounting-room-away.webp", focus: "50%" },
+  { image: "rooms/grafting-bench-away.webp", focus: "75%" },
   { image: "rooms/propagation-bench-away.webp", focus: "100%" },
   { image: "rooms/curator-room-away.webp", focus: "98%" },
 ];

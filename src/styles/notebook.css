@@ -623,8 +623,10 @@ p > .met { margin-left: 10px; }
 .post__word q { margin: 5px 0 6px; font-family: var(--font-structural); font-size: 1.2rem; font-weight: 600; line-height: 1.1; }
 .post__word a { justify-self: start; font-size: 0.78rem; font-weight: 700; color: var(--leaf-ink); }
 /* against the wall of the plan there is only room to one side */
-.post[data-staff="suno"] .post__word { left: auto; right: -4px; transform: none; animation-name: word-in; }
-.post[data-staff="suno"] .post__word::after { left: auto; right: calc(var(--post) / 2 - 3px); }
+.post[data-side] .post__word { left: -4px; transform: none; animation-name: word-in; }
+.post[data-side] .post__word::after { left: calc(var(--post) / 2 + 4px); }
+.post[data-side="left"] .post__word { left: auto; right: -4px; }
+.post[data-side="left"] .post__word::after { left: auto; right: calc(var(--post) / 2 - 3px); }
 @media (max-width: 640px) {
   .post { --post: 34px; }
   /* The garden path is too narrow for a thumb. The notebook has a button of its

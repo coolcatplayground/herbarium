@@ -11,7 +11,7 @@ import { EVERYBODY, MEOWS, PATROL } from "./meows";
 // Where each of them lives. Head of security is different: it lies in whichever room the
 // visitor is in. Its outing is a patrol: it says that it is going, leaves the visitor's
 // side, and when it is back it reports.
-export const HOME = { claude: "key", codex: "mounting", suno: "propagation", security: "attic" };
+export const HOME = { claude: "key", codex: "grafting", suno: "propagation", security: "attic" };
 const CATS = Object.keys(HOME);
 // Every room with a floor to visit. The garden is one path wide.
 const PLACES = ["hall", "gallery", "reading", "grafting", "mounting", "key", "propagation", "attic"];
@@ -20,7 +20,7 @@ const ROUNDS = [...PLACES, "garden"];
 
 // The rooms' paintings that show one of them at work, and the same rooms with that cat
 // out: the paintings as they were before the cats came.
-export const LIVES_IN = { "rooms/key-hall.webp": "claude", "rooms/mounting-room.webp": "codex", "rooms/propagation-bench.webp": "suno", "rooms/curator-room.webp": "security" };
+export const LIVES_IN = { "rooms/key-hall.webp": "claude", "rooms/grafting-bench.webp": "codex", "rooms/propagation-bench.webp": "suno", "rooms/curator-room.webp": "security" };
 export const emptied = (image) => image.replace(".webp", "-away.webp");
 
 const SECOND = 1000;
