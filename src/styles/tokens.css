@@ -2241,12 +2241,17 @@ body.room-only .map { opacity: 0; pointer-events: none; }
   .map__plan :is(.you, .cat) { --cat: 36px; }
   .map__tag { padding: 3px 7px; border-radius: 9px; font-size: 0.72rem; }
   .map__tag:not([data-room="hall"]) { width: min-content; white-space: normal; }
-  .map__tag[data-room="evidence"] { padding: 2px 5px; font-size: 0.66rem; }
+  /* centred over its room it would hang over the edge of the plan */
+  .map__tag[data-room="evidence"] { left: auto !important; right: 3px; padding: 2px 5px; font-size: 0.66rem; transform: translateY(-50%); }
   .map__room .map__reach,
   .map__room:is(:hover, :focus-visible) .map__reach { display: inline; fill: transparent; stroke: none; }
   /* A fingertip covers three habitats at this size, so the hall opens as one. */
   .map__plot { display: none; }
   .map__close { top: -14px; right: -8px; }
+}
+/* the narrowest phones: the hall’s name would touch the frame */
+@media (max-width: 340px) {
+  .map__tag[data-room="hall"] { top: 2px !important; transform: translate(-50%, 0); }
 }
 
 /* A page opens onto its room. The first card used to stand right under the bar,
