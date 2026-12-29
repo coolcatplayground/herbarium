@@ -26,6 +26,11 @@ export const START = { biosynthesis: 70, stabilization: 50, transport: 40 };
 
 export const PALE = "#f6dde4";
 export const DEEP_RED = "#8c1f3a";
+// The same red in sap that is less sour: a shade cooler, still red.
+export const COOL_RED = "#85244f";
+// Delphinidin in sap as sour as a real rose's: the right pigment, and it still reads as
+// a muddy violet-red.
+export const MUDDY = "#802856";
 // A muted violet-blue, not a saturated sky blue — real engineered "blue"
 // roses (e.g. Suntory's Applause) read as lavender-mauve, not vivid blue,
 // because residual red pigment and imperfect pH shift keep it from ever
@@ -78,11 +83,24 @@ export const roseColor = (intensity) => lerpColor(PALE, DEEP_RED, intensity / 10
 //
 // Decomposition only matters once there's actual blue pigment to reveal —
 // clearing red pigment with nothing behind it just gets back to pale, not
-// blue, so this is gated by delphinidin rather than acting alone.
-export function blueArm(intensity, delphinidin, decomposition) {
-  const cleanup = (decomposition / 100) * (delphinidin / 100);
-  const hue = lerpColor(lerpColor(DEEP_RED, DEEP_BLUE, delphinidin / 100), TRUE_BLUE, cleanup);
+// blue, so this is gated by delphinidin rather than acting alone. And what it
+// reveals is only blue where the sap is not sour, so the pH gates it as well.
+export function blueArm(intensity, delphinidin, ph, decomposition) {
+  const blue = delphinidin / 100, sweet = ph / 100;
+  const cleanup = (decomposition / 100) * blue * (0.25 + 0.75 * sweet);
+  const held = lerpColor(lerpColor(DEEP_RED, COOL_RED, sweet), lerpColor(MUDDY, DEEP_BLUE, sweet), blue);
+  const hue = lerpColor(held, TRUE_BLUE, cleanup);
   return { cleanup, hue, color: lerpColor(PALE, hue, intensity / 100) };
+}
+
+// What the theorized arm looks like in words, and which of the three levers it is still
+// waiting for.
+export function blueVerdict(delphinidin, ph, decomposition) {
+  const { cleanup } = blueArm(100, delphinidin, ph, decomposition);
+  if (delphinidin <= 40) return { reads: ph > 40 ? "Still pink, a shade cooler" : "Still pink", missing: "the blue pigment itself" };
+  if (cleanup > 0.6) return { reads: "Reads as clean blue", missing: null };
+  if (ph <= 50) return { reads: "Reads as muddy violet-red", missing: "sap that is less sour" };
+  return { reads: "Reads as lavender, like the real blue roses", missing: "the leftover red, cleared away" };
 }
 
 // Shiny left arm reuses the exact same real intensity math — the paper
@@ -96,7 +114,7 @@ export const shinyRed = (intensity) => lerpColor(PALE, DEEP_PURPLE, intensity / 
 // second mechanism found alongside high anthocyanin in black-pigmented
 // species. Gated the same way as decomposition — only matters once
 // there's already meaningful blue pigment to darken.
-export function shinyBlue(intensity, delphinidin, decomposition, flavoneSuppression) {
-  const { hue } = blueArm(intensity, delphinidin, decomposition);
+export function shinyBlue(intensity, delphinidin, ph, decomposition, flavoneSuppression) {
+  const { hue } = blueArm(intensity, delphinidin, ph, decomposition);
   return lerpColor(PALE, lerpColor(hue, NEAR_BLACK, (flavoneSuppression / 100) * (delphinidin / 100)), intensity / 100);
 }

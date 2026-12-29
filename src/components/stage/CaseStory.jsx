@@ -355,7 +355,7 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
       if (story.home) {
         // lean toward the place whose slider is moving, then back
         const shape_ = p.tall ? "tall" : "wide", home = story.home(shape_), lean = n.which && time - n.touched < 2600 ? story.home(shape_, n.which) : null, k = 1 - Math.exp(-dt * 2.2);
-        for (const key in home) n.focus[key] += ((lean ? home[key] + (lean[key] - home[key]) * 0.5 : home[key]) - n.focus[key]) * k;
+        for (const key in home) n.focus[key] += ((lean ? home[key] + (lean[key] - home[key]) * (story.leaning ?? 0.5) : home[key]) - n.focus[key]) * k;
       }
       const st = state();
       if (n.depth === 0 && n.tween === 1 && ++n.idle % 20 === 0) stage.warm(st);

@@ -27,7 +27,7 @@ export const { length: LENGTH, start } = layOut(CHAPTERS);
 // Everything the story needs turned up besides its own slider. It is left that
 // way at the end, because the last slider does nothing without it.
 const UP = 96;
-export const READY = { biosynthesis: UP, stabilization: UP, transport: UP, delphinidin: 100, decomposition: 100 };
+export const READY = { biosynthesis: UP, stabilization: UP, transport: UP, delphinidin: 100, ph: 100, decomposition: 100 };
 
 // The colour of the sap: up to 1 it goes from pale to the hand's own colour, and
 // from 1 to 2 the same pigment is packed closer and closer.
@@ -37,9 +37,9 @@ const LOOSE = 0.1;
 
 const HAND = {
   left: { hand: "left", deep: DEEP_RED, dense: DEEP_PURPLE, blue: 0 },
-  right: { hand: "right", deep: blueArm(100, 100, 100).hue, dense: NEAR_BLACK, blue: 1 },
+  right: { hand: "right", deep: blueArm(100, 100, 100, 100).hue, dense: NEAR_BLACK, blue: 1 },
 };
-const COLORS = { pink: roseColor(UP), purple: shinyRed(UP), blue: blueArm(UP, 100, 100).color, black: shinyBlue(UP, 100, 100, 100) };
+const COLORS = { pink: roseColor(UP), purple: shinyRed(UP), blue: blueArm(UP, 100, 100, 100).color, black: shinyBlue(UP, 100, 100, 100, 100) };
 
 export const LABELS = {
   wide: {
@@ -104,7 +104,7 @@ export const storyAt = (t, { tall = false, yours, right, left }) => {
 // there by packing it closer, as in the story.
 export function liveAt({ depth, levels, left, right, focus, tall }) {
   const amount = pigment(levels).intensity / 100, shut = levels.flavone / 100, blue = levels.delphinidin / 100, tight = shut * blue;
-  const { hue } = blueArm(100, levels.delphinidin, levels.decomposition), near = ease((amount - 0.86) / 0.1);
+  const { hue } = blueArm(100, levels.delphinidin, levels.ph, levels.decomposition), near = ease((amount - 0.86) / 0.1);
   const dark = lerpColor(hue, NEAR_BLACK, tight), level = amount * (1 + near * tight);
   return {
     depth,
@@ -156,6 +156,8 @@ export const STORY = {
   about: { shut: "flavone" },
   lean: { flavone: "make" },
   hand: (chapter) => (chapter === "more" ? "left" : "right"),
+  // looking round in the cell already: the invitation to play makes room for the labels
+  busy: (_, view) => view === "cell",
   outside: inkColor,
   leaves: (yours) => ({ ...yours, ...READY }),
   words: { play: "Play part two", step: "Step through part two", minutes: "1 minute", leave: "To the slider", short: "Slider" },

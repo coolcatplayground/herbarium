@@ -2,7 +2,7 @@ import { useState } from "react";
 import RoseSwatch from "./RoseSwatch";
 import PetalStory from "./petal/PetalStory";
 import { holdOthers } from "./stage/players";
-import { START, STAGES, blueArm, pigment, roseColor, shinyBlue, shinyRed } from "../data/pigmentModel";
+import { START, STAGES, blueArm, blueVerdict, pigment, roseColor, shinyBlue, shinyRed } from "../data/pigmentModel";
 import { STORY as PART_ONE } from "../data/petalStory";
 import { STORY as PART_TWO } from "../data/shinyStory";
 
@@ -17,7 +17,7 @@ const FLAVONE = {
   key: "flavone",
   label: "Hypothetical Flavone Pathway Suppression",
   genes: "a second, real mechanism found alongside high anthocyanin in black-pigmented species",
-  description: "Needs the delphinidin and decomposition levers from the blue theory already turned up \u2014 suppressing a competing pathway only darkens pigment that's already there to darken.",
+  description: "Needs the levers from the blue theory already turned up \u2014 suppressing a competing pathway only darkens pigment that's already there to darken.",
 };
 
 export default function GeneExpressionConsole() {
@@ -30,16 +30,17 @@ export default function GeneExpressionConsole() {
   // The model itself lives in data/pigmentModel.js, where the animation finds it too.
   const { intensity } = pigment(levels);
   const swatchColor = roseColor(intensity);
-  const { cleanup: cleanupFactor, color: blueSwatchColor } = blueArm(intensity, delphinidin, decomposition);
-  const phTooLow = delphinidin > 40 && phShift < 40 && decomposition < 40;
+  const { color: blueSwatchColor } = blueArm(intensity, delphinidin, phShift, decomposition);
+  const { reads, missing } = blueVerdict(delphinidin, phShift, decomposition);
   const shinyRedSwatch = shinyRed(intensity);
-  const shinyBlueSwatch = shinyBlue(intensity, delphinidin, decomposition, flavoneSuppression);
+  const shinyBlueSwatch = shinyBlue(intensity, delphinidin, phShift, decomposition, flavoneSuppression);
 
   // Part two runs on all of them: its own slider does nothing until the others are up.
-  const everything = { ...levels, delphinidin, decomposition, flavone: flavoneSuppression };
-  const setEverything = ({ delphinidin: d, decomposition: c, flavone: f, ...stages }) => {
+  const everything = { ...levels, delphinidin, ph: phShift, decomposition, flavone: flavoneSuppression };
+  const setEverything = ({ delphinidin: d, ph, decomposition: c, flavone: f, ...stages }) => {
     setLevels(stages);
     setDelphinidin(d);
+    setPhShift(ph);
     setDecomposition(c);
     setFlavoneSuppression(f);
   };
@@ -123,6 +124,12 @@ export default function GeneExpressionConsole() {
                   onChange={byHand(setPhShift)}
                   style={{ width: "100%" }}
                 />
+                <p style={{ fontSize: "0.88rem", color: "var(--ink-soft)", margin: "6px 0 0" }}>
+                  Rose sap is sour, and in sour sap even the right pigment looks reddish. Delphinidin
+                  without a matching pH shift reads muddy violet-red, not blue &mdash; real engineered
+                  blue roses needed pH and pigment addition together, and even then couldn't clear the
+                  leftover red the way the next lever theorizes.
+                </p>
               </div>
 
               <div>
@@ -149,14 +156,6 @@ export default function GeneExpressionConsole() {
                   mainly the competing red, leaving delphinidin intact, is this theory's own reach
                   past what's actually demonstrated.
                 </p>
-                {phTooLow && (
-                  <p style={{ fontSize: "0.88rem", color: "var(--specimen-red)", margin: "6px 0 0" }}>
-                    Delphinidin without a matching pH shift or decomposition reads muddy violet-red,
-                    not blue &mdash; real engineered blue roses needed pH and pigment addition
-                    together, and even then couldn't clear the leftover red the way this third lever
-                    theorizes.
-                  </p>
-                )}
               </div>
 
               <p style={{ fontSize: "0.88rem", color: "var(--ink-soft)", margin: 0 }}>
@@ -176,8 +175,13 @@ export default function GeneExpressionConsole() {
                 Theorized blue arm
               </p>
               <p className="mono" style={{ fontSize: "0.72rem", color: "var(--specimen-red)", textAlign: "center", margin: 0 }}>
-                {cleanupFactor > 0.6 ? "Reads as clean blue" : delphinidin > 40 ? "Reads as muddy violet-red" : "Still pink"}
+                {reads}
               </p>
+              {missing && (
+                <p style={{ fontSize: "0.84rem", color: "var(--ink-soft)", textAlign: "center", margin: 0 }}>
+                  Still missing: {missing}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -215,7 +219,7 @@ export default function GeneExpressionConsole() {
           <PetalStory story={PART_TWO} levels={everything} setLevels={setEverything} left={shinyRedSwatch} right={shinyBlueSwatch} sliders={[FLAVONE]}>
             <div className="rose-arms mono">
               <p>Left arm &mdash; driven by the biosynthesis, stabilization, and transport sliders above</p>
-              <p>Right arm &mdash; driven by delphinidin, decomposition, and flavone suppression</p>
+              <p>Right arm &mdash; driven by delphinidin, pH, decomposition, and flavone suppression</p>
             </div>
           </PetalStory>
         </div>

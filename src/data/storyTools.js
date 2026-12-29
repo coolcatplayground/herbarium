@@ -15,6 +15,9 @@ export function along(keys, t, step = ease) {
   return keys.at(-1)[1];
 }
 
+// How many of a crew of n are at work when their stage is turned up this far (0 to 1).
+export const atWork = (level, n) => Math.max(0, Math.ceil(level * n - 0.02));
+
 // Gives every chapter the second it begins at.
 export function layOut(chapters) {
   let sum = 0;

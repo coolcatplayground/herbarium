@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { CHAPTERS, HIGH, LABELS as ONE, LENGTH, LOW, PLACES, STORY as PART_ONE, chapterAt, liveAt, storyAt } from "./petalStory";
+import { CHAPTERS, CREW, HIGH, LABELS as ONE, LENGTH, LOW, PLACES, STORY as PART_ONE, chapterAt, liveAt, storyAt } from "./petalStory";
 import { LABELS as TWO, STORY as PART_TWO } from "./shinyStory";
-import { STAGES, START, blueArm, pigment, roseColor, shinyBlue, shinyRed } from "./pigmentModel";
+import { STAGES, START, blueArm, blueVerdict, pigment, roseColor, shinyBlue, shinyRed } from "./pigmentModel";
+import { atWork } from "./storyTools";
 import { CellLife, MAKERS, PLATES, skinAt } from "../components/petal/cellLife";
 import * as shaders from "../components/petal/shaders";
 import voiceOne from "./petalVoice.json";
@@ -29,9 +30,23 @@ describe("the case's own model of a rose's colour", () => {
   });
 
   it("makes blue only once the red is cleared, and black only out of blue", () => {
-    expect(blueArm(96, 0, 100).color).toBe(roseColor(96));
-    expect(shinyBlue(96, 0, 100, 100)).toBe(roseColor(96));
+    expect(blueArm(96, 0, 0, 100).color).toBe(roseColor(96));
+    expect(shinyBlue(96, 0, 0, 100, 100)).toBe(roseColor(96));
     expect(shinyRed(0)).toBe(roseColor(0));
+  });
+
+  it("needs the pH as well as the new pigment, and neither is enough alone", () => {
+    const parts = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), blueness = (d, ph, c) => (([r, , b]) => b - r)(parts(blueArm(96, d, ph, c).color));
+    const apart = (a, b) => Math.hypot(...parts(a).map((x, i) => x - parts(b)[i]));
+    // moving the pH slider is seen: with the pigment there it turns red to lavender, without it hardly
+    expect(apart(blueArm(44, 100, 0, 0).color, blueArm(44, 100, 100, 0).color)).toBeGreaterThan(20);
+    expect(apart(blueArm(44, 0, 0, 0).color, blueArm(44, 0, 100, 0).color)).toBeLessThan(15);
+    for (const [d, c] of [[100, 0], [60, 40], [100, 100]]) for (let ph = 10; ph <= 100; ph += 10) expect(blueness(d, ph, c), `${d} ${ph} ${c}`).toBeGreaterThan(blueness(d, ph - 10, c));
+    expect(blueness(100, 0, 0)).toBeLessThan(0);
+    expect(blueness(0, 100, 100)).toBeLessThan(0);
+    // clean blue takes all three, and the words say what is missing
+    expect(blueVerdict(100, 100, 100)).toEqual({ reads: "Reads as clean blue", missing: null });
+    for (const [d, ph, c, what] of [[0, 100, 100, /pigment/], [100, 0, 100, /sour/], [100, 100, 0, /red/]]) expect(blueVerdict(d, ph, c).missing).toMatch(what);
   });
 });
 
@@ -77,7 +92,7 @@ describe("the story", () => {
 });
 
 // What holds for either part.
-const BEFORE = { ...START, delphinidin: 0, decomposition: 0, flavone: 0 };
+const BEFORE = { ...START, delphinidin: 0, ph: 0, decomposition: 0, flavone: 0 };
 describe.each([["part one", PART_ONE, voiceOne, ONE], ["part two", PART_TWO, voiceTwo, TWO]])("%s", (_, story, recording, LABELS) => {
   const { chapters: CHAPTERS, length: LENGTH } = story;
   const tell = (t, o = {}) => story.at(t, { yours: BEFORE, left: "#c78999", right: "#c58a99", ...o });
@@ -138,7 +153,7 @@ describe.each([["part one", PART_ONE, voiceOne, ONE], ["part two", PART_TWO, voi
   it("says on the stage where it is held up, and nowhere else", () => {
     const names = (values) => story.labels({ shape: "wide", chapter: null, values }).filter((l) => l[5]).map((l) => l[0]);
     expect(names(BEFORE)).toHaveLength(1);
-    expect(names({ biosynthesis: 100, stabilization: 100, transport: 100, delphinidin: 100, decomposition: 100, flavone: 100 })).toEqual([]);
+    expect(names({ biosynthesis: 100, stabilization: 100, transport: 100, delphinidin: 100, ph: 100, decomposition: 100, flavone: 100 })).toEqual([]);
   });
 
   it("has its voice say what the captions say now", () => {
@@ -231,5 +246,53 @@ describe("the life inside the cell", () => {
     const js = readFileSync(new URL("../components/petal/cellLife.js", import.meta.url), "utf8").match(/return (base \+ bulge.+?);/)[1];
     const same = (s) => s.replaceAll("uSkin.x", "base").replaceAll("uSkin.y", "bulge").replaceAll("uTime", "t").replaceAll("Math.", "").replace(/(\d)\.(?!\d)/g, "$1").replace(/(?<!\d)\./g, "0.").replaceAll(" ", "");
     expect(same(glsl)).toBe(same(js));
+  });
+});
+
+describe("who is at work in the cell", () => {
+  const run = (levels, seconds = 14, plate = "wide") => {
+    const life = new CellLife({ plate, scale: plate === "tall" ? 1.55 : 1 }), all = { make: 0.95, keep: 0.95, move: 0.95, rest: true, ...levels };
+    const half = (seconds * 60) / 2;
+    for (let i = 0; i < half; i++) life.step(1 / 60, all);
+    const was = { ...life.count };
+    for (let i = 0; i < half; i++) life.step(1 / 60, all);
+    const rate = (k) => ((life.count[k] - was[k]) / seconds) * 2, held = life.pieces.filter((p) => p.state === "held");
+    return { life, held, made: rate("made"), lost: rate("lost"), moved: rate("moved"), awake: (list) => list.filter((x) => x.awake > 0.5).length };
+  };
+
+  it("counts the same crews the painting has", () => {
+    for (const shape of ["wide", "tall"]) {
+      const { tracks, fixers, gates, first } = PLATES[shape];
+      expect(CREW[shape].map(([, n]) => n)).toEqual([tracks.length, fixers.length, gates.length]);
+      first.forEach((order, i) => expect([...order].sort()).toEqual([...Array(CREW[shape][i][1]).keys()]));
+    }
+    expect([0, 0.01, 0.2, 0.21, 0.6, 0.96, 1].map((x) => atWork(x, 5))).toEqual([0, 1, 1, 2, 3, 5, 5]);
+  });
+
+  it("puts somebody to sleep on every stretch of a slider, and the labels say how many are up", () => {
+    for (const shape of ["wide", "tall"])
+      for (const level of [0, 0.1, 0.4, 0.7, 1])
+        STAGES.forEach(({ key }, i) => {
+          const { life, awake } = run({ [["make", "keep", "move"][i]]: level }, 4, shape), up = awake([life.lines, life.fixers, life.gates][i]), [who, n] = CREW[shape][i];
+          expect(up, `${shape} ${key} ${level}`).toBe(atWork(level, n));
+          const values = { biosynthesis: 95, stabilization: 95, transport: 95, [key]: level * 100 };
+          expect(PART_ONE.labels({ shape, chapter: null, values })[i][0]).toContain(`: ${up} of ${n} ${who}`);
+        });
+  });
+
+  it("shows every one of the three sliders in what happens", () => {
+    const all = run({}), few = run({ make: 0.1 }), bare = run({ keep: 0.1 }), shut = run({ move: 0.1 });
+    expect(few.made).toBeLessThan(all.made / 4);
+    expect(bare.lost).toBeGreaterThan(all.lost + 2);
+    expect(shut.moved).toBeLessThan(all.moved / 4);
+    expect(shut.held.length).toBeGreaterThan(all.held.length + 8);
+    // nobody goes in through a gate that is shut, and nobody waits there while one is free
+    expect(shut.life.gates.filter((g) => g.guest).every((g) => g.awake > 0.5)).toBe(true);
+    expect(run({ make: 0 }).life.pieces.filter((p) => p.state !== "track")).toHaveLength(0);
+  });
+
+  it("goes on as before where nobody is sent to sleep", () => {
+    const { life } = run({ rest: false, make: 0.2, keep: 0.2, move: 0.2 }, 2);
+    for (const x of [...life.lines, ...life.fixers, ...life.gates]) expect(x.awake).toBe(1);
   });
 });

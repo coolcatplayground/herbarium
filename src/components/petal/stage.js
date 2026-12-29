@@ -255,12 +255,12 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
       }
     }
     for (const m of life.makers) {
-      const size = (0.072 + 0.007 * m.work) * big;
-      add(m.u - 0.012 * big, m.v + 0.004 + 0.003 * Math.sin(time * 1.1 + m.seed * 30), size, size, m.turn + 0.1 * Math.sin(time * 0.6 + m.seed * 20), m.kind, 1, m.work);
+      const { awake } = life.lines[m.track], size = (0.072 + 0.007 * m.work) * big * (0.9 + 0.1 * awake);
+      add(m.u - 0.012 * big, m.v + 0.004 + 0.003 * Math.sin(time * 1.1 + m.seed * 30), size, size, m.turn + 0.1 * Math.sin(time * 0.6 + m.seed * 20) * awake, m.kind, 0.3 + 0.7 * awake, m.work);
     }
     for (const f of life.fixers) {
-      const size = (0.096 + 0.009 * f.work) * big;
-      add(f.u, f.v, size, size, 0.16 * Math.sin(time * 0.5 + f.seed * 20), 3, 1, f.work);
+      const size = (0.096 + 0.009 * f.work) * big * (0.9 + 0.1 * f.awake);
+      add(f.u, f.v, size, size, 0.16 * Math.sin(time * 0.5 + f.seed * 20), 3, 0.3 + 0.7 * f.awake, f.work);
     }
     for (const g of life.gates) {
       const size = 0.112 * big, turn = 0.25 * g.swing, slope = (skinAt(skinLine, g.v + 0.01, time) - skinAt(skinLine, g.v - 0.01, time)) / 0.02, lie = -Math.atan(slope);
@@ -268,7 +268,7 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
       for (const side of [1, -1]) {
         // shut, they touch; open to one side, they still touch at the other
         const a = lie + side * turn, off = (0.155 * 0.112 + 0.0022 + 0.053 * Math.abs(Math.sin(turn))) * big * side;
-        add(g.u - Math.sin(a) * off, g.v + Math.cos(a) * off, size, size * side, a, 4, 1, g.work * 0.8);
+        add(g.u - Math.sin(a) * off, g.v + Math.cos(a) * off, size, size * side, a, 4, 0.45 + 0.55 * g.awake, g.work * 0.8);
       }
     }
     send(helperShape, helperData, n * 8);

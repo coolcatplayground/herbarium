@@ -7,7 +7,7 @@
 // theory, and the story says so.
 
 import { blueArm, pigment, roseColor, shinyBlue, shinyRed, STAGES } from "./pigmentModel.js";
-import { along, chapterIn, clamp, layOut, steady } from "./storyTools.js";
+import { along, atWork, chapterIn, clamp, layOut, steady } from "./storyTools.js";
 
 // `say` is what stands in the picture and is read out; `aloud` is said before it
 // where a listener needs what a reader sees in the title. After changing a word,
@@ -63,13 +63,21 @@ export const PLACES = {
   tall: [["Biosynthesis", 0.27, 0.48], ["Stabilization", 0.375, 0.3], ["Transport", 0.865, 0.5]],
 };
 
+// Who does the work of each stage in the painting. Turned down, a stage sends some of
+// them to sleep, and the labels count who is up (components/petal/cellLife.js).
+export const CREW = {
+  wide: [["lines", 3], ["helpers", 3], ["gates", 5]],
+  tall: [["lines", 2], ["helpers", 3], ["gates", 4]],
+};
+const crewAt = (shape, levels) => CREW[shape].map(([who, n], i) => `${atWork(levels[STAGES[i].key] / 100, n)} of ${n} ${who}`);
+
 const COLORS = {
   pale: roseColor(LOW),
   deep: roseColor(HIGH),
-  muddy: blueArm(HIGH, 100, 0).color,
-  blue: blueArm(HIGH, 100, 100).color,
+  muddy: blueArm(HIGH, 100, 100, 0).color,
+  blue: blueArm(HIGH, 100, 100, 100).color,
   purple: shinyRed(HIGH),
-  black: shinyBlue(HIGH, 100, 100, 100),
+  black: shinyBlue(HIGH, 100, 100, 100, 100),
 };
 
 // Everything the stage needs to know about one second of the story. `yours` is
@@ -116,6 +124,7 @@ export function storyAt(t, { tall = false, yours, right }) {
       dawn: along([[0, 0.3], [5, 1]], t),
       shine: clamp((t - shiny - 0.7) / 2.2),
       wave: t >= end ? [now.intensity / 100, now.intensity / 100, -2] : [LOW / 100, HIGH / 100, t < together ? -2 : along([[together + 2.9, 2.3], [together + 6.3, 40]], t, (x) => clamp(x) ** 1.6)],
+      rest: true,
       // the sap keeps up with the telling
       haste: 2,
       lean: 1 + 0.05 * clamp(t / 8),
@@ -133,6 +142,8 @@ export function liveAt({ depth, levels, left, right, focus, tall }) {
     focus: focus ?? FOCUS[tall ? "tall" : "wide"].all,
     tints: [left, left, right, right], front: [0, 0],
     dawn: 1, shine: 0, wave: [level, level, -2], lean: 1,
+    // so that a slider is answered at once
+    rest: true, haste: 2,
   };
 }
 
@@ -156,8 +167,8 @@ export const STORY = {
   // the sliders' places, and which of them holds everything up
   labels({ shape, chapter, values }) {
     if (chapter) return LABELS[shape][chapter] ?? [];
-    const { stuck, stuckWords } = STORY.reading(values);
-    return PLACES[shape].map(([name, u, v], i) => (i === stuck ? [`${name}: ${stuckWords}`, u, v, 0, 0, true] : [name, u, v]));
+    const { stuck } = STORY.reading(values), crew = crewAt(shape, values);
+    return PLACES[shape].map(([name, u, v], i) => [`${name}: ${crew[i]}`, u, v, 0, 0, i === stuck]);
   },
   // chapters (and the view) in which the petal can only be seen in the small round
   // picture, and in which the sap can be stirred
@@ -169,7 +180,10 @@ export const STORY = {
   // which slider a chapter is about, and what it belongs to
   about: { make: "biosynthesis", keep: "stabilization", move: "transport" },
   lean: { biosynthesis: "make", stabilization: "keep", transport: "move" },
+  leaning: 0.8,
   hand: () => "left",
+  // looking round in the cell already: the invitation to play makes room for the labels
+  busy: (_, view) => view === "cell",
   outside: (level) => roseColor(level * 100),
   // the sliders go back to where the visitor had them
   leaves: (yours) => yours,
@@ -187,10 +201,9 @@ export const STORY = {
       main: ["Pigment intensity", `${intensity}%`],
       note: `Bottleneck: ${bottleneck.label}`,
       stuck: intensity < 90 ? STAGES.indexOf(bottleneck) : -1,
-      stuckWords: "held up here",
       rose: `Roselia's rose at ${intensity}% pigment intensity`,
       petal: `The cells of the petal at ${intensity}% pigment intensity`,
-      cell: `The inside of a petal cell. Pigment intensity ${intensity}%, held up at ${bottleneck.label}`,
+      cell: `The inside of a petal cell. Pigment intensity ${intensity}%, held up at ${bottleneck.label}. At work: ${crewAt("wide", levels).join(", ")}`,
     };
   },
 };

@@ -7,6 +7,8 @@
 // a wide stage u goes to the right, on an upright one it goes up, so one set of
 // rules serves both; only the ribbons lie differently in the two paintings.
 
+import { atWork } from "../../data/storyTools.js";
+
 const trace = (points) => points.map(([x, y]) => [x * 1.5, 1 - y]);
 const upright = (points) => points.map(([x, y]) => [(1 - y) * 1.5, x]);
 
@@ -20,6 +22,8 @@ export const PLATES = {
     ],
     fixers: [[0.535, 0.735], [0.5, 0.5], [0.545, 0.275]],
     gates: [0.22, 0.36, 0.5, 0.64, 0.78],
+    // who starts work first: the ribbons, the fixers, the gates
+    first: [[1, 0, 2], [1, 0, 2], [2, 3, 1, 4, 0]],
     // where a rival stands beside the fork in its ribbon, and which way goes what it makes
     rival: [0.052, -0.05],
     away: [0.1, -0.022],
@@ -34,6 +38,7 @@ export const PLATES = {
     ],
     fixers: [[0.53, 0.78], [0.49, 0.5], [0.53, 0.22]],
     gates: [0.17, 0.39, 0.61, 0.83],
+    first: [[0, 1], [1, 0, 2], [1, 2, 0, 3]],
     rival: [0.03, -0.092],
     away: [0.1, -0.05],
     helper: 1.3,
@@ -57,6 +62,11 @@ export const smooth = (x) => {
   const t = clamp(x);
   return t * t * (3 - 2 * t);
 };
+
+// How awake whoever is i-th in line is: they wake with a start and then warm up, so every
+// stretch of a slider puts somebody to work.
+const awakeAt = (level, n, i) => (i < atWork(level, n) ? 0.55 + 0.45 * smooth(level * n - i) : 0);
+const up = (x) => x.awake > 0.5;
 
 // The same numbers in the same order every time, so a picture of any moment can
 // be taken again.
@@ -116,14 +126,17 @@ export class CellLife {
         return { u, v, kind: (i + track) % 3, track, work: 0, turn: (this.random() - 0.5) * 0.5, seed: this.random() };
       })
     );
-    this.fixers = this.plate.fixers.map(([u, v]) => ({ u, v, at: [u, v], work: 0, seed: this.random() }));
+    // an `awake` below nothing: whether they are is only known with the first step
+    const place = (k) => (_, i) => ({ rank: this.plate.first[k].indexOf(i), awake: -1 });
+    this.lines = this.roads.map(place(0));
+    this.fixers = this.plate.fixers.map(([u, v], i) => ({ ...place(1)(null, i), u, v, at: [u, v], work: 0, seed: this.random() }));
     // with dice of their own, so that a story without them goes as if they were not there
     const own = dice(this.seed + 1);
     this.rivals = this.roads.map((r, i) => {
       const [u, v] = r.spot(MAKERS[1] - 0.04), [du, dv] = this.plate.rival;
       return { u: u + du, v: v + dv, kind: (i + 2) % 3, awake: 0, work: 0, seed: own() };
     });
-    this.gates = this.plate.gates.map((v) => ({ v, u: skinAt(this.plate.skin, v, 0), swing: 0, work: 0, rest: this.random(), guest: null }));
+    this.gates = this.plate.gates.map((v, i) => ({ ...place(2)(null, i), v, u: skinAt(this.plate.skin, v, 0), swing: 0, work: 0, rest: this.random(), guest: null }));
     this.let = 0; // pieces let in per second, lately
     this.count = { made: 0, lost: 0, kept: 0, moved: 0, taken: 0 };
   }
@@ -142,7 +155,8 @@ export class CellLife {
 
   // one more piece on the next ribbon
   begin() {
-    const track = this.turn++ % this.roads.length;
+    let track = this.turn++ % this.roads.length;
+    while (!up(this.lines[track])) track = this.turn++ % this.roads.length;
     this.pieces.push({
       state: "track", track, s: 0, pace: this.between(0.94, 1.06), u: 0, v: 0, du: 0, dv: 0, z: this.between(-1, 1),
       turn: this.between(0, 6.28), spin: this.between(-0.5, 0.5), tip: [this.between(0, 6.28), this.between(0, 6.28)],
@@ -151,13 +165,24 @@ export class CellLife {
     this.count.made++;
   }
 
-  // levels: how far each stage is turned up, and how far the rival line is open, 0 to 1
-  step(dt, { make, keep, move, rival = 0 }) {
+  // levels: how far each stage is turned up, and how far the rival line is open, 0 to 1.
+  // With `rest`, whoever a stage has no work for goes to sleep: ribbon by ribbon, helper
+  // by helper, gate by gate.
+  step(dt, { make, keep, move, rival = 0, rest = false }) {
     this.time += dt;
     this.ink.length = 0;
+    for (const [crew, level] of [[this.lines, make], [this.fixers, keep], [this.gates, move]]) {
+      for (const x of crew) {
+        const to = rest ? awakeAt(level, crew.length, x.rank) : 1;
+        x.awake = x.awake < 0 ? to : x.awake + (to - x.awake) * (1 - Math.exp(-dt * 5));
+      }
+    }
+    this.open = Math.max(1, this.gates.filter(up).length);
+    this.rate = rest ? 7.4 : 9.4; // so many a second with every gate at work
     const { plate, scale } = this, t = this.time, skin = (v) => skinAt(plate.skin, v, t);
 
     this.due += dt * (0.12 + 6.6 * make) * this.pace;
+    if (!this.lines.some(up)) this.due = 0;
     while (this.due > 1) {
       this.due -= 1;
       this.begin();
@@ -177,12 +202,21 @@ export class CellLife {
       g.u = skin(g.v);
       g.work *= Math.exp(-dt * 3.5);
       g.rest -= dt;
-      if (!g.guest) g.swing += (-(0.05 + 0.95 * smooth(move * 1.35)) * smooth(1 - g.rest * 3) - g.swing) * (1 - Math.exp(-dt * 7));
+      const ajar = !rest ? 0.05 + 0.95 * smooth(move * 1.35) : up(g) ? 0.3 + 0.7 * g.awake : 0;
+      if (!g.guest) g.swing += (-ajar * smooth(1 - g.rest * 3) - g.swing) * (1 - Math.exp(-dt * 7));
     }
 
     // how many wait at each gate
     const wait = this.gates.map(() => 0);
     for (const p of this.pieces) if (p.state === "held") wait[p.gate]++;
+    // whoever stands at a gate that is shut goes to an open one when there is room
+    for (const [i, g] of this.gates.entries()) {
+      if (!up(g) || wait[i] > 1) continue;
+      const near = (p) => Math.abs(p.v - g.v), next = this.pieces.filter((p) => p.state === "held" && !up(this.gates[p.gate])).sort((a, b) => near(a) - near(b))[0];
+      if (!next) continue;
+      wait[next.gate]--;
+      wait[(next.gate = i)]++;
+    }
 
     for (const p of this.pieces) {
       p.age += dt;
@@ -241,14 +275,15 @@ export class CellLife {
   }
 
   along(p, dt, make, keep, rival) {
-    const road = this.roads[p.track], was = p.s;
-    p.s += (dt * p.pace * (0.2 + 0.1 * make)) / (road.length / 0.42);
+    // on a ribbon that has gone to sleep everything stands still, half made
+    const road = this.roads[p.track], was = p.s, go = smooth((this.lines[p.track].awake - 0.1) / 0.4);
+    p.s += (go * dt * p.pace * (0.2 + 0.1 * make)) / (road.length / 0.42);
     const [u, v] = road.spot(p.s), k = p.off * 0.006;
     p.du = (u - p.u) / Math.max(dt, 1e-3);
     p.dv = (v - p.v) / Math.max(dt, 1e-3);
     p.u = u;
     p.v = v + k + 0.011 * this.scale;
-    p.alpha = smooth(p.s * 14);
+    p.alpha = smooth(p.s * 14) * (0.3 + 0.7 * go);
     // the fork: from here a half-made piece may go the other way
     if (rival > 0 && was < MAKERS[1] - 0.04 && p.s >= MAKERS[1] - 0.04 && this.random() < rival * SHARE) {
       Object.assign(p, { state: "taken", p: 0, from: [p.u, p.v] });
@@ -279,7 +314,7 @@ export class CellLife {
     // to whichever fixer has the least to do
     const busy = this.fixers.map(() => 0);
     for (const q of this.pieces) if (q.state === "wanted") busy[q.fixer]++;
-    p.fixer = this.fixers.map((f, i) => [busy[i] * 0.2 + Math.hypot(f.u - p.u, f.v - p.v) * 0.3 + this.between(0, 0.22), i]).sort((a, b) => a[0] - b[0])[0][1];
+    p.fixer = this.fixers.map((f, i) => [busy[i] * 0.2 + Math.hypot(f.u - p.u, f.v - p.v) * 0.3 + this.between(0, 0.22) + (up(f) ? 0 : 9), i]).sort((a, b) => a[0] - b[0])[0][1];
   }
 
   // What the rival makes of it has all three rings, and no colour. It goes its own
@@ -335,7 +370,7 @@ export class CellLife {
         this.count.kept++;
         this.grain(p.u, p.v, 0, 6, 0.6, 1, 1);
         for (let i = 0; i < 4; i++) this.grain(p.u, p.v, 0.16, this.between(0.5, 0.9), this.between(0.4, 0.9), 1);
-        p.gate = this.gates.map((g, i) => [wait[i] * 0.07 + Math.abs(g.v - p.v) * 0.8 + this.between(0, 0.1), i]).sort((a, b) => a[0] - b[0])[0][1];
+        p.gate = this.gates.map((g, i) => [wait[i] * 0.07 + Math.abs(g.v - p.v) * 0.8 + this.between(0, 0.1) + (up(g) ? 0 : 0.12), i]).sort((a, b) => a[0] - b[0])[0][1];
         wait[p.gate]++;
       }
     } else {
@@ -345,14 +380,14 @@ export class CellLife {
       tu = (du / (d + 0.01)) * speed;
       tv = (dv / (d + 0.01)) * speed;
       pull = 3;
-      if (d < 0.03 * this.scale && !g.guest && g.rest <= 0) {
+      if (d < 0.03 * this.scale && !g.guest && g.rest <= 0 && up(g)) {
         p.state = "gate";
         p.p = 0;
         g.guest = p;
         p.from = [p.u - g.u, p.v - g.v];
         // a cycle as long as this many gates need to keep the pace
-        p.time = clamp(this.gates.length / ((0.3 + 9.4 * move) * this.pace), 0.4, 1.5);
-        g.wait = clamp(this.gates.length / ((0.12 + 9.4 * move) * this.pace) - p.time, 0.02, 9);
+        p.time = clamp(this.open / ((0.3 + this.rate * move) * this.pace), 0.4, 1.5);
+        g.wait = clamp(this.open / ((0.12 + this.rate * move) * this.pace) - p.time, 0.02, 9);
         return;
       }
     }

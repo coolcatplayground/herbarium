@@ -3,7 +3,7 @@ import { SOURCES, CHAPTERS, LENGTH, READY, STORY, inkColor, start, storyAt } fro
 import { NEAR_BLACK, START, shinyBlue, shinyRed } from "./pigmentModel";
 import { CellLife, PLATES } from "../components/petal/cellLife";
 
-const BEFORE = { ...START, delphinidin: 0, decomposition: 0, flavone: 0 };
+const BEFORE = { ...START, delphinidin: 0, ph: 0, decomposition: 0, flavone: 0 };
 const tell = (t, o = {}) => storyAt(t, { yours: BEFORE, left: "#c78999", right: "#c58a99", ...o });
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const apart = (a, b) => Math.hypot(...rgb(a).map((x, i) => x - rgb(b)[i]));
@@ -44,7 +44,7 @@ describe("the two roads to a dark hand", () => {
     expect(apart(sap(tell(start.more + 10).stage), shinyRed(96))).toBeLessThan(40);
     expect(apart(sap(tell(start.shut + 10.4).stage), NEAR_BLACK)).toBeLessThan(12);
     const { tints, front } = tell(start.yours - 0.1).stage;
-    expect([tints[1], tints[3]]).toEqual([shinyRed(96), shinyBlue(96, 100, 100, 100)]);
+    expect([tints[1], tints[3]]).toEqual([shinyRed(96), shinyBlue(96, 100, 100, 100, 100)]);
     expect(front).toEqual([1, 1]);
   });
 
@@ -76,10 +76,10 @@ describe("handing the slider over", () => {
     let worst = 0;
     for (const up of [0, 44, 80, 96, 100])
       for (const delphinidin of [0, 50, 100])
-        for (const decomposition of [0, 50, 100])
+        for (const [ph, decomposition] of [[0, 0], [0, 100], [50, 50], [100, 0], [100, 100]])
           for (const flavone of [0, 50, 100]) {
-            const levels = { biosynthesis: up, stabilization: up, transport: up, delphinidin, decomposition, flavone };
-            const st = STORY.live({ depth: 2, values: levels, left: "#c78999", right: "#c78999" }), hand = shinyBlue(up, delphinidin, decomposition, flavone);
+            const levels = { biosynthesis: up, stabilization: up, transport: up, delphinidin, ph, decomposition, flavone };
+            const st = STORY.live({ depth: 2, values: levels, left: "#c78999", right: "#c78999" }), hand = shinyBlue(up, delphinidin, ph, decomposition, flavone);
             worst = Math.max(worst, apart(sap(st), hand));
             expect(apart(sap(st), hand), JSON.stringify(levels)).toBeLessThan(45);
           }
