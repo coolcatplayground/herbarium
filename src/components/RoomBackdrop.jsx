@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import Picture from "./Picture";
+import RoomPeek from "./RoomPeek";
 import { TALL, roomFile } from "../data/light";
 import { HOME, LIVES_IN, emptied, isOut, useStrolls } from "../data/strolls";
 
@@ -21,28 +20,9 @@ import { HOME, LIVES_IN, emptied, isOut, useStrolls } from "../data/strolls";
 // Where one of the cats is painted at work and is out just now, it is the same room with
 // an empty chair.
 export default function RoomBackdrop({ image: painting, focus = "50%" }) {
-  const [bare, setBare] = useState(false);
   const { trip } = useStrolls();
   const cat = LIVES_IN[painting];
   const image = cat && isOut(trip, cat) && trip.room !== HOME[cat] ? emptied(painting) : painting;
-
-  // The class lives on <body> rather than in React's tree because what it
-  // hides — the header, the footer, the page's own content — sits outside this
-  // component entirely.
-  useEffect(() => {
-    document.body.classList.toggle("room-only", bare);
-    return () => document.body.classList.remove("room-only");
-  }, [bare]);
-
-  // Leaving has to be possible without finding the button again.
-  useEffect(() => {
-    if (!bare) return;
-    const onKey = (e) => {
-      if (e.key === "Escape") setBare(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [bare]);
 
   if (!image) return null;
   const base = import.meta.env.BASE_URL;
@@ -62,28 +42,7 @@ export default function RoomBackdrop({ image: painting, focus = "50%" }) {
         />
       </div>
 
-      {/* Portalled to <body> so that hiding the page cannot hide the control
-          that brings it back. The button is the one thing that must survive
-          whatever it does. */}
-      {createPortal(
-        <button
-          type="button"
-          className={`room-peek${bare ? " is-bare" : ""}`}
-          aria-pressed={bare}
-          onClick={() => setBare((b) => !b)}
-          title={bare ? "Bring the collection back (Esc)" : "Clear the page and look at the room"}
-        >
-          <span className="room-peek__glyph" aria-hidden="true" />
-          {/* The label says what the button will do next, not what state it is
-              in — a toggle's text is only useful as a promise. Both halves are
-              the curator speaking: an invitation out to the painting, and an
-              invitation back to the work. */}
-          <span className="room-peek__text">
-            {bare ? "Back to the collection" : "Enjoy the scenery"}
-          </span>
-        </button>,
-        document.body
-      )}
+      <RoomPeek />
     </>
   );
 }

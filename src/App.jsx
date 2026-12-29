@@ -12,6 +12,7 @@ import Manuscripts from "./pages/Manuscripts";
 import FutureSpecies from "./pages/FutureSpecies";
 import About from "./pages/About";
 import Notebook from "./pages/Notebook";
+import EvidenceRoom from "./pages/EvidenceRoom";
 import NotebookPocket from "./components/NotebookPocket";
 import VisitingCat from "./components/VisitingCat";
 import NotFound from "./pages/NotFound";
@@ -19,6 +20,7 @@ import "./styles/tokens.css";
 import "./styles/notebook.css";
 import "./styles/petal.css";
 import "./styles/reading.css";
+import "./styles/evidence.css";
 
 export default function App() {
   return (
@@ -40,6 +42,7 @@ export default function App() {
           <Route path="/future-species" element={<FutureSpecies />} />
           <Route path="/about" element={<About />} />
           <Route path="/notebook" element={<Notebook />} />
+          <Route path="/evidence-room" element={<EvidenceRoom />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

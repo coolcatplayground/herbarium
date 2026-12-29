@@ -356,6 +356,7 @@ export default function Minimap() {
                     }}
                   >
                     <title>{r.title}</title>
+                    {r.reach && <path className="map__reach" d={r.reach} />}
                     <path d={r.shape} />
                   </a>
                 ))}

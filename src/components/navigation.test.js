@@ -11,7 +11,7 @@ const source = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 describe("the bar across the top", () => {
   it("has a picture for every room it opens a window onto", () => {
     const rooms = [...source("./NavHeader.jsx").matchAll(/room: "([\w-]+)"/g)].map((m) => m[1]);
-    expect(rooms).toHaveLength(6);
+    expect(rooms).toHaveLength(7);
     for (const r of rooms) expect(pub(`rooms/peek/${r}.webp`), r).toBe(true);
   });
 

@@ -28,6 +28,7 @@ const ROOMS = [
   "curator-room", // the Curator's Note
   "key-hall", // the Determination Key, and a wrong address
   "front-garden", // the visitor's notebook
+  "evidence-room", // the Evidence Room, where the painting is the page
 ];
 
 for (const name of process.argv.length > 2 ? process.argv.slice(2) : ROOMS) {

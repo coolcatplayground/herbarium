@@ -129,7 +129,7 @@ describe("head of security", () => {
   it("goes everywhere, about twice as often as the others, and always tells", () => {
     const patrols = outings.filter((s) => s.is.cat === "security");
     expect(patrols.length / outings.length).toBeGreaterThan(0.24);
-    expect(new Set(patrols.map((s) => s.is.room)).size).toBe(9);
+    expect(new Set(patrols.map((s) => s.is.room)).size).toBe(10);
     const told = steps.filter((s) => s.was?.cat === "security" && !s.is && s.was.met && s.here !== s.was.room);
     expect(told.length).toBeGreaterThan(20);
     for (const s of told) expect(s.news).toBe(s.was.room);
@@ -218,7 +218,7 @@ describe("the rooms they leave and the rooms they visit", () => {
 
 describe("the notebook's page of the cats", () => {
   it("counts nothing that can never be heard", () => {
-    const heard = new Set(), rooms = ["hall", "gallery", "reading", "grafting", "mounting", "key", "propagation", "attic", "garden"];
+    const heard = new Set(), rooms = ["hall", "gallery", "reading", "grafting", "mounting", "key", "propagation", "attic", "evidence", "garden"];
     let said = [], n = 0;
     const random = () => ((n = (n * 1103515245 + 12345) % 2147483648) / 2147483648);
     const say = ({ id }) => { heard.add(id); said = [...said.filter((s) => s !== id), id]; };

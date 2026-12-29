@@ -15,7 +15,7 @@ import { EVERYBODY, MEOWS, PATROL } from "./meows";
 export const HOME = { claude: "key", codex: "grafting", suno: "propagation", security: "attic" };
 const CATS = Object.keys(HOME);
 // Every room with a floor to visit. The garden is one path wide.
-const PLACES = ["hall", "gallery", "reading", "grafting", "mounting", "key", "propagation", "attic"];
+const PLACES = ["hall", "gallery", "reading", "grafting", "mounting", "key", "propagation", "attic", "evidence"];
 // On patrol it looks at that too.
 const ROUNDS = [...PLACES, "garden"];
 

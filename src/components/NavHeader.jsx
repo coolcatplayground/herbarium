@@ -27,6 +27,8 @@ export const GLYPHS = {
   propagation: "M12 21v-8M12 13c-3 0-5-2-5-5 3 0 5 2 5 5ZM12 13c3 0 5-2 5-5-3 0-5 2-5 5ZM5 21h14",
   // a framed scene on a wall — the habitat rooms
   exhibition: "M3 5h18v12H3zM3 17l5-5 3 3 4-4 5 4M8.5 9.5h.01",
+  // the tag on a piece of evidence
+  evidence: "M9 3h6l4 5v13H5V8zM12 7.6h.01M9 13h6M9 17h4",
   // a pencil over a page
   notes: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4",
   // the small-screen menu, shut and open
@@ -56,6 +58,7 @@ const ITEMS = [
   { to: "/grafting-bench", label: "Grafting Bench", glyph: "graft", room: "grafting-bench", hint: "Case files pairing a specimen with real published research", doors: CASE_DOORS },
   { to: "/manuscripts", label: "Reading Room", glyph: "reading", room: "reading-room", hint: "The open-access papers behind the annotations" },
   { to: "/future-species", label: "Propagation Bench", glyph: "propagation", room: "propagation-bench", hint: "Speculative specimens grown from real botany" },
+  { to: "/evidence-room", label: "Evidence Room", glyph: "evidence", room: "evidence-room", hint: "The curator\u2019s office, and a sealed box with a mystery in it" },
   // Deliberately not "Field Notes": a Field Note is the per-specimen botanical
   // reading on a specimen face, and reusing the phrase for the about page made
   // one term mean two things in the same navigation.
@@ -150,7 +153,7 @@ export default function NavHeader() {
   const { seen } = useNotebook();
   const active = ITEMS.find((i) => i.to === pathname || (i.inside && pathname.startsWith(i.inside)))?.to;
 
-  // On a small screen the tabs fold behind one Menu button, which opens the six
+  // On a small screen the tabs fold behind one Menu button, which opens the seven
   // rooms as pictures.
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -229,7 +232,7 @@ export default function NavHeader() {
 
   // The panel stands under its tab, kept inside the page, and takes the size of
   // what is in it, so moving along the bar reshapes one window instead of
-  // opening six.
+  // opening seven.
   useLayoutEffect(() => {
     if (!peek) return;
     const box = panel.current;
@@ -333,7 +336,7 @@ export default function NavHeader() {
                   >
                     {/* The room itself, for the small-screen menu, once somebody
                         opens it. Not loading="lazy": that counts a closed menu as
-                        near enough, and every phone fetched all six. */}
+                        near enough, and every phone fetched all of them. */}
                     <img className="site-nav__pic" src={opened ? windowOnto(item) : undefined} alt="" width="640" height="360" />
                     <NavGlyph name={item.glyph} />
                     <span>{item.label}</span>

@@ -560,12 +560,9 @@ p > .met { margin-left: 10px; }
 /* The menu's tile for it, on a phone or a tablet. */
 .site-nav__own { display: none; }
 @media (max-width: 1020px) {
-  .site-nav__own { display: block; grid-column: 1 / -1; animation-delay: 240ms !important; }
-  .site-nav__own .site-nav__link,
-  .site-nav__own .site-nav__link[aria-current] { aspect-ratio: auto; height: 84px; align-items: center; padding-left: 82px; }
-  .site-nav__own .site-nav__link::before { background: linear-gradient(90deg, rgba(20, 16, 10, 0.86) 20%, rgba(20, 16, 10, 0.5) 62%, rgba(20, 16, 10, 0.12)); }
+  .site-nav__own { display: block; animation-delay: 280ms !important; }
   .site-nav__own .site-nav__pic { object-position: 50% 42%; }
-  .site-nav__book { position: absolute; left: 21px; top: 9px; width: 42px; height: auto; rotate: 7deg; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6)); }
+  .site-nav__book { position: absolute; right: 14px; top: 10px; width: 34px; height: auto; rotate: 7deg; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6)); }
   .site-nav__count { display: block; margin-top: 2px; font-size: 0.8rem; font-weight: 400; }
 }
 

@@ -1,0 +1,284 @@
+/* The Evidence Room (pages/EvidenceRoom.jsx, components/CaseBox.jsx): the painting is the
+   page. --u is one of its pixels on this screen, so whatever is measured on the painting
+   stays where it belongs at every size. */
+@property --u { syntax: "<length>"; inherits: true; initial-value: 1px; }
+
+.evidence {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 612px;
+  margin-top: calc(-1 * var(--bar-height)); /* the bar is glass here too */
+  overflow: hidden;
+  background: #14181e;
+  container-type: size;
+}
+#root:has(.evidence) .site-footer { margin-top: 0; }
+.evidence > * { --u: max(100cqw / 1672, 100cqh / 941); }
+
+/* the part of the room that is seen: all of it, or as much as a phone can show at once */
+.evidence__look {
+  position: absolute;
+  inset: 0;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.evidence__look::-webkit-scrollbar { display: none; }
+.evidence__world { position: relative; width: calc(1672 * var(--u)); height: 100%; overflow: clip; }
+/* where a window is wider than the painting, more is cut off above than below: the desk is down there */
+.evidence__plane {
+  position: absolute;
+  left: 0;
+  top: calc((100cqh - 941 * var(--u)) * 0.62);
+  width: 100%;
+  height: calc(941 * var(--u));
+  isolation: isolate;
+}
+.evidence__painting { display: block; width: 100%; height: 100%; }
+
+/* ---- Outside: the fog goes by ---- */
+.evidence__fog { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.evidence__drift { animation: fog-by 46s ease-in-out infinite alternate; }
+.evidence__drift--back { animation-duration: 71s; animation-direction: alternate-reverse; opacity: 0.8; }
+@keyframes fog-by { from { transform: translateX(-90px); } to { transform: translateX(150px); } }
+
+/* ---- What there is to look at ---- */
+.evidence__things { margin: 0; padding: 0; list-style: none; }
+.evidence__thing {
+  position: absolute;
+  left: calc(var(--l) * var(--u));
+  top: calc(var(--t) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: help;
+  -webkit-tap-highlight-color: transparent;
+}
+/* a little more of the lamplight falls on it */
+.evidence__thing::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background: radial-gradient(closest-side, rgba(255, 226, 164, 0.95), rgba(255, 214, 140, 0.4) 58%, transparent);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  pointer-events: none;
+}
+.evidence__thing:hover::after,
+.evidence__thing[aria-expanded="true"]::after { opacity: 1; }
+.evidence__thing:focus-visible { outline: 2px solid var(--gold-line); outline-offset: -2px; }
+
+/* ---- What the curator says about it ---- */
+.evidence__slip {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  translate: calc(-50% + var(--dx, 0px)) calc(-100% - 12px);
+  display: grid;
+  gap: 3px;
+  width: max-content;
+  max-width: min(272px, 100cqw - 24px);
+  padding: 11px 17px 13px;
+  border-radius: 5px;
+  background: linear-gradient(176deg, #fffdf6, #f3ead6);
+  box-shadow: 0 0 0 1px rgba(92, 70, 40, 0.35), 0 16px 30px -8px rgba(4, 6, 10, 0.8);
+  color: #45382a;
+  pointer-events: none; /* what lies under it can still be pointed at */
+  animation: slip-in 0.24s cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+.evidence__slip:has(a) { pointer-events: auto; }
+.evidence__slip[data-below] { translate: calc(-50% + var(--dx, 0px)) 14px; }
+@keyframes slip-in { from { opacity: 0; transform: translateY(5px); } }
+.evidence__slip::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - var(--dx, 0px));
+  top: 100%;
+  width: 16px;
+  height: 9px;
+  margin-left: -8px;
+  background: #f3ead6;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.evidence__slip[data-below]::after { top: auto; bottom: 100%; background: #fffdf6; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.evidence__slip strong { font-family: var(--font-display); font-size: 0.96rem; font-weight: 600; color: var(--botanical-green-deep); }
+.evidence__slip span { font-family: var(--font-structural); font-size: 1.32rem; font-weight: 600; line-height: 1.1; text-wrap: balance; }
+.evidence__slip a { justify-self: start; margin-top: 5px; font-size: 0.84rem; font-weight: 700; color: var(--leaf-ink); }
+
+/* ---- The sign that hangs in the window ---- */
+.evidence__sign {
+  position: absolute;
+  z-index: 3;
+  left: calc(50cqw + 141 * var(--u));
+  top: calc(var(--bar-height) + 22px);
+  width: min(424px, 100cqw - 28px);
+  padding: 13px 26px 16px;
+  border-radius: 11px;
+  background: linear-gradient(158deg, #24442f, #12261b 72%);
+  box-shadow: inset 0 0 0 1.5px #b8914a, inset 0 0 0 4.5px rgba(0, 0, 0, 0.24), 0 18px 30px -10px rgba(4, 6, 10, 0.85);
+  color: #ece4cf;
+  text-align: center;
+  translate: -50% 0;
+}
+/* its two chains, up to where the bar hides them */
+.evidence__sign::before,
+.evidence__sign::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 5px);
+  width: 4px;
+  height: 100px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(180deg, #e2c47e 0 4px, #7d5d25 4px 5px, transparent 5px 7px);
+}
+.evidence__sign::before { left: 30px; }
+.evidence__sign::after { right: 30px; }
+.evidence__sign h2 { margin: 1px 0 5px; font-size: 1.6rem; line-height: 1.15; color: #fbf3dd; }
+.evidence__sign p { margin: 0; font-size: 0.92rem; line-height: 1.45; text-wrap: balance; }
+.evidence__sign .evidence__above { font-family: var(--font-structural); font-size: 1.2rem; font-weight: 700; line-height: 1.1; color: #ecd394; }
+.evidence__sign .evidence__swipe { display: none; margin-top: 7px; font-size: 0.72rem; color: #cdbf98; }
+/* On a narrow screen it spans the whole window. There it is drawn up like a blind while
+   somebody looks around, and let down again in front of the box. */
+@container (max-width: 900px) {
+  .evidence__sign { left: 50%; transition: opacity 420ms ease, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+  .evidence[data-looking] .evidence__sign { transform: translateY(calc(-100% - 60px)); }
+}
+/* where half of the room or more is out of sight */
+@container (max-aspect-ratio: 9 / 10) { .evidence__sign .evidence__swipe { display: block; } }
+
+/* ---- The box, and the tag that hangs from it ---- */
+.casebox {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.casebox:focus-visible { outline: none; }
+.casebox__light {
+  position: absolute;
+  left: calc(var(--l) * var(--u));
+  top: calc(var(--t) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  pointer-events: auto;
+  cursor: pointer;
+}
+.casebox__light::after {
+  content: "";
+  position: absolute;
+  inset: -34% -22%;
+  background: radial-gradient(closest-side, rgba(255, 224, 158, 1), rgba(255, 208, 128, 0.42) 56%, transparent);
+  mix-blend-mode: soft-light;
+  opacity: 0.32;
+  transition: opacity 0.4s ease;
+}
+.casebox:is(:hover, :focus-visible) .casebox__light::after { opacity: 1; }
+.casebox__string { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.casebox__string path { fill: none; stroke-linecap: round; }
+.casebox__cord { stroke: #cdb283; stroke-width: 3; }
+.casebox__shade { stroke: rgba(10, 6, 2, 0.5); stroke-width: 4; }
+.casebox__string .casebox__twist { stroke: #8f7346; stroke-width: 2.6; stroke-linecap: butt; stroke-dasharray: 1.3 3.1; opacity: 0.55; }
+.casebox__string [data-way="near"] { display: none; }
+/* From the edge of the desk down it hangs freely, and swings from there. */
+.casebox__hang {
+  position: absolute;
+  left: calc(var(--ex) * var(--u));
+  top: calc(var(--ey) * var(--u));
+  transform-origin: 0 0;
+}
+.casebox__fall {
+  position: absolute;
+  left: calc(-1.5 * var(--u));
+  top: 0;
+  width: calc(3 * var(--u));
+  height: calc(34 * var(--u) + 16px);
+  background: linear-gradient(90deg, #a68a5c, #dcc496 45%, #a98d5f);
+}
+.casebox__tag {
+  position: absolute;
+  left: -118px;
+  top: calc(34 * var(--u));
+  display: grid;
+  justify-items: center;
+  width: 236px;
+  padding: 30px 16px 13px;
+  pointer-events: auto;
+  cursor: pointer;
+  color: #3d2c17;
+  filter: drop-shadow(0 1px 0 rgba(255, 246, 220, 0.25)) drop-shadow(0 12px 12px rgba(4, 4, 8, 0.6));
+}
+/* the kraft paper, its two cut corners and the ring round its hole */
+.casebox__tag::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 50% 16px, #96713f 0 7px, #c79f60 7.5px 11px, transparent 11.5px),
+    linear-gradient(165deg, #ecd9b1, #dcc495 58%, #cfb37f);
+  clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%, 0 24px);
+  -webkit-mask: radial-gradient(circle at 50% 16px, transparent 4.5px, #000 5px);
+  mask: radial-gradient(circle at 50% 16px, transparent 4.5px, #000 5px);
+}
+.casebox:focus-visible .casebox__tag { outline: 2px solid var(--gold-line); outline-offset: 4px; border-radius: 4px; }
+.casebox__kind { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: #6a4a22; }
+.casebox__name { margin-top: 2px; font-family: var(--font-display); font-size: 1.36rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+.casebox__about { font-size: 0.82rem; line-height: 1.3; color: #5a4526; }
+.casebox__line {
+  align-self: stretch;
+  justify-self: stretch;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1.5px dashed rgba(94, 66, 28, 0.5);
+  font-family: var(--font-structural);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #7c2b26;
+}
+.casebox__line .oneof { align-items: center; text-wrap: balance; }
+.casebox:is(:hover, :focus-visible) .casebox__hang,
+.casebox__hang[data-swing] { animation: tag-swing 1.7s ease-out; }
+@keyframes tag-swing {
+  0% { transform: rotate(0); }
+  16% { transform: rotate(3.4deg); }
+  38% { transform: rotate(-2.5deg); }
+  60% { transform: rotate(1.4deg); }
+  80% { transform: rotate(-0.6deg); }
+  100% { transform: rotate(0); }
+}
+@container (max-width: 640px) {
+  .casebox__string [data-way="near"] { display: inline; }
+  .casebox__string [data-way="far"] { display: none; }
+  .casebox__hang { left: calc(var(--nx) * var(--u)); top: calc(var(--ny) * var(--u)); }
+  .casebox__fall { height: calc(20 * var(--u) + 16px); }
+  .casebox__tag { left: -104px; top: calc(20 * var(--u)); width: 208px; padding-inline: 12px; }
+}
+/* a low window keeps more of its fog, and some air under the tag */
+@container (min-width: 901px) and (max-height: 780px) {
+  .evidence__plane { top: calc((100cqh - 941 * var(--u)) * 0.88); }
+  .evidence__sign { top: calc(var(--bar-height) + 15px); padding-block: 9px 12px; }
+  .evidence__sign h2 { margin-bottom: 3px; font-size: 1.45rem; }
+}
+
+/* "Enjoy the scenery" */
+.evidence__sign,
+.evidence__slip,
+.casebox { transition: opacity 420ms ease; }
+body.room-only :is(.evidence__sign, .evidence__slip, .casebox) { opacity: 0; pointer-events: none; }
+body.room-only :is(.casebox__light, .casebox__tag, .evidence__thing) { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .evidence__sign, .evidence__slip, .casebox { transition: none; }
+  .evidence__drift { animation: none; }
+}

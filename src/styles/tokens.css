@@ -1797,12 +1797,12 @@ html { scroll-padding-top: calc(var(--bar-height) + 14px); }
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   height: 42px;
-  padding: 0 13px;
+  padding: 0 9px; /* seven tabs and the name fill the container to its edge */
   border-radius: 999px;
   color: var(--ink);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -1811,6 +1811,10 @@ html { scroll-padding-top: calc(var(--bar-height) + 14px); }
 .site-nav__link:hover { color: var(--botanical-green-deep); }
 .site-nav__link[aria-current] { color: var(--paper-light); }
 .site-nav__pic { display: none; }
+@media (min-width: 1021px) {
+  .bar__mark h1 { font-size: 1.62rem; }
+  .site-nav__link .glyph { width: 14px; height: 14px; }
+}
 .glyph { flex-shrink: 0; }
 .glyph path { stroke-dasharray: 1; stroke-dashoffset: 0; }
 /* Pointed at, a glyph is drawn again, stroke by stroke. */
@@ -1952,12 +1956,13 @@ html { scroll-padding-top: calc(var(--bar-height) + 14px); }
 .nav-scrim { display: none; }
 
 /* Between a laptop and a tablet the glyphs give up their room to the words. */
-@media (max-width: 1180px) {
-  .site-nav__link { padding: 0 12px; }
+@media (max-width: 1227px) {
+  .site-nav__link { padding: 0 10px; }
   .site-nav__link .glyph { display: none; }
 }
+@media (max-width: 1080px) { .site-nav__link { padding: 0 7px; } }
 
-/* Small screens: the menu is the six rooms themselves. */
+/* Small screens: the menu is the rooms themselves, and the notebook. */
 @media (max-width: 1020px) {
   .nav-toggle { display: inline-flex; }
   .site-nav::after,
@@ -1985,7 +1990,7 @@ html { scroll-padding-top: calc(var(--bar-height) + 14px); }
   }
   .site-nav__list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
   }
   .site-nav__list::before,
@@ -2041,6 +2046,7 @@ html { scroll-padding-top: calc(var(--bar-height) + 14px); }
   .site-nav li:nth-child(4) { animation-delay: 120ms !important; }
   .site-nav li:nth-child(5) { animation-delay: 160ms !important; }
   .site-nav li:nth-child(6) { animation-delay: 200ms !important; }
+  .site-nav li:nth-child(7) { animation-delay: 240ms !important; }
   .nav-scrim {
     display: block;
     position: fixed;
@@ -2181,6 +2187,7 @@ body.room-only .map { opacity: 0; pointer-events: none; }
 }
 .map__room:hover path,
 .map__room:focus-visible path { fill: rgba(255, 236, 178, 0.2); stroke: #ffd97a; }
+.map__room .map__reach { display: none; }
 .map__plot circle { fill: transparent; }
 .map__plot .map__pin {
   fill: #fffaf0;
@@ -2208,6 +2215,8 @@ body.room-only .map { opacity: 0; pointer-events: none; }
   box-shadow: 0 2px 7px rgba(12, 10, 6, 0.45);
   pointer-events: none;
 }
+/* the smallest building, close to the edge of the plan */
+.map__tag[data-room="evidence"] { width: min-content; padding: 3px 8px; border-radius: 9px; font-size: 0.74rem; white-space: normal; }
 .map__tag[data-here] { background: var(--botanical-green-deep); color: var(--paper-light); }
 /* the name of the habitat being pointed at, over its pin */
 .map__tag--plot { z-index: 3; transform: translate(-50%, calc(-100% - 16px)); background: #ffe9ae; color: #3b2c1c; }
@@ -2232,6 +2241,9 @@ body.room-only .map { opacity: 0; pointer-events: none; }
   .map__plan :is(.you, .cat) { --cat: 36px; }
   .map__tag { padding: 3px 7px; border-radius: 9px; font-size: 0.72rem; }
   .map__tag:not([data-room="hall"]) { width: min-content; white-space: normal; }
+  .map__tag[data-room="evidence"] { padding: 2px 5px; font-size: 0.66rem; }
+  .map__room .map__reach,
+  .map__room:is(:hover, :focus-visible) .map__reach { display: inline; fill: transparent; stroke: none; }
   /* A fingertip covers three habitats at this size, so the hall opens as one. */
   .map__plot { display: none; }
   .map__close { top: -14px; right: -8px; }

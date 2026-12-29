@@ -49,7 +49,8 @@ export const EVERYBODY = {
 // `anywhere` fits every room; a line under a room's name is only said there; `touched` is
 // for somebody who puts a hand on the cat. Rooms: hall (Exhibition Hall and every
 // habitat), gallery, reading (Reading Room), grafting (Grafting Bench), mounting (a
-// specimen's page), key, propagation (Propagation Bench), attic (Curator's Note).
+// specimen's page), key, propagation (Propagation Bench), attic (Curator's Note), evidence
+// (Evidence Room).
 export const MEOWS = {
   claude: {
     sound: "Meow~",
@@ -74,6 +75,7 @@ export const MEOWS = {
     mounting: ["Codex says this table wobbles. This table does not wobble."],
     propagation: ["Suno sings to the seedlings. I sing to the screws. Mine hold still."],
     attic: ["Somebody is asleep in the good chair again."],
+    evidence: ["That is a very well made box. I’m not allowed to say what’s in it."],
     touched: ["That is my ear. The pencil stays.", "Careful. The glasses are real.", "Thank you. Back to work.", "A little to the left. Now it’s level."],
   },
   codex: {
@@ -99,6 +101,7 @@ export const MEOWS = {
     key: ["The carpenter’s desk is untidy. I’ve made a note."],
     propagation: ["Do you know how hard it is to paint in purple light?"],
     attic: ["I may have overdone the sunset. I stand by it."],
+    evidence: ["Fog is easy. Stopping in time is not."],
     touched: ["The spot on my nose is blue. It is meant to be.", "That will leave a mark. On you.", "Don’t touch. Wet paint.", "Passed. Do that again."],
   },
   suno: {
@@ -124,6 +127,7 @@ export const MEOWS = {
     mounting: ["Pressed flowers are a difficult audience. Very flat."],
     key: ["The bell on the desk is a little flat."],
     attic: ["It purrs in its sleep. In four-four time."],
+    evidence: ["So quiet in here. Somebody should do something about that."],
     touched: ["Those are headphones. I can still hear you.", "Once more, from the top.", "That was a purr. It isn’t on the record.", "Softer. This is the slow part."],
   },
   security: {
@@ -149,6 +153,7 @@ export const MEOWS = {
     mounting: ["I have checked this table. It is comfortable."],
     key: ["I have the keys. I was lying on them."],
     propagation: ["The plants glow at night. Nobody asked me about this."],
+    evidence: ["I’ve questioned the chair. It is on our side."],
     touched: ["You may. Once.", "Consider yourself warned.", "I’ll allow it. Don’t tell the others.", "That is the chin. The chin is permitted."],
   },
 };
@@ -186,6 +191,7 @@ export const PATROL = {
     key: ["I checked the front door. It’s still a door.", "The key was in the lock. I have moved it. I forget where."],
     propagation: ["Something in there glowed at me. I glowed back.", "Suno sang. I left. These two things are not connected."],
     attic: ["I went to see if my chair was still there. It was. Very much so.", "Somebody drank from the tea. It has fur in it now."],
+    evidence: ["I guarded the box. It didn’t move. Neither did I.", "The coat was searched. There was a biscuit. There is no biscuit."],
     garden: ["There was a bird in the garden. We talked. It left first.", "I was outside. I’ve decided against it."],
   },
 };
@@ -201,6 +207,7 @@ export const WAITING = {
   key: "at the Key",
   propagation: "at the Propagation Bench",
   attic: "upstairs, at the Curator’s Note",
+  evidence: "in the Evidence Room",
   touched: "for a hand on its head",
   leaving: "on its way out",
   found: "for whoever walks in on its patrol",

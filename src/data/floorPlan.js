@@ -7,7 +7,8 @@ export const PLAN = 1254;
 
 // `shape` is the room's outline, `at` the spot where the cat settles in it, and
 // `tag` where its name hangs, on a wall. `guest` is where another cat stands when it comes
-// to visit (strolls.js).
+// to visit (strolls.js). `reach`, for a building too narrow for a thumb on a phone's map,
+// is how far around it a touch still counts.
 export const ROOMS = {
   hall: { label: "Exhibition Hall", to: "/exhibition", at: [631, 458], guest: [484, 462], tag: [631, 42], shape: "M132 500 V196 Q132 30 300 30 H955 Q1122 30 1122 196 V500 Z" },
   gallery: { label: "Gallery", to: "/", at: [627, 676], guest: [756, 640], tag: [619, 806], shape: "M378 542 H860 V806 H378 Z" },
@@ -18,6 +19,8 @@ export const ROOMS = {
   propagation: { label: "Propagation Bench", to: "/future-species", at: [1062, 902], guest: [984, 1012], tag: [1052, 1136], shape: "M898 848 H1206 V1136 H898 Z" },
   // in the armchair, where head of security spends most of its shifts
   attic: { label: "Curator's Note", to: "/about", at: [135, 1052], guest: [248, 1060], tag: [186, 1156], shape: "M40 962 L187 862 L332 962 V1158 H40 Z" },
+  // a building of its own, at the end of the path that starts at the bench's garden door
+  evidence: { label: "Evidence Room", to: "/evidence-room", at: [1183, 352], guest: [1183, 262], tag: [1183, 206], shape: "M1130 206 H1236 V430 H1130 Z", reach: "M1074 172 H1254 V486 H1074 Z" },
   // outside: the gravel before the front door, where the notebook is read
   garden: { label: "Notebook", to: "/notebook", at: [756, 1206], tag: [588, 1214], shape: "M704 1146 H808 V1251 H704 Z", place: "the front garden, with your notebook" },
 };
@@ -31,6 +34,7 @@ const DOORS = [
   ["gallery", "mounting", [492, 794], [492, 864]],
   ["gallery", "key", [751, 794], [751, 864]],
   ["grafting", "propagation", [1047, 794], [1047, 864]],
+  ["grafting", "evidence", [1110, 584], [1182, 410]],
   ["reading", "attic", [184, 788], [184, 884]],
   ["key", "garden", [760, 1112], [757, 1164]],
 ];
