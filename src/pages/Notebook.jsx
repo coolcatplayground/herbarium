@@ -11,6 +11,9 @@ import { INK } from "../data/marks";
 import { countStamps, dayInWords, isKept, startNewNotebook, useNotebook } from "../data/notebook";
 import { addressOf, clueFor, findOpening, openings, shelveSpecimens, tally } from "../data/notebookLeaves";
 import { getSpecimenNote } from "../data/specimenNote";
+import { MEOWS, WAITING } from "../data/meows";
+import { SECURITY, STAFF } from "../data/staff";
+import { forgetCats, hasMet, overheard, useStrolls, waiting } from "../data/strolls";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import useMediaQuery from "../hooks/useMediaQuery";
 import useNotebookFiles from "../hooks/useNotebookFiles";
@@ -63,7 +66,7 @@ function Welcome({ seen, notebook }) {
         {count > 0 &&
           (asking ? (
             <p className="aside" role="group" aria-label="Start a new notebook?">
-              This clears {count === 1 ? "its one stamp" : `all ${count} stamps`} for good.{" "}
+              This clears {count === 1 ? "its one stamp" : `all ${count} stamps`} and what the cats have said, for good.{" "}
               <button type="button" className="quiet-button" onClick={() => setAsking(false)}>
                 Keep them
               </button>{" "}
@@ -73,6 +76,7 @@ function Welcome({ seen, notebook }) {
                 onClick={() => {
                   setAsking(false);
                   startNewNotebook();
+                  forgetCats();
                 }}
               >
                 Clear them
@@ -88,7 +92,100 @@ function Welcome({ seen, notebook }) {
   );
 }
 
+const CATS = [SECURITY, ...STAFF];
+const metSoFar = (strolls) => CATS.filter((c) => hasMet(strolls, c.id)).length;
+const pointer = () => window.matchMedia("(hover: hover)").matches;
+
+// The cats, who are met and not stamped. Whoever has not come by yet is only a shape,
+// with a clue in pencil like the specimens.
+function Cats({ who, onAsk }) {
+  const strolls = useStrolls();
+  const shared = overheard("all", strolls.said, pointer());
+  return (
+    <div className="cats">
+      <p className="eyebrow">No stamps for these</p>
+      <h2 tabIndex={-1}>The Cats</h2>
+      <p>
+        They are met, not collected: now and then one of them turns up in a room where it has no business. What it says
+        goes in here.
+      </p>
+      <ul className="cats__met">
+        {CATS.map(({ id, name, clue }) => {
+          const { held, lines } = overheard(id, strolls.said);
+          const known = hasMet(strolls, id);
+          return (
+            <li key={id}>
+              <button type="button" className="cats__one" data-cat={id} data-met={known || undefined} aria-pressed={who === id} onClick={() => onAsk(id)}>
+                <span className="cats__photo">
+                  <img src={painted(`staff/visit/${id}-shut.webp`)} alt="" width="512" height="512" />
+                </span>
+                <strong>{known ? name : "Not met yet"}</strong>
+                {known ? <span className="mono cats__count">{lines.length} of {held} lines</span> : <span className="cats__clue">{clue}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <button type="button" className="quiet-button cats__all" aria-pressed={who === "all"} onClick={() => onAsk("all")}>
+        What any of the four may say <span className="mono">{shared.lines.length} of {shared.held}</span>
+      </button>
+    </div>
+  );
+}
+
+const FEW = 11; // so many lines go on a page before somebody asks for the rest
+const COUNTED = ["", "one", "two", "three", "four"];
+function clueTo(who, said) {
+  const rest = waiting(who, said, pointer()).slice(0, 3).map(([at, n]) => `${COUNTED[n] ?? "several"} ${WAITING[at]}`);
+  if (rest.length) return `Still to hear: ${rest.join(", ")}.`;
+  const { held, lines } = overheard(who, said, pointer());
+  return lines.length === held ? "That is everything. From here on they repeat themselves." : null;
+}
+function Overheard({ who }) {
+  const strolls = useStrolls();
+  const [whole, setWhole] = useState(false);
+  const cat = CATS.find((c) => c.id === who);
+  const known = !cat || hasMet(strolls, who);
+  const day = strolls.met[who];
+  const { held, lines } = overheard(who, strolls.said, pointer());
+  const clue = known && clueTo(who, strolls.said);
+  const shown = whole ? lines : lines.slice(0, FEW);
+  return (
+    <div className="overheard">
+      <p className="eyebrow">Overheard</p>
+      <h3>{cat ? (known ? cat.name : "Somebody you have not met") : "Any of the four"}</h3>
+      {known && (
+        <p className="tally" style={share(lines.length, held)}>
+          <strong>{lines.length}</strong> of {held} {cat ? "lines of its own" : "lines"}
+          {day && <span className="aside">met on {dayInWords(day)}</span>}
+        </p>
+      )}
+      {lines.length ? (
+        <ol>
+          {shown.map((l) => (
+            <li key={l.id}>
+              <q>{cat ? MEOWS[who].sound : "Meow~"}</q> ({l.text})
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p>
+          {known ? "Nothing yet." : cat.clue} Stay in a room for a minute or two and somebody may come by. Put a hand on
+          them, and they say more.
+        </p>
+      )}
+      {lines.length > FEW && (
+        <button type="button" className="quiet-button" onClick={() => setWhole((w) => !w)}>
+          {whole ? "Only the latest" : `And ${lines.length - FEW} more`}
+        </button>
+      )}
+      {clue && <p className="overheard__clue">{clue}</p>}
+    </div>
+  );
+}
+
 function Contents({ shelves, seen, hop }) {
+  const met = metSoFar(useStrolls());
   return (
     <div className="contents">
       <h3 className="eyebrow">Contents</h3>
@@ -113,6 +210,15 @@ function Contents({ shelves, seen, hop }) {
             </li>
           );
         })}
+        <li>
+          <Link {...hop({ kind: "cats", id: "the-cats" })} className="contents__row" data-begun={met > 0 || undefined} style={{ "--dye": "#6b5a48", ...share(met, CATS.length) }}>
+            <img className="contents__paw" src={painted("letter/paw.webp")} alt="" width="215" height="220" />
+            <span className="contents__name">The cats</span>
+            <span className="contents__count mono">
+              {met} of {CATS.length}
+            </span>
+          </Link>
+        </li>
       </ol>
     </div>
   );
@@ -341,18 +447,32 @@ export default function Notebook() {
     leftAt = place ? { name: place.dataset.place, top: place.getBoundingClientRect().top } : null;
   }
 
+  // Whose words are on the page of the cats: the one asked for, or whoever spoke last.
+  const { said } = useStrolls();
+  const [asked, setAsked] = useState(null);
+  const latest = said.findLast((id) => !id.startsWith("all/"))?.split("/")[0];
+  const who = asked ?? (latest === "patrol" ? SECURITY.id : latest) ?? (said.length ? "all" : SECURITY.id);
+
+  function ask(cat) {
+    setAsked(cat);
+    // on a phone its words are further down the same page
+    if (!wide) requestAnimationFrame(() => table.current?.querySelector(".overheard")?.scrollIntoView({ block: "start", behavior: calm() ? "instant" : "smooth" }));
+  }
+
   // The two pages of an opening. On a phone they are one, the right under the left.
   const stamps = (o, page, extra) => (
     <Stamps habitat={o.habitat} held={o.specimens.length} specimens={page} seen={seen} notes={files.notes} wait={turning ? 900 : 350} {...extra} />
   );
   const left = (o, inTheAir) => {
     if (o.kind === "contents") return <Welcome seen={seen} notebook={{ kept: isKept() }} />;
+    if (o.kind === "cats") return <Cats who={who} onAsk={ask} />;
     if (o.kind === "last") return <LastWords seen={seen} />;
     if (o.sheet > 1) return stamps(o, o.pages[0], { turning: inTheAir, head: `${o.habitat.name}, continued` });
     return <Introduction habitat={o.habitat} specimens={o.specimens} seen={seen} />;
   };
   const right = (o, inTheAir) => {
     if (o.kind === "contents") return <Contents shelves={shelves} seen={seen} hop={hop} />;
+    if (o.kind === "cats") return <Overheard key={who} who={who} />;
     if (o.kind === "last") return <Certificate seen={seen} />;
     if (o.sheet > 1) return stamps(o, o.pages[1], { turning: inTheAir, from: o.pages[0].length });
     return stamps(o, o.pages[0], { turning: inTheAir });
@@ -360,7 +480,7 @@ export default function Notebook() {
 
   const was = turning && all[turning.from];
   const back = Boolean(turning) && turning.to < turning.from;
-  const name = (o) => (o !== opening && o.habitat && o.habitat === opening.habitat ? (o.sheet > opening.sheet ? "Overleaf" : "The leaf before") : o.kind === "contents" ? "Contents" : o.kind === "last" ? "The last page" : o.sheet > 1 ? `${o.habitat.name}, continued` : o.habitat.name);
+  const name = (o) => (o !== opening && o.habitat && o.habitat === opening.habitat ? (o.sheet > opening.sheet ? "Overleaf" : "The leaf before") : o.kind === "contents" ? "Contents" : o.kind === "cats" ? "The cats" : o.kind === "last" ? "The last page" : o.sheet > 1 ? `${o.habitat.name}, continued` : o.habitat.name);
   const step = (o, isBack) => {
     const side = isBack ? "step-bar__end step-bar__end--back" : "step-bar__end";
     const arrow = (

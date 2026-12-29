@@ -6,6 +6,7 @@ import { loadHabitatOverrides } from "../data/habitatOverridesLoader";
 import { countStamps, useNotebook } from "../data/notebook";
 import { leafOf, roomCompletedBy, shelveSpecimens } from "../data/notebookLeaves";
 import { member } from "../data/staff";
+import { HOME, hasMet, useStrolls } from "../data/strolls";
 
 // How long a word about a stamp stays up, in ms.
 const SAY = 7000;
@@ -21,6 +22,27 @@ export default function NotebookPocket() {
   const [jump, setJump] = useState(0);
   const [word, setWord] = useState(null);
   const before = useRef(seen);
+  // What the cats say goes into it too. After the first one a visitor has met, and only
+  // then, there is a word about it, once the cat has gone.
+  const strolls = useStrolls();
+  const heard = strolls.said.length;
+  const known = Object.keys(HOME).filter((cat) => hasMet(strolls, cat));
+  const first = known.length === 1 ? known[0] : null;
+  const earlier = useRef(heard);
+  useEffect(() => {
+    if (heard > earlier.current) setJump((n) => n + 1);
+    earlier.current = heard;
+  }, [heard]);
+  const [began] = useState(known.length > 0);
+  useEffect(() => {
+    if (!first || began) return undefined;
+    const clock = setInterval(() => {
+      if (document.querySelector(".visit__cat")) return;
+      clearInterval(clock);
+      setWord({ who: "claude", to: "/notebook?leaf=the-cats", title: "That was one of the four.", text: "The cats have a page in your notebook, with what they say." });
+    }, 1000);
+    return () => clearInterval(clock);
+  }, [first, began]);
 
   useEffect(() => {
     const was = before.current;

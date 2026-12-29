@@ -3,9 +3,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ROOMS } from "./floorPlan";
 import { ROOMS as PAINTED, roomFile } from "./light";
-import { EVERYBODY, MEOWS, PATROL } from "./meows";
+import { EVERYBODY, MEOWS, PATROL, WAITING } from "./meows";
 import { SECURITY, STAFF } from "./staff";
-import { HOME, LIVES_IN, OFF, PAUSE, TIMES, emptied, errand, isOut, look, parseStrolls, report, saying, spoken } from "./strolls";
+import { HOME, LIVES_IN, OFF, PAUSE, TIMES, emptied, errand, isOut, look, parseStrolls, report, saying, spoken, REPERTOIRE, hasMet, overheard, waiting } from "./strolls";
 
 const pub = (f) => fileURLToPath(new URL(`../../public/${f}`, import.meta.url));
 // the same dice every time
@@ -73,7 +73,7 @@ describe("the cats' outings", () => {
   });
 
   it("survive a reload, a clock that was turned back, and a scribbled page", () => {
-    const out = outings.find((s) => s.is.cat !== "security").is, state = { next: 5, last: "suno", trip: out, news: null, said: ["claude/hall/0"] };
+    const out = outings.find((s) => s.is.cat !== "security").is, state = { next: 5, last: "suno", trip: out, news: null, said: ["claude/hall/0"], met: { claude: "2026-12-29" } };
     expect(parseStrolls(JSON.stringify(state))).toEqual(state);
     const guard = { ...state, trip: outings.find((s) => s.is.cat === "security").is, news: "garden" };
     expect(parseStrolls(JSON.stringify(guard))).toEqual(guard);
@@ -213,5 +213,54 @@ describe("the rooms they leave and the rooms they visit", () => {
   it("have pictures of all four, looking over the edge, and of three on their way", () => {
     for (const cat of Object.keys(HOME)) for (const f of ["shut", "open", "blink"]) expect(existsSync(pub(`staff/visit/${cat}-${f}.webp`)), `${cat} ${f}`).toBe(true);
     for (const { id } of STAFF) for (const f of ["walk-1", "walk-2", "sits"]) expect(existsSync(pub(`map/${id}-${f}.webp`)), `${id} ${f}`).toBe(true);
+  });
+});
+
+describe("the notebook's page of the cats", () => {
+  it("counts nothing that can never be heard", () => {
+    const heard = new Set(), rooms = ["hall", "gallery", "reading", "grafting", "mounting", "key", "propagation", "attic", "garden"];
+    let said = [], n = 0;
+    const random = () => ((n = (n * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const say = ({ id }) => { heard.add(id); said = [...said.filter((s) => s !== id), id]; };
+    for (let round = 0; round < 60; round++)
+      for (const here of rooms) {
+        const moment = { here, hour: [7, 14, 23][round % 3], arrow: true, name: "Oddish", count: 9 };
+        for (const cat of Object.keys(HOME)) {
+          if (cat !== "security" && here !== HOME[cat] && here !== "garden") say(saying(cat, here, said, random, moment));
+          if (here !== "garden") say(saying(cat, "touched", said, random, moment));
+        }
+        for (const about of ["leaving", "found", "back"]) say(report(about, here, said, random));
+      }
+    const all = Object.values(REPERTOIRE).flat().map((l) => l.id);
+    expect(all.filter((id) => !heard.has(id))).toEqual([]);
+    expect([...heard].filter((id) => !all.includes(id))).toEqual([]);
+    expect(all.length).toBeLessThan(240); // or it would forget the first ones
+  });
+
+  it("shows the latest first, only this cat's, and no line about a pointer where there is none", () => {
+    const said = ["suno/hall/0", "all/anywhere/2", "claude/touched/1", "suno/anywhere/3"];
+    expect(overheard("suno", said).lines.map((l) => l.id)).toEqual(["suno/anywhere/3", "suno/hall/0"]);
+    expect(overheard("security", ["patrol/leaving/1", "patrol/garden/0"]).lines).toHaveLength(2);
+    expect(overheard("all", said, true).held - overheard("all", said, false).held).toBe(2);
+    expect(overheard("all", ["all/arrow/0"], false).lines).toHaveLength(1);
+    for (const { text } of REPERTOIRE.all) expect(text).not.toMatch(/[{}]/);
+  });
+
+  it("has a clue for every line that is only said somewhere", () => {
+    for (const who of Object.keys(REPERTOIRE)) for (const [at] of waiting(who, [])) expect(WAITING[at], `${who} ${at}`).toBeTruthy();
+    expect(waiting("claude", REPERTOIRE.claude.map((l) => l.id).filter((id) => !/reading|touched\/0/.test(id)))).toEqual([["reading", 1], ["touched", 1]]);
+    expect(waiting("security", []).map(([at]) => at)).toEqual(["touched", "leaving", "found", "back"]);
+    expect(waiting("all", [], false).some(([at]) => at === "arrow")).toBe(false);
+    expect(waiting("suno", REPERTOIRE.suno.map((l) => l.id))).toEqual([]);
+  });
+
+  it("knows whom a visitor has met, and since when", () => {
+    const met = spoken(START, "all/anywhere/0", "hall", 5000, "suno", "2026-12-29");
+    expect(met.met).toEqual({ suno: "2026-12-29" });
+    expect(spoken(met, "suno/hall/0", "hall", 5000, "suno", "2026-12-31").met).toEqual({ suno: "2026-12-29" });
+    expect([hasMet(met, "suno"), hasMet(met, "codex")]).toEqual([true, false]);
+    // somebody who met one before the days were kept
+    expect(hasMet(parseStrolls('{"said":["codex/hall/0"]}'), "codex")).toBe(true);
+    expect(parseStrolls('{"met":{"suno":"yesterday","dog":"2026-12-29","claude":"2026-12-29"}}').met).toEqual({ claude: "2026-12-29" });
   });
 });

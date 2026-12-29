@@ -107,8 +107,8 @@ describe("the leaves", () => {
     expect(new Set(seen).size).toBe(SPECIMENS.length);
     expect(seen).toHaveLength(SPECIMENS.length);
     for (const o of flat) for (const p of o.pages ?? []) expect(p.length, o.id).toBeLessThanOrEqual(PAGE);
-    // a phone turns one leaf to a habitat
-    expect(openings(shelves, false)).toHaveLength(HABITATS.length + 2);
+    // a phone turns one leaf to a habitat; the contents, the cats and the last page are extra
+    expect(openings(shelves, false)).toHaveLength(HABITATS.length + 3);
   });
 
   it("are found again by their address, and a wrong one opens at the contents", () => {

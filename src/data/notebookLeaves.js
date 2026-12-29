@@ -52,7 +52,7 @@ export function openings(shelves, wide) {
     }
     return [first, ...rest];
   });
-  return [{ kind: "contents", id: "contents" }, ...leaves, { kind: "last", id: "last" }];
+  return [{ kind: "contents", id: "contents" }, ...leaves, { kind: "cats", id: "the-cats" }, { kind: "last", id: "last" }];
 }
 
 // The opening an address means. A second sheet only exists where the notebook lies

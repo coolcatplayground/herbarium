@@ -1,7 +1,8 @@
 // What the cats say when a visitor meets one of them out of its room, and what it means.
 //
 // Everything in here is plain text and safe to rewrite by hand; add as many lines as you
-// like. Which one is said is left to chance, and nobody repeats themselves before they
+// like, best at the end of a list, because visitors' notebooks remember a line by its
+// place. Which one is said is left to chance, and nobody repeats themselves before they
 // have said the rest (strolls.js).
 
 // Lines that fit every cat.
@@ -187,4 +188,26 @@ export const PATROL = {
     attic: ["I went to see if my chair was still there. It was. Very much so.", "Somebody drank from the tea. It has fur in it now."],
     garden: ["There was a bird in the garden. We talked. It left first.", "I was outside. I’ve decided against it."],
   },
+};
+
+// Where the lines a visitor has not heard are waiting, as it is pencilled into their
+// notebook: "Still to hear: one in the Reading Room, four for a hand on its head."
+export const WAITING = {
+  gallery: "in the gallery",
+  hall: "in the Exhibition Hall",
+  reading: "in the Reading Room",
+  grafting: "at the Grafting Bench",
+  mounting: "beside a specimen",
+  key: "at the Key",
+  propagation: "at the Propagation Bench",
+  attic: "upstairs, at the Curator’s Note",
+  touched: "for a hand on its head",
+  leaving: "on its way out",
+  found: "for whoever walks in on its patrol",
+  back: "when it comes back from patrol",
+  morning: "before ten in the morning",
+  night: "after ten in the evening",
+  arrow: "about your mouse pointer",
+  specimen: "about whichever specimen you are looking at",
+  stamps: "for five stamps or more",
 };

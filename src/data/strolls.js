@@ -6,6 +6,7 @@
 // notebook: a reload doesn't send a cat home, and it goes nowhere else. Where a browser
 // refuses to keep anything it works for the length of the visit.
 import { useSyncExternalStore } from "react";
+import { today } from "./notebook";
 import { EVERYBODY, MEOWS, PATROL } from "./meows";
 
 // Where each of them lives. Head of security is different: it lies in whichever room the
@@ -41,7 +42,7 @@ export const OFF = 10 * SECOND;
 // How often a cat goes to the very room the visitor is in.
 const TO_YOU = 0.55;
 
-const EMPTY = Object.freeze({ next: 0, last: null, trip: null, news: null, said: Object.freeze([]) });
+const EMPTY = Object.freeze({ next: 0, last: null, trip: null, news: null, said: Object.freeze([]), met: Object.freeze({}) });
 const within = ([from, to], r) => Math.round(from + (to - from) * r);
 const pick = (list, r) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
 
@@ -101,10 +102,10 @@ export function report(about, from, said = [], random = Math.random) {
 
 // What it says there, left to chance: something about the room, something of its own, a
 // line that fits every cat, or one that fits the moment. `moment` is what there is to
-// know: { hour, arrow, name, count }, see EVERYBODY in meows.js. Nothing is said twice
+// know: { here, hour, arrow, name, count }, see EVERYBODY in meows.js. Nothing is said twice
 // before everything has been said; after that, what was said longest ago.
 export function saying(cat, room, said = [], random = Math.random, moment = {}) {
-  const { hour, arrow, name, count = 0 } = moment;
+  const { here, hour, arrow, name, count = 0 } = moment;
   const lines = (from, who, where) => named(who, where, from[where]).map((l) => ({ ...l, text: l.text.replace("{name}", name).replace("{count}", count) }));
   const shared = (where) => lines(EVERYBODY, "all", where);
   const now = [
@@ -117,12 +118,47 @@ export function saying(cat, room, said = [], random = Math.random, moment = {}) 
   const own = lines(MEOWS[cat], cat, room);
   // [how readily, which lines]
   const heaps = [[room === "touched" ? 7 : 3, own], [3, lines(MEOWS[cat], cat, "anywhere")], [3, shared("anywhere")], [2, now]];
+  // a hand on it may bring up the room, too: head of security has no other occasion
+  if (room === "touched") heaps.push([3, lines(MEOWS[cat], cat, here)]);
   const fresh = heaps.map(([k, heap]) => [k, unsaid(heap, said)]).filter(([, heap]) => heap.length);
   if (!fresh.length) return pick(oldest(heaps.flatMap(([, heap]) => heap), said), random());
   let at = random() * fresh.reduce((sum, [k]) => sum + k, 0);
   const [, heap] = fresh.find(([k]) => (at -= k) < 0) ?? fresh.at(-1);
   return pick(heap, random());
 }
+
+// Everything there is to hear, for the notebook: each cat's own lines, and under "all" the
+// ones any of them may say. What was only true at the time is left open.
+const open = (text) => text.replace(/\{\w+\}/g, "…");
+const lists = (who, from) => Object.entries(from).flatMap(([where, l]) => (Array.isArray(l) ? named(who, where, l) : []));
+export const REPERTOIRE = {
+  ...Object.fromEntries(CATS.map((cat) => [cat, lists(cat, MEOWS[cat])])),
+  all: lists("all", EVERYBODY).map((l) => ({ ...l, text: open(l.text) })),
+};
+REPERTOIRE.security.push(...lists("patrol", PATROL), ...lists("patrol", PATROL.from));
+
+// Of these, the ones a visitor has heard, the latest first, and how many there are to
+// hear. Where there is no mouse pointer nobody talks about one.
+export function overheard(who, said, arrow = true) {
+  const lines = new Map(REPERTOIRE[who].filter((l) => arrow || !l.id.startsWith("all/arrow/") || said.includes(l.id)).map((l) => [l.id, l]));
+  return { held: lines.size, lines: said.filter((id) => lines.has(id)).map((id) => lines.get(id)).reverse() };
+}
+
+// Where the rest of them are waiting: [["reading", 1], ["touched", 4]], in the order of
+// meows.js. What can be said anywhere needs no clue, and head of security says its own
+// only to whoever puts a hand on it.
+export function waiting(who, said, arrow = true) {
+  const rest = new Map();
+  for (const { id } of REPERTOIRE[who]) {
+    const [from, where] = id.split("/");
+    const at = from === "security" ? "touched" : from === "patrol" && ROUNDS.includes(where) ? "back" : where;
+    if (at !== "anywhere" && !said.includes(id) && (arrow || at !== "arrow")) rest.set(at, (rest.get(at) ?? 0) + 1);
+  }
+  return [...rest];
+}
+
+// Whoever has said something of its own has been met, also before the days were kept.
+export const hasMet = (state, cat) => Boolean(state.met[cat]) || overheard(cat, state.said).lines.length > 0;
 
 // ---- kept in the browser, the way notebook.js does it
 const KEY = "cc-herbarium-cats";
@@ -131,7 +167,7 @@ const MEMORY = 240; // so many lines, more than there are
 // Only what this file could have written comes back out of it.
 export function parseStrolls(text) {
   try {
-    const { next, last, trip, news, said } = JSON.parse(text) ?? {};
+    const { next, last, trip, news, said, met } = JSON.parse(text) ?? {};
     const time = (t) => (Number.isFinite(t) && t > 0 ? t : 0);
     const guard = trip?.cat === "security";
     const out = trip && CATS.includes(trip.cat) && (guard ? ROUNDS : PLACES).includes(trip.room) && time(trip.since) && time(trip.until) > trip.since && trip.until - trip.since <= TIMES.stay[1];
@@ -141,6 +177,7 @@ export function parseStrolls(text) {
       trip: out ? { cat: trip.cat, room: trip.room, since: trip.since, until: trip.until, met: Number.isInteger(trip.met) && trip.met >= 0 ? trip.met : 0, at: time(trip.at), ...(guard && { away: Math.min(TIMES.patrol[1], time(trip.away)) }) } : null,
       news: ROUNDS.includes(news) ? news : null,
       said: Array.isArray(said) ? said.filter((s) => typeof s === "string" && /^[a-z]+\/[a-z]+\/\d+$/.test(s)).slice(-MEMORY) : [],
+      met: Object.fromEntries(CATS.filter((c) => /^\d{4}-\d\d-\d\d$/.test(met?.[c])).map((c) => [c, met[c]])),
     };
   } catch {
     return EMPTY;
@@ -189,9 +226,9 @@ export function tick(here) {
 
 // It has said this. A word to a hand that touched it doesn't count, a goodbye begins the
 // patrol, being found ends it, and news is only news once.
-export function spoken(state, id, about, now) {
-  const { trip } = state;
-  const next = { ...state, said: [...state.said.filter((s) => s !== id), id].slice(-MEMORY) };
+export function spoken(state, id, about, now, cat, day) {
+  const { trip, met = {} } = state;
+  const next = { ...state, said: [...state.said.filter((s) => s !== id), id].slice(-MEMORY), met: !cat || met[cat] ? met : { ...met, [cat]: day } };
   if (about === "touched") return next;
   if (about === "back") return { ...next, news: null };
   if (!trip) return next;
@@ -199,7 +236,10 @@ export function spoken(state, id, about, now) {
   if (about === "leaving") return { ...next, trip: { ...trip, met: 1, at: now, until: now + OFF + trip.away } };
   return { ...next, trip: { ...trip, met: trip.met + 1, at: now } };
 }
-export const hasSaid = (id, about) => write(spoken(read(), id, about, Date.now()));
+export const hasSaid = (id, about, cat) => write(spoken(read(), id, about, Date.now(), cat, today()));
+
+// A new notebook: nobody has been met, nothing has been heard.
+export const forgetCats = () => write({ ...read(), said: [], met: {} });
 
 function subscribe(tell) {
   const other = (e) => (e.key === KEY || e.key === null) && tell();

@@ -57,14 +57,14 @@ export default function VisitingCat() {
   const speak = useCallback(
     ({ cat, about, from }) => {
       const met = SPECIMENS.find((s) => pathname === `/specimen/${s.name}`);
-      const moment = { hour: new Date().getHours(), arrow: window.matchMedia("(hover: hover)").matches, name: met && specimenName(met.name), count };
+      const moment = { here, hour: new Date().getHours(), arrow: window.matchMedia("(hover: hover)").matches, name: met && specimenName(met.name), count };
       const line = ["leaving", "found", "back"].includes(about) ? report(about, from, saidSoFar()) : saying(cat, about, saidSoFar(), Math.random, moment);
       turn.current += 1;
       setLeaving(false);
       setWord({ cat, ...line, turn: turn.current });
-      hasSaid(line.id, about);
+      hasSaid(line.id, about, cat);
     },
-    [pathname, count]
+    [pathname, here, count]
   );
   // the latest of it, for a cat that has already knocked
   const say = useRef(speak);
