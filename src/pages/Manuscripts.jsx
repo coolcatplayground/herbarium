@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { loadManuscripts } from "../data/manuscriptsLoader";
 import { shelve } from "../data/readingShelves";
@@ -19,7 +19,6 @@ export default function Manuscripts() {
   const [params] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const pressed = useRef({});
 
   useEffect(() => {
     let cancelled = false;
@@ -38,14 +37,8 @@ export default function Manuscripts() {
   const n = files.indexOf(file), at = holder?.books.findIndex(({ paper }) => paper.id === sought);
 
   const goTo = (to, options) => navigate({ search: new URLSearchParams(to).toString() }, { preventScrollReset: true, ...options });
-  function openFile(key, cover) {
-    pressed.current.file = cover;
-    goTo({ file: key }, { state: { fromShelf: true } });
-  }
-  function takeOut(id, spine) {
-    pressed.current.paper = spine;
-    goTo({ file: file.key, paper: id }, { state: { ...location.state, fromFile: true } });
-  }
+  const openFile = (key) => goTo({ file: key }, { state: { fromShelf: true } });
+  const takeOut = (id) => goTo({ file: file.key, paper: id }, { state: { ...location.state, fromFile: true } });
   // Opened here, it is one step back. Opened by a link from elsewhere, back would
   // leave the room: then a book goes into its file, and a file onto the shelf.
   const putBack = (here, to) => (location.state?.[here] ? navigate(-1) : goTo(to, { replace: true }));
@@ -85,7 +78,6 @@ export default function Manuscripts() {
       {file && (
         <OpenFile
           file={file}
-          from={pressed.current.file}
           previous={files[n - 1]}
           next={files[n + 1]}
           onTurn={(key) => goTo({ file: key }, { replace: true, state: location.state })}
@@ -97,7 +89,6 @@ export default function Manuscripts() {
         <OpenBook
           shelf={holder}
           book={holder.books[at]}
-          from={pressed.current.paper}
           previous={holder.books[at - 1]}
           next={holder.books[at + 1]}
           onTurn={(id) => goTo({ ...(file && { file: file.key }), paper: id }, { replace: true, state: location.state })}

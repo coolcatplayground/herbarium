@@ -22,7 +22,7 @@ export default function CaseShelf({ files, out, onOpen }) {
           {files.map((file, i) => (
             <li key={file.key} className="place" style={place(i)}>
               {board}
-              <button type="button" className="file" id={`file-${file.key}`} data-out={file.key === out || undefined} onClick={(e) => onOpen(file.key, e.currentTarget)}>
+              <button type="button" className="file" id={`file-${file.key}`} data-out={file.key === out || undefined} onClick={() => onOpen(file.key)}>
                 <span className="file__inside" aria-hidden="true">
                   <img src={painted(`library/files/${file.cloth.name}/tray-small.webp`)} alt="" loading="lazy" />
                   <span className="file__spines">

@@ -63,7 +63,6 @@
   color: #3a2817;
   cursor: pointer;
   perspective: 1100px;
-  transition: transform 0.35s cubic-bezier(.22, .9, .3, 1), opacity 0.2s ease;
   filter: drop-shadow(6px 5px 9px rgba(0, 0, 0, 0.6));
   -webkit-tap-highlight-color: transparent;
 }
@@ -107,8 +106,9 @@
   .file:hover .cover { transform: rotateY(-26deg); }
   .file:hover .file__spines { transform: translateY(-7%); }
 }
-/* The one being looked at has left a gap. */
-.file[data-out] { opacity: 0; transition-duration: 0s, 0.12s; }
+/* The one being looked at has left a gap, and is back in it the moment it lands. */
+.file[data-out] { opacity: 0; }
+.file[data-out] .cover { transform: none; }
 
 /* ==== The file, opened ======================================================
    Two halves with a hinge between them, like the book: the lid, with a page pasted
@@ -158,7 +158,6 @@
   overflow: auto;
   text-align: center;
   backface-visibility: hidden;
-  animation: peek-in 0.4s ease;
 }
 .folder__page .eyebrow { margin: 0 0 4px; font-size: 1.3rem; }
 .folder__page h3 { font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem); line-height: 1.18; margin: 0; text-wrap: balance; }
@@ -250,6 +249,18 @@
 .book button:hover img { filter: brightness(1.06) drop-shadow(6px 6px 10px rgba(0, 0, 0, 0.6)); }
 .folder[data-open] .book { animation: book-up 0.7s cubic-bezier(.25, 1.35, .45, 1) backwards; animation-delay: calc(0.42s + var(--i) * 0.08s); }
 .folder:not([data-open]) .book { visibility: hidden; }
+/* the next file comes up over the one before */
+.reader--file .reader__table { position: relative; }
+.folder[data-old] { position: absolute; left: 0; right: 0; }
+.folder[data-old] .book,
+.folder[data-old] .folder__stand { animation: none; }
+.folder[data-old] + .folder { animation: peek-in 0.36s ease; }
+/* on its way back: the books go down, the lid shuts, and the room grows light */
+.reader[data-leaving]::backdrop { opacity: 0; transition: opacity 0.42s ease 0.1s; }
+.reader[data-leaving] .reader__bar { opacity: 0; transition: opacity 0.16s ease; }
+.reader[data-leaving] :is(.folder, .folder__lid, .folder__cover, .volume, .volume__leaf, .volume__cover) { transition-duration: 0.34s; transition-delay: 0s; }
+.reader[data-leaving] .book { visibility: visible; transform: translateY(104%); transition: transform 0.2s ease-in; }
+.reader[data-leaving] .folder__stand { visibility: visible; opacity: 0; transition: opacity 0.12s ease; }
 @keyframes book-up { from { transform: translateY(104%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 3deg)); } }
 .folder__front {
   position: absolute;
@@ -327,6 +338,8 @@
   /* shut, the box is under the lid, and comes out from there */
   .folder__box { margin-top: -6px; border-width: 30px 28px 34px 36px; transform: translateY(-86%); transition: transform 0.6s cubic-bezier(.3, .9, .35, 1) 0.12s; }
   .folder[data-open] .folder__box { transform: none; }
+  .reader[data-leaving] .folder__box { transition: transform 0.3s cubic-bezier(.5, 0, .7, .4); }
+  .reader[data-leaving] .book { transform: none; }
   .folder__books { position: static; display: block; padding: 0; clip-path: inset(-40px -40px -30px); }
   .folder__front,
   .folder__stand { display: none; }

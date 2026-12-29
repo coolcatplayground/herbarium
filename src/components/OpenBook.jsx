@@ -2,20 +2,22 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { specimenName } from "../data/specimenName";
 import DoiLink from "./DoiLink";
+import { calm, closed, comeOut, goBack } from "./flight";
 
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const place = (id) => document.getElementById(`paper-${id}`);
 
 // A paper taken off the shelf and opened: what it is on the left page, what it has
 // to do with Pokémon on the right.
 //
-// The book comes out of its own place on the shelf (`from`, the spine that was
-// pressed), turns its cover to the reader and opens. A native modal <dialog>, like
-// the plate viewer, and closed the same way: always through `onClose`, so that the
+// The book comes out of its own place in the file, turns its cover to the reader and
+// opens, and goes back there when it is put back. A native modal <dialog>, like the
+// plate viewer, and closed the same way: always through `onClose`, so that the
 // parent decides and the unmount shuts it.
-export default function OpenBook({ shelf, book, from, previous, next, onTurn, onClose }) {
+export default function OpenBook({ shelf, book, previous, next, onTurn, onClose }) {
   const dialog = useRef(null);
   const volume = useRef(null);
   const title = useRef(null);
+  const leaving = useRef(false);
   const [open, setOpen] = useState(calm);
   const { paper, spine } = book;
 
@@ -31,24 +33,32 @@ export default function OpenBook({ shelf, book, from, previous, next, onTurn, on
     };
   }, []);
 
+  // shut, it is the right half that is seen; on a phone it is one page
+  const halves = () => getComputedStyle(volume.current).gridTemplateColumns.split(" ").length === 2;
+  const begin = useRef(paper.id);
   useLayoutEffect(() => {
     if (calm()) return;
-    const to = volume.current.getBoundingClientRect();
-    const at = from?.getBoundingClientRect();
-    const start = at?.width
-      ? `translate(${at.left + at.width / 2 - to.left - to.width / 2}px, ${at.top + at.height / 2 - to.top - to.height / 2}px) scale(${Math.min(0.7, at.height / to.height)}) rotateY(-64deg)`
-      : "translateY(60px) scale(0.8)";
-    const flight = volume.current.parentElement.animate(
-      [{ transform: start, opacity: at?.width ? 1 : 0 }, { transform: "none", opacity: 1 }],
-      { duration: 460, easing: "cubic-bezier(.25, .8, .3, 1)" },
-    );
+    const flight = comeOut(place(begin.current), volume.current.parentElement, closed(volume.current, halves()), -64);
     const cover = setTimeout(() => setOpen(true), 330);
     return () => {
       flight.cancel();
       clearTimeout(cover);
     };
-    // Only once, as it leaves the shelf: turning to a neighbour keeps the book open.
-  }, [from]);
+    // Only once, as it leaves its place: turning to a neighbour keeps the book open.
+  }, []);
+
+  function leave() {
+    if (calm()) return onClose();
+    if (leaving.current) return;
+    leaving.current = true;
+    dialog.current.dataset.leaving = "";
+    const table = volume.current.parentElement, r = table.getBoundingClientRect(), v = volume.current.getBoundingClientRect();
+    const shut = halves() ? { left: r.left + r.width / 2 - v.width / 4, top: v.top, width: v.width / 2, height: v.height } : v;
+    setOpen(false);
+    setTimeout(() => {
+      goBack(place(paper.id), table, shut, -64).finished.then(onClose, onClose);
+    }, 150);
+  }
 
   // A new book starts at the top of its page.
   useEffect(() => {
@@ -57,7 +67,7 @@ export default function OpenBook({ shelf, book, from, previous, next, onTurn, on
   }, [paper.id]);
 
   function onKeyDown(e) {
-    if (e.key === "Escape") onClose();
+    if (e.key === "Escape") leave();
     else if (e.key === "ArrowRight" && next) onTurn(next.paper.id);
     else if (e.key === "ArrowLeft" && previous) onTurn(previous.paper.id);
     else return;
@@ -72,11 +82,11 @@ export default function OpenBook({ shelf, book, from, previous, next, onTurn, on
       style={{ "--cloth": spine.cloth }}
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        leave();
       }}
       onKeyDown={onKeyDown}
       // the room around the book is the dialog itself
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onClick={(e) => e.target === e.currentTarget && leave()}
     >
       <div className="reader__table">
         <div ref={volume} className="volume" data-open={open || undefined}>
@@ -129,7 +139,7 @@ export default function OpenBook({ shelf, book, from, previous, next, onTurn, on
           <span className="reader__name">{previous?.title}</span>
           <span className="sr-only">the book before</span>
         </button>
-        <button type="button" className="reader__close" onClick={onClose}>
+        <button type="button" className="reader__close" onClick={leave}>
           Put it back
         </button>
         <button type="button" className="reader__turn" disabled={!next} onClick={() => onTurn(next.paper.id)}>
