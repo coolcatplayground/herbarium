@@ -142,46 +142,41 @@ export default function ExhibitionHall() {
             <Link
               key={room.slug}
               to={`/habitat/${room.slug}`}
-              className="plate-frame hall-room"
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                textDecoration: "none",
-                color: "var(--ink)",
-                overflow: "hidden",
-                "--stagger": `${(i % 6) * 70}ms`,
-              }}
+              className="hall-room"
+              style={{ "--stagger": `${(i % 6) * 70}ms` }}
             >
-              {room.image ? (
-                <Picture
-                  src={`${import.meta.env.BASE_URL}${room.image}`}
-                  light={habitatSet(room.image, import.meta.env.BASE_URL)}
-                  sizes="(max-width: 700px) calc(100vw - 70px), (max-width: 1228px) calc(50vw - 41px), 549px"
-                  alt=""
-                  aria-hidden="true"
-                  loading="lazy"
-                  style={{ width: "100%", aspectRatio: "16 / 9", objectFit: "cover", display: "block" }}
-                />
-              ) : (
-                <div
-                  aria-hidden="true"
-                  style={{
-                    aspectRatio: "16 / 9",
-                    background:
-                      "repeating-linear-gradient(135deg, var(--paper) 0 12px, var(--paper-light) 12px 24px)",
-                    borderBottom: "1px solid var(--paper-shadow)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)" }}>
-                    illustration in preparation
-                  </span>
-                </div>
-              )}
+              <div className="hall-room__picture">
+                {room.image ? (
+                  <Picture
+                    src={`${import.meta.env.BASE_URL}${room.image}`}
+                    light={habitatSet(room.image, import.meta.env.BASE_URL)}
+                    sizes="(max-width: 700px) calc(100vw - 85px), (max-width: 1228px) calc(50vw - 84px), 497px"
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    style={{ width: "100%", aspectRatio: "16 / 9", objectFit: "cover", display: "block" }}
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      aspectRatio: "16 / 9",
+                      background:
+                        "repeating-linear-gradient(135deg, var(--paper) 0 12px, var(--paper-light) 12px 24px)",
+                      borderBottom: "1px solid var(--paper-shadow)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <span className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)" }}>
+                      illustration in preparation
+                    </span>
+                  </div>
+                )}
+              </div>
 
-              <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", gap: "6px", flex: 1 }}>
+              <div className="hall-room__label">
                 <h3 style={{ margin: 0, fontSize: "1rem" }}>{room.name}</h3>
                 {/* What the room is about, in plain words — the name alone is
                     a curator's category and tells a newcomer very little. */}
@@ -221,6 +216,8 @@ export default function ExhibitionHall() {
                   {room.description.split(/(?<=\.)\s/)[0]}
                 </p>
               </div>
+              {/* the frame the same painting hangs in, in its own room */}
+              <span className="framed__moulding" aria-hidden="true" style={{ borderImageSource: `url(${import.meta.env.BASE_URL}frames/green.webp)` }} />
             </Link>
           );
         })}
