@@ -44,7 +44,7 @@ export const FOCUS = {
 // in its chapter.
 export const LABELS = {
   wide: {
-    cell: [["vacuole", 1.13, 0.42, 3.5, 8.1], ["nucleus", 0.13, 0.47, 4.2, 8.1]],
+    cell: [["vacuole", 1.13, 0.42, 3.5, 8.1], ["nucleus", 0.13, 0.53, 4.2, 8.1]],
     make: [["enzymes", 0.2, 0.845, 2, 8.6], ["pigment", 0.57, 0.64, 2.9, 8.6]],
     keep: [["sugar", 0.5, 0.615, 2.1, 8]],
     move: [["gate", 0.875, 0.43, 2, 5]],
