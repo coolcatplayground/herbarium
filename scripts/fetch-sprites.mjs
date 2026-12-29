@@ -7,8 +7,8 @@
 // site started getting visitors. Fetching once per deploy instead of once per
 // pageview moves that load off GitHub and onto the CDN in front of Pages.
 //
-// The output is gitignored. CI runs this before `npm run build`; locally, run
-// `npm run sprites` once. Re-runs skip anything already downloaded, so it is
+// The output is gitignored. CI runs this before `npm run build`, and keeps what it
+// fetched for the next deploy (see deploy.yml); locally, run `npm run sprites` once. Re-runs skip anything already downloaded, so it is
 // cheap to repeat. If a sprite is missing at runtime the app falls back to the
 // remote URL (see onSpriteError in api/pokeapi.js), so a fresh clone still
 // works before this has been run.
@@ -23,6 +23,27 @@ const BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/p
 const ART = `${BASE}/other/official-artwork`;
 const HOME = `${BASE}/other/home`;
 const CONCURRENCY = 8;
+
+// The same rate limit meets a build, when several deploys come close together: after
+// the fifth on 29 December 2026 seven pictures were missing, and three places in the
+// key's tray were empty. It passes after a while, so a picture that is refused is asked
+// for again, up to six times, with longer and longer pauses (seconds).
+const PAUSES = [2, 5, 10, 20, 40];
+async function picture(url) {
+  let why;
+  for (const pause of [...PAUSES, null]) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+      if (res.ok) return Buffer.from(await res.arrayBuffer());
+      why = new Error(String(res.status));
+      if (res.status === 404) break; // there is none, and asking again won't change that
+    } catch (err) {
+      why = err;
+    }
+    if (pause !== null) await new Promise((go) => setTimeout(go, pause * (800 + 400 * Math.random())));
+  }
+  throw why;
+}
 
 // Thumbnails for every list view. The official artwork is 475x475 and averages
 // 125 KB; the gallery paints it at about 162 CSS pixels, the determination key
@@ -141,19 +162,18 @@ async function run() {
   }
 
   let done = 0;
-  const missing = [];
+  const missing = [], refused = [];
   let i = 0;
   async function worker() {
     while (i < todo.length) {
       const t = todo[i++];
       try {
-        const res = await fetch(t.url);
-        // A 404 is expected for a handful of forms that have no shiny artwork;
-        // record it rather than failing the build over it.
-        if (!res.ok) { missing.push(`${t.file} (${res.status})`); continue; }
-        await writeFile(new URL(t.file, OUT), Buffer.from(await res.arrayBuffer()));
+        await writeFile(new URL(t.file, OUT), await picture(t.url));
       } catch (err) {
-        missing.push(`${t.file} (${err.message})`);
+        // A 404 is expected for a handful of forms that have no shiny artwork, and
+        // the app can fetch the odd other one itself; neither is worth failing the
+        // build over, but the second should be seen.
+        (err.message === "404" ? missing : refused).push(`${t.file} (${err.message})`);
       }
       if (++done % 50 === 0) console.log(`  ${done}/${todo.length}`);
     }
@@ -161,9 +181,10 @@ async function run() {
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 
   if (missing.length) console.log(`no artwork upstream for ${missing.length}: ${missing.slice(0, 6).join(", ")}${missing.length > 6 ? " …" : ""}`);
+  if (refused.length) console.log(`${process.env.CI ? "::warning title=Sprites missing::" : ""}${refused.length} refused, again and again: ${refused.join(", ")}`);
   await makeThumbs(ids);
   await makeTray();
-  await report(all.length - missing.length);
+  await report(all.length - missing.length - refused.length);
 }
 
 async function report() {

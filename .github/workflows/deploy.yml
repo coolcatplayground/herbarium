@@ -29,6 +29,16 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # The Pokémon pictures come from PokéAPI's repository on GitHub, which turns
+      # requests away when several deploys come close together. So they are kept from
+      # one deploy to the next, and fetched afresh once a month, or when the
+      # collection or the script changes.
+      - id: month
+        run: echo "now=$(date +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: public/sprites
+          key: sprites-${{ steps.month.outputs.now }}-${{ hashFiles('src/data/dex.json', 'src/data/traySheet.js', 'scripts/fetch-sprites.mjs') }}
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
