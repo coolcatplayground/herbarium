@@ -8,7 +8,7 @@ import { parseHabitatOverrides } from "./habitatOverridesLoader";
 import { parseFieldNotes } from "./fieldNotesLoader";
 import { getSpecimenNote } from "./specimenNote";
 import { ROOMS } from "./floorPlan";
-import { STAFF } from "./staff";
+import { SECURITY, STAFF } from "./staff";
 
 const pub = (p) => new URL(`../../public/${p}`, import.meta.url);
 const read = (p) => readFileSync(pub(p), "utf8").replace(/\r\n?/g, "\n");
@@ -173,6 +173,7 @@ describe("the ink", () => {
 describe("the staff", () => {
   it("each have a photograph, a face and two moments at their post", () => {
     for (const { id } of STAFF) for (const f of [`staff/${id}.webp`, `staff/${id}.avif`, `staff/${id}-face.webp`, `map/${id}-1.webp`, `map/${id}-2.webp`]) expect(existsSync(pub(f)), f).toBe(true);
+    for (const f of [`staff/${SECURITY.id}.webp`, `staff/${SECURITY.id}.avif`]) expect(existsSync(pub(f)), f).toBe(true);
   });
 
   it("stand in the room they work in, out of the way of the cat who walks", () => {

@@ -4,6 +4,7 @@
 //
 //   plates-art/staff/<id>.png    -> public/staff/<id>.webp       the portrait on the Curator's Note
 //                                   public/staff/<id>-face.webp  the round one, where they speak
+//                                                                (head of security doesn't)
 //   plates-art/staff/pieces.png  -> public/map/<id>-1.webp, -2   at their posts on the map: two
 //                                                                moments of the same cat, one frame
 //                                                                for both, so nothing jumps
@@ -17,9 +18,11 @@ const report = (name, { width, height, size }) => console.log(`${name.padEnd(20)
 
 // Where the face is on each portrait: left, top, and the side of the square.
 const FACES = { claude: [372, 104, 440], codex: [296, 72, 440], suno: [292, 20, 440] };
-for (const [id, [left, top, side]] of Object.entries(FACES)) {
+for (const id of ["security", ...Object.keys(FACES)]) {
   const portrait = sharp(at(`plates-art/staff/${id}.png`)).flatten({ background: "#000" });
   report(`staff/${id}.webp`, await portrait.clone().resize({ width: 640 }).webp({ quality: 80, effort: 6 }).toFile(at(`public/staff/${id}.webp`)));
+  if (!FACES[id]) continue;
+  const [left, top, side] = FACES[id];
   report(`staff/${id}-face.webp`, await portrait.extract({ left, top, width: side, height: side }).resize(144, 144).webp({ quality: 80, effort: 6 }).toFile(at(`public/staff/${id}-face.webp`)));
 }
 

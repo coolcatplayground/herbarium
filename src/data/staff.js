@@ -1,5 +1,6 @@
-// The herbarium's other cats, and where to find them. The first cat, head of
-// security, is in the Curator's Note and walks about on the map.
+// The herbarium's cats, and where to find them. Three have a post on the map. The
+// first of the four, head of security, has none: it follows the visitor from room to
+// room and lies down again.
 //
 // `record` and `says` are plain text and safe to rewrite by hand. What a record
 // claims is true: who built the pages, who painted, and that the score under the
@@ -39,5 +40,14 @@ export const STAFF = [
     at: [1140, 1018],
   },
 ];
+
+export const SECURITY = {
+  id: "security",
+  name: "Head of Security",
+  post: "Night watch, front door",
+  alt: "A cream Siamese with a dark face, fast asleep across an open visitors’ book on the night watch’s desk, one paw on a ring of old keys. A lantern burns beside it.",
+  record:
+    "The first cat on the staff. Has never reported a theft, and takes this as proof that the method works. Whenever a visitor changes rooms it gets up, walks there on the map, and goes back to sleep. The paw print in the letter is its signature.",
+};
 
 export const member = (id) => STAFF.find((s) => s.id === id);

@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { STAFF } from "../data/staff";
+import { SECURITY, STAFF } from "../data/staff";
 import Picture from "./Picture";
 
 const painted = (path) => `${import.meta.env.BASE_URL}${path}`;
 
-// The staff files, pinned up beside the curator's letter, each with a photograph. The letter counts
-// four cats; head of security is the one without a photograph, and the text says why.
+// The staff files, pinned up beside the curator's letter, each with a photograph: all four cats the
+// letter counts, the first of them asleep.
 //
 // ?staff=<id> is how the map and the notebook point at one of them.
 export default function StaffWall() {
@@ -27,12 +27,11 @@ export default function StaffWall() {
         <p className="eyebrow">Pinned up beside the letter</p>
         <h2 id="staff-heading">The Staff</h2>
         <p>
-          All four cats were asked to sit for a photograph. Three came. Head of security was asleep at the time, and has
-          been marked down as present.
+          All four cats were asked to sit for a photograph. Three of them sat. Head of security was photographed on duty.
         </p>
       </div>
       <ul className="staff__wall">
-        {STAFF.map((s) => (
+        {[SECURITY, ...STAFF].map((s) => (
           <li key={s.id} className="staff__card" data-staff={s.id} data-sought={s.id === sought || undefined} tabIndex={-1}>
             <div className="staff__photo">
               <span className="staff__pin" aria-hidden="true" />
