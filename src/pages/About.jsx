@@ -47,7 +47,7 @@ const CURATOR = {
     },
     {
       lead: "Staff and facilities.",
-      text: "One cat, head of security, usually asleep on duty. Refreshments are Thai tea, as seen in the official portrait. After hours, the curator can be found battling on Showdown or exploring uncharted regions.",
+      text: "Four cats. One is head of security, usually asleep on duty. The other three, a carpenter, a painter and a singer, turned up for work one day, and the institution has decided not to ask who hired them. Refreshments are Thai tea, as seen in the official portrait. After hours, the curator can be found battling on Showdown or exploring uncharted regions.",
     },
   ],
 };

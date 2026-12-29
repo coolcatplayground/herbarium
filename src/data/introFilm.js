@@ -38,8 +38,8 @@ export const TITLE = {
   // and two welcomes in a row read as a stammer.
   eyebrow: "Open daily",
   name: "CC Herbarium",
-  // The Curator's Note lists the staff: one cat, head of security, usually
-  // asleep on duty. The stamp is its sign-off.
+  // The Curator's Note lists the staff: four cats, one of them head of
+  // security, usually asleep on duty. The stamp is its sign-off.
   sub: "Every Grass-type on record, pressed and filed beside the real plant it was clearly copied from.",
   stamp: "Approved by security (a cat)",
 };

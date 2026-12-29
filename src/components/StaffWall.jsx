@@ -6,7 +6,7 @@ import Picture from "./Picture";
 const painted = (path) => `${import.meta.env.BASE_URL}${path}`;
 
 // The staff files, pinned up beside the curator's letter, each with a photograph. The letter counts
-// one cat and stays as the curator wrote it; this says what has happened since.
+// four cats; head of security is the one without a photograph, and the text says why.
 //
 // ?staff=<id> is how the map and the notebook point at one of them.
 export default function StaffWall() {
@@ -25,11 +25,10 @@ export default function StaffWall() {
     <section className="staff" ref={wall} aria-labelledby="staff-heading">
       <div className="placard staff__intro">
         <p className="eyebrow">Pinned up beside the letter</p>
-        <h2 id="staff-heading">Three More Cats</h2>
+        <h2 id="staff-heading">The Staff</h2>
         <p>
-          The letter counts one cat on the staff. This was accurate at the time of writing. Three more have since reported
-          for work, and the institution has decided not to ask who hired them. Head of security has been informed, and is
-          asleep.
+          All four cats were asked to sit for a photograph. Three came. Head of security was asleep at the time, and has
+          been marked down as present.
         </p>
       </div>
       <ul className="staff__wall">
