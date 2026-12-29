@@ -70,7 +70,7 @@
 }
 .file__inside { position: absolute; inset: 0; }
 .file__inside > img { display: block; width: 100%; height: 100%; }
-.file__spines { position: absolute; left: 13%; right: 9%; bottom: 7%; height: 84%; display: flex; align-items: flex-end; justify-content: flex-end; gap: 1%; transition: transform 0.45s cubic-bezier(.3, 1.5, .5, 1) 0.06s; }
+.file__spines { position: absolute; left: 13%; right: 9%; bottom: 6%; height: 80%; display: flex; align-items: flex-end; justify-content: flex-end; gap: 1%; transition: transform 0.45s cubic-bezier(.3, 1.5, .5, 1) 0.06s; }
 .file__spines img { display: block; width: auto; height: 100%; min-width: 0; filter: brightness(0.82); }
 .cover { position: absolute; inset: 0; display: block; container-type: inline-size; }
 .cover > * { position: absolute; }
@@ -101,12 +101,12 @@
 .file .cover { transform-origin: 0 50%; transition: transform 0.5s cubic-bezier(.25, .8, .3, 1); }
 .file:focus-visible { outline: 3px solid var(--gold-line); outline-offset: 5px; border-radius: 4px; }
 .file:focus-visible .cover { transform: rotateY(-26deg); }
-.file:focus-visible .file__spines { transform: translateY(-7%); }
+.file:focus-visible .file__spines { transform: translateY(-5%); }
 /* nobody can point at it with a finger, so the inside need not be fetched */
 @media (hover: none) { .file__inside { display: none; } }
 @media (hover: hover) {
   .file:hover .cover { transform: rotateY(-26deg); }
-  .file:hover .file__spines { transform: translateY(-7%); }
+  .file:hover .file__spines { transform: translateY(-5%); }
 }
 /* The one being looked at has left a gap, and is back in it the moment it lands. */
 .file[data-out] { opacity: 0; }
@@ -179,9 +179,10 @@
 .folder__cover .cover__title { font-size: 6cqw; }
 .folder__cover .cover__small { font-size: 3.8cqw; }
 
-/* The books stand in the box behind its front wall, and reach out of it. */
+/* The books stand on the floor of the box behind its front wall, and none is taller
+   than the box: there is always a little air under its rim. */
 .folder__books {
-  --tall: calc(var(--h) * 0.87);
+  --tall: calc(var(--h) * 0.846);
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -192,7 +193,7 @@
   /* a few books take a little more room each */
   gap: clamp(3px, (5 - var(--n)) * 9px, 18px);
   margin: 0;
-  padding: 0 0 calc(var(--h) * 0.1);
+  padding: 0;
   /* they come up from below, never through the bottom of the box */
   clip-path: inset(-60vh -30px -20px);
 }
@@ -245,8 +246,9 @@
 }
 .book__year { font-size: 0.72rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
 .book button:focus-visible { outline: 3px solid var(--gold-line); outline-offset: 2px; }
+/* the one pointed at comes up as far as the rim, not over it */
 .book button:focus-visible,
-.book button:hover { transform: translateY(-22px); }
+.book button:hover { transform: translateY(calc(var(--tall) * -0.026)); }
 .book button:focus-visible img,
 .book button:hover img { filter: brightness(1.06) drop-shadow(6px 6px 10px rgba(0, 0, 0, 0.6)); }
 .folder[data-open] .book { animation: book-up 0.7s cubic-bezier(.25, 1.35, .45, 1) backwards; animation-delay: calc(0.42s + var(--i) * 0.08s); }
