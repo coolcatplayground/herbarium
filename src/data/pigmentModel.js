@@ -94,13 +94,14 @@ export function blueArm(intensity, delphinidin, ph, decomposition) {
 }
 
 // What the theorized arm looks like in words, and which of the three levers it is still
-// waiting for.
+// waiting for: places in these two lists, because the page keeps room for all of them.
+export const READS = ["Still pink", "Still pink, a shade cooler", "Reads as muddy violet-red", "Reads as lavender, like the real blue roses", "Reads as clean blue"];
+export const MISSING = ["Still missing: the blue pigment itself", "Still missing: sap that is less sour", "Still missing: the leftover red, cleared away", "Nothing is missing any more"];
 export function blueVerdict(delphinidin, ph, decomposition) {
   const { cleanup } = blueArm(100, delphinidin, ph, decomposition);
-  if (delphinidin <= 40) return { reads: ph > 40 ? "Still pink, a shade cooler" : "Still pink", missing: "the blue pigment itself" };
-  if (cleanup > 0.6) return { reads: "Reads as clean blue", missing: null };
-  if (ph <= 50) return { reads: "Reads as muddy violet-red", missing: "sap that is less sour" };
-  return { reads: "Reads as lavender, like the real blue roses", missing: "the leftover red, cleared away" };
+  if (delphinidin <= 40) return { reads: ph > 40 ? 1 : 0, missing: 0 };
+  if (cleanup > 0.6) return { reads: 4, missing: 3 };
+  return ph <= 50 ? { reads: 2, missing: 1 } : { reads: 3, missing: 2 };
 }
 
 // Shiny left arm reuses the exact same real intensity math — the paper

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { CHAPTERS, CREW, HIGH, LABELS as ONE, LENGTH, LOW, PLACES, STORY as PART_ONE, chapterAt, liveAt, storyAt } from "./petalStory";
 import { LABELS as TWO, STORY as PART_TWO } from "./shinyStory";
-import { STAGES, START, blueArm, blueVerdict, pigment, roseColor, shinyBlue, shinyRed } from "./pigmentModel";
+import { MISSING, READS, STAGES, START, blueArm, blueVerdict, pigment, roseColor, shinyBlue, shinyRed } from "./pigmentModel";
 import { atWork } from "./storyTools";
 import { CellLife, MAKERS, PLATES, skinAt } from "../components/petal/cellLife";
 import * as shaders from "../components/petal/shaders";
@@ -45,8 +45,9 @@ describe("the case's own model of a rose's colour", () => {
     expect(blueness(100, 0, 0)).toBeLessThan(0);
     expect(blueness(0, 100, 100)).toBeLessThan(0);
     // clean blue takes all three, and the words say what is missing
-    expect(blueVerdict(100, 100, 100)).toEqual({ reads: "Reads as clean blue", missing: null });
-    for (const [d, ph, c, what] of [[0, 100, 100, /pigment/], [100, 0, 100, /sour/], [100, 100, 0, /red/]]) expect(blueVerdict(d, ph, c).missing).toMatch(what);
+    const says = (d, ph, c) => (({ reads, missing }) => `${READS[reads]}. ${MISSING[missing]}`)(blueVerdict(d, ph, c));
+    expect(says(100, 100, 100)).toMatch(/clean blue. Nothing/);
+    for (const [d, ph, c, what] of [[0, 0, 100, /^Still pink\. .*pigment/], [0, 100, 100, /cooler.*pigment/], [100, 0, 100, /muddy.*sour/], [100, 100, 0, /lavender.*leftover red/]]) expect(says(d, ph, c)).toMatch(what);
   });
 });
 

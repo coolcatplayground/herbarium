@@ -1,8 +1,9 @@
 import { useState } from "react";
 import RoseSwatch from "./RoseSwatch";
 import PetalStory from "./petal/PetalStory";
+import OneOf from "./stage/OneOf";
 import { holdOthers } from "./stage/players";
-import { START, STAGES, blueArm, blueVerdict, pigment, roseColor, shinyBlue, shinyRed } from "../data/pigmentModel";
+import { MISSING, READS, START, STAGES, blueArm, blueVerdict, pigment, roseColor, shinyBlue, shinyRed } from "../data/pigmentModel";
 import { STORY as PART_ONE } from "../data/petalStory";
 import { STORY as PART_TWO } from "../data/shinyStory";
 
@@ -175,13 +176,11 @@ export default function GeneExpressionConsole() {
                 Theorized blue arm
               </p>
               <p className="mono" style={{ fontSize: "0.72rem", color: "var(--specimen-red)", textAlign: "center", margin: 0 }}>
-                {reads}
+                <OneOf now={reads} of={READS} />
               </p>
-              {missing && (
-                <p style={{ fontSize: "0.84rem", color: "var(--ink-soft)", textAlign: "center", margin: 0 }}>
-                  Still missing: {missing}
-                </p>
-              )}
+              <p style={{ fontSize: "0.84rem", color: "var(--ink-soft)", textAlign: "center", margin: 0 }}>
+                <OneOf now={missing} of={MISSING} />
+              </p>
             </div>
           </div>
         </div>
