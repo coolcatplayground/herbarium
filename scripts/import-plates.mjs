@@ -34,7 +34,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { paletteFor, hexToRgb, rgbToHex, rgbToLab, labToRgb, shift } from "../plates-src/shiny.mjs";
-import { cutOut, LOOSE } from "./plate-cutout.mjs";
+import { cutOut, HOLES, LOOSE } from "./plate-cutout.mjs";
 import { figSplit } from "./plate-measure.mjs";
 
 const ART = new URL("../plates-art/", import.meta.url);
@@ -428,6 +428,8 @@ function groundOf(rgba, wasPaint) {
   }
   return ground;
 }
+// Arceus and Silvally have no shiny copy: with every type they look the same.
+const hadShiny = (slug, commit) => execFileSync("git", ["ls-tree", "--name-only", commit, `public/plates/shiny/${slug}.avif`], { cwd: fileURLToPath(now) }).length > 0;
 async function reshined(rgba, slug, commit) {
   const [was, became] = [await earlier(commit, slug), await earlier(commit, `shiny/${slug}`)], out = Buffer.from(rgba), { w, h } = was;
   const at = placeOn(was, rgba), place = (x, y) => at(x, y).map(Math.round);
@@ -551,6 +553,7 @@ const transparentShare = (rgba) => {
 
 for (const slug of slugs) {
   if (like && shinyOnly) {
+    if (!hadShiny(slug, like)) continue;
     const { data: px } = await sharp(fileURLToPath(new URL(`${slug}.avif`, OUT.plain))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     const shiny = await sharp(await reshined(px, slug, like), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 1 }).toBuffer();
     console.log(`  ${slug.padEnd(24)} ${await write("shiny", slug, shiny)}, as in ${like}`);
@@ -572,14 +575,14 @@ for (const slug of slugs) {
     const old = await earlier(like, slug), { data: faint } = await sharp(plain).raw().toBuffer({ resolveWithObject: true });
     const whole = await mounted(rgba, info.width, info.height, onWhite(data));
     const { data: px } = await sharp(whole).raw().toBuffer({ resolveWithObject: true });
-    plain = await sharp(cutOut(px, W, H, old, placeOn(old, faint), LOOSE[slug]), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 1 }).toBuffer();
+    plain = await sharp(cutOut(px, W, H, old, placeOn(old, faint), LOOSE[slug], HOLES[slug]), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 1 }).toBuffer();
   }
   const report = [await write("plain", slug, plain)];
-  if (like) {
+  if (like && hadShiny(slug, like)) {
     const { data: px } = await sharp(plain).raw().toBuffer({ resolveWithObject: true });
     const shiny = await sharp(await reshined(px, slug, like), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 1 }).toBuffer();
     report.push(await write("shiny", slug, shiny));
-  } else if (derived[slug]?.length) {
+  } else if (!like && derived[slug]?.length) {
     const { palette, keep } = paletteFor(slug, derived, overrides);
     const { data: px } = await sharp(plain).raw().toBuffer({ resolveWithObject: true });
     const fig = await figSplit(slug).catch(() => null);

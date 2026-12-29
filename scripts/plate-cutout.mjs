@@ -20,6 +20,7 @@ const PLAIN = 46; // a shadow has next to no colour: brightest minus darkest cha
 const BALL = 2; // half the width of an opening the paper gets through
 const FULL = 0.3; // how far from white paint without a line is as thick as it gets
 const DUST = 0.04; // the grain of the paper itself, on the ground
+const WHITE = 0.025; // paper shut in between hairs is no darker than this
 
 // What has no line, on a plate of 1500 by 1125: [left, top, right, bottom, gap], an
 // ellipse, or with `true` at the end the whole box. A gap in the paint up to twice as
@@ -28,6 +29,14 @@ export const LOOSE = {
   jumpluff: [[232, 32, 838, 636, 8], [10, 448, 468, 902, 8], [588, 462, 1046, 918, 8]],
   lombre: [[96, 900, 1030, 1112, 14], [1030, 806, 1480, 1112, 2, true]],
   lotad: [[20, 540, 1044, 1100, 4], [1036, 740, 1468, 1060, 2, true]],
+  whimsicott: [[1206, 590, 1480, 836, 1, true]],
+};
+
+// Boxes, [left, top, right, bottom], in which pure white is paper even where the old plate
+// was thick: between the curls of a seed head and the rows of its hairs one looks through.
+export const HOLES = {
+  "shaymin-sky": [[20, 140, 1100, 660]],
+  whimsicott: [[40, 60, 1030, 880]],
 };
 
 // A mask without its outermost r cells, seen as a square.
@@ -50,8 +59,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // `rgba` is the plate as it was painted, mounted. `old` is the one it replaces, on a coarser
 // grid: { w, h, alpha, own }, own being its colours in Lab as they are, not as seen on
 // paper; place(x, y) finds a pixel of the new plate on that grid.
-// `loose` is the plate's entry in LOOSE, if it has one.
-export function cutOut(rgba, W, H, old, place, loose = []) {
+// `loose` and `holes` are the plate's entries in LOOSE and HOLES, if it has any.
+export function cutOut(rgba, W, H, old, place, loose = [], holes = []) {
   const n = W * H, { w, h } = old;
   const solid = Uint8Array.from(old.alpha, (a) => (a > 230 ? 1 : 0)), deep = eroded(solid, w, h, 6);
   const cellOf = (i) => { const [x, y] = place(i % W, Math.floor(i / W)); return clamp(Math.round(y), 0, h - 1) * w + clamp(Math.round(x), 0, w - 1); };
@@ -119,6 +128,19 @@ export function cutOut(rgba, W, H, old, place, loose = []) {
   for (let x = BALL; x < W - BALL; x++) edge.push(BALL * W + x, (H - 1 - BALL) * W + x);
   for (let y = BALL; y < H - BALL; y++) edge.push(y * W + BALL, y * W + W - 1 - BALL);
   roll(edge, paper);
+
+  for (const [l, t, r, b] of holes) for (let y = t; y < b; y++) for (let x = l; x < r; x++) {
+    const s = y * W + x;
+    if (been[s] || far[s] >= WHITE) continue;
+    let rim = flood([s], (i) => far[i] < WHITE);
+    if (rim.length < 30) continue;
+    for (const i of rim) ground[i] = 1;
+    for (let step = 0; step < 3; step++) {
+      const next = [];
+      for (const i of rim) for (const j of [i - 1, i + 1, i - W, i + W]) if (paper[j] && !ground[j]) { ground[j] = been[j] = 1; next.push(j); }
+      rim = next;
+    }
+  }
 
   // What is left and white, because the ball did not fit or because it is shut in: petal,
   // glint, or paper? Paper is pure white in its middle or has nothing in common with
