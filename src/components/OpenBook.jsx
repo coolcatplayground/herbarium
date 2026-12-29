@@ -19,7 +19,8 @@ export default function OpenBook({ shelf, book, from, previous, next, onTurn, on
   const [open, setOpen] = useState(calm);
   const { paper, spine } = book;
 
-  useEffect(() => {
+  // Before it is measured below: a dialog that is not open yet has no place.
+  useLayoutEffect(() => {
     const d = dialog.current;
     const opener = document.activeElement;
     if (!d.open) d.showModal();
@@ -96,7 +97,7 @@ export default function OpenBook({ shelf, book, from, previous, next, onTurn, on
                   </span>
                 )}
               </div>
-              <img className="volume__vignette" src={`${import.meta.env.BASE_URL}${shelf.stand}`} alt="" />
+              <img className="volume__vignette" src={`${import.meta.env.BASE_URL}${shelf.stand ?? shelf.plant}`} alt="" />
             </div>
             <div className="volume__cover" aria-hidden="true">
               <span>{book.title}</span>

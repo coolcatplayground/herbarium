@@ -1,0 +1,375 @@
+/* The Reading Room (pages/Manuscripts.jsx): its cabinet of case files
+   (CaseShelf.jsx, FileCover.jsx), and a file, opened (OpenFile.jsx). A paper out of
+   it, open as a book, is in tokens.css (.reader, .volume). */
+
+/* ==== The cabinet ===========================================================
+   One painting of an empty shelf, cut in nine and stretched round all the files.
+   `--u` is one pixel of that painting at the size it is shown, so the cornice, the
+   posts and the board keep their proportions. */
+.reading-page { padding: 40px 24px 100px; }
+.library { container-type: inline-size; }
+.wood {
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  border-color: transparent;
+  border-width: var(--cornice) var(--post) var(--board);
+  border-image-slice: 154 88 185 fill;
+  border-image-repeat: stretch;
+  pointer-events: none;
+}
+.cabinet {
+  --u: calc(100cqw / 1536);
+  --cornice: calc(154 * var(--u));
+  --post: calc(88 * var(--u));
+  /* the floor the files stand on, its gold line, and the front of the board */
+  --board: calc(185 * var(--u));
+  --front: calc(139 * var(--u));
+  --cols: 4;
+  --gap: calc(34 * var(--u));
+  position: relative;
+  padding: var(--cornice) var(--post) var(--front);
+  box-shadow: 0 0 0 1px rgba(8, 6, 4, 0.8), 0 34px 60px -18px rgba(4, 6, 12, 0.9);
+}
+.cabinet__places { position: relative; list-style: none; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); margin: 0; padding: 0; }
+.cabinet__plate { position: absolute; left: 50%; bottom: calc(var(--front) / 2 - 3 * var(--u)); margin: 0; transform: translate(-50%, 50%); white-space: nowrap; }
+
+/* A place on the shelf, with its piece of the board. In the last row that lies
+   exactly on the board of the painting. */
+.place { --at: var(--col); position: relative; padding: calc(40 * var(--u)) calc(var(--gap) / 2) calc(20 * var(--u)); }
+.place__board {
+  position: absolute;
+  inset: auto 0 calc(-70 * var(--u));
+  height: calc(116 * var(--u));
+  background-size: calc(100% * var(--cols)) 100%;
+  background-position: calc(100% * var(--at) / (var(--cols) - 1)) 0;
+}
+.place:nth-child(n + 5) { padding-top: calc(120 * var(--u)); }
+.place:nth-child(n + 5)::before { content: ""; position: absolute; inset: calc(70 * var(--u)) 0 auto; height: calc(70 * var(--u)); background: linear-gradient(rgba(0, 0, 0, 0.62), transparent); }
+.place--free { display: flex; align-items: flex-end; justify-content: center; }
+.place--free img { position: relative; display: block; width: auto; height: calc(200 * var(--u)); filter: brightness(0.94) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6)); }
+
+/* ==== A case file ===========================================================
+   Its box with the books in it, and the cover in front, which opens a little way
+   for whoever points at it. */
+.file {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1044 / 1403;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #3a2817;
+  cursor: pointer;
+  perspective: 1100px;
+  transition: transform 0.35s cubic-bezier(.22, .9, .3, 1), opacity 0.2s ease;
+  filter: drop-shadow(6px 5px 9px rgba(0, 0, 0, 0.6));
+  -webkit-tap-highlight-color: transparent;
+}
+.file__inside { position: absolute; inset: 0; }
+.file__inside > img { display: block; width: 100%; height: 100%; }
+.file__spines { position: absolute; left: 13%; right: 9%; bottom: 7%; height: 84%; display: flex; align-items: flex-end; justify-content: flex-end; gap: 1%; transition: transform 0.45s cubic-bezier(.3, 1.5, .5, 1) 0.06s; }
+.file__spines img { display: block; width: auto; height: 100%; min-width: 0; filter: brightness(0.82); }
+.cover { position: absolute; inset: 0; display: block; container-type: inline-size; }
+.cover > * { position: absolute; }
+.cover > picture { inset: 0; }
+.cover__cloth { display: block; width: 100%; height: 100%; }
+.cover__window { left: 17%; right: 20%; top: 12%; bottom: 35.5%; display: flex; align-items: center; justify-content: center; }
+.cover__window picture { display: contents; }
+.cover__window img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.cover__label {
+  left: 8.5%;
+  right: 10.5%;
+  bottom: 7%;
+  height: 27%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  border: 7px solid transparent;
+  border-image-slice: 18 fill;
+  border-image-width: 9px;
+  filter: drop-shadow(0 2px 3px rgba(20, 8, 4, 0.5));
+  text-align: center;
+  line-height: 1.12;
+}
+.cover__title { font-family: var(--font-display); font-size: max(0.82rem, 6.15cqw); font-weight: 650; text-wrap: balance; }
+.cover__small { font-size: max(0.7rem, 4.4cqw); font-weight: 500; color: #6d5337; }
+.file .cover { transform-origin: 0 50%; transition: transform 0.5s cubic-bezier(.25, .8, .3, 1); }
+.file:focus-visible { outline: 3px solid var(--gold-line); outline-offset: 5px; border-radius: 4px; }
+.file:focus-visible .cover { transform: rotateY(-26deg); }
+.file:focus-visible .file__spines { transform: translateY(-7%); }
+/* nobody can point at it with a finger, so the inside need not be fetched */
+@media (hover: none) { .file__inside { display: none; } }
+@media (hover: hover) {
+  .file:hover .cover { transform: rotateY(-26deg); }
+  .file:hover .file__spines { transform: translateY(-7%); }
+}
+/* The one being looked at has left a gap. */
+.file[data-out] { opacity: 0; transition-duration: 0s, 0.12s; }
+
+/* ==== The file, opened ======================================================
+   Two halves with a hinge between them, like the book: the lid, with a page pasted
+   into it, lies shut over the box until the file is opened. Both are frames cut in
+   nine out of the painting, so they take any height. */
+.folder {
+  --pages: 2;
+  --h: min(660px, calc(100dvh - 172px));
+  --half: calc(var(--h) * 0.744);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, var(--half));
+  justify-content: center;
+  width: calc(var(--half) * 2);
+  height: var(--h);
+  margin: 42px auto 0;
+  transform: translateX(-25%);
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(.4, .1, .2, 1);
+}
+.folder[data-open] { transform: none; }
+.folder__lid,
+.folder__box { position: relative; min-width: 0; border-style: solid; border-color: transparent; border-image-repeat: stretch; }
+/* the hinge is on the right of the lid and on the left of the box */
+.folder__lid {
+  z-index: 3;
+  border-width: calc(var(--half) * 0.078) calc(var(--half) * 0.122) calc(var(--half) * 0.078) calc(var(--half) * 0.09);
+  border-image-slice: 46 73 46 53 fill;
+  transform: rotateY(180deg);
+  transform-origin: 100% 50%;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(.4, .1, .2, 1);
+}
+.folder[data-open] .folder__lid { transform: none; }
+.folder__box {
+  border-width: calc(var(--half) * 0.078) calc(var(--half) * 0.09) calc(var(--half) * 0.078) calc(var(--half) * 0.122);
+  border-image-slice: 46 53 46 73 fill;
+}
+.folder__page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  padding: 14px calc(var(--half) * 0.055);
+  overflow: auto;
+  text-align: center;
+  backface-visibility: hidden;
+  animation: peek-in 0.4s ease;
+}
+.folder__page .eyebrow { margin: 0 0 4px; font-size: 1.3rem; }
+.folder__page h3 { font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem); line-height: 1.18; margin: 0; text-wrap: balance; }
+.folder__page h3:focus { outline: none; }
+.folder__plant { flex: 0 1 auto; min-height: 0; max-width: 78%; max-height: 40%; width: auto; margin: 16px 0 14px; }
+.folder__about { margin: 0; font-size: 0.98rem; line-height: 1.55; text-wrap: pretty; }
+.folder__way { margin: 14px 0 0; font-size: 0.9rem; font-weight: 700; }
+.folder__way a { color: #a04a66; text-decoration: none; }
+.folder__way a:hover { text-decoration: underline; }
+.folder__cover {
+  position: absolute;
+  inset: calc(var(--half) * -0.078) calc(var(--half) * -0.122) calc(var(--half) * -0.078) calc(var(--half) * -0.09);
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  color: #3a2817;
+}
+.folder__cover .cover__title { font-size: 6cqw; }
+.folder__cover .cover__small { font-size: 3.8cqw; }
+
+/* The books stand in the box behind its front wall, and reach out of it. */
+.folder__books {
+  --tall: calc(var(--h) * 0.87);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  list-style: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* a few books take a little more room each */
+  gap: clamp(3px, (5 - var(--n)) * 9px, 18px);
+  margin: 0;
+  padding: 0 0 calc(var(--h) * 0.1);
+  /* they come up from below, never through the bottom of the box */
+  clip-path: inset(-60vh -30px -20px);
+}
+/* and the row of buttons under it is as wide as the file */
+.reader--file .reader__bar { width: min(100%, calc(min(660px, 100dvh - 172px) * 1.488 - 10px)); }
+
+.book { position: relative; flex: 0 1 auto; min-width: 0; }
+.book button {
+  position: relative;
+  display: block;
+  width: calc(var(--w) / 814 * var(--tall));
+  height: calc(var(--h) / 814 * var(--tall));
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: #33230f;
+  cursor: pointer;
+  transition: transform 0.32s cubic-bezier(.22, .9, .3, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.book img { display: block; width: 100%; height: 100%; filter: brightness(0.94) drop-shadow(5px 2px 6px rgba(0, 0, 0, 0.55)); transition: filter 0.25s ease; }
+.book__label {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: var(--from);
+  height: var(--long);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 0 9px;
+}
+.book__title {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.12;
+  text-align: left;
+  text-wrap: balance;
+}
+.book__year { font-size: 0.72rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
+.book button:focus-visible { outline: 3px solid var(--gold-line); outline-offset: 2px; }
+.book button:focus-visible,
+.book button:hover { transform: translateY(-22px); }
+.book button:focus-visible img,
+.book button:hover img { filter: brightness(1.06) drop-shadow(6px 6px 10px rgba(0, 0, 0, 0.6)); }
+.folder[data-open] .book { animation: book-up 0.7s cubic-bezier(.25, 1.35, .45, 1) backwards; animation-delay: calc(0.42s + var(--i) * 0.08s); }
+.folder:not([data-open]) .book { visibility: hidden; }
+@keyframes book-up { from { transform: translateY(104%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 3deg)); } }
+.folder__front {
+  position: absolute;
+  z-index: 2;
+  inset: auto calc(var(--half) * -0.09) calc(var(--half) * -0.078) calc(var(--half) * -0.122);
+  height: calc(var(--h) * 0.27);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(var(--half) * 0.0125) calc(var(--half) * 0.095) calc(var(--half) * 0.095) calc(var(--half) * 0.125);
+  border-image-slice: 10 73 73 96 fill;
+  filter: drop-shadow(0 -7px 9px rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+.folder__slip {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  max-height: 118px;
+  margin: calc(var(--half) * 0.05) 0 0;
+  padding: 2px 8px;
+  border: 8px solid transparent;
+  border-image-slice: 18 fill;
+  border-image-width: 11px;
+  color: #3a2817;
+  font-size: 0.86rem;
+  line-height: 1.26;
+  text-align: center;
+}
+.folder__slip strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.folder__slip .mono { font-size: 0.74rem; color: #6d5337; }
+.folder__stand { position: absolute; z-index: 4; right: calc(var(--half) * -0.24); bottom: calc(var(--half) * -0.105); width: auto; height: calc(var(--h) * 0.23); filter: drop-shadow(0 6px 7px rgba(0, 0, 0, 0.6)); pointer-events: none; }
+.folder[data-open] .folder__stand { animation: peek-in 0.5s ease 1s backwards; }
+.folder:not([data-open]) .folder__stand { visibility: hidden; }
+
+@media (max-height: 700px) {
+  .folder__page { padding: 4px calc(var(--half) * 0.04); }
+  .folder__page .eyebrow { font-size: 1.1rem; }
+  .folder__page h3 { font-size: 1.22rem; }
+  .folder__plant { max-height: 28%; margin: 8px 0; }
+  .folder__about { font-size: 0.88rem; line-height: 1.42; }
+  .folder__way { margin-top: 8px; font-size: 0.84rem; }
+}
+
+/* Below this width the two halves no longer fit beside each other: the box stands
+   under the lid's page, and the books lie in it as a pile, so that their titles
+   can be read without turning the head. */
+@media (max-width: 900px), (max-height: 520px) {
+  .folder {
+    --pages: 1;
+    --half: min(100%, 520px);
+    --edge: 34px;
+    grid-template-columns: var(--half);
+    width: auto;
+    height: auto;
+    margin-top: 0;
+    transform: none;
+  }
+  .folder__lid,
+  .folder[data-open] .folder__lid { border-width: 34px 36px 26px 28px; transform: none; }
+  .reader--file .reader__bar { width: min(100%, 510px); }
+  .folder__page { position: static; padding: 6px 2px 10px; overflow: visible; }
+  .folder__page .eyebrow { font-size: 1.2rem; }
+  .folder__page h3 { font-size: 1.3rem; }
+  .folder__plant { max-height: clamp(84px, 16vh, 130px); margin: 10px 0; }
+  .folder__about { font-size: 0.94rem; line-height: 1.5; }
+  .folder__way { margin-top: 10px; }
+  .folder__cover { inset: -34px -36px auto -28px; height: calc(100% + 60px); transform: none; transform-origin: 0 50%; transition: transform 0.7s cubic-bezier(.4, .1, .2, 1), opacity 0.25s ease 0.42s, visibility 0s 0.7s; }
+  .folder[data-open] .folder__cover { transform: perspective(1400px) rotateY(-100deg); opacity: 0; visibility: hidden; }
+  /* shut, the box is under the lid, and comes out from there */
+  .folder__box { margin-top: -6px; border-width: 30px 28px 34px 36px; transform: translateY(-86%); transition: transform 0.6s cubic-bezier(.3, .9, .35, 1) 0.12s; }
+  .folder[data-open] .folder__box { transform: none; }
+  .folder__books { position: static; display: block; padding: 0; clip-path: inset(-40px -40px -30px); }
+  .folder__front,
+  .folder__stand { display: none; }
+  .book { margin: 0 var(--in, 0px) 2px; container-type: inline-size; }
+  .book:nth-child(2n) { --in: 7px; }
+  .book:nth-child(3n) { --in: 3px; }
+  .book button { width: 100cqw; height: max(44px, calc(100cqw * var(--w) / var(--h))); max-width: none; overflow: hidden; }
+  .book img { position: absolute; left: 50%; top: 50%; width: max(44px, calc(100cqw * var(--w) / var(--h))); height: 100cqw; transform: translate(-50%, -50%) rotate(-90deg); filter: none; }
+  .book__label { left: var(--from); right: auto; width: var(--long); top: 9%; height: 82%; padding: 0 5px; justify-content: center; }
+  .book__title { flex: none; writing-mode: horizontal-tb; font-size: clamp(0.7rem, 3.35vw, 0.82rem); line-height: 1.1; text-align: center; }
+  .book__year { display: none; }
+  .book button:hover,
+  .book button:focus-visible { transform: translateX(6px); }
+  .book button:focus-visible img,
+  .book button:hover img { filter: brightness(1.06); }
+  @keyframes book-up { from { transform: translateY(70px) rotate(3deg); opacity: 0; } }
+}
+
+@media (max-width: 1020px) {
+  .cabinet { --cols: 2; --gap: calc(60 * var(--u)); }
+  .place { --at: var(--pair); }
+  .place:nth-child(n + 3) { padding-top: calc(120 * var(--u)); }
+  .place:nth-child(n + 3)::before { content: ""; position: absolute; inset: calc(70 * var(--u)) 0 auto; height: calc(70 * var(--u)); background: linear-gradient(rgba(0, 0, 0, 0.62), transparent); }
+  .place--free[data-odd] { display: none; }
+}
+@media (max-width: 640px) {
+  /* narrow posts, and more room for what stands between them */
+  .cabinet { --post: 15px; --cornice: 38px; --front: 46px; --board: 60px; --gap: 14px; }
+  .wood { border-image-slice: 154 60 185 fill; }
+  .place { padding: 14px calc(var(--gap) / 2) 7px; }
+  .place__board { inset: auto 0 -26px; height: 42px; }
+  .place:nth-child(n + 3) { padding-top: 40px; }
+  .place:nth-child(n + 3)::before { inset: 26px 0 auto; height: 22px; }
+  .place--free img { height: 84px; }
+  .file { filter: drop-shadow(3px 4px 5px rgba(0, 0, 0, 0.6)); }
+  .file .cover__label { left: 5.5%; right: 6.5%; bottom: 6%; height: max(33%, 59px); border-width: 5px; border-image-width: 8px; }
+  .file .cover__title { font-size: clamp(0.78rem, 3.6vw, 0.9rem); }
+  .file .cover__window { top: 10%; bottom: max(41%, 72px); }
+  /* two lines of a name need the room more than the count does */
+  .file .cover__count { display: none; }
+  .cabinet__plate { font-size: 0.74rem; padding: 4px 12px 5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .file, .file .cover, .file__spines, .folder, .folder__lid, .book button { transition: none; }
+  .folder[data-open] .book, .folder[data-open] .folder__stand { animation: none; }
+}
