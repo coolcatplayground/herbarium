@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Picture from "./Picture";
 import { TALL, roomFile } from "../data/light";
-import { LIVES_IN, emptied, useStrolls } from "../data/strolls";
+import { HOME, LIVES_IN, emptied, isOut, useStrolls } from "../data/strolls";
 
 // The room a page is standing in, and a way to clear the furniture out of it.
 //
@@ -23,7 +23,8 @@ import { LIVES_IN, emptied, useStrolls } from "../data/strolls";
 export default function RoomBackdrop({ image: painting, focus = "50%" }) {
   const [bare, setBare] = useState(false);
   const { trip } = useStrolls();
-  const image = trip && LIVES_IN[painting] === trip.cat ? emptied(painting) : painting;
+  const cat = LIVES_IN[painting];
+  const image = cat && isOut(trip, cat) && trip.room !== HOME[cat] ? emptied(painting) : painting;
 
   // The class lives on <body> rather than in React's tree because what it
   // hides — the header, the footer, the page's own content — sits outside this

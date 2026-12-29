@@ -5,7 +5,10 @@ import { placeOf } from "../data/floorPlan";
 import { HABITATS } from "../data/habitatMap";
 import { MEOWS } from "../data/meows";
 import { SECURITY, STAFF } from "../data/staff";
-import { hasSpoken, isWith, saidSoFar, saying, tick, useStrolls } from "../data/strolls";
+import { countStamps, useNotebook } from "../data/notebook";
+import { specimenName } from "../data/specimenName";
+import { SPECIMENS } from "../data/collection";
+import { errand, hasSaid, report, saidSoFar, saying, tick, useStrolls } from "../data/strolls";
 
 const LOOKS = ["shut", "open", "blink"];
 const picture = (cat, look) => `${import.meta.env.BASE_URL}staff/visit/${cat}-${look}.webp`;
@@ -23,14 +26,18 @@ const busy = () =>
   document.body.classList.contains("room-only");
 
 // One of the cats, out for a walk, in the room the visitor is in: it comes up from
-// behind the edge of the window, puts its paws on it and says something. Once an outing,
-// for as long as it takes to read; who puts a hand on it gets another word.
+// behind the edge of the window, puts its paws on it and says something, for as long as
+// it takes to read. Who stays gets a second word later; who puts a hand on it gets one
+// at once. Head of security does the same when it leaves the visitor's side, and when it
+// is back.
 //
 // This is also the clock the outings run by (data/strolls.js), because it is on every page.
 export default function VisitingCat() {
   const { pathname } = useLocation();
   const here = placeOf(pathname, HABITATS).room;
-  const { trip } = useStrolls();
+  const outings = useStrolls();
+  const { seen } = useNotebook();
+  const count = countStamps(seen);
   // what is being said, and by whom; `turn` starts the meow over
   const [word, setWord] = useState(null);
   const [leaving, setLeaving] = useState(false);
@@ -47,31 +54,49 @@ export default function VisitingCat() {
     };
   }, [here]);
 
-  const speak = useCallback((cat, room) => {
-    const line = saying(cat, room, saidSoFar());
-    turn.current += 1;
-    setLeaving(false);
-    setWord({ cat, ...line, turn: turn.current });
-    hasSpoken(line.id);
-  }, []);
-
-  const coming = isWith(trip, here) && !trip.met ? trip.cat : null;
+  const speak = useCallback(
+    ({ cat, about, from }) => {
+      const met = SPECIMENS.find((s) => pathname === `/specimen/${s.name}`);
+      const moment = { hour: new Date().getHours(), arrow: window.matchMedia("(hover: hover)").matches, name: met && specimenName(met.name), count };
+      const line = ["leaving", "found", "back"].includes(about) ? report(about, from, saidSoFar()) : saying(cat, about, saidSoFar(), Math.random, moment);
+      turn.current += 1;
+      setLeaving(false);
+      setWord({ cat, ...line, turn: turn.current });
+      hasSaid(line.id, about);
+    },
+    [pathname, count]
+  );
+  // the latest of it, for a cat that has already knocked
+  const say = useRef(speak);
   useEffect(() => {
-    if (!coming) return undefined;
+    say.current = speak;
+  }, [speak]);
+
+  // one word of one outing; the next one is another
+  const plan = errand(outings, here, Date.now(), ARRIVES);
+  const due = plan && [plan.cat, plan.about, plan.from, outings.trip?.since, outings.trip?.met].join(" ");
+  const now = useRef(plan);
+  useEffect(() => {
+    now.current = plan;
+  });
+  useEffect(() => {
+    if (!due) return undefined;
+    const { wait, ...what } = now.current;
+    const coming = what.cat;
     let gone = false;
     let timer = 0;
     // all three at once, so that the first meow has a mouth
     const ready = Promise.all(LOOKS.map((look) => Object.assign(new Image(), { src: picture(coming, look) }).decode()));
     const knock = () => {
       if (busy()) timer = setTimeout(knock, 1500);
-      else ready.then(() => !gone && speak(coming, here), () => {}); // without its picture it stays away
+      else ready.then(() => !gone && say.current(what), () => {}); // without its picture it stays away
     };
-    timer = setTimeout(knock, ARRIVES);
+    timer = setTimeout(knock, wait);
     return () => {
       gone = true;
       clearTimeout(timer);
     };
-  }, [coming, here, pathname, speak]);
+  }, [due, here, pathname]);
 
   // It goes when it has been read, when the visitor does, and on Escape.
   useEffect(() => {
@@ -94,7 +119,7 @@ export default function VisitingCat() {
   return createPortal(
     <div className="visit" data-cat={word?.cat} data-leaving={leaving || undefined}>
       {word && (
-        <button type="button" className="visit__cat" aria-label={`${nameOf(word.cat)} is here. Put a hand on it.`} onClick={() => speak(word.cat, "touched")}>
+        <button type="button" className="visit__cat" aria-label={`${nameOf(word.cat)} is here. Put a hand on it.`} onClick={() => speak({ cat: word.cat, about: "touched" })}>
           {LOOKS.map((look) => (
             // a new turn is a new picture, and its meow starts from the beginning
             <img key={`${look} ${look === "open" ? word.turn : ""}`} className={`visit__${look}`} src={picture(word.cat, look)} alt="" width="512" height="512" />

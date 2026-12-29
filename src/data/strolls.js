@@ -6,18 +6,21 @@
 // notebook: a reload doesn't send a cat home, and it goes nowhere else. Where a browser
 // refuses to keep anything it works for the length of the visit.
 import { useSyncExternalStore } from "react";
-import { MEOWS } from "./meows";
+import { EVERYBODY, MEOWS, PATROL } from "./meows";
 
-// Where each of them lives. Head of security is always in the room the visitor is in,
-// asleep. Its outing is that it wakes up.
+// Where each of them lives. Head of security is different: it lies in whichever room the
+// visitor is in. Its outing is a patrol: it says that it is going, leaves the visitor's
+// side, and when it is back it reports.
 export const HOME = { claude: "key", codex: "mounting", suno: "propagation", security: "attic" };
 const CATS = Object.keys(HOME);
 // Every room with a floor to visit. The garden is one path wide.
 const PLACES = ["hall", "gallery", "reading", "grafting", "mounting", "key", "propagation", "attic"];
+// On patrol it looks at that too.
+const ROUNDS = [...PLACES, "garden"];
 
 // The rooms' paintings that show one of them at work, and the same rooms with that cat
 // out: the paintings as they were before the cats came.
-export const LIVES_IN = { "rooms/key-hall.webp": "claude", "rooms/mounting-room.webp": "codex", "rooms/propagation-bench.webp": "suno" };
+export const LIVES_IN = { "rooms/key-hall.webp": "claude", "rooms/mounting-room.webp": "codex", "rooms/propagation-bench.webp": "suno", "rooms/curator-room.webp": "security" };
 export const emptied = (image) => image.replace(".webp", "-away.webp");
 
 const SECOND = 1000;
@@ -25,13 +28,20 @@ const SECOND = 1000;
 export const TIMES = {
   first: [35 * SECOND, 70 * SECOND], // before the first outing ever
   stay: [170 * SECOND, 330 * SECOND],
-  awake: [45 * SECOND, 45 * SECOND], // head of security
+  patrol: [55 * SECOND, 115 * SECOND], // head of security
+  goodbye: 180 * SECOND, // how long it waits for a chance to say that it is off
   rest: [50 * SECOND, 120 * SECOND], // between one and the next
 };
+// Whoever stays in the room with it is spoken to again, after this long. Then it has
+// said enough for one outing.
+export const PAUSE = 65 * SECOND;
+const WORDS = 2;
+// From its last word to its first step, on patrol: as long as it takes to read.
+export const OFF = 10 * SECOND;
 // How often a cat goes to the very room the visitor is in.
 const TO_YOU = 0.55;
 
-const EMPTY = Object.freeze({ next: 0, last: null, trip: null, said: Object.freeze([]) });
+const EMPTY = Object.freeze({ next: 0, last: null, trip: null, news: null, said: Object.freeze([]) });
 const within = ([from, to], r) => Math.round(from + (to - from) * r);
 const pick = (list, r) => list[Math.min(list.length - 1, Math.floor(r * list.length))];
 
@@ -43,44 +53,94 @@ export function look(state, { now, here, random = Math.random }) {
   if (trip) {
     const over = now >= trip.until || now < trip.since; // or somebody has turned the clock back
     if (!over || HOME[trip.cat] === here) return state;
-    return { ...state, trip: null, last: trip.cat, next: now + within(TIMES.rest, random()) };
+    // back from patrol there is something to tell, about the room it was in
+    const news = trip.cat === "security" && trip.met ? trip.room : null;
+    return { ...state, trip: null, news, last: trip.cat, next: now + within(TIMES.rest, random()) };
   }
+  if (state.news) return state; // first things first
   if (!state.next || state.next - now > TIMES.rest[1]) return { ...state, next: now + within(state.last ? TIMES.rest : TIMES.first, random()) };
   if (now < state.next) return state;
   const indoors = PLACES.includes(here);
-  const cat = pick(CATS.filter((c) => c !== state.last && HOME[c] !== here && (indoors || c !== "security")), random());
-  const asleep = cat === "security";
-  const room = asleep || (indoors && random() < TO_YOU) ? here : pick(PLACES.filter((r) => r !== HOME[cat] && r !== here), random());
-  return { ...state, trip: { cat, room, since: now, until: now + within(asleep ? TIMES.awake : TIMES.stay, random()), met: false } };
+  // the one that is always there is missed the most, so it goes twice as often
+  const cat = pick([...CATS, "security"].filter((c) => c !== state.last && HOME[c] !== here && (indoors || c !== "security")), random());
+  if (cat === "security") {
+    const room = pick(ROUNDS.filter((r) => r !== here), random());
+    return { ...state, trip: { cat, room, since: now, until: now + TIMES.goodbye, met: 0, at: 0, away: within(TIMES.patrol, random()) } };
+  }
+  const room = indoors && random() < TO_YOU ? here : pick(PLACES.filter((r) => r !== HOME[cat] && r !== here), random());
+  return { ...state, trip: { cat, room, since: now, until: now + within(TIMES.stay, random()), met: 0, at: 0 } };
 }
 
-// Is the cat that is out in the room the visitor is in?
-export const isWith = (trip, here) => Boolean(trip) && (trip.cat === "security" ? PLACES.includes(here) && here !== HOME.security : trip.room === here);
+// Is this cat out of its room, or for head of security: gone from the visitor's side?
+export const isOut = (trip, cat) => trip?.cat === cat && (cat !== "security" || trip.met > 0);
 
-// What it says there: something about the room if it hasn't yet, otherwise anything it
-// hasn't said, and once it has said everything it starts again.
-export function saying(cat, room, said = [], random = Math.random) {
-  const lines = (where) => (MEOWS[cat][where] ?? []).map((text, i) => ({ id: `${cat}/${where}/${i}`, text }));
-  const fresh = (list) => list.filter((l) => !said.includes(l.id));
-  const about = fresh(lines(room)), any = fresh(lines("anywhere"));
-  if (about.length && (!any.length || random() < 0.7)) return pick(about, random());
-  return pick(any.length ? any : lines("anywhere"), random());
+// Has one of them something to say to a visitor in this room? Then who, what about, and
+// in how many ms (`soon` is how long after coming in).
+export function errand({ trip, news }, here, now, soon) {
+  if (news) return here === HOME.security ? null : { cat: "security", about: "back", from: news, wait: soon + 2 * SECOND }; // it has to walk here first
+  if (!trip) return null;
+  if (trip.cat === "security") {
+    if (!trip.met) return PLACES.includes(here) && here !== HOME.security ? { cat: "security", about: "leaving", wait: soon } : null;
+    return trip.room === here ? { cat: "security", about: "found", wait: Math.max(soon, trip.at + OFF + 4 * SECOND - now) } : null;
+  }
+  if (trip.room !== here || trip.met >= WORDS) return null;
+  return { cat: trip.cat, about: here, wait: trip.met ? Math.max(soon, trip.at + PAUSE - now) : soon };
+}
+
+const unsaid = (lines, said) => lines.filter((l) => !said.includes(l.id));
+const oldest = (lines, said) => [...lines].sort((x, y) => said.indexOf(x.id) - said.indexOf(y.id)).slice(0, 8);
+const named = (who, where, lines = []) => lines.map((text, i) => ({ id: `${who}/${where}/${i}`, text }));
+
+// Head of security, going, back or found out.
+export function report(about, from, said = [], random = Math.random) {
+  const place = about === "back" ? named("patrol", from, PATROL.from[from]) : [], any = named("patrol", about, PATROL[about]);
+  const fresh = [unsaid(place, said), unsaid(any, said)];
+  const heap = fresh[0].length && (!fresh[1].length || random() < 0.68) ? fresh[0] : fresh[1];
+  return pick(heap.length ? heap : oldest([...place, ...any], said), random());
+}
+
+// What it says there, left to chance: something about the room, something of its own, a
+// line that fits every cat, or one that fits the moment. `moment` is what there is to
+// know: { hour, arrow, name, count }, see EVERYBODY in meows.js. Nothing is said twice
+// before everything has been said; after that, what was said longest ago.
+export function saying(cat, room, said = [], random = Math.random, moment = {}) {
+  const { hour, arrow, name, count = 0 } = moment;
+  const lines = (from, who, where) => named(who, where, from[where]).map((l) => ({ ...l, text: l.text.replace("{name}", name).replace("{count}", count) }));
+  const shared = (where) => lines(EVERYBODY, "all", where);
+  const now = [
+    ...(hour >= 5 && hour < 10 ? shared("morning") : []),
+    ...(hour >= 22 || hour < 5 ? shared("night") : []),
+    ...(arrow ? shared("arrow") : []),
+    ...(name ? shared("specimen") : []),
+    ...(count >= 5 ? shared("stamps") : []),
+  ];
+  const own = lines(MEOWS[cat], cat, room);
+  // [how readily, which lines]
+  const heaps = [[room === "touched" ? 7 : 3, own], [3, lines(MEOWS[cat], cat, "anywhere")], [3, shared("anywhere")], [2, now]];
+  const fresh = heaps.map(([k, heap]) => [k, unsaid(heap, said)]).filter(([, heap]) => heap.length);
+  if (!fresh.length) return pick(oldest(heaps.flatMap(([, heap]) => heap), said), random());
+  let at = random() * fresh.reduce((sum, [k]) => sum + k, 0);
+  const [, heap] = fresh.find(([k]) => (at -= k) < 0) ?? fresh.at(-1);
+  return pick(heap, random());
 }
 
 // ---- kept in the browser, the way notebook.js does it
 const KEY = "cc-herbarium-cats";
+const MEMORY = 240; // so many lines, more than there are
 
 // Only what this file could have written comes back out of it.
 export function parseStrolls(text) {
   try {
-    const { next, last, trip, said } = JSON.parse(text) ?? {};
+    const { next, last, trip, news, said } = JSON.parse(text) ?? {};
     const time = (t) => (Number.isFinite(t) && t > 0 ? t : 0);
-    const out = trip && CATS.includes(trip.cat) && PLACES.includes(trip.room) && time(trip.since) && time(trip.until) > trip.since && trip.until - trip.since <= TIMES.stay[1];
+    const guard = trip?.cat === "security";
+    const out = trip && CATS.includes(trip.cat) && (guard ? ROUNDS : PLACES).includes(trip.room) && time(trip.since) && time(trip.until) > trip.since && trip.until - trip.since <= TIMES.stay[1];
     return {
       next: time(next),
       last: CATS.includes(last) ? last : null,
-      trip: out ? { cat: trip.cat, room: trip.room, since: trip.since, until: trip.until, met: trip.met === true } : null,
-      said: Array.isArray(said) ? said.filter((s) => typeof s === "string" && /^[a-z]+\/[a-z]+\/\d+$/.test(s)).slice(-60) : [],
+      trip: out ? { cat: trip.cat, room: trip.room, since: trip.since, until: trip.until, met: Number.isInteger(trip.met) && trip.met >= 0 ? trip.met : 0, at: time(trip.at), ...(guard && { away: Math.min(TIMES.patrol[1], time(trip.away)) }) } : null,
+      news: ROUNDS.includes(news) ? news : null,
+      said: Array.isArray(said) ? said.filter((s) => typeof s === "string" && /^[a-z]+\/[a-z]+\/\d+$/.test(s)).slice(-MEMORY) : [],
     };
   } catch {
     return EMPTY;
@@ -124,13 +184,19 @@ export function tick(here) {
   if (next !== now) write(next);
 }
 
-// It has spoken: once an outing, unless it is touched.
-export function hasSpoken(id) {
-  const now = read(), all = Object.values(MEOWS[id.split("/")[0]]).flat().length;
-  const said = [...now.said.filter((s) => s !== id), id];
-  const own = said.filter((s) => s.startsWith(`${id.split("/")[0]}/`));
-  write({ ...now, trip: now.trip && { ...now.trip, met: true }, said: own.length < all ? said : said.filter((s) => !own.includes(s)) });
+// It has said this. A word to a hand that touched it doesn't count, a goodbye begins the
+// patrol, being found ends it, and news is only news once.
+export function spoken(state, id, about, now) {
+  const { trip } = state;
+  const next = { ...state, said: [...state.said.filter((s) => s !== id), id].slice(-MEMORY) };
+  if (about === "touched") return next;
+  if (about === "back") return { ...next, news: null };
+  if (!trip) return next;
+  if (about === "found") return { ...next, trip: null, last: trip.cat, next: now + TIMES.rest[1] };
+  if (about === "leaving") return { ...next, trip: { ...trip, met: 1, at: now, until: now + OFF + trip.away } };
+  return { ...next, trip: { ...trip, met: trip.met + 1, at: now } };
 }
+export const hasSaid = (id, about) => write(spoken(read(), id, about, Date.now()));
 
 function subscribe(tell) {
   const other = (e) => (e.key === KEY || e.key === null) && tell();

@@ -11,7 +11,7 @@ import { tally } from "../data/notebookLeaves";
 import useShelves from "../hooks/useShelves";
 import { STAFF } from "../data/staff";
 import { MEOWS } from "../data/meows";
-import { useStrolls } from "../data/strolls";
+import { OFF, isOut, useStrolls } from "../data/strolls";
 
 const picture = (name) => `${import.meta.env.BASE_URL}map/${name}.webp`;
 const percent = ([x, y]) => ({ left: `${(x / PLAN) * 100}%`, top: `${(y / PLAN) * 100}%` });
@@ -20,11 +20,37 @@ const percent = ([x, y]) => ({ left: `${(x / PLAN) * 100}%`, top: `${(y / PLAN) 
 const DAY = 24 * 60 * 60 * 1000;
 const onTheTable = () => SPECIMENS[(Math.floor(Date.now() / DAY) * 37) % SPECIMENS.length];
 
-// Head of security. Asleep on duty until somebody changes rooms.
+const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// From one place to another through the doors, in `time(length)` ms. `step` is told every
+// spot on the way and how far to the right it leads. Gives back a way to call it off.
+function wander(from, to, time, step, done) {
+  const way = stretch(walk(from, to));
+  const whole = time(way.whole);
+  const start = performance.now();
+  let frame = requestAnimationFrame(function go(t) {
+    const p = Math.min(1, Math.max(0, t - start) / whole);
+    step(way.at(p));
+    if (p < 1) frame = requestAnimationFrame(go);
+    else done();
+  });
+  return () => cancelAnimationFrame(frame);
+}
+
+// Where the visitor is: a ring of light on the floor.
+function You({ innerRef }) {
+  return (
+    <span ref={innerRef} className="you" aria-hidden="true">
+      <span className="cat__ring" />
+    </span>
+  );
+}
+
+// Head of security. Lies in the visitor's ring, asleep on duty, until somebody changes
+// rooms or it goes on patrol.
 function Cat({ innerRef }) {
   return (
     <span ref={innerRef} className="cat" aria-hidden="true">
-      <span className="cat__ring" />
       <img className="cat__asleep" src={picture("cat-asleep")} alt="" />
       {/* two steps, shown in turn */}
       <span className="cat__awake">
@@ -51,26 +77,25 @@ function OnDuty({ cat, trip, speaking, onSpeak, onFile }) {
   useLayoutEffect(() => {
     const from = before.current;
     before.current = spot;
-    const put = (at) => Object.assign(me.current.style, percent(at));
-    if (from === spot || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const el = me.current;
+    const put = (at) => Object.assign(el.style, percent(at));
+    if (from === spot || still()) {
       put(spot.at);
       return undefined;
     }
-    const way = stretch(walk(from, spot));
-    const time = 1100 + way.whole * 3.2; // it is in no hurry
-    const start = performance.now();
-    let frame = 0;
-    const step = (t) => {
-      const p = Math.min(1, (t - start) / time), { spot: at, across } = way.at(p);
-      put(at);
-      if (Math.abs(across) > 4) me.current.dataset.facing = across < 0 ? "left" : "right";
-      if (p < 1) frame = requestAnimationFrame(step);
-      else setWalking(false);
-    };
     setWalking(true);
-    frame = requestAnimationFrame(step);
+    const stop = wander(
+      from,
+      spot,
+      (length) => 1100 + length * 3.2, // it is in no hurry
+      ({ spot: at, across }) => {
+        put(at);
+        if (Math.abs(across) > 4) el.dataset.facing = across < 0 ? "left" : "right";
+      },
+      () => setWalking(false)
+    );
     return () => {
-      cancelAnimationFrame(frame);
+      stop();
       setWalking(false);
     };
   }, [spot]);
@@ -144,69 +169,105 @@ export default function Minimap() {
   const world = useRef(null);
   const small = useRef(null);
   const large = useRef(null);
+  const smallYou = useRef(null);
+  const largeYou = useRef(null);
   const sheet = useRef(null);
   const last = useRef(null);
   // Set when a room was chosen on the map itself: then it stays open to watch
   // the cat walk there, and folds up once it has arrived.
   const closing = useRef(false);
 
-  const put = useCallback(([x, y]) => {
-    for (const cat of [small.current, large.current]) if (cat) Object.assign(cat.style, percent([x, y]));
-    // The lens follows the cat and stops at the edge of the plan.
+  const putYou = useCallback(([x, y]) => {
+    for (const ring of [smallYou.current, largeYou.current]) if (ring) Object.assign(ring.style, percent([x, y]));
+    // The lens follows the visitor and stops at the edge of the plan.
     const l = lens.current.clientWidth;
     const w = world.current.offsetWidth;
     const pan = (v) => Math.min(0, Math.max(l - w, l / 2 - (v / PLAN) * w));
     world.current.style.transform = `translate(${pan(x)}px, ${pan(y)}px)`;
   }, []);
 
+  // The cat, and the walk it is on.
+  const cat = useRef({ place: null, stop: null });
+  const send = useCallback((to, time) => {
+    const both = () => [small.current, large.current].filter(Boolean);
+    const put = (at) => both().forEach((c) => Object.assign(c.style, percent(at)));
+    const lie = () => both().forEach((c) => delete c.dataset.awake);
+    const from = cat.current.place;
+    cat.current.stop?.();
+    cat.current = { place: to, stop: null };
+    if (!from || !time || still() || (from.at[0] === to.at[0] && from.at[1] === to.at[1])) return put(to.at);
+    both().forEach((c) => (c.dataset.awake = "yes"));
+    const stop = wander(
+      from,
+      to,
+      time,
+      ({ spot, across }) => {
+        put(spot);
+        // It is painted walking to the right. Straight up or down it keeps its side.
+        if (Math.abs(across) > 4) both().forEach((c) => (c.dataset.facing = across < 0 ? "left" : "right"));
+      },
+      lie
+    );
+    cat.current.stop = () => {
+      stop();
+      lie();
+    };
+  }, []);
+
+  // On patrol it leaves the visitor's side, a moment after it has said so, and comes back
+  // to wherever they are by then.
+  const patrol = isOut(trip, "security") ? trip : null;
+  const off = patrol ? patrol.at + OFF : 0;
+  const [gone, setGone] = useState(() => off > 0 && Date.now() >= off);
+  useEffect(() => {
+    if (!off || Date.now() >= off) {
+      setGone(off > 0);
+      return undefined;
+    }
+    const timer = setTimeout(() => setGone(true), off - Date.now());
+    return () => clearTimeout(timer);
+  }, [off]);
+  const round = patrol && gone ? patrol.room : null;
+  const away = useRef(null);
+  useEffect(() => {
+    const before = away.current;
+    away.current = round;
+    if (round) send({ room: round, at: ROOMS[round].at }, last.current && ((length) => 900 + length * 3));
+    else if (before) send(last.current, (length) => 900 + length * 3);
+  }, [round, send]);
+
   useEffect(() => {
     const now = placeOf(pathname, HABITATS);
     const from = last.current;
     last.current = now;
-    const settle = () => {
-      put(now.at);
-      if (!closing.current) return undefined;
-      closing.current = false;
-      return setTimeout(() => setOpen(false), 420);
-    };
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!from || still || (from.at[0] === now.at[0] && from.at[1] === now.at[1])) {
-      const id = settle();
-      return () => clearTimeout(id);
-    }
-
-    const way = stretch(walk(from, now));
-    const time = Math.min(1700, 420 + way.whole * 1.25);
-    const cats = [small.current, large.current].filter(Boolean);
-    cats.forEach((c) => (c.dataset.awake = "yes"));
-    const start = performance.now();
-    let frame = 0;
     let after = 0;
-    const step = (t) => {
-      const p = Math.min(1, (t - start) / time);
-      const { spot, across } = way.at(p);
-      put(spot);
-      // It is painted walking to the right. Straight up or down it keeps its side.
-      if (Math.abs(across) > 4) cats.forEach((c) => (c.dataset.facing = across < 0 ? "left" : "right"));
-      if (p < 1) return void (frame = requestAnimationFrame(step));
-      cats.forEach((c) => delete c.dataset.awake);
-      after = settle();
+    const settle = () => {
+      putYou(now.at);
+      if (!closing.current) return;
+      closing.current = false;
+      after = setTimeout(() => setOpen(false), 420);
     };
-    frame = requestAnimationFrame(step);
+    const time = (length) => Math.min(1700, 420 + length * 1.25);
+    if (!away.current) send(now, from && time);
+    if (!from || still() || (from.at[0] === now.at[0] && from.at[1] === now.at[1])) {
+      settle();
+      return () => clearTimeout(after);
+    }
+    const stop = wander(from, now, time, ({ spot }) => putYou(spot), settle);
     return () => {
-      cancelAnimationFrame(frame);
+      stop();
       clearTimeout(after);
-      cats.forEach((c) => delete c.dataset.awake);
       // Interrupted halfway, the next walk still starts from a real place.
-      put(now.at);
+      putYou(now.at);
     };
-  }, [pathname, put]);
+  }, [pathname, putYou, send]);
+  useEffect(() => () => cat.current.stop?.(), []);
 
   useEffect(() => {
-    const again = () => put(last.current.at);
+    const again = () => putYou(last.current.at);
     window.addEventListener("resize", again);
     return () => window.removeEventListener("resize", again);
-  }, [put]);
+  }, [putYou]);
 
   const fold = useCallback(() => {
     closing.current = false;
@@ -230,9 +291,10 @@ export default function Minimap() {
 
   useEffect(() => {
     if (!open) return;
-    put(last.current.at);
+    putYou(last.current.at);
+    if (!cat.current.stop) Object.assign(large.current.style, percent(cat.current.place.at));
     sheet.current.querySelector("[aria-current]")?.focus({ preventScroll: true });
-  }, [open, put]);
+  }, [open, putYou]);
 
   function go(to) {
     if (to.split("?")[0] === pathname) {
@@ -267,6 +329,7 @@ export default function Minimap() {
         <span className="map__glass" ref={lens}>
           <span className="map__world" ref={world}>
             <Picture src={picture("lens")} light={`${import.meta.env.BASE_URL}map/lens.avif`} alt="" width={PLAN} height={PLAN} decoding="async" />
+            <You innerRef={smallYou} />
             <Cat innerRef={small} />
           </span>
         </span>
@@ -339,6 +402,7 @@ export default function Minimap() {
               {STAFF.map((s) => (
                 <OnDuty key={s.id} cat={s} trip={trip} speaking={speaking === s.id} onSpeak={setSpeaking} onFile={go} />
               ))}
+              <You innerRef={largeYou} />
               <Cat innerRef={large} />
             </div>
             <button type="button" className="map__close" aria-label="Fold the map" onClick={fold}>

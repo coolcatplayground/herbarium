@@ -2108,6 +2108,8 @@ html { scroll-padding-top: calc(var(--bar-height) + 14px); }
 }
 body.room-only .map { opacity: 0; pointer-events: none; }
 
+/* the visitor's place, and who lies in it (see You and Cat in Minimap.jsx) */
+.you,
 .cat {
   --cat: 32px;
   position: absolute;
@@ -2117,6 +2119,7 @@ body.room-only .map { opacity: 0; pointer-events: none; }
   margin: calc(var(--cat) / -2) 0 0 calc(var(--cat) / -2);
   pointer-events: none;
 }
+.you { z-index: 1; }
 .cat img {
   position: absolute;
   left: 50%;
@@ -2164,7 +2167,7 @@ body.room-only .map { opacity: 0; pointer-events: none; }
 .map__plan { position: relative; overflow: hidden; border-radius: 11px; }
 .map__plan img { display: block; width: 100%; height: auto; }
 .map__plan svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.map__plan .cat { --cat: 46px; }
+.map__plan :is(.you, .cat) { --cat: 46px; }
 .map__room,
 .map__plot { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .map__room path {
@@ -2224,7 +2227,7 @@ body.room-only .map { opacity: 0; pointer-events: none; }
 }
 @media (max-width: 640px) {
   .map__sheet { left: 14px; bottom: 14px; padding: 8px; }
-  .map__plan .cat { --cat: 36px; }
+  .map__plan :is(.you, .cat) { --cat: 36px; }
   .map__tag { padding: 3px 7px; border-radius: 9px; font-size: 0.72rem; }
   .map__tag:not([data-room="hall"]) { width: min-content; white-space: normal; }
   /* A fingertip covers three habitats at this size, so the hall opens as one. */

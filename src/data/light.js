@@ -23,6 +23,7 @@ export const ROOMS = [
   { image: "rooms/key-hall-away.webp", focus: "38%" },
   { image: "rooms/mounting-room-away.webp", focus: "50%" },
   { image: "rooms/propagation-bench-away.webp", focus: "100%" },
+  { image: "rooms/curator-room-away.webp", focus: "98%" },
 ];
 
 // A screen no wider than this many times its height gets the tall copy.
