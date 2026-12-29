@@ -1036,6 +1036,8 @@ picture { display: contents; }
    more of the room to be seen beside them. One gap under it, on every page. */
 .page-intro.placard { max-width: calc(var(--measure) + 56px); margin-bottom: 32px; }
 .placard > p:not(.eyebrow) { max-width: var(--measure); text-wrap: pretty; }
+/* The painter sits at the end of its workbench, right beside these two. */
+@media (min-width: 1000px) { .grafting-page > .page-intro { --measure: 530px; } }
 /* A line's own margin on top of the card's padding left a gap up there twice as
    wide as the one at the sides. */
 .placard > .eyebrow:first-child { margin: 0 0 8px; }

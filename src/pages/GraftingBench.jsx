@@ -132,7 +132,7 @@ export default function GraftingBench() {
   const citation = manuscripts[trait.manuscriptId];
 
   return (
-    <div className="container threshold" style={{ padding: "40px 24px 100px" }}>
+    <div className="container threshold grafting-page" style={{ padding: "40px 24px 100px" }}>
       <RoomBackdrop image="rooms/grafting-bench.webp" focus="75%" />
       <section className="page-intro placard">
         <p className="eyebrow">Where Two Things Meet</p>
