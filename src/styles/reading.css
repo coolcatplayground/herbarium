@@ -34,8 +34,8 @@
 .cabinet__places { position: relative; list-style: none; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); margin: 0; padding: 0; }
 .cabinet__plate { position: absolute; left: 50%; bottom: calc(var(--front) / 2 - 3 * var(--u)); margin: 0; transform: translate(-50%, 50%); white-space: nowrap; }
 
-/* A place on the shelf, with its piece of the board. In the last row that lies
-   exactly on the board of the painting. */
+/* A place on the shelf, with its piece of the board. The last row stands on the board
+   of the painting. */
 .place { --at: var(--col); position: relative; padding: calc(40 * var(--u)) calc(var(--gap) / 2) calc(20 * var(--u)); }
 .place__board {
   position: absolute;
@@ -44,6 +44,8 @@
   background-size: calc(100% * var(--cols)) 100%;
   background-position: calc(100% * var(--at) / (var(--cols) - 1)) 0;
 }
+@media (min-width: 1021px) { .place[data-end~="four"] .place__board { display: none; } }
+@media (max-width: 1020px) { .place[data-end~="two"] .place__board { display: none; } }
 .place:nth-child(n + 5) { padding-top: calc(120 * var(--u)); }
 .place:nth-child(n + 5)::before { content: ""; position: absolute; inset: calc(70 * var(--u)) 0 auto; height: calc(70 * var(--u)); background: linear-gradient(rgba(0, 0, 0, 0.62), transparent); }
 .place--free { display: flex; align-items: flex-end; justify-content: center; }

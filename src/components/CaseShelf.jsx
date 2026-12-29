@@ -12,7 +12,13 @@ const ACROSS = 4;
 // `out` is the file being looked at: its place stays empty meanwhile.
 export default function CaseShelf({ files, out, onOpen }) {
   const free = (ACROSS - (files.length % ACROSS)) % ACROSS;
-  const place = (i) => ({ "--col": i % ACROSS, "--pair": i % 2 });
+  // where it stands in its row, by fours and by twos, and in which of them it is the
+  // last row: that one stands on the board of the painting itself
+  const all = files.length + free, twos = files.length + (files.length % 2);
+  const place = (i) => ({
+    style: { "--col": i % ACROSS, "--pair": i % 2 },
+    "data-end": [i >= all - ACROSS && "four", i >= twos - 2 && i < twos && "two"].filter(Boolean).join(" ") || undefined,
+  });
   const board = <span className="place__board" style={{ backgroundImage: `url(${painted("library/board.webp")})` }} />;
   return (
     <div className="library">
@@ -20,7 +26,7 @@ export default function CaseShelf({ files, out, onOpen }) {
         <span className="wood" aria-hidden="true" style={{ borderImageSource: `url(${painted("library/shelf.webp")})` }} />
         <ul className="cabinet__places">
           {files.map((file, i) => (
-            <li key={file.key} className="place" style={place(i)}>
+            <li key={file.key} className="place" {...place(i)}>
               {board}
               <button type="button" className="file" id={`file-${file.key}`} data-out={file.key === out || undefined} onClick={() => onOpen(file.key)}>
                 <span className="file__inside" aria-hidden="true">
@@ -36,7 +42,7 @@ export default function CaseShelf({ files, out, onOpen }) {
             </li>
           ))}
           {Array.from({ length: free }, (_, i) => (
-            <li key={i} className="place place--free" data-odd={i === 0 && files.length % 2 === 1 ? undefined : true} style={place(files.length + i)} aria-hidden="true">
+            <li key={i} className="place place--free" data-odd={i === 0 && files.length % 2 === 1 ? undefined : true} {...place(files.length + i)} aria-hidden="true">
               {board}
               <img src={painted(`library/${PLANTS[i]}.webp`)} alt="" />
             </li>
