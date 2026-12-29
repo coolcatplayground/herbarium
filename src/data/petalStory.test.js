@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { CHAPTERS, HIGH, LENGTH, LOW, STORY as PART_ONE, chapterAt, liveAt, storyAt } from "./petalStory";
-import { STORY as PART_TWO } from "./shinyStory";
+import { CHAPTERS, HIGH, LABELS as ONE, LENGTH, LOW, PLACES, STORY as PART_ONE, chapterAt, liveAt, storyAt } from "./petalStory";
+import { LABELS as TWO, STORY as PART_TWO } from "./shinyStory";
 import { STAGES, START, blueArm, pigment, roseColor, shinyBlue, shinyRed } from "./pigmentModel";
 import { CellLife, MAKERS, PLATES, skinAt } from "../components/petal/cellLife";
 import * as shaders from "../components/petal/shaders";
@@ -78,15 +78,15 @@ describe("the story", () => {
 
 // What holds for either part.
 const BEFORE = { ...START, delphinidin: 0, decomposition: 0, flavone: 0 };
-describe.each([["part one", PART_ONE, voiceOne], ["part two", PART_TWO, voiceTwo]])("%s", (_, story, recording) => {
-  const { chapters: CHAPTERS, length: LENGTH, labels: LABELS, places: PLACES } = story;
+describe.each([["part one", PART_ONE, voiceOne, ONE], ["part two", PART_TWO, voiceTwo, TWO]])("%s", (_, story, recording, LABELS) => {
+  const { chapters: CHAPTERS, length: LENGTH } = story;
   const tell = (t, o = {}) => story.at(t, { yours: BEFORE, left: "#c78999", right: "#c58a99", ...o });
 
-  it("follows on without gaps, and lasts less than two minutes", () => {
+  it("follows on without gaps, and lasts about a minute", () => {
     CHAPTERS.forEach((c, i) => expect(c.from).toBeCloseTo(i ? CHAPTERS[i - 1].from + CHAPTERS[i - 1].seconds : 0));
     expect(LENGTH).toBeCloseTo(CHAPTERS.reduce((sum, c) => sum + c.seconds, 0));
-    expect(LENGTH).toBeGreaterThan(80);
-    expect(LENGTH).toBeLessThan(120);
+    expect(LENGTH).toBeGreaterThan(55);
+    expect(LENGTH).toBeLessThan(85);
     CHAPTERS.forEach((c, i) => {
       expect(tell(c.from).chapter).toBe(i);
       expect(c.still).toBeLessThanOrEqual(c.seconds);
@@ -94,8 +94,14 @@ describe.each([["part one", PART_ONE, voiceOne], ["part two", PART_TWO, voiceTwo
   });
 
   it("gives everybody time to read, also in a language that is not their own", () => {
-    // five words in two seconds, and a second and a half to look
-    for (const c of CHAPTERS.slice(0, -1)) expect(c.seconds, c.id).toBeGreaterThanOrEqual(c.say.split(" ").length / 2.5 + 1.5);
+    // three words in a second, and a second to look
+    for (const c of CHAPTERS.slice(0, -1)) expect(c.seconds, c.id).toBeGreaterThanOrEqual(c.say.split(" ").length / 3 + 1);
+  });
+
+  it("does not keep anybody waiting once a sentence is said", () => {
+    // a second between two chapters is enough, unless the picture still has something to show
+    const shows = { move: 2.8, together: 4.3, more: 2.8, shut: 1.8, yours: 3 };
+    for (const c of CHAPTERS) expect(c.seconds - recording.words[c.id].at(-1), c.id).toBeLessThan((shows[c.id] ?? 1.3) + 0.6);
   });
 
   it("moves without a jump from one moment to the next", () => {
@@ -107,7 +113,7 @@ describe.each([["part one", PART_ONE, voiceOne], ["part two", PART_TWO, voiceTwo
         for (const k of ["u", "v", "zoom"]) expect(Math.abs(is.focus[k] - was.focus[k]), `${k} at ${t.toFixed(2)}`).toBeLessThan(0.03);
         // from one hand to the other everything may change, as long as nobody is inside
         if (is.hand !== was.hand) expect(is.depth, "changing hands").toBe(0);
-        else for (const k of ["make", "keep", "move", "sap", "packed", "rival", "gather", "reveal", "dawn"]) if (k in is) expect(Math.abs(is[k] - was[k]), `${k} at ${t.toFixed(2)}`).toBeLessThan(0.06);
+        else for (const k of ["make", "keep", "move", "sap", "packed", "rival", "dawn"]) if (k in is) expect(Math.abs(is[k] - was[k]), `${k} at ${t.toFixed(2)}`).toBeLessThan(0.06);
         was = is;
       }
     }
@@ -117,7 +123,8 @@ describe.each([["part one", PART_ONE, voiceOne], ["part two", PART_TWO, voiceTwo
     for (const shape of ["wide", "tall"]) {
       for (const [id, list] of Object.entries(LABELS[shape])) {
         const c = CHAPTERS.find((x) => x.id === id);
-        expect(story.inside).toContain(id);
+        expect(story.round).toContain(id);
+        expect(story.labels({ shape, chapter: id })).toBe(list);
         expect(list.length).toBeLessThanOrEqual(3);
         for (const [, , , from, to] of list) {
           expect(from).toBeLessThan(to);
@@ -126,6 +133,12 @@ describe.each([["part one", PART_ONE, voiceOne], ["part two", PART_TWO, voiceTwo
       }
       expect(PLACES[shape].length).toBeLessThanOrEqual(3);
     }
+  });
+
+  it("says on the stage where it is held up, and nowhere else", () => {
+    const names = (values) => story.labels({ shape: "wide", chapter: null, values }).filter((l) => l[5]).map((l) => l[0]);
+    expect(names(BEFORE)).toHaveLength(1);
+    expect(names({ biosynthesis: 100, stabilization: 100, transport: 100, delphinidin: 100, decomposition: 100, flavone: 100 })).toEqual([]);
   });
 
   it("has its voice say what the captions say now", () => {
@@ -144,14 +157,14 @@ describe.each([["part one", PART_ONE, voiceOne], ["part two", PART_TWO, voiceTwo
 
   it("lets the picture begin, and is done before the next chapter", () => {
     for (const c of CHAPTERS) {
-      expect(recording.words[c.id][0], c.id).toBeGreaterThan(0.5);
+      expect(recording.words[c.id][0], c.id).toBeGreaterThan(0.3);
       expect(recording.words[c.id].at(-1) + 1, c.id).toBeLessThan(c.seconds);
     }
   });
 
   it("is a recording of the whole story, and light enough for a phone", () => {
     // 56 kilobits a second, all the way through
-    const size = readFileSync(new URL(`../../public/petal/${story.voice}.mp3`, import.meta.url)).length, seconds = (size * 8) / 56000;
+    const size = readFileSync(new URL(`../../public/${story.voice}.mp3`, import.meta.url)).length, seconds = (size * 8) / 56000;
     expect(seconds).toBeGreaterThan(LENGTH - 0.5);
     expect(seconds).toBeLessThan(LENGTH + 1.5);
     expect(size).toBeLessThan(900e3);

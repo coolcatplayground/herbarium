@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHAPTERS, LENGTH, READY, STORY, inkColor, start, storyAt } from "./shinyStory";
+import { SOURCES, CHAPTERS, LENGTH, READY, STORY, inkColor, start, storyAt } from "./shinyStory";
 import { NEAR_BLACK, START, shinyBlue, shinyRed } from "./pigmentModel";
 import { CellLife, PLATES } from "../components/petal/cellLife";
 
@@ -16,7 +16,7 @@ const sap = (st) => inkColor(Math.min(st.sap, 1) + Math.max(0, st.sap - 1) * st.
 
 describe("the two roads to a dark hand", () => {
   it("makes more of everything for the purple one", () => {
-    const from = tell(start.more + 5).stage, to = tell(start.more + 13).stage;
+    const from = tell(start.more + 4).stage, to = tell(start.more + 9.5).stage;
     expect(to.hand).toBe("left");
     expect(to.fork).toBe(false);
     expect(to.make).toBeGreaterThan(from.make * 1.6);
@@ -33,7 +33,7 @@ describe("the two roads to a dark hand", () => {
       });
     }
     during("rival", ({ stage }) => expect(stage.rival).toBe(1));
-    expect(tell(start.shut + 14).stage.rival).toBe(0);
+    expect(tell(start.shut + 10).stage.rival).toBe(0);
   });
 
   it("lets the sap darken after the line was shut, not before", () => {
@@ -41,8 +41,8 @@ describe("the two roads to a dark hand", () => {
   });
 
   it("arrives at the colours the console gives the two hands", () => {
-    expect(apart(sap(tell(start.more + 13.5).stage), shinyRed(96))).toBeLessThan(40);
-    expect(apart(sap(tell(start.shut + 14.5).stage), NEAR_BLACK)).toBeLessThan(12);
+    expect(apart(sap(tell(start.more + 10).stage), shinyRed(96))).toBeLessThan(40);
+    expect(apart(sap(tell(start.shut + 10.4).stage), NEAR_BLACK)).toBeLessThan(12);
     const { tints, front } = tell(start.yours - 0.1).stage;
     expect([tints[1], tints[3]]).toEqual([shinyRed(96), shinyBlue(96, 100, 100, 100)]);
     expect(front).toEqual([1, 1]);
@@ -65,7 +65,7 @@ describe("handing the slider over", () => {
   it("goes on where the story stopped", () => {
     for (const flavone of [0, 60, 100]) {
       const yours = { ...BEFORE, flavone }, end = storyAt(LENGTH, { yours, left: "#5e2140", right: "#231d2c" }).stage;
-      const after = STORY.live({ depth: 2, levels: STORY.leaves(yours), left: "#5e2140", right: "#231d2c" });
+      const after = STORY.live({ depth: 2, values: STORY.leaves(yours), left: "#5e2140", right: "#231d2c" });
       expect(after.rival).toBeCloseTo(end.rival);
       expect(apart(sap(after), sap(end)), `the sap with the slider at ${flavone}`).toBeLessThan(25);
       expect(after.focus).toEqual(end.focus);
@@ -79,7 +79,7 @@ describe("handing the slider over", () => {
         for (const decomposition of [0, 50, 100])
           for (const flavone of [0, 50, 100]) {
             const levels = { biosynthesis: up, stabilization: up, transport: up, delphinidin, decomposition, flavone };
-            const st = STORY.live({ depth: 2, levels, left: "#c78999", right: "#c78999" }), hand = shinyBlue(up, delphinidin, decomposition, flavone);
+            const st = STORY.live({ depth: 2, values: levels, left: "#c78999", right: "#c78999" }), hand = shinyBlue(up, delphinidin, decomposition, flavone);
             worst = Math.max(worst, apart(sap(st), hand));
             expect(apart(sap(st), hand), JSON.stringify(levels)).toBeLessThan(45);
           }
@@ -87,7 +87,7 @@ describe("handing the slider over", () => {
   });
 
   it("explains why nothing happens while the blue theory is still down", () => {
-    expect(STORY.hint("cell", { told: true, drawn: true, levels: BEFORE })[1]).toMatch(/blue theory above has to be turned up first/);
+    expect(STORY.hint({ view: "cell", told: true, drawn: true, values: BEFORE })[1]).toMatch(/blue theory above has to be turned up first/);
     expect(STORY.reading(BEFORE).note).toBe("Right hand: still pink");
     expect(STORY.reading({ ...READY, flavone: 100 }).note).toBe("Right hand: almost black");
   });
@@ -140,5 +140,16 @@ describe("the rival line inside the cell", () => {
     for (let i = 0; i < 600; i++) life.step(1 / 30, LEVELS);
     expect(life.count.taken).toBe(0);
     expect(life.pieces.some((p) => p.plain)).toBe(false);
+  });
+});
+
+describe("its sources", () => {
+  it("can be looked up", () => {
+    for (const s of SOURCES) {
+      expect(s.doi).toMatch(/^10\.\d{4,}\/\S+$/);
+      expect(s.year).toBeGreaterThan(1900);
+      expect([s.says, s.who, s.journal].every(Boolean)).toBe(true);
+    }
+    expect(new Set(SOURCES.map((s) => s.doi)).size).toBe(SOURCES.length);
   });
 });

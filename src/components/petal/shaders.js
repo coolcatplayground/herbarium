@@ -5,21 +5,7 @@
 // for the rose, in cells for the petal, and in the painting's own (u, v) for the
 // inside of the cell (see cellLife.js).
 
-const HEAD = `#version 300 es
-precision highp float;
-precision highp int;
-precision highp sampler2D;
-`;
-
-const NOISE = `
-float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + vec2(17.1, 9.2); a *= .5; } return s; }
-`;
+import { HEAD, NOISE } from "../stage/glsl";
 
 // The case's own two colours, and what the deep one becomes when the same pigment
 // is packed up to twice as close (levels from 1 to 2). `d` is how much of the sap
@@ -31,14 +17,6 @@ vec3 stain(float level, float d) {
   return pow(c, vec3(d));
 }
 `;
-
-export const FULL = `${HEAD}
-out vec2 vUv;
-void main() {
-  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
-  vUv = p;
-  gl_Position = vec4(p * 2. - 1., 0, 1);
-}`;
 
 // ---------------------------------------------------------------- the rose
 
@@ -54,7 +32,7 @@ void main() {
   float k = max(uAspect / 1.778, 1.) * 1.06;
   vec2 r = q / vec2(1.778 * k, k) + vec2(mix(.5, .52, uTall), .5);
   vec3 c = texture(uPic, vec2(r.x, 1. - r.y)).rgb;
-  // light through the window, with dust in it
+  // light through the window
   float beam = smoothstep(.34, .0, abs((p.x * .82 + p.y) - .34)) * (.6 + .4 * noise(vec2(p.x * 3. + p.y * 3.6, uTime * .11)));
   c = mix(c, vec3(1., .945, .86), .20);
   c += vec3(1., .88, .66) * beam * .12;
@@ -106,7 +84,7 @@ void main() { vUv = aUv; gl_Position = vec4(seen(sway(aUv)), 0, 1); }`;
 export const SPRAY_F = `${HEAD}${NOISE}${PETAL}
 in vec2 vUv; out vec4 o;
 uniform sampler2D uPic, uMask;
-uniform float uReveal, uDawn;
+uniform float uDawn;
 void main() {
   vec4 s = texture(uPic, vUv);
   if (s.a < .004) discard;
@@ -115,49 +93,9 @@ void main() {
   vec3 g = s.rgb / max(s.a, .01);
   vec3 c = mix(g * vec3(1.02, 1., .95), petal(dot(g, vec3(.333)), tintAt(vUv, n)), max(m.r, m.g));
   // the stem is let go softly, so it is not sliced off in the air
-  float a = s.a * smoothstep(n * .7, n * .7 + .3, uReveal) * smoothstep(1., .84, vUv.y);
+  float a = s.a * smoothstep(1., .84, vUv.y);
   c *= mix(vec3(.74, .78, .84), vec3(1), uDawn);
   o = vec4(c * a, a);
-}`;
-
-// The grains the rose gathers from, and the ones that lift off its petals while
-// a new colour comes through.
-export const DUST_V = `${HEAD}${NOISE}${SPRAY}${PETAL}
-layout(location = 0) in vec2 aUv;
-layout(location = 1) in vec4 aSeed;
-uniform sampler2D uPic;
-uniform float uGather, uReveal, uPx, uDawn;
-out vec4 vCol;
-void main() {
-  vec4 s = textureLod(uPic, aUv, 1.);
-  float l = dot(s.rgb, vec3(.333)) / max(s.a, .3), side = aUv.x < .49 ? -1. : 1.;
-  vec2 home = sway(aUv), heart = sway(vec2(side < 0. ? .26 : .77, .23));
-  float g = clamp(uGather * 1.75 - aSeed.x * .75, 0., 1.);
-  g = 1. - pow(1. - g, 3.);
-  float far = 1. - g, a = far * side * (2.6 + 1.5 * aSeed.y);
-  vec2 d = (home - heart) * (1. + far * (.7 + 2.6 * aSeed.z * aSeed.z));
-  d = mat2(cos(a), sin(a), -sin(a), cos(a)) * d;
-  // two long veils of it, turning as they come in
-  vec2 p = heart + d + far * far * vec2(side * -.16 + .22 * sin(aSeed.w * 6.28), .20 * cos(aSeed.w * 6.28 + 1.));
-  p += far * .06 * vec2(sin(p.y * 9. + uTime * .9 + aSeed.w * 2.), cos(p.x * 8. - uTime * .8 + aSeed.y * 2.));
-  float alpha = smoothstep(0., .22, uGather) * (.55 + .45 * g) * (1. - smoothstep(.55, 1., uReveal));
-  // the front of a new colour carries its own dust
-  float f = (side < 0. ? uFront.x : uFront.y) * .66 - .05, band = exp(-pow((f - climb(aUv)) / .045, 2.)) * step(.001, f) * step(f, .62);
-  p += band * vec2(aSeed.y - .5, aSeed.z * .8) * .035;
-  alpha = max(alpha, band * .8 * step(aSeed.x, .4));
-  vec3 tint = tintAt(aUv, .5);
-  tint = mix(tint, tint * tint * vec3(.97, .80, .86), aSeed.w * aSeed.w * (1. - .45 * g));
-  vCol = vec4(petal(l, tint) * (1.04 + .25 * far * aSeed.x + .35 * band) * mix(1.35, 1., uDawn), alpha);
-  gl_Position = vec4(seen(p), 0, 1);
-  gl_PointSize = uPx * (1.7 + 2.3 * aSeed.y * aSeed.y + far * 1.6) * sqrt(uCam.z);
-}`;
-
-export const DUST_F = `${HEAD}
-in vec4 vCol; out vec4 o;
-void main() {
-  float r = length(gl_PointCoord - .5) * 2., a = vCol.a * smoothstep(1., .45, r);
-  if (a < .01) discard;
-  o = vec4(vCol.rgb * a, a);
 }`;
 
 // A shiny Pokémon arrives in a ring of stars, and so does this one.
@@ -269,22 +207,8 @@ void main() {
   o = vec4(c, clamp(abs(1. / far - 1. / uFocus.x) * uFocus.y, 0., 1.));
 }`;
 
-// Pollen and dust in the air, large and soft where it is out of focus.
-export const MOTE_V = `${HEAD}
-uniform mat4 uSee;
-uniform float uTime, uPx;
-out float vA;
-float r(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
-void main() {
-  float i = float(gl_VertexID) + 1., t = uTime * (.02 + .03 * r(i));
-  vec3 p = vec3((fract(r(i + .1) + t * .3) - .5) * 15., .9 + r(i + .2) * 3.6 + .16 * sin(uTime * .5 + i), 5. - fract(r(i + .3) + t * .2) * 15.);
-  gl_Position = uSee * vec4(p, 1);
-  float w = gl_Position.w;
-  vA = smoothstep(.3, 1.6, w) * smoothstep(16., 7., w) * (.18 + .5 * r(i + .4));
-  gl_PointSize = uPx * (2. + 26. * abs(1. / w - .2) + 9. * r(i + .5) / w);
-}`;
-
-export const MOTE_F = `${HEAD}
+// a small thing afloat, soft at its edge
+export const SPECK_F = `${HEAD}
 in float vA; out vec4 o;
 void main() {
   float r = length(gl_PointCoord - .5) * 2., a = vA * smoothstep(1., .55, r) * (.7 + .3 * smoothstep(.4, .9, r));
@@ -558,43 +482,4 @@ void main() {
     w += k;
   }
   o = vec4(s / w, 0, 0, 1);
-}`;
-
-// ------------------------------------------------------ what the visitor sees
-
-export const FINAL = `${HEAD}${NOISE}
-in vec2 vUv; out vec4 o;
-uniform sampler2D uA, uB, uLast;
-uniform float uMix, uCut, uTime, uAspect;
-uniform vec2 uBlur, uDof;               // for each of the two: out of focus as a whole, and by distance
-vec4 soft(sampler2D t, vec2 uv, float lod) {
-  // four reads that add up to a smooth curve, so a small picture enlarges without squares
-  vec2 size = vec2(textureSize(t, int(lod))), p = uv * size - .5, f = fract(p);
-  p -= f;
-  vec2 f2 = f * f, f3 = f2 * f;
-  vec2 w0 = (1. - f) * (1. - f) * (1. - f) / 6., w1 = (4. - 6. * f2 + 3. * f3) / 6., w3 = f3 / 6., w2 = 1. - w0 - w1 - w3;
-  vec2 s0 = w0 + w1, s1 = w2 + w3, a = (p - .5 + w1 / s0) / size, b = (p + 1.5 + w3 / s1) / size;
-  return (textureLod(t, vec2(a.x, a.y), lod) * s0.x + textureLod(t, vec2(b.x, a.y), lod) * s1.x) * s0.y
-       + (textureLod(t, vec2(a.x, b.y), lod) * s0.x + textureLod(t, vec2(b.x, b.y), lod) * s1.x) * s1.y;
-}
-vec3 look(sampler2D t, float blur, float dof) {
-  vec4 s = textureLod(t, vUv, 0.);
-  float b = max(blur, s.a * dof) * 6.;
-  vec3 c = s.rgb;
-  if (b > .04) {
-    float lo = floor(b);
-    vec3 x = lo < 1. ? s.rgb : soft(t, vUv, lo).rgb, y = soft(t, vUv, lo + 1.).rgb;
-    c = mix(x, y, b - lo);
-  }
-  // light spills a little over the edges of bright places
-  vec3 glow = soft(t, vUv, 5.).rgb;
-  return c + glow * glow * glow * .07;
-}
-void main() {
-  vec3 c = uMix <= 0. ? look(uA, uBlur.x, uDof.x) : uMix >= 1. ? look(uB, uBlur.y, uDof.y) : mix(look(uA, uBlur.x, uDof.x), look(uB, uBlur.y, uDof.y), uMix);
-  if (uCut > 0.) c = mix(c, texture(uLast, vUv).rgb, uCut);
-  vec2 p = (vUv - .5) * vec2(min(uAspect, 1.5), 1.);
-  c *= 1. - .17 * smoothstep(.36, .95, length(p));
-  c += (hash(vUv * 917. + fract(uTime) * 61.) - .5) * .016;
-  o = vec4(c, 1);
 }`;

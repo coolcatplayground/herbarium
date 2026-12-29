@@ -14,13 +14,13 @@ import { along, chapterIn, clamp, ease, layOut, steady } from "./storyTools.js";
 import { FOCUS } from "./petalStory.js";
 
 export const CHAPTERS = [
-  { id: "two", title: "Shiny Roselia", seconds: 11, still: 7, say: "Shiny Roselia has one purple hand, and one that looks black. They get there by two different roads." },
-  { id: "more", title: "The purple hand", seconds: 14, still: 13.5, say: "The first road we know already. The real rose Black Magic holds nearly twice as much pigment as a pink one." },
-  { id: "other", title: "The black hand", badge: "our theory", seconds: 13, still: 12, say: "The black hand works differently. No petal is truly black: this is blue pigment, packed so tightly that hardly any light comes back." },
-  { id: "rival", title: "1. The rival line", badge: "seen in dahlias", aloud: "First: the rival line.", seconds: 13, still: 11, say: "Halfway along, the ribbon has a fork. A rival line takes some of the half-made pieces, and makes something colourless." },
-  { id: "shut", title: "2. Shut it", badge: "seen in dahlias", aloud: "Second: shut it.", seconds: 15, still: 14.5, say: "In most black dahlias, the pigment line was never turned up. The rival line was shut, so every piece became pigment." },
-  { id: "black", title: "Almost black", seconds: 13, still: 12.5, say: "So this hand goes dark, cell by cell. In one black dahlia, the rival line measured zero. It is called Chat Noir: black cat." },
-  { id: "yours", title: "Your turn", seconds: 7.5, still: 7.5, say: "Shut the rival line yourself. The slider is right below." },
+  { id: "two", title: "Shiny Roselia", seconds: 7.6, still: 6, say: "Shiny Roselia has one purple hand, and one that looks black. They get there by two different roads." },
+  { id: "more", title: "The purple hand", seconds: 10.2, still: 9.8, say: "The first road we know already. The real rose Black Magic holds nearly twice as much pigment as a pink one." },
+  { id: "other", title: "The black hand", badge: "our theory", seconds: 9.2, still: 9, say: "The black hand works differently. No petal is truly black: this is blue pigment, packed so tightly that hardly any light comes back." },
+  { id: "rival", title: "1. The rival line", badge: "seen in dahlias", aloud: "First: the rival line.", seconds: 10, still: 9, say: "Halfway along, the ribbon has a fork. The rival line takes some half-made pieces, and makes something colourless." },
+  { id: "shut", title: "2. Shut it", badge: "seen in dahlias", aloud: "Second: shut it.", seconds: 10.6, still: 10.4, say: "In most black dahlias, the pigment line was never turned up. The rival line was shut, so every piece became pigment." },
+  { id: "black", title: "Almost black", seconds: 10.2, still: 10, say: "So this hand goes dark, cell by cell. In one black dahlia, the rival line measured zero. It is called Chat Noir: black cat." },
+  { id: "yours", title: "Your turn", seconds: 5.8, still: 5.8, say: "Shut the rival line yourself. The slider is right below." },
 ];
 export const { length: LENGTH, start } = layOut(CHAPTERS);
 
@@ -43,14 +43,14 @@ const COLORS = { pink: roseColor(UP), purple: shinyRed(UP), blue: blueArm(UP, 10
 
 export const LABELS = {
   wide: {
-    more: [["as in a pink rose: 800 µg/g", 1.1, 0.7, 6.2, 8.6], ["Black Magic: 1400 µg/g", 1.1, 0.7, 10, 14]],
-    rival: [["rival line", 0.13, 0.665, 2.4, 13], ["colourless", 0.68, 0.615, 4.4, 13], ["pigment", 0.645, 0.8, 3.4, 13]],
-    shut: [["rival line, shut", 0.13, 0.665, 4, 8], ["everything is pigment", 0.645, 0.8, 6, 9.5]],
+    more: [["as in a pink rose: 800 µg/g", 1.1, 0.7, 4.8, 6.7], ["Black Magic: 1400 µg/g", 1.1, 0.7, 7.5, 10.2]],
+    rival: [["rival line", 0.13, 0.665, 2, 10.2], ["colourless", 0.68, 0.615, 3.8, 10.2], ["pigment", 0.645, 0.8, 2.9, 10.2]],
+    shut: [["rival line, shut", 0.13, 0.665, 3.3, 6.6], ["everything is pigment", 0.645, 0.8, 5, 8.3]],
   },
   tall: {
-    more: [["pink rose: 800 µg/g", 0.86, 0.12, 6.2, 8.6], ["Black Magic: 1400 µg/g", 0.86, 0.12, 10, 14]],
-    rival: [["rival line", 0.13, 0.42, 2.4, 13], ["colourless", 0.4, 0.42, 4.4, 13], ["pigment", 0.445, 0.95, 3.4, 13]],
-    shut: [["rival line, shut", 0.13, 0.42, 4, 8], ["all pigment", 0.445, 0.95, 6, 9.5]],
+    more: [["pink rose: 800 µg/g", 0.86, 0.12, 4.8, 6.7], ["Black Magic: 1400 µg/g", 0.86, 0.12, 7.5, 10.2]],
+    rival: [["rival line", 0.13, 0.42, 2, 10.2], ["colourless", 0.4, 0.42, 3.8, 10.2], ["pigment", 0.445, 0.95, 2.9, 10.2]],
+    shut: [["rival line, shut", 0.13, 0.42, 3.3, 6.6], ["all pigment", 0.445, 0.95, 5, 8.3]],
   },
 };
 export const PLACES = {
@@ -60,22 +60,22 @@ export const PLACES = {
 
 export const storyAt = (t, { tall = false, yours, right, left }) => {
   const F = FOCUS[tall ? "tall" : "wide"], { more, other, rival, shut, black, yours: end } = start;
-  const closed = along([[0, yours.flavone], [1.2, 0], [shut + 1.8, 0], [shut + 4.4, 100], [end + 0.3, 100], [end + 2.4, yours.flavone]], t);
+  const closed = along([[0, yours.flavone], [1.2, 0], [shut + 1.4, 0], [shut + 3.6, 100], [end + 0.2, 100], [end + 2.1, yours.flavone]], t);
   const levels = { ...(t < 0.05 ? yours : { ...yours, ...READY }), flavone: closed };
-  const side = t < other + 4 ? HAND.left : HAND.right;
+  const side = t < other + 3.3 ? HAND.left : HAND.right;
 
-  const depth = along([[more + 1.4, 0], [more + 5.8, 2], [other + 0.3, 2], [other + 3.6, 0], [other + 4.5, 0], [other + 9, 2], [black + 1.2, 2], [black + 4, 1], [black + 7.2, 1], [black + 10, 0], [end + 1.4, 0], [end + 6.2, 2]], t, steady);
-  const look = (k) => along([[rival, F.all[k]], [rival + 2.2, F.make[k]], [shut + 5.4, F.make[k]], [shut + 8.6, F.all[k]]], t);
-  const sap = side === HAND.left ? along([[more + 6.4, PINK], [more + 9.4, PURPLE]], t) : t < end ? along([[shut + 4.4, BLUE], [shut + 7.8, BLACK]], t) : BLUE + (BLACK - BLUE) * (closed / 100);
-  const packed = side === HAND.left ? along([[more + 6.6, LOOSE], [more + 8.6, 1]], t) : t < end ? along([[shut + 4.8, LOOSE], [shut + 7, 1]], t) : LOOSE + (1 - LOOSE) * (closed / 100);
+  const depth = along([[more + 0.8, 0], [more + 4.7, 2], [other + 0.2, 2], [other + 3, 0], [other + 3.6, 0], [other + 7.5, 2], [black + 0.6, 2], [black + 3.1, 1], [black + 5.6, 1], [black + 8.1, 0], [end + 0.6, 0], [end + 5, 2]], t, steady);
+  const look = (k) => along([[rival, F.all[k]], [rival + 1.9, F.make[k]], [shut + 4.6, F.make[k]], [shut + 7.5, F.all[k]]], t);
+  const sap = side === HAND.left ? along([[more + 5.1, PINK], [more + 7.8, PURPLE]], t) : t < end ? along([[shut + 3.6, BLUE], [shut + 6.7, BLACK]], t) : BLUE + (BLACK - BLUE) * (closed / 100);
+  const packed = side === HAND.left ? along([[more + 5.3, LOOSE], [more + 7.1, 1]], t) : t < end ? along([[shut + 4, LOOSE], [shut + 6, 1]], t) : LOOSE + (1 - LOOSE) * (closed / 100);
   // nearly twice as much is made of everything, or nothing is made faster and only the fork is closed
-  const pace = side === HAND.left ? along([[more + 5.6, 0.55], [more + 7.6, 0.96]], t) : 0.62;
+  const pace = side === HAND.left ? along([[more + 4.5, 0.55], [more + 6.3, 0.96]], t) : 0.62;
 
   // dark for a moment, then back to where each hand began, and dark again once we have seen how
-  const flash = along([[2.6, 0], [4, 1], [more + 0.1, 1], [more + 1.3, 0]], t);
-  let front = [t < other ? flash : 1, t < black + 5 ? flash : along([[black + 7.6, 0.44], [black + 11.4, 1]], t)], tints = [COLORS.pink, COLORS.purple, COLORS.blue, COLORS.black];
+  const flash = along([[1.9, 0], [3.2, 1], [more + 0.1, 1], [more + 1.2, 0]], t);
+  let front = [t < other ? flash : 1, t < black + 4.4 ? flash : along([[black + 6.6, 0.44], [black + 9.7, 1]], t)], tints = [COLORS.pink, COLORS.purple, COLORS.blue, COLORS.black];
   if (t >= end) {
-    const f = along([[end, 0], [end + 1.5, 1]], t);
+    const f = along([[end, 0], [end + 1.4, 1]], t);
     front = [f, f];
     tints = [COLORS.purple, left ?? COLORS.purple, COLORS.black, right];
   }
@@ -88,12 +88,12 @@ export const storyAt = (t, { tall = false, yours, right, left }) => {
       depth,
       make: pace, keep: 0.98, move: 0.98,
       rival: side === HAND.left ? 0 : 1 - closed / 100, fork: side === HAND.right,
-      sap, packed, haste: 1.6,
+      sap, packed, haste: 2.1,
       focus: { u: look("u"), v: look("v"), zoom: look("zoom") },
       tints, front,
-      gather: 1, reveal: 1, dawn: 1,
-      shine: Math.max(clamp((t - 2.3) / 2.4), 0) * (t < more ? 1 : 0) + (t > black + 8 ? clamp((t - black - 9.4) / 2.4) : 0),
-      wave: side === HAND.left ? [sap, sap, -2] : t < end ? [BLUE, BLACK, t < black ? -2 : along([[black + 3.6, 2.3], [black + 7.4, 40]], t, (x) => clamp(x) ** 1.6)] : [sap, sap, -2],
+      dawn: 1,
+      shine: Math.max(clamp((t - 1.7) / 2.2), 0) * (t < more ? 1 : 0) + (t > black + 7 ? clamp((t - black - 7.9) / 2.2) : 0),
+      wave: side === HAND.left ? [sap, sap, -2] : t < end ? [BLUE, BLACK, t < black ? -2 : along([[black + 2.6, 2.3], [black + 5.9, 40]], t, (x) => clamp(x) ** 1.6)] : [sap, sap, -2],
       lean: 1,
     },
   };
@@ -114,31 +114,53 @@ export function liveAt({ depth, levels, left, right, focus, tall }) {
     sap: amount * (1 + near * tight * 1.2), packed: LOOSE + (1 - LOOSE) * tight, haste: 1.3,
     focus: focus ?? FOCUS[tall ? "tall" : "wide"].all,
     tints: [left, left, right, right], front: [0, 0],
-    gather: 1, reveal: 1, dawn: 1, shine: 0, wave: [level, level, -2], lean: 1,
+    dawn: 1, shine: 0, wave: [level, level, -2], lean: 1,
   };
 }
 
 // what the sap looks like at a level, for the small round picture
 export const inkColor = (level, { deep, dense }) => (level <= 1 ? lerpColor(PALE, deep, clamp(level)) : lerpColor(deep, dense, clamp(level - 1)));
 
-// Everything the player needs to know about this story (see PetalStory.jsx).
+// What it says beyond the case's own paper, and where that can be checked. The page
+// prints it under the paper.
+export const SOURCES = [
+  { says: "The black-red rose Black Magic, with 1400 micrograms of pigment in a gram of petal; a pink rose had 800", who: "Cheng et al.", year: 2024, journal: "Plants", doi: "10.3390/plants13233353" },
+  { says: "Black dahlias: in 13 of 14 kinds the enzyme of the rival line was weak", who: "Thill et al.", year: 2012, journal: "BMC Plant Biology", doi: "10.1186/1471-2229-12-225" },
+];
+
+// Everything the player needs to know about this story (see stage/CaseStory.jsx).
 export const STORY = {
   id: "shiny",
-  voice: "voice-shiny",
+  voice: "petal/voice-shiny",
   chapters: CHAPTERS,
   length: LENGTH,
   at: storyAt,
-  live: liveAt,
-  labels: LABELS,
-  places: PLACES,
-  inside: ["more", "rival", "shut"],
+  live: ({ values, ...rest }) => liveAt({ ...rest, levels: values }),
+  // what to look at, and how deep in that is
+  views: [["rose", "Rose", 0], ["petal", "Petal", 1], ["cell", "Cell", 2]],
+  ends: "cell",
+  viewAt: (depth) => (depth > 1.45 ? "cell" : depth > 0.5 ? "petal" : "rose"),
+  // whether the view has come to rest in the cell, and whether life goes on in there
+  rests: (st) => st.depth > 1.94,
+  inside: (st) => st.depth > 1.2,
+  needs: start.other,
+  labels({ shape, chapter, values }) {
+    if (chapter) return LABELS[shape][chapter] ?? [];
+    const { stuck, stuckWords } = STORY.reading(values);
+    return PLACES[shape].map(([name, u, v], i) => (i === stuck ? [`${name}: ${stuckWords}`, u, v, 0, 0, true] : [name, u, v]));
+  },
+  round: ["more", "rival", "shut", "cell"],
+  stirred: ["more", "rival", "shut", "cell"],
+  home: (shape, slider) => FOCUS[shape][slider ? STORY.lean[slider] : "all"],
+  keep: ".case-slider",
   about: { shut: "flavone" },
   lean: { flavone: "make" },
   hand: (chapter) => (chapter === "more" ? "left" : "right"),
   outside: inkColor,
   leaves: (yours) => ({ ...yours, ...READY }),
-  words: { play: "Play part two", step: "Step through part two", minutes: "90 seconds", leave: "To the slider", short: "Slider" },
-  hint(view, { told, drawn, levels }) {
+  words: { play: "Play part two", step: "Step through part two", minutes: "1 minute", leave: "To the slider", short: "Slider" },
+  scene: ({ view, values }) => STORY.reading(values)[view],
+  hint({ view, told, drawn, values: levels }) {
     if (!drawn) return ["Shiny Roselia", "Move the sliders, and its two hands follow."];
     if (!told && view === "rose") return ["Shiny Roselia", "Two dark hands, and two different ways to get there."];
     if (view !== "rose" && levels.delphinidin < 40) return ["The right hand", "It is still pink in here: the blue theory above has to be turned up first. Part two does that for you."];
