@@ -77,7 +77,7 @@ const RUNS = Object.fromEntries(Object.entries(BORN).map(([place, born]) => [pla
 // because it does not stand in the same spot on a phone; where a phone needs another
 // place altogether, that comes last.
 export const LABELS = {
-  break: [["poison from the nectar", "bee", 860, 676, 2.6, 4.5, [1100, 690]], ["enzyme", "cell", 1320, 560, 7.1, 11]],
+  break: [["nicotine", "bee", 950, 676, 2.6, 4.5, [1100, 690]], ["enzyme", "cell", 1320, 560, 7.1, 11]],
   old: [["an unknown poison", "cell", 1318, 332, 4.3, 9.2, [1150, 158]]],
   key: [["pump", "nerve", 1190, 826, 2.2, 9.6], ["jammed", "nerve", 840, 372, 4, 9.6, [840, 350]]],
   lock: [["poison in its blood", "bug", 800, 545, 2.5, 4.1, [900, 545]], ["changed spot", "nerve2", 1015, 432, 6.6, 10.8, [840, 318]]],
