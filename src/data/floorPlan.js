@@ -12,7 +12,7 @@ export const ROOMS = {
   hall: { label: "Exhibition Hall", to: "/exhibition", at: [631, 458], guest: [484, 462], tag: [631, 42], shape: "M132 500 V196 Q132 30 300 30 H955 Q1122 30 1122 196 V500 Z" },
   gallery: { label: "Gallery", to: "/", at: [627, 676], guest: [756, 640], tag: [619, 806], shape: "M378 542 H860 V806 H378 Z" },
   reading: { label: "Reading Room", to: "/manuscripts", at: [240, 744], guest: [136, 640], tag: [187, 522], shape: "M187 511 A155 155 0 1 1 186.9 511 Z" },
-  grafting: { label: "Grafting Bench", to: "/grafting-bench", at: [1012, 672], guest: [1128, 716], tag: [1052, 806], shape: "M902 542 H1203 V806 H902 Z" },
+  grafting: { label: "Grafting Bench", to: "/grafting-bench", at: [1012, 672], guest: [944, 744], tag: [1052, 806], shape: "M902 542 H1203 V806 H902 Z" },
   mounting: { label: "Mounting Room", to: null, at: [476, 916], guest: [434, 1040], tag: [493, 1136], shape: "M360 848 H627 V1136 H360 Z" },
   key: { label: "Key", to: "/key", at: [706, 1046], guest: [764, 930], tag: [761, 1130], shape: "M653 848 H870 V1136 H653 Z" },
   propagation: { label: "Propagation Bench", to: "/future-species", at: [1062, 902], guest: [984, 1012], tag: [1052, 1136], shape: "M898 848 H1206 V1136 H898 Z" },

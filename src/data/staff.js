@@ -26,7 +26,7 @@ export const STAFF = [
       "Painted the rooms, the hall and the specimens\u2019 plates. Also inspects them, and has sent several back to the painter marked NOT READY. The painter has complained. The inspector has noted the complaint.",
     says: "Not ready.",
     room: "grafting",
-    at: [1120, 600],
+    at: [1120, 692],
   },
   {
     id: "suno",
