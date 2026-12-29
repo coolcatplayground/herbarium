@@ -428,6 +428,12 @@ function groundOf(rgba, wasPaint) {
   }
   return ground;
 }
+// In a few plates the painting begins its fig. 2 further left than the drawn plate does, or
+// the two touch (Trevenant's root runs up to its slice of trunk). Half of the fig. 2 was
+// taken for the plant there and turned with it: one olive of three went grey, and the dark
+// heartwood that Trevenant's note is about went pale. So for these it is said where the
+// fig. 2 begins, and how solid paint has to be to hold two shapes together.
+const FIG_FROM = { bramblin: [0.645], cherrim: [0.6], dipplin: [0.58], dolliv: [0.65], trevenant: [0.69, 200], "zarude-dada": [0.65] };
 // Arceus and Silvally have no shiny copy: with every type they look the same.
 const hadShiny = (slug, commit) => execFileSync("git", ["ls-tree", "--name-only", commit, `public/plates/shiny/${slug}.avif`], { cwd: fileURLToPath(now) }).length > 0;
 async function reshined(rgba, slug, commit) {
@@ -437,6 +443,7 @@ async function reshined(rgba, slug, commit) {
   // Here and there a pale grain of the old plate kept its colour while all around it
   // turned, and in the mean the two cancelled out to grey: what turned counts for more.
   const counts = Float32Array.from(was.solid, (s, p) => s && 0.08 + Math.min(1, Math.hypot(...[0, 1, 2].map((k) => was.lab[p * 3 + k] - became.lab[p * 3 + k])) / 25));
+  const fig = FIG_FROM[slug] && figMask(rgba, ...FIG_FROM[slug]);
   const near = [];
   for (let j = -AROUND; j <= AROUND; j += 2) for (let i = -AROUND; i <= AROUND; i += 2) near.push([i, j, Math.exp(-(i * i + j * j) / 98)]);
   const seen = new Map();
@@ -455,7 +462,7 @@ async function reshined(rgba, slug, commit) {
   };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const q = (y * W + x) * 4, a = rgba[q + 3], outside = ground[y * W + x];
-    if (a < (outside ? 24 : 1)) continue;
+    if (a < (outside ? 24 : 1) || fig?.[y * W + x]) continue;
     const was = onPaper(rgba, q), c = rgbToLab(was);
     if (c[0] < 24 && Math.hypot(c[1], c[2]) < 12) continue; // ink
     const key = ((((y >> 2) * 400 + (x >> 2)) * 32 + (was[0] >> 3)) * 32 + (was[1] >> 3)) * 32 + (was[2] >> 3);
@@ -481,13 +488,13 @@ async function reshined(rgba, slug, commit) {
 // shape belongs to the fig. 2 when its centre lies past where the drawn plate
 // starts it. Faint pixels outside every shape — shadow, haze — go by which side
 // of that line they fall. Returns 1 per pixel for the fig. 2.
-function figMask(rgba, figFrac) {
+function figMask(rgba, figFrac, solid = 128) {
   const n = W * H, figX = figFrac * W;
   const label = new Int32Array(n).fill(-1);
   const isFig = [];
   const stack = [];
   for (let s = 0; s < n; s++) {
-    if (label[s] >= 0 || rgba[s * 4 + 3] <= 128) continue;
+    if (label[s] >= 0 || rgba[s * 4 + 3] <= solid) continue;
     const id = isFig.length;
     let sumX = 0, count = 0;
     label[s] = id;
@@ -498,7 +505,7 @@ function figMask(rgba, figFrac) {
       count++;
       const x = i % W;
       for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
-        if (j < 0 || j >= n || label[j] >= 0 || rgba[j * 4 + 3] <= 128) continue;
+        if (j < 0 || j >= n || label[j] >= 0 || rgba[j * 4 + 3] <= solid) continue;
         label[j] = id;
         stack.push(j);
       }
@@ -586,8 +593,8 @@ for (const slug of slugs) {
     const { palette, keep } = paletteFor(slug, derived, overrides);
     const { data: px } = await sharp(plain).raw().toBuffer({ resolveWithObject: true });
     const fig = await figSplit(slug).catch(() => null);
-    figAt = fig ? (fig.specRight + fig.figLeft) / 2 : null;
-    const mask = figAt === null ? null : figMask(px, figAt);
+    figAt = FIG_FROM[slug]?.[0] ?? (fig ? (fig.specRight + fig.figLeft) / 2 : null);
+    const mask = figAt === null ? null : figMask(px, figAt, FIG_FROM[slug]?.[1]);
     const anchored = reanchored(px, palette, mask);
     const shiny = await sharp(recolourPixels(px, anchored, keep, mask), { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 1 }).toBuffer();
     report.push(await write("shiny", slug, shiny));
