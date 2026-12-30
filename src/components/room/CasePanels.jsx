@@ -3,6 +3,8 @@ import { useCases } from "../../data/caseLog";
 import Picture from "../Picture";
 
 const painted = (f) => `${import.meta.env.BASE_URL}${f}`;
+// where two hang in a row, and the last of three across both (room.css)
+const TWO = "(min-width: 680px) and (max-width: 999px)";
 
 // The cases on the bench, each as a window into its own first picture. Pressed, it opens into
 // the case; `finds` is how many things there are to find in one that can be investigated.
@@ -10,7 +12,7 @@ export default function CasePanels({ cases, now, onOpen, onNear }) {
   const log = useCases();
   return (
     <ul className="case-panels">
-      {cases.map(({ key, number, label, asks, picture, finds }) => {
+      {cases.map(({ key, number, label, asks, picture, wide, finds }) => {
         const { found = [], filed } = log[key] ?? {};
         return (
           <li key={key}>
@@ -23,7 +25,7 @@ export default function CasePanels({ cases, now, onOpen, onNear }) {
               onClick={(e) => onOpen(key, e.currentTarget.querySelector(".case-panel__picture").getBoundingClientRect())}
             >
               <span className="case-panel__picture">
-                <Picture src={painted(`${picture}.webp`)} light={painted(`${picture}.avif`)} alt="" />
+                <Picture src={painted(`${picture}.webp`)} light={[...(wide ? [{ srcSet: painted(`${wide}.avif`), media: TWO }] : []), painted(`${picture}.avif`)]} alt="" />
               </span>
               <span className="case-panel__words">
                 <span className="case-panel__case mono">Case {number}</span>

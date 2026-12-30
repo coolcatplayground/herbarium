@@ -94,4 +94,7 @@ await write("folder", sharp(from("desk")).removeAlpha().extract({ left: 193, top
     const picture = sharp(fileURLToPath(new URL(`../plates-art/${file}.png`, import.meta.url))).removeAlpha().extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }).resize({ width: 760 });
     await write(`../cases/panel-${key}`, picture, 80, 56);
   }
+  // Two in a row leave the third by itself. It is hung across the whole row then, and shows
+  // more of its painting.
+  await write("../cases/panel-toxinResistance-wide", sharp(fileURLToPath(new URL("../plates-art/poison/flower.png", import.meta.url))).removeAlpha().extract({ left: 0, top: 118, width: 1536, height: 768 }), 80, 54);
 }

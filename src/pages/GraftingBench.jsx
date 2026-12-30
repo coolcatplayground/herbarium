@@ -75,6 +75,7 @@ const TRAITS = {
     specimenName: "vileplume",
     manuscriptId: "haas-2023-cyp336-detox",
     finds: ["bee", "bug", "worm"],
+    wide: true, // it is the last of them, see CasePanels
     summary: [
       {
         tag: "Abstract",
@@ -98,7 +99,7 @@ const TRAITS = {
 const fetchRoom = { toxinResistance: () => import("../components/room/PoisonRoom") };
 const ROOMS = Object.fromEntries(Object.entries(fetchRoom).map(([key, get]) => [key, lazy(get)]));
 const ASKS = Object.fromEntries(Object.values(graftingCases).map((c) => [c.caseKey, c.asks]));
-const PANELS = Object.entries(TRAITS).map(([key, t]) => ({ key, number: t.caseNumber, label: t.label, asks: ASKS[key], picture: `cases/panel-${key}`, finds: t.finds }));
+const PANELS = Object.entries(TRAITS).map(([key, t]) => ({ key, number: t.caseNumber, label: t.label, asks: ASKS[key], picture: `cases/panel-${key}`, wide: t.wide && `cases/panel-${key}-wide`, finds: t.finds }));
 
 export default function GraftingBench() {
   useDocumentTitle("The Grafting Bench");

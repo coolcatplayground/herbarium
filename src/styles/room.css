@@ -561,7 +561,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
 .bench-cases { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 32px; margin-top: 18px; }
 .bench-cases h2 { margin: 0; font-size: var(--step2); white-space: nowrap; }
 .bench-cases.placard p { max-width: none; margin: 0; color: var(--ink-soft); text-wrap: pretty; }
-.case-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; margin: 24px 0 0; padding: 0; list-style: none; }
+.case-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 24px 0 0; padding: 0; list-style: none; }
 .case-panel {
   --corner: clamp(44px, 5vw, 62px);
   position: relative;
@@ -596,11 +596,24 @@ button.desk__stamp[data-down] span { opacity: 0; }
 .bench-case { margin-top: 34px; border-top-left-radius: var(--radius); scroll-margin-top: calc(var(--bar-height) + 14px); }
 body.room-only .case-panels { opacity: 0; pointer-events: none; }
 .case-panels { transition: opacity 420ms ease; }
-@media (max-width: 760px) {
-  .bench-cases { grid-template-columns: minmax(0, 1fr); }
-  .case-panels { gap: 18px; }
+/* two in a row, and the last of three across both, so that none hangs there by itself */
+@media (min-width: 680px) and (max-width: 999px) {
+  .case-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .case-panels > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .case-panels > li:last-child:nth-child(odd) .case-panel { aspect-ratio: 2 / 1; }
+  .case-panels > li:last-child:nth-child(odd) .case-panel__picture img { object-position: 50% 50%; }
+  .case-panels > li:last-child:nth-child(odd) .case-panel__picture::after { background: linear-gradient(90deg, rgba(12, 18, 10, 0.84), rgba(12, 18, 10, 0.5) 34%, transparent 60%); }
+  .case-panels > li:last-child:nth-child(odd) .case-panel__words { right: 58%; }
+  .case-panels > li:last-child:nth-child(odd) strong { font-size: clamp(1.45rem, 2.9vw, 1.9rem); }
+}
+@media (max-width: 679px) {
+  .case-panels { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .case-panel { aspect-ratio: 1 / 1; }
   .case-panel strong { font-size: 1.5rem; }
+}
+@media (max-width: 359px) { .case-panel strong { font-size: 1.24rem; } }
+@media (max-width: 760px) {
+  .bench-cases { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .case-panel, .case-panel__picture img { transition: none; }
