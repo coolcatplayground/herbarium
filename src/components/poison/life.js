@@ -47,7 +47,7 @@ export function inBee(now, born) {
   born.forEach((b, i) => {
     const age = now - b, whole = enzyme[i] < 0;
     if (age < 0 || age > (whole ? THROUGH : BROKEN + 0.9)) return;
-    if (age < 0.8) grains.push({ at: onWay(BEE.tongue, age / 0.8), size: 24, clear: smooth(age / 0.2) * (1 - smooth((age - 0.6) / 0.2)) });
+    if (age < 0.8) grains.push({ at: onWay(BEE.tongue, age / 0.8), size: 24, outside: true, clear: smooth(age / 0.2) * (1 - smooth((age - 0.6) / 0.2)) });
     else if (age < 1.1) return;
     else if (age < 2.7) grains.push({ at: onWay(BEE.gut, (age - 1.1) / 1.6), size: 34, clear: smooth((age - 1.1) / 0.25) });
     else if (whole) {
@@ -106,12 +106,15 @@ export function inCell(now, born, { unknown = [] } = {}) {
   return { jaws, work, balls, crumbs, stones };
 }
 
-// ---- the milkweed bug lets it in, and keeps it too: the more it eats, the more there is
-export function inBug(now, born) {
+// ---- the milkweed bug lets it in, and keeps it too: the more it eats, the more there is.
+// `round` is the way it goes round and round in there.
+export function inBug(now, born, { round = BUG.loop, outside = false } = {}) {
   return born.flatMap((b, i) => {
     const age = now - b;
     if (age < 0) return [];
-    const in_ = smooth(age / 0.9), loop = [...BUG.loop, BUG.loop[0]], [x, y] = onWay(loop, (0.02 + age * 0.085 * (0.7 + 0.6 * own(i, 2))) % 1);
+    // from outside one sees it only at the tip of the beak
+    if (outside) return age > 0.6 ? [] : [{ at: [BUG.beak[0] + 10 * age, BUG.beak[1] - 34 * age], size: 26, clear: smooth(age / 0.15) * (1 - smooth((age - 0.35) / 0.25)) }];
+    const in_ = smooth(age / 0.9), loop = [...round, round[0]], [x, y] = onWay(loop, (0.02 + age * 0.085 * (0.7 + 0.6 * own(i, 2))) % 1);
     return [{ at: [mix(BUG.mouth[0], x, in_), mix(BUG.mouth[1], y, in_) + 13 * (own(i, 3) - 0.5)], size: 34, clear: Math.min(1, age * 3) }];
   });
 }
@@ -171,7 +174,7 @@ export function inWorm(now, born) {
   return born.flatMap((b, i) => {
     const age = now - b, home = WORM.pockets[i];
     if (age < 0) return [];
-    if (age < 0.55) return [{ at: [mix(WORM.mouth[0], WORM.mouth[0] - 30, age), WORM.mouth[1] - 24 * age], size: 40, clear: smooth(age / 0.15) * (1 - smooth((age - 0.35) / 0.2)) }];
+    if (age < 0.55) return [{ at: [mix(WORM.mouth[0], WORM.mouth[0] - 30, age), WORM.mouth[1] - 24 * age], size: 40, outside: true, clear: smooth(age / 0.15) * (1 - smooth((age - 0.35) / 0.2)) }];
     if (age < 0.9) return [];
     if (!home) {
       // every pocket is taken: past all of them, and out at the end

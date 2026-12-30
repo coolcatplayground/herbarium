@@ -3,9 +3,9 @@
 // pointing at the page in general. Keep this in sync with the case keys
 // defined in pages/GraftingBench.jsx.
 const graftingCases = {
-  roselia: { caseKey: "pigment", caseNumber: "01", label: "Flower Pigment" },
-  cacnea: { caseKey: "succulence", caseNumber: "02", label: "Water Economy" },
-  vileplume: { caseKey: "toxinResistance", caseNumber: "03", label: "Toxic Pollen Resistance" },
+  roselia: { caseKey: "pigment", caseNumber: "01", label: "Flower Pigment", asks: "Why is one hand red and the other blue?" },
+  cacnea: { caseKey: "succulence", caseNumber: "02", label: "Water Economy", asks: "How do you get through a drought without moving?" },
+  vileplume: { caseKey: "toxinResistance", caseNumber: "03", label: "Toxic Pollen Resistance", asks: "Who can live with a poisonous flower?" },
 };
 
 export default graftingCases;

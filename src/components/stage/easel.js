@@ -2,7 +2,7 @@
 // prepare drawing rules, pictures and surfaces to draw on, simple shapes, two
 // scenes that can lie over each other, and the picture before a cut.
 
-import { FINAL, FULL } from "./glsl";
+import { FINAL, FULL, GLASS } from "./glsl";
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (a, b, t) => a + (b - a) * t;
@@ -20,7 +20,8 @@ const picture = (path) => open(`${path}.avif`).catch(() => open(`${path}.webp`))
 // a connection may stumble once
 export const fetchPicture = (path) => picture(path).catch(() => new Promise((r) => setTimeout(r, 1500)).then(() => picture(path)));
 
-export function createEasel(canvas, rules, { onLost = () => {} }) {
+// lens: whether one of its scenes is ever looked at through a lens (see `through`)
+export function createEasel(canvas, rules, { onLost = () => {}, lens = false }) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
   // A phone may take the graphics card back at any time. Our own goodbye at the end is no loss.
@@ -40,7 +41,7 @@ export function createEasel(canvas, rules, { onLost = () => {} }) {
     gl.linkProgram(p);
     return { p, u: null };
   };
-  const P = Object.fromEntries(Object.entries({ ...rules, final: [FULL, FINAL] }).map(([name, [vs, fs]]) => [name, make(vs, fs)]));
+  const P = Object.fromEntries(Object.entries({ ...rules, final: [FULL, FINAL], ...(lens && { glass: [FULL, GLASS] }) }).map(([name, [vs, fs]]) => [name, make(vs, fs)]));
   const many = gl.getExtension("KHR_parallel_shader_compile");
   const prepared = async () => {
     if (many) while (!Object.values(P).every(({ p }) => gl.getProgramParameter(p, many.COMPLETION_STATUS_KHR))) await new Promise((r) => setTimeout(r, 16));
@@ -181,7 +182,7 @@ export function createEasel(canvas, rules, { onLost = () => {} }) {
       gl.deleteTexture(s.t);
       gl.deleteFramebuffer(s.f);
     }
-    scenes = [scene(), scene()];
+    scenes = Array.from({ length: lens ? 3 : 2 }, scene);
     last = sheet(W, H, gl.RGBA8);
     spare = sheet(W, H, gl.RGBA8);
     cut = 0;
@@ -224,8 +225,19 @@ export function createEasel(canvas, rules, { onLost = () => {} }) {
     full(P.final, { uA: scenes[0].out.t, uB: scenes[shown.length - 1].out.t, uLast: last.t, uMix: across, uCut: clamp(cut) ** 2 * (3 - 2 * clamp(cut)), uTime: time, uAspect: size.aspect, uBlur: [a[1], b[1]], uDof: [a[2], b[2]] });
   }
 
+  // Several scenes at once: what one sees, what one sees through the lens, and what is
+  // behind that. Each comes as [paint, how blurred]; the last two may be missing.
+  // glass: { at: [x, y] from 0 to 1, from below, radius (in heights), into, thick, rim, dim }
+  function through([a, b, c], glass, st, time, to = null) {
+    [a, b, c].forEach((it, i) => it?.[0](scenes[i], st));
+    gl.disable(gl.BLEND);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, to && to.f);
+    gl.viewport(0, 0, size.W, size.H);
+    full(P.glass, { uA: scenes[0].out.t, uB: scenes[b ? 1 : 0].out.t, uC: scenes[c ? 2 : 0].out.t, uLast: last.t, uGlass: [...glass.at, glass.radius], uBlur: [a[1], b?.[1] ?? 0], uInto: c ? glass.into : 0, uThick: glass.thick ?? 1, uRim: glass.rim ?? 0, uDim: glass.dim ?? 0, uCut: clamp(cut) ** 2 * (3 - 2 * clamp(cut)), uTime: time, uAspect: size.aspect });
+  }
+
   return {
-    gl, P, fine, size, prepared, use, texture, sheet, full, shape, net, send, resize, begin, end, over, show,
+    gl, P, fine, size, prepared, use, texture, sheet, full, shape, net, send, resize, begin, end, over, show, through,
     none: gl.createVertexArray(),
     get scenes() { return scenes; },
     get gone() { return gone; },

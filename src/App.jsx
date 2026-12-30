@@ -19,6 +19,7 @@ import NotFound from "./pages/NotFound";
 import "./styles/tokens.css";
 import "./styles/notebook.css";
 import "./styles/petal.css";
+import "./styles/room.css";
 import "./styles/reading.css";
 import "./styles/evidence.css";
 

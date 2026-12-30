@@ -1,0 +1,142 @@
+// Three real, independently-evolved strategies insects use against toxic
+// plant compounds. None of the three cited papers studies Vileplume or
+// anything like it — each is cited only for the real mechanism, the same
+// "grounded citation, speculative application" pattern used for Roselia's
+// blue-arm theory. The toxins involved differ across the three real
+// studies too (alkaloids for the enzymatic case, cardenolides for the
+// other two) — that's honest: these are three real answers to the general
+// problem of "a pollinator needs to survive a plant's toxic chemistry,"
+// not three papers about one toxin.
+//
+// "examples" below are Pokémon-world pattern matches, not the specimen
+// this Case File is built on — Vileplume itself isn't bound to any one
+// strategy. Where a cohabitat claim is made, it's checked directly against
+// the games' own wild-encounter tables (see cohabitat.note on each), not
+// invented. Where no such claim is made, the example is included for
+// strategy fit alone and says so.
+export const STRATEGIES = [
+  {
+    key: "detox",
+    label: "Enzymatic Detoxification",
+    tagline: "Break the toxin down before it acts",
+    manuscriptId: "haas-2023-cyp336-detox",
+    summary: [
+      {
+        tag: "Mechanism",
+        text: "A family of cytochrome P450 enzymes (CYP336) intercepts the toxin in the gut and metabolizes it into an inactive form before it ever reaches its target.",
+      },
+      {
+        tag: "What the studies found",
+        text: "Bees, wasps and their relatives have all held on to the same family of detox enzymes across 281 million years of going their separate ways. Each line kept it independently, for the same job: clearing plant poisons out of nectar and pollen.",
+      },
+      {
+        tag: "Trade-off",
+        text: "Detox enzymes are metabolically expensive to run continuously and only work on toxins the enzyme has evolved to recognize \u2014 a new toxin structure can slip past entirely.",
+      },
+      {
+        tag: "When it is too much",
+        text: "An enzyme can only work so fast. Nectar in nature holds up to 5 parts of nicotine in a million, and that does bees no harm. At ten times as much the studies disagree: one found fewer bees alive after three weeks (47 of 100 instead of 61), others saw no difference. At 400 times as much, half of the bees died within two days. That the enzymes run out is our own conclusion from how fast they work. None of these studies watched it happen.",
+      },
+    ],
+    examples: [
+      {
+        name: "Beedrill",
+        pokemonName: "beedrill",
+        rationale:
+          "That work is about bees and wasps, and Beedrill is Kanto's most direct stand-in for them. Its whole design is built around a stinger that handles poison offensively, which suits a body that breaks toxins down rather than one that merely puts up with them.",
+        cohabitat: {
+          location: "Kanto Route 24",
+          games: "Pok\u00e9mon Red, Blue & Yellow (1996/1998) \u2014 Generation I",
+          companions: ["weedle", "oddish"],
+          note: "The very first route in the series where these two appear together: Weedle (Beedrill's pre-evolution) and Oddish are both wild tall-grass encounters on Route 24 in the original Gen I games, per the games' own encounter tables \u2014 a checkable detail, not a guess.",
+        },
+      },
+    ],
+  },
+  {
+    key: "insensitivity",
+    label: "Target-Site Insensitivity",
+    tagline: "Redesign the lock so the toxin's key doesn't fit",
+    manuscriptId: "dobler-2012-atpase-convergence",
+    summary: [
+      {
+        tag: "Mechanism",
+        text: "The toxin works by grabbing onto one specific spot on a protein the insect's cells depend on \u2014 here, the sodium pump that keeps nerve and muscle cells firing correctly. That's a lock-and-key fit: the toxin is shaped to grab that one spot. Insects that happened to have a slightly different shape right at that one spot \u2014 close enough that the pump still does its normal job, different enough that the toxin can't grab on \u2014 survived exposure that would otherwise kill them. Over generations, that slightly-different shape spread. The pump keeps working exactly as before; it's just no longer a lock the toxin's key fits.",
+      },
+      {
+        tag: "What the studies found",
+        text: "Insects from six unrelated groups were checked, and the same small handful of changes turned up again and again in the same few spots \u2014 separate lineages each finding the same fix on their own, rather than inheriting it from a shared ancestor.",
+      },
+      {
+        tag: "Trade-off",
+        text: "This only closes off the one lock the toxin was using. The toxin is still absorbed into the body and still circulating in the hemolymph, the fluid insects have in place of blood \u2014 if it can harm the insect through any other route, insensitivity at this one site does nothing to stop it.",
+      },
+      {
+        tag: "When it is too much",
+        text: "One study went looking, and found no limit. Milkweed bugs got food with none of the poison, or with one of three strengths of it, the last five times the first. On all three they grew faster than without, and the more there was, the more of it they stored in their bodies. A relative with the usual pump, the firebug, grew far worse on the same food. But there was a price: mothers that ate the poison all their lives had fewer young.",
+      },
+    ],
+    examples: [
+      {
+        name: "Butterfree",
+        pokemonName: "butterfree",
+        rationale:
+          "The real animal most associated with target-site insensitivity to plant toxins is, itself, a butterfly \u2014 the monarch. Butterfree is the direct Kanto analogue, and unlike Beedrill or Venomoth it's built around drinking nectar directly rather than stinging or storing, which fits a strategy that lets the toxin circulate rather than breaking it down or hoarding it.",
+        cohabitat: {
+          location: "Kanto Route 24",
+          games: "Pok\u00e9mon Red, Blue & Yellow (1996/1998) \u2014 Generation I",
+          companions: ["caterpie", "oddish"],
+          note: "The very first route in the series where these two appear together: Caterpie (Butterfree's pre-evolution) and Oddish are both wild tall-grass encounters on Route 24 in the original Gen I games, per the games' own encounter tables.",
+        },
+      },
+    ],
+  },
+  {
+    key: "sequestration",
+    label: "Sequestration",
+    tagline: "Store the toxin, don't fight it",
+    manuscriptId: "agrawal-2021-monarch-sequestration-cost",
+    summary: [
+      {
+        tag: "Mechanism",
+        text: "Instead of breaking the toxin down or resisting it, the insect selectively absorbs and stores it unmodified (or lightly converted) in its own tissues, repurposing the plant's weapon as its own defense against predators.",
+      },
+      {
+        tag: "What the studies found",
+        text: "Monarch caterpillars are choosy about which of milkweed's poisons they keep, and they turn the most dangerous one into a safer form before storing it. It is not free: caterpillars that do this grow measurably more slowly.",
+      },
+      {
+        tag: "Trade-off",
+        text: "Sequestration isn't free \u2014 the 2021 study is explicit that heavier sequestration directly predicted slower caterpillar growth. Carrying the toxin costs something, even successfully stored.",
+      },
+      {
+        tag: "When it is too much",
+        text: "It fills up. Raised on milkweeds with little poison, monarchs hold more of it than the leaves do. On the most poisonous ones they stop at about 3 grams in every kilogram of their dry weight, and store no more. Some of the rest goes straight through and leaves with the droppings, some is turned into something else on the way.",
+      },
+    ],
+    examples: [
+      {
+        name: "Venomoth",
+        pokemonName: "venomoth",
+        rationale:
+          "A poison-type moth that stores toxins defensively is exactly the sequestration shape \u2014 Venomoth's own Pok\u00e9dex flavor text already describes its wing scales as toxic to the touch, which reads as stored, weaponized toxin rather than a detox byproduct.",
+        cohabitat: {
+          location: "Kanto Route 24",
+          games: "Pok\u00e9mon Red, Blue & Yellow (1996/1998) \u2014 Generation I",
+          companions: ["venonat", "oddish"],
+          note: "The very first route in the series where these two appear together: Venonat (Venomoth's pre-evolution) and Oddish are both wild tall-grass encounters on Route 24 in the original Gen I games, per the games' own encounter tables.",
+        },
+      },
+      {
+        name: "Dustox",
+        pokemonName: "dustox",
+        rationale:
+          "A second, independent real-world pattern match rather than a coincidence: Dustox is a separate Bug/Poison moth line from a different region (Hoenn) that converges on the same design logic as Venomoth \u2014 poison-type moth, toxin worn as a defense rather than processed away.",
+        cohabitat: {
+          location: null,
+          note: "Unlike Beedrill, Butterfree, and Venomoth's pre-evolutions, Dustox's own pre-evolution, Wurmple, doesn't cohabit with Oddish in any generation checked so far \u2014 Wurmple is Hoenn-native (introduced in Ruby & Sapphire) and Oddish's Hoenn routes and Wurmple's don't overlap. No \"first shared route\" exists to point to here, so none is claimed \u2014 Dustox is included for the strategy fit alone.",
+        },
+      },
+    ],
+  },
+];

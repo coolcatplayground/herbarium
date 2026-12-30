@@ -25,8 +25,9 @@ export const BEE = {
   on: [[980, 460], [990, 426], [962, 380], [900, 347], [830, 330], [716, 300], [600, 272], [520, 262]],
   door: [1030, 402],
 };
-// round and round in the bug's hemolymph, which insects have instead of blood
-export const BUG = { mouth: [455, 330], loop: [[520, 285], [660, 255], [850, 292], [1050, 352], [1195, 414], [1060, 424], [860, 392], [680, 332]], door: [760, 300] };
+// round and round in the bug's hemolymph, which insects have instead of blood; `inside` is
+// the same way as far as it can be seen with its side open, and `knot` where its nerves begin
+export const BUG = { mouth: [455, 330], beak: [428, 336], knot: [710, 384], inside: [[652, 345], [690, 300], [780, 272], [880, 262], [980, 275], [1044, 315], [1040, 368], [960, 398], [850, 408], [750, 407], [684, 396]], loop: [[520, 285], [660, 255], [850, 292], [1050, 352], [1195, 414], [1060, 424], [860, 392], [680, 332]], door: [760, 300] };
 // ten pockets under the caterpillar's skin, from its head to its tail; the way past all of
 // them; and where on the leaf its droppings lie
 export const WORM = {
@@ -69,4 +70,13 @@ export const STANDS = {
   // two caterpillars for the price: the one that stores little, the one that stores much
   pair: (tall) => (tall ? [{ x: 768, y: 280, w: 660 }, { x: 768, y: 760, w: 660 }] : [{ x: 430, y: 330, w: 960 }, { x: 1335, y: 560, w: 960 }]),
 };
+// Where the visitor looks for themself, the animals stand a little more to the middle, whole
+// from outside (`seat`); and before that all three side by side, to be chosen from (`row`).
+export const seat = (name, tall) => (tall ? { x: 768, y: 556, w: 880 } : { bee: { x: 850, y: 540, w: 1420 }, bug: { x: 830, y: 520, w: 1400 }, worm: { x: 800, y: 480, w: 1380 } }[name]);
+// `aspect`: how much wider than high the picture is, for then they stand side by side.
+export function row(name, tall, aspect = 2.1) {
+  if (tall) return { bee: { x: 566, y: 300, w: 500 }, bug: { x: 968, y: 520, w: 520 }, worm: { x: 572, y: 776, w: 520 } }[name];
+  const w = Math.min(700, (1024 * aspect - 90) / 3), i = { bee: -1, bug: 0, worm: 1 }[name];
+  return { x: 768 + i * w * 0.96, y: 436 + 4 * i, w };
+}
 export const on = ({ x, y, w }, [u, v]) => [x + ((u - 768) * w) / 1536, y + ((v - 512) * w) / 1536];

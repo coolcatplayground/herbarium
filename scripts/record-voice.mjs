@@ -3,7 +3,9 @@
 //   node scripts/record-voice.mjs <folder of the voice tool> <story> [voice] [--pace <1 is natural>] [--to <folder>]
 //
 // The stories are `pigment` and `shiny` (Case 01, part one and two), `drought`
-// (Case 02) and `poison` (Case 03).
+// (Case 02) and `poison` (Case 03). `room` is what is said in Case 03 where the visitor
+// looks for themself: single lines, each of them as long as it takes, one after the other in
+// one recording.
 //
 // The voice tool is Kokoro (free, Apache 2.0) in a folder of its own, with
 // say.mjs, which speaks, and hear.py, which listens and gives every word its
@@ -23,12 +25,13 @@ import { STORY as pigment } from "../src/data/petalStory.js";
 import { STORY as shiny } from "../src/data/shinyStory.js";
 import { STORY as drought } from "../src/data/droughtStory.js";
 import { STORY as poison } from "../src/data/poisonStory.js";
+import { LINES } from "../src/data/poisonRoomLines.js";
 
 const at = (f) => fileURLToPath(new URL(`../${f}`, import.meta.url));
 const args = process.argv.slice(2), take = (k) => (args.includes(k) ? args.splice(args.indexOf(k), 2)[1] : null), to = take("--to"), asked = Number(take("--pace"));
-const [tool, part, voice = "am_echo"] = args, story = { pigment, shiny, drought, poison }[part];
-if (!tool || !story) throw new Error("say where the voice tool is, and which story: pigment, shiny, drought or poison");
-const { chapters: CHAPTERS, length: LENGTH } = story, NOTES = { pigment: "src/data/petalVoice.json", shiny: "src/data/petalVoiceShiny.json", drought: "src/data/droughtVoice.json", poison: "src/data/poisonVoice.json" }[part];
+const [tool, part, voice = "am_echo"] = args, room = { chapters: LINES, voice: "poison/room" }, story = { pigment, shiny, drought, poison, room }[part];
+if (!tool || !story) throw new Error("say where the voice tool is, and which story: pigment, shiny, drought, poison or room");
+const { chapters: CHAPTERS } = story, single = story === room, NOTES = { pigment: "src/data/petalVoice.json", shiny: "src/data/petalVoiceShiny.json", drought: "src/data/droughtVoice.json", poison: "src/data/poisonVoice.json", room: "src/data/poisonRoomVoice.json" }[part];
 const PACE = asked || ({ am_echo: 1.05, am_michael: 0.98, bm_george: 0.98, bf_emma: 0.88, af_heart: 0.93 }[voice] ?? 0.92);
 
 const LEAD = 0.4; // seconds of picture before the voice begins a chapter
@@ -67,11 +70,25 @@ for (const p of parts) {
   heard[p.id] = JSON.parse(readFileSync(`${p.kept}.json`, "utf8"));
 }
 
+const spoken = (p) => (readFileSync(path.join(said, `${p.id}.wav`)).length - 44) / 2 / RATE;
+// single lines have half a second of silence before and after them, so that none runs into the next
+const GAP = 0.5;
+if (single) {
+  let from = GAP;
+  for (const c of CHAPTERS) {
+    const mine = parts.filter((p) => p.c === c);
+    c.from = from;
+    c.seconds = mine.reduce((sum, p) => sum + spoken(p), 0) + PAUSE * (mine.length - 1);
+    from += c.seconds + 2 * GAP;
+  }
+}
+const LENGTH = single ? CHAPTERS.at(-1).from + CHAPTERS.at(-1).seconds : story.length;
+
 const plain = (w) => w.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "").replace("colour", "color").replace(/^2$/, "two");
 const track = new Float32Array(Math.ceil((LENGTH + 0.5) * RATE)), words = {};
 let odd = 0;
 for (const c of CHAPTERS) {
-  let t = c === CHAPTERS[0] ? FIRST : LEAD;
+  let t = single ? 0 : c === CHAPTERS[0] ? FIRST : LEAD;
   words[c.id] = [];
   for (const p of parts.filter((x) => x.c === c)) {
     const wav = readFileSync(path.join(work, "said", `${p.id}.wav`)), n = (wav.length - 44) / 2, seconds = n / RATE, from = Math.round((c.from + t) * RATE);
@@ -97,7 +114,7 @@ for (const c of CHAPTERS) {
     t += seconds + (p.title ? PAUSE * 0.8 : PAUSE);
   }
   const end = t - PAUSE, left = c.seconds - end;
-  console.log(`${c.id.padEnd(9)} speaks until ${end.toFixed(1)} of ${c.seconds} s${left < 0.7 ? `   TOO SHORT: give it ${(end + 1).toFixed(1)}` : ""}`);
+  if (!single) console.log(`${c.id.padEnd(9)} speaks until ${end.toFixed(1)} of ${c.seconds} s${left < 0.7 ? `   TOO SHORT: give it ${(end + 1).toFixed(1)}` : ""}`);
 }
 
 const pcm = Buffer.alloc(track.length * 4);
@@ -108,6 +125,7 @@ if (out) mkdirSync(out, { recursive: true });
 const mp3 = out ? path.join(out, `${voice}.mp3`) : at(`public/${story.voice}.mp3`);
 // a little warmth, softer s-sounds, and as loud as spoken films are
 execFileSync("ffmpeg", ["-y", "-v", "error", "-f", "f32le", "-ar", String(RATE), "-ac", "1", "-i", path.join(work, "track.f32"), "-af", "highpass=f=65,equalizer=f=190:t=q:w=1:g=1.5,deesser=i=0.25:m=0.4,acompressor=threshold=-22dB:ratio=2:attack=12:release=180,loudnorm=I=-17:TP=-2:LRA=9,aresample=24000", "-c:a", "libmp3lame", "-b:a", "56k", mp3]);
-writeFileSync(out ? path.join(out, `${voice}.json`) : at(NOTES), `${JSON.stringify({ voice, said: Object.fromEntries(CHAPTERS.map((c) => [c.id, [c.aloud, c.say].filter(Boolean).join(" ")])), words }, null, 1).replace(/\[\s+([\d.,\s]+?)\s+\]/g, (_, l) => `[${l.replace(/\s+/g, " ")}]`)}\n`);
+const round = (x) => Number(x.toFixed(2)), notes = single ? { voice, lines: Object.fromEntries(CHAPTERS.map((c) => [c.id, { said: c.say, from: round(c.from), to: round(c.from + c.seconds), words: words[c.id] }])) } : { voice, said: Object.fromEntries(CHAPTERS.map((c) => [c.id, [c.aloud, c.say].filter(Boolean).join(" ")])), words };
+writeFileSync(out ? path.join(out, `${voice}.json`) : at(NOTES), `${JSON.stringify(notes, null, 1).replace(/\[\s+([\d.,\s]+?)\s+\]/g, (_, l) => `[${l.replace(/\s+/g, " ")}]`)}\n`);
 rmSync(work, { recursive: true });
 console.log(`${path.basename(mp3)}: ${(readFileSync(mp3).length / 1000).toFixed(0)} KB, ${parts.length} sentences, ${fresh.length} of them new${odd ? `, ${odd} to look at` : ", every word heard as written"}`);
