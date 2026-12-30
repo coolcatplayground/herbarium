@@ -428,6 +428,57 @@ function groundOf(rgba, wasPaint) {
   }
   return ground;
 }
+// The shadow the specimen throws on the ground is not a part of it and stays as it is. In the
+// new paintings its middle is too dense to pass for faint, and so it turned with whatever
+// stood on it: a white disc under Poltchageist's white stem, a violet one under Skiploom.
+// It is found in two steps. Sure of it is a whole little field of see-through, greyish paint
+// low in the picture and open to the edge (an outline's soft edge is see-through too, but
+// thin). From there it goes on, as far as the paint has the same tone, only deeper or paler,
+// up to the ink of the outline. Comes back as a share from 0 to 1, soft at its border.
+const SHADE = { from: 0.78, solid: 235, faint: 14, core: 8, chroma: 30, turn: 0.14, deeper: 2.2, near: 22 };
+// It goes no more than a few points into solid paint: Cottonee's white tufts and Amoonguss's
+// stem have the tone of their shadow. But under these the shadow, or the soil, is solid close to the stem.
+const SHADE_SOLID = { floragato: 240, jumpluff: 240, poltchageist: 240, skiddo: 240 };
+// Lotad lies on water, which is no part of it either: there everything that is not green.
+const ON_WATER = new Set(["lotad"]);
+function shadowOf(rgba, slug) {
+  if (ON_WATER.has(slug)) return Float32Array.from({ length: W * H }, (_, i) => (rgba[i * 4 + 3] ? 1 - smoothstep(6, 12, rgbToLab(onPaper(rgba, i * 4))[2]) : 0));
+  const free = new Uint8Array(W * H), stack = [], visit = (i) => { if (!free[i] && rgba[i * 4 + 3] < SHADE.solid) { free[i] = 1; stack.push(i); } };
+  const next = (i, go) => { const x = i % W; if (x > 0) go(i - 1); if (x < W - 1) go(i + 1); if (i >= W) go(i - W); if (i < W * (H - 1)) go(i + W); };
+  for (let x = 0; x < W; x++) { visit(x); visit((H - 1) * W + x); }
+  for (let y = 0; y < H; y++) { visit(y * W); visit(y * W + W - 1); }
+  while (stack.length) next(stack.pop(), visit);
+  const grey = (i, most = SHADE.chroma) => { const [, p, q] = rgbToLab(onPaper(rgba, i * 4)); return Math.hypot(p, q) < most; };
+  const sum = new Int32Array((W + 1) * (H + 1)), top = Math.floor(SHADE.from * H), size = 2 * SHADE.core + 1, sure = [], mask = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, ok = y >= top - SHADE.core && free[i] && rgba[i * 4 + 3] >= SHADE.faint && grey(i) ? 1 : 0;
+    sum[(y + 1) * (W + 1) + x + 1] = ok + sum[y * (W + 1) + x + 1] + sum[(y + 1) * (W + 1) + x] - sum[y * (W + 1) + x];
+  }
+  for (let y = top; y < H - SHADE.core; y++) for (let x = SHADE.core; x < W - SHADE.core; x++) {
+    const [x0, y0, x1, y1] = [x - SHADE.core, y - SHADE.core, x + SHADE.core + 1, y + SHADE.core + 1];
+    if (sum[y1 * (W + 1) + x1] - sum[y0 * (W + 1) + x1] - sum[y1 * (W + 1) + x0] + sum[y0 * (W + 1) + x0] === size * size) { mask[y * W + x] = 1; sure.push(y * W + x); }
+  }
+  const share = new Float32Array(W * H);
+  if (sure.length < 60) return share;
+  // its tone: how much it takes from the white of the paper, in red, green and blue
+  const takes = (i) => onPaper(rgba, i * 4).map((v) => 255 - v), tone = [0, 0, 0], deep = [];
+  for (const i of sure) { const v = takes(i); deep.push(Math.hypot(...v)); for (let k = 0; k < 3; k++) tone[k] += v[k]; }
+  const length = Math.hypot(...tone), most = SHADE.deeper * deep.sort((p, q) => p - q)[Math.floor(0.98 * deep.length)];
+  const alike = (i) => { const v = takes(i), d = Math.hypot(...v); return d < 22 || (d < most && grey(i, SHADE.near) && 1 - (v[0] * tone[0] + v[1] * tone[1] + v[2] * tone[2]) / (d * length) < (SHADE.turn * SHADE.turn) / 2); };
+  const grow = (rim, steps, into) => {
+    for (let k = 0; k < steps && rim.length; k++) {
+      const far = [];
+      for (const i of rim) next(i, (j) => { if (!mask[j] && j >= top * W && rgba[j * 4 + 3] > 0 && into(j) && alike(j)) { mask[j] = 1; far.push(j); } });
+      rim = far;
+    }
+  };
+  grow(sure, Infinity, (j) => free[j]);
+  grow([...mask.keys()].filter((i) => mask[i]), SHADE_SOLID[slug] ?? 5, () => true);
+  for (let i = 0; i < W * H; i++) share[i] = mask[i];
+  blur(share, 2);
+  for (let i = 0; i < W * H; i++) share[i] = smoothstep(0.15, 0.6, share[i]);
+  return share;
+}
 // In a few plates the painting begins its fig. 2 further left than the drawn plate does, or
 // the two touch (Trevenant's root runs up to its slice of trunk). Half of the fig. 2 was
 // taken for the plant there and turned with it: one olive of three went grey, and the dark
@@ -443,7 +494,7 @@ async function reshined(rgba, slug, commit) {
   // Here and there a pale grain of the old plate kept its colour while all around it
   // turned, and in the mean the two cancelled out to grey: what turned counts for more.
   const counts = Float32Array.from(was.solid, (s, p) => s && 0.08 + Math.min(1, Math.hypot(...[0, 1, 2].map((k) => was.lab[p * 3 + k] - became.lab[p * 3 + k])) / 25));
-  const fig = FIG_FROM[slug] && figMask(rgba, ...FIG_FROM[slug]);
+  const fig = FIG_FROM[slug] && figMask(rgba, ...FIG_FROM[slug]), shadow = shadowOf(rgba, slug);
   const near = [];
   for (let j = -AROUND; j <= AROUND; j += 2) for (let i = -AROUND; i <= AROUND; i += 2) near.push([i, j, Math.exp(-(i * i + j * j) / 98)]);
   const seen = new Map();
@@ -462,7 +513,7 @@ async function reshined(rgba, slug, commit) {
   };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const q = (y * W + x) * 4, a = rgba[q + 3], outside = ground[y * W + x];
-    if (a < (outside ? 24 : 1) || fig?.[y * W + x]) continue;
+    if (a < (outside ? 24 : 1) || fig?.[y * W + x] || shadow[y * W + x] === 1) continue;
     const was = onPaper(rgba, q), c = rgbToLab(was);
     if (c[0] < 24 && Math.hypot(c[1], c[2]) < 12) continue; // ink
     const key = ((((y >> 2) * 400 + (x >> 2)) * 32 + (was[0] >> 3)) * 32 + (was[1] >> 3)) * 32 + (was[2] >> 3);
@@ -470,7 +521,7 @@ async function reshined(rgba, slug, commit) {
     if (pair === undefined) seen.set(key, (pair = change(x, y, c)));
     if (!pair) continue;
     // white stays white: a glint, or a bit of paper too small to be cut out
-    const by = (outside ? (a - 24) / (FAINT - 24) : 1) * smoothstep(2, 10, 255 - Math.min(...was)), turned = labToRgb(follow(c, pair[0], pair[1]));
+    const by = (outside ? (a - 24) / (FAINT - 24) : 1) * smoothstep(2, 10, 255 - Math.min(...was)) * (1 - shadow[y * W + x]), turned = labToRgb(follow(c, pair[0], pair[1]));
     const seenNow = was.map((v, k) => Math.max(0, Math.min(255, v + by * (turned[k] - v))));
     const cover = Math.max(a, Math.ceil(255 - Math.min(...seenNow))); // a darker colour needs more paint
     for (let k = 0; k < 3; k++) out[q + k] = Math.max(0, Math.min(255, Math.round(255 + ((seenNow[k] - 255) * 255) / cover)));
