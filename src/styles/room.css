@@ -229,7 +229,7 @@
 .guess span { font-size: 0.92rem; color: var(--ink-soft); }
 /* a pencil goes round what was chosen */
 .guess strong { position: relative; }
-.guess__ring { position: absolute; left: -17px; top: -8px; width: calc(100% + 34px); height: calc(100% + 14px); fill: none; stroke: #6b5a7a; stroke-width: 2.2; stroke-linecap: round; pointer-events: none; overflow: visible; }
+.guess__ring { position: absolute; left: calc(-13% - 7px); top: -8px; width: calc(126% + 14px); height: calc(100% + 14px); fill: none; stroke: #6b5a7a; stroke-width: 2.2; stroke-linecap: round; pointer-events: none; overflow: visible; }
 .guess__ring path { stroke-dasharray: 1; stroke-dashoffset: 1; vector-effect: non-scaling-stroke; }
 .guess[aria-pressed="true"] .guess__ring path { stroke-dashoffset: 0; }
 .guess[data-kept] .guess__ring path { animation: pencil 0.7s ease-out; }
@@ -549,7 +549,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
 /* ==== On the bench: the cases, each a window into its own first picture ===== */
 .bench-cases { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 32px; margin-top: 18px; }
 .bench-cases h2 { margin: 0; font-size: var(--step2); white-space: nowrap; }
-.bench-cases p { max-width: none; margin: 0; color: var(--ink-soft); text-wrap: pretty; }
+.bench-cases.placard p { max-width: none; margin: 0; color: var(--ink-soft); text-wrap: pretty; }
 .case-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; margin: 24px 0 0; padding: 0; list-style: none; }
 .case-panel {
   --corner: clamp(44px, 5vw, 62px);
