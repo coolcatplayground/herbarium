@@ -342,7 +342,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
 .findings__pick:disabled:not([aria-pressed="true"]) { visibility: hidden; }
 .findings__pick:disabled { cursor: default; }
 .findings__ask { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin-top: -4px; padding: 10px 0 2px; border-top: 1px dashed #c9b68d; }
-.findings__ask h3 { margin: 0; font-size: 1.24rem; }
+.findings__ask h3 { margin: 0; font-size: 1.24rem; line-height: 1.2; }
 .findings__ask p { margin: 0; }
 .findings__row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 /* the print of the stamp */
@@ -637,6 +637,8 @@ body.room-only .case-panels { opacity: 0; pointer-events: none; }
   .caseroom__tools { gap: 4px; }
   .caseroom__tools button { width: 38px; height: 38px; }
   .caseroom__to { display: none; }
+  .scale__name { display: none; }
+  .card__note { margin-top: 3px; font-size: 0.76rem; }
   .pane__plate { padding: 3px 9px 4px; }
   .pane__plate strong { font-size: 0.84rem; }
   .pane__plate span { font-size: 0.74rem; }
