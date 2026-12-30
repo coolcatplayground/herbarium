@@ -53,10 +53,10 @@ const nothing = {};
 //   that moves it while it runs; extra: whatever else the story asks about
 // poster: the plain picture; round: the small one in the corner, and turnRound,
 //   which keeps it up to date; reading: what can be read off, in the strip below
-// onStart: called when somebody has the story told
+// onStart: called when somebody has the story told, with whether the picture moves
 // children: what lies under all this. It is given `take`, to be called when the
 //   visitor lays a hand on something, `look`, to go to another view, the view we are
-//   in, and which chapter is being told
+//   in, which chapter is being told, and whether the picture moves by itself
 export default function CaseStory({ story, spoken, engine: fetchEngine, paint = nothing, values, setValues, extra = nothing, poster, round, turnRound, reading, onStart, children }) {
   const CHAPTERS = story.chapters, DEPTH = useRef(Object.fromEntries(story.views.map(([key, , depth]) => [key, depth])));
   const box = useRef(null), canvas = useRef(null), corner = useRef(null), track = useRef(null), tags = useRef([]);
@@ -137,16 +137,18 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
   const state = useCallback(() => {
     const n = now.current, p = props.current;
     if (n.telling) return story.at(n.t, { tall: p.tall, yours: n.yours, ...p.extra }).stage;
-    return story.live({ depth: n.depth, values: p.values, focus: story.home && { ...n.focus }, tall: p.tall, ...p.extra });
+    return story.live({ depth: n.depth, values: p.values, focus: story.home && { ...n.focus }, tall: p.tall, still: p.still, ...p.extra });
   }, [story]);
 
   const label = useCallback((st) => {
-    const n = now.current, p = props.current, c = CHAPTERS[n.chapter ?? 0], local = n.t - c.from;
+    // a label has its time in the chapter, or where the visitor's own runs by itself, in that
+    const n = now.current, p = props.current, c = CHAPTERS[n.chapter ?? 0], local = n.telling ? n.t - c.from : engine.current.second;
+    const timely = (it) => (n.telling ? local > it[3] && local < it[4] : local === undefined || (!(local < it[3]) && !(local >= it[4])));
     const list = story.labels({ shape: p.tall ? "tall" : "wide", chapter: n.telling ? c.id : null, depth: n.telling ? st.depth : n.to, values: p.values });
     tags.current.forEach((el, i) => {
       if (!el) return;
       // no names on a picture whose painting is still on its way
-      const it = list[i], on = it && story.rests(st) && engine.current.arrived !== false && (!n.telling || (local > it[3] && local < it[4]));
+      const it = list[i], on = it && story.rests(st) && engine.current.arrived !== false && timely(it);
       el.dataset.on = Boolean(on);
       if (!on) return;
       // a label stays whole, also when what it names is half out of the picture
@@ -429,7 +431,7 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
     }
     const n = now.current;
     holdOthers(wait);
-    props.current.onStart?.();
+    props.current.onStart?.(!still);
     n.yours = props.current.values;
     engine.current.cut(state());
     n.telling = true;
@@ -582,9 +584,10 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
           </>
         ) : (
           <>
-            <div className="petal__say">
-              <p className="petal__title">{hint[0]}</p>
-              <p>{hint[1]}</p>
+            {/* where they change by themselves, new words come up softly, and are read out */}
+            <div className="petal__say" data-speaks={story.speaks} aria-live={story.speaks ? "polite" : undefined}>
+              <p key={story.speaks && hint[0]} className="petal__title">{hint[0]}</p>
+              <p key={story.speaks && hint[1]}>{hint[1]}</p>
             </div>
             <div className="petal__reading mono">{reading}</div>
             {drawn && (
@@ -605,7 +608,7 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
         )}
       </div>
 
-      {children({ take, look, view, about })}
+      {children({ take, look, view, about, moves: drawn && !still })}
     </div>
   );
 }

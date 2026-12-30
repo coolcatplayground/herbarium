@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { CHAPTERS, DOSE, LABELS, LENGTH, MOST, SOURCES, STORY, WAYS, liveAt, start, storyAt } from "./poisonStory";
-import { BROKEN, KEPT, ROOM, STAYS, atNerve, inBee, inBug, inCell, inSkin, inWorm, inside, onWay, pumping } from "../components/poison/life";
+import { CHAPTERS, LABELS, LENGTH, RUN, SAYS, SOURCES, STORY, WAYS, heldAt, liveAt, partAt, start, storyAt, tally } from "./poisonStory";
+import { BROKEN, CYCLE, GONE, KEPT, ROOM, THROUGH, atNerve, dropped, enzymeFor, inBee, inBug, inCell, inSkin, inWorm, inside, onWay, pumping } from "../components/poison/life";
 import { CELL, NERVE, SKIN, WORM, both } from "../components/poison/places";
 import recording from "./poisonVoice.json";
 
@@ -52,7 +52,7 @@ describe("the story of the poison", () => {
 
   it("ends at the visitor's own insect, which has not been given any yet", () => {
     for (const [way, { animal }] of Object.entries(WAYS)) {
-      const s = storyAt(LENGTH - 0.01, { yours: { way, dose: 1 } }).stage;
+      const s = storyAt(LENGTH - 0.01, { yours: { way } }).stage;
       expect(s.place).toEqual([animal]);
       expect(s.feeds[animal].born).toEqual([]);
     }
@@ -88,17 +88,29 @@ describe("the poison on its way", () => {
   };
 
   it("never jumps, wherever it can be seen", () => {
+    // only the i-th is looked at: the others are long gone, or still to come
+    const alone = (i, others) => every(0, 0, i + 1).map((_, j) => (j === i ? 0.1 : others));
     for (let i = 0; i < 6; i++) {
-      const born = every(0, 0, i + 1).map((_, j) => (j === i ? 0.1 : Infinity));
-      smoothly(`grain ${i} in the bee`, (t) => inBee(t, born)[0], 14);
-      smoothly(`grain ${i} in the cell`, (t) => inCell(t, born).balls[0], 24);
-      for (let n = 0; n < 4; n++) smoothly(`crumb ${n} of grain ${i}`, (t) => inCell(t, born).crumbs.find((c) => c.n === n), 14);
+      const gone = alone(i, -99), born = alone(i, Infinity);
+      smoothly(`grain ${i} in the bee`, (t) => inBee(t, gone)[0], 14);
+      smoothly(`grain ${i} in the cell`, (t) => inCell(t, gone).balls[0], 24);
+      for (let n = 0; n < 4; n++) smoothly(`crumb ${n} of grain ${i}`, (t) => inCell(t, gone).crumbs.find((c) => c.n === n), 14);
       smoothly(`grain ${i} in the bug`, (t) => inBug(t, born)[0], 14);
       for (const changed of [false, true]) smoothly(`grain ${i} at the pump`, (t) => atNerve(t, born, { changed }).balls.at(-1), 22);
       smoothly(`grain ${i} in the worm`, (t) => inWorm(t, born).at(-1), 14);
       smoothly(`grain ${i} in the skin`, (t) => inSkin(t, born).at(-1), 22);
     }
     smoothly("the stone", (t) => inCell(t, [], { unknown: [0] }).stones[0], 16);
+    // what is too much: past four enzymes that are busy, and past ten pockets that are full
+    const fifth = [0, 0, 0, 0, 0.1];
+    smoothly("a whole grain in the bee", (t) => inBee(t, fifth).filter((g) => t > 2.9 && g.whole)[0], 14);
+    smoothly("a whole grain in the cell", (t) => inCell(t, fifth).balls.filter((g) => g.whole)[0], 14);
+    for (let i = ROOM; i < ROOM + 6; i++) {
+      const born = alone(i, Infinity);
+      smoothly(`grain ${i} past the pockets`, (t) => inWorm(t, born)[0], 14);
+      smoothly(`dropping ${i - ROOM}`, (t) => dropped(t, born)[0], 14);
+      smoothly(`grain ${i} under the skin`, (t) => inSkin(t, born)[0], 22);
+    }
   });
 
   it("is broken by the bee, all of it, and only what its enzyme knows", () => {
@@ -120,7 +132,17 @@ describe("the poison on its way", () => {
   });
 
   it("finds no enzyme busy with two grains at once", () => {
-    for (const born of [storyAt(0).stage.feeds.cell.born, every(0, 0.75, 30)]) born.forEach((b, i) => i >= 4 && expect(b - born[i - 4]).toBeGreaterThanOrEqual(2.9));
+    const told = storyAt(0).stage.feeds.cell.born;
+    for (const born of [told, RUN.detox.born.slice(0, 200)]) {
+      const last = CELL.enzymes.map(() => -Infinity);
+      enzymeFor(born).forEach((j, i) => {
+        if (j < 0) return;
+        expect(born[i] - last[j]).toBeGreaterThanOrEqual(CYCLE);
+        last[j] = born[i];
+      });
+    }
+    // while it is told, there is one free for every grain
+    expect(Math.min(...enzymeFor(told))).toBe(0);
   });
 
   it("jams the common pump and leaves the changed one at work", () => {
@@ -166,7 +188,7 @@ describe("the poison on its way", () => {
   });
 
   it("speaks of hemolymph, because insects have no blood", () => {
-    const told = [CHAPTERS, LABELS, ...Object.keys(WAYS).flatMap((way) => [0, 1].flatMap((dose) => ["flower", "insect", "inside"].map((view) => STORY.hint({ view, values: { way, dose } }))))];
+    const told = [CHAPTERS, LABELS, ...Object.keys(WAYS).flatMap((way) => [0, 1, 2, 3].flatMap((part) => ["flower", "insect", "inside"].map((view) => STORY.hint({ view, values: { way, part } }))))];
     expect(JSON.stringify(told)).not.toMatch(/blood/i);
     expect(JSON.stringify(told)).toMatch(/hemolymph/);
   });
@@ -181,10 +203,11 @@ describe("the poison on its way", () => {
     expect(seen).toEqual({ gold: 3, teal: 2 });
   });
 
-  it("stays in the bug for a while and then is gone", () => {
+  it("stays in the bug, all of it, because the bug stores it too", () => {
     const born = every(0, 0.75, 10);
     expect(inside("insensitivity", 10, born)).toBe(10);
-    expect(inside("insensitivity", 7 + STAYS + 2, born)).toBe(0);
+    expect(inside("insensitivity", 600, born)).toBe(10);
+    expect(inBug(600, born)).toHaveLength(10);
   });
 
   it("fills the caterpillar's pockets, each with its own grain", () => {
@@ -192,18 +215,24 @@ describe("the poison on its way", () => {
     expect(all).toHaveLength(ROOM);
     expect(new Set(all.map((g) => g.at.join())).size).toBe(WORM.pockets.length);
     expect(inside("sequestration", 60, born)).toBe(ROOM);
-    expect(MOST.sequestration * DOSE).toBe(ROOM);
   });
 
-  it("lies side by side in the large pockets, none on another and none outside", () => {
-    for (const n of [6, 9, 10, 12, 18]) {
-      const all = inSkin(200, every(0, 0.4, n));
-      expect(all).toHaveLength(n);
-      all.forEach((g, i) => {
-        expect(Math.min(...SKIN.pockets.map((p) => far(p, g.at))), `grain ${i} of ${n}`).toBeLessThan(110 - 41);
-        all.slice(i + 1).forEach((h) => expect(far(g.at, h.at)).toBeGreaterThan(82));
-      });
+  it("lies one in each pocket close by too, and it is the same grain as in the whole animal", () => {
+    const born = every(0, 0.55, 14);
+    expect(SKIN.first + SKIN.pockets.length).toBeLessThanOrEqual(ROOM);
+    for (let t = 0; t < 12; t += 0.05) {
+      const home = (g, pockets) => pockets.findIndex((p) => far(p, g.at) < 1), seen = inSkin(t, born).map((g) => home(g, SKIN.pockets) + SKIN.first).filter((n) => n >= SKIN.first), whole = inWorm(t, born).map((g) => home(g, WORM.pockets));
+      for (const n of seen) expect(whole, `pocket ${n} at ${t.toFixed(2)}`).toContain(n);
     }
+    expect(inSkin(60, born).map((g) => g.at)).toEqual(SKIN.pockets);
+  });
+
+  it("leaves with the droppings where no pocket is free, a pellet for every grain", () => {
+    const { born } = RUN.sequestration, end = born.at(-1) + GONE + 1;
+    expect(dropped(born[ROOM] + 3, born)).toEqual([]);
+    expect(dropped(end, born).map((d) => d.at.map(Math.round))).toEqual(WORM.pile.slice(0, born.length - ROOM));
+    // and none of them falls before its grain has gone the whole way
+    for (let t = 0; t < end; t += 0.05) expect(dropped(t, born).length + inWorm(t, born).length, `at ${t.toFixed(2)}`).toBeLessThanOrEqual(born.filter((b) => b <= t).length + 1);
   });
 
   it("follows its way from the first point to the last", () => {
@@ -216,8 +245,68 @@ describe("the poison on its way", () => {
 });
 
 describe("the visitor's insect on the stage", () => {
+  it("gets the poison by itself: what it can take, and then more than that", () => {
+    for (const way of Object.keys(WAYS)) {
+      const { born, limit, more, end } = RUN[way];
+      expect([0, limit, more, end, 999].map((t) => partAt(way, t)), way).toEqual([0, 1, 2, 3, 3]);
+      born.forEach((b, i) => i && expect(b).toBeGreaterThan(born[i - 1]));
+      // something to look at from the first second on, also when one goes straight to the rest
+      expect(born[0]).toBeLessThan(1);
+      expect(born.find((b) => b >= more) - more).toBeLessThan(0.3);
+      // and time to read what is said, at three words a second
+      [limit, more - limit, end - more].forEach((s, part) => expect(s, `${way}, part ${part}`).toBeGreaterThan(SAYS[way][part].join(" ").split(" ").length / 3 - 0.5));
+      expect(end).toBeLessThan(20);
+    }
+  });
+
+  it("has all it can take at its limit, and only from there on too much", () => {
+    // the caterpillar: ten pockets, each with its grain, and nobody comes before they were seen
+    const w = RUN.sequestration;
+    expect(inWorm(w.limit, w.born).map((g) => g.at)).toEqual(WORM.pockets);
+    expect(w.born.filter((b) => b < w.more)).toHaveLength(ROOM);
+    // the bee: every enzyme with a grain, and none left out before
+    const b = RUN.detox, enzyme = enzymeFor(b.born), [, , , fourth] = b.born;
+    expect(b.born.filter((x, i) => x < b.more && enzyme[i] < 0)).toEqual([]);
+    expect(fourth + BROKEN).toBeGreaterThan(b.limit);
+    expect(inCell(b.limit, b.born).jaws.filter((j) => j < 0.1).length).toBeGreaterThanOrEqual(3);
+    // after that every second one finds them all busy, for as long as anyone looks on
+    const late = enzyme.slice(b.born.findIndex((x) => x >= b.more));
+    expect(late.filter((j) => j < 0).length / late.length).toBeCloseTo(0.5, 2);
+    expect(b.born.at(-1)).toBeGreaterThan(1000);
+    for (const t of [30, 60, 300]) expect(inCell(t, b.born).jaws.filter((j) => j < 0.5).length, `enzymes at work at ${t}`).toBeGreaterThanOrEqual(2);
+    // the bug: both usual pumps have been jammed for long, its own never
+    const u = RUN.insensitivity, at = (t, changed) => Math.max(...atNerve(t, u.born, { changed, pumps: both(false).common, order: [0, 1, 2] }).jam);
+    expect(at(u.limit, false)).toBe(1);
+    expect(at(u.end, true)).toBe(0);
+  });
+
+  it("counts what became of every grain", () => {
+    const read = (way, t) => tally(way, t).join(" ");
+    for (const way of Object.keys(WAYS)) expect(read(way, 0)).toMatch(/ 0 \D+0$/);
+    expect(read("sequestration", RUN.sequestration.limit)).toBe("grains given 10 stored 10");
+    expect(read("sequestration", 60)).toBe("grains given 16 stored 10, dropped 6");
+    expect(read("insensitivity", 60)).toBe("grains given 22 in its body 22");
+    // the bee breaks no more of them in a minute when it gets twice as many
+    expect(read("detox", RUN.detox.limit)).toBe("grains a minute 80 broken 80");
+    expect(read("detox", 60)).toBe("grains a minute 160 broken 80, whole 80");
+    const minute = RUN.detox.born.map((b, i) => [b, enzymeFor(RUN.detox.born)[i]]).filter(([b]) => b >= 60 && b < 120);
+    expect([minute.length, minute.filter(([, j]) => j >= 0).length]).toEqual([160, 80]);
+    expect(THROUGH).toBeGreaterThan(BROKEN);
+  });
+
+  it("stands still where nothing is to move: at the limit, or past it", () => {
+    for (const way of Object.keys(WAYS)) {
+      const at = (past) => liveAt({ depth: 1, still: true, values: { way, past } }).held;
+      expect([partAt(way, at(false)), partAt(way, at(true))]).toEqual([1, 3]);
+      expect(at(true)).toBe(heldAt(way, true));
+      // nothing is on its way there any more
+      expect(tally(way, at(true))).toEqual(tally(way, 600));
+      expect(liveAt({ depth: 1, values: { way } }).held).toBeUndefined();
+    }
+  });
+
   it("goes in from the flower to the insect, and on into it", () => {
-    const at = (depth, way = "insensitivity") => liveAt({ depth, values: { way, dose: 1 } }).place;
+    const at = (depth, way = "insensitivity") => liveAt({ depth, values: { way } }).place;
     expect(at(0)).toEqual(["flower"]);
     expect(at(0.5)).toEqual(["flower", "bug", 0.5, "in"]);
     expect(at(1)).toEqual(["bug"]);
@@ -228,14 +317,15 @@ describe("the visitor's insect on the stage", () => {
 
   it("is told in words for every state", () => {
     const seen = new Set();
-    for (const way of Object.keys(WAYS)) for (const dose of [0, 1, MOST[way]]) for (const [view] of STORY.views) {
-      const values = { way, dose }, [title, text] = STORY.hint({ view, told: true, values });
+    for (const way of Object.keys(WAYS)) for (const part of [0, 1, 2, 3]) for (const [view] of STORY.views) {
+      const values = { way, part }, [title, text] = STORY.hint({ view, told: true, values });
       expect(title.length).toBeGreaterThan(3);
       expect(text.length).toBeLessThan(80);
       expect(STORY.scene({ view, values })).not.toMatch(/undefined|NaN/);
-      seen.add(title);
+      seen.add(title + text);
     }
-    expect(seen.size).toBe(7);
+    // the flower's, four for each insect, and one more where the usual pump stands beside
+    expect(seen.size).toBe(14);
     for (const [view, , depth] of STORY.views) expect(STORY.viewAt(depth)).toBe(view);
   });
 });

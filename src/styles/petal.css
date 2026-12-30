@@ -212,6 +212,9 @@ button > .oneof { display: inline-grid; justify-items: center; }
 .petal__words span { transition: color 0.25s ease; }
 .petal__words[data-aloud="true"] span:not([data-said="true"]) { color: #7f7261; }
 
+.petal__say[data-speaks="true"] > p { animation: petal-come 0.6s ease; }
+@keyframes petal-come { from { opacity: 0; } }
+
 /* One line for the whole story, a piece for each chapter. */
 .petal__track { grid-column: 1 / -1; display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .petal__track li { flex-basis: 0; }
@@ -328,9 +331,9 @@ button > .oneof { display: inline-grid; justify-items: center; }
 .petal[data-story="poison"] .petal__reading { min-width: 164px; }
 .poison__end { display: none; }
 .petal__stage[data-plain="true"] ~ .petal__strip .poison__count { display: none; }
-.petal__stage[data-plain="true"] ~ .petal__strip .poison__end { display: inline; }
-/* the three insects, and what they are given */
-.poison__run { display: grid; grid-template-columns: minmax(0, 1fr) 146px; gap: 12px 16px; margin-top: 14px; }
+.petal__stage[data-plain="true"] ~ .petal__strip .poison__end { display: block; }
+/* the three insects, and how much poison one of them gets */
+.poison__run { display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 12px 16px; margin-top: 14px; }
 .poison__insects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .poison__insect {
   display: grid;
@@ -355,22 +358,38 @@ button > .oneof { display: inline-grid; justify-items: center; }
 .poison__insect:hover { border-color: var(--botanical-green); }
 .poison__insect[aria-pressed="true"] { background: var(--botanical-green-deep); color: var(--paper-light); }
 .poison__insect[aria-pressed="true"] :is(.poison__who, .poison__tagline) { color: var(--paper); }
-.poison__give { display: grid; grid-template-rows: 1fr auto; gap: 8px; }
+/* four texts in two columns: how it works, and what it costs */
+.petal .poison__text { display: block; columns: 2 380px; column-gap: 32px; margin-bottom: 8px; }
+.poison__text > p { padding-bottom: 16px; break-inside: avoid; }
+/* two halves of one run, which fill by themselves as the poison comes */
+.poison__give { display: grid; grid-template-rows: 1fr 1fr; gap: 8px; }
 .poison__give button {
+  position: relative;
   min-height: 38px;
-  padding: 6px 12px;
+  padding: 6px 10px;
   border: 1px solid var(--paper-shadow);
   border-radius: 999px;
   background: var(--paper);
-  color: var(--ink-soft);
+  color: var(--ink);
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 }
-.poison__give .poison__main { background: var(--specimen-red); color: #fffdf6; font-size: 0.95rem; }
-.poison__give .poison__main:disabled { background: var(--paper); color: var(--ink-soft); cursor: default; }
+.poison__give button:hover { border-color: var(--specimen-red); }
+.poison__give button:first-child { --come: var(--first, 0); }
+.poison__give button:last-child { --come: var(--second, 0); }
+.poison__come {
+  position: absolute;
+  inset: -1px;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--specimen-red);
+  color: #fffdf6;
+  clip-path: inset(0 calc(100% - var(--come) * 100%) 0 0);
+}
 
 /* a tablet: the words above, everything to press below them */
 @media (max-width: 1180px) {
@@ -391,7 +410,7 @@ button > .oneof { display: inline-grid; justify-items: center; }
 @media (max-width: 1099px) {
   .petal[data-story="poison"] { --more: 66px; }
   .poison__run { grid-template-columns: minmax(0, 1fr); }
-  .poison__give { grid-template: none / 1fr 112px; }
+  .poison__give { grid-template: none / 1fr 1fr; }
   .poison__give button { min-height: 44px; }
 }
 /* columns too narrow for three buttons side by side */
@@ -439,6 +458,8 @@ button > .oneof { display: inline-grid; justify-items: center; }
   .drought__poster img[data-state="empty"] { height: 78%; }
   .drought__clock text { font-size: 17px; }
   .drought__clock text[data-day] { font-size: 31px; }
+  /* its word is long, and must not touch the ring */
+  .poison__window text:not([data-day]) { font-size: 15px; transform: translateY(2.5px); }
   .drought__run, .drought__choices, .drought__notes { grid-template-columns: minmax(0, 1fr); }
   .drought__choices { margin-top: 4px; }
   .drought__choices > div + div { margin-top: 18px; }
@@ -473,6 +494,7 @@ button > .oneof { display: inline-grid; justify-items: center; }
   .petal__stage { height: clamp(220px, 40svh, 420px); }
   .petal__outside { width: 62px; height: 62px; }
   .drought__clock text { font-size: 20px; }
+  .poison__window text:not([data-day]) { font-size: 15.5px; }
   .drought__clock text[data-day] { font-size: 32px; }
   .petal .petal__say .petal__words { font-size: 1rem; line-height: 1.36; }
   .petal .petal__say p { font-size: 0.92rem; }
@@ -493,6 +515,7 @@ button > .oneof { display: inline-grid; justify-items: center; }
   .petal { --strip: 238px; }
   .petal[data-story="shiny"] { --strip: 302px; }
   .petal[data-story="poison"] { --strip: 256px; }
+  .poison__give button { padding: 6px 4px; font-size: 0.8rem; }
   .petal__outside { width: 54px; height: 54px; }
   .petal__tag { padding: 2px 6px 3px; font-size: 0.7rem; }
 }

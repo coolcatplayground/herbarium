@@ -12,6 +12,8 @@ export const PARTS = {
   crumbs: [crop(427, 616, 592, 758), crop(595, 663, 713, 765), crop(439, 767, 575, 870), crop(558, 788, 710, 910)],
   gold: crop(887, 698, 1030, 840),
   teal: crop(1266, 694, 1419, 845),
+  // the caterpillar's droppings, on a small sheet of their own
+  drops: [0, 1, 2].map((n) => [n * 128, 0, n * 128 + 128, 112]),
 };
 
 // the bee: from the flower up its tongue, then along the gut to its kidney threads
@@ -19,12 +21,20 @@ export const BEE = {
   tongue: [[378, 520], [392, 470], [414, 428]],
   gut: [[826, 378], [862, 392], [905, 416], [945, 444], [980, 460]],
   thread: [[980, 460], [984, 438], [992, 416], [1012, 396], [1048, 388], [1088, 394]],
+  // and for what is still whole: forward along its back, as the hemolymph flows, to the brain
+  on: [[980, 460], [990, 426], [962, 380], [900, 347], [830, 330], [716, 300], [600, 272], [520, 262]],
   door: [1030, 402],
 };
 // round and round in the bug's hemolymph, which insects have instead of blood
 export const BUG = { mouth: [455, 330], loop: [[520, 285], [660, 255], [850, 292], [1050, 352], [1195, 414], [1060, 424], [860, 392], [680, 332]], door: [760, 300] };
-// ten pockets under the caterpillar's skin, from its head to its tail
-export const WORM = { mouth: [1288, 418], bite: [1262, 440], neck: [1090, 400], pockets: [[973, 405], [910, 424], [845, 443], [780, 459], [713, 476], [647, 490], [580, 504], [510, 518], [441, 534], [374, 551]], door: [713, 476] };
+// ten pockets under the caterpillar's skin, from its head to its tail; the way past all of
+// them; and where on the leaf its droppings lie
+export const WORM = {
+  mouth: [1288, 418], bite: [1262, 440], neck: [1090, 400], door: [713, 476],
+  pockets: [[973, 405], [910, 424], [845, 443], [780, 459], [713, 476], [647, 490], [580, 504], [510, 518], [441, 534], [374, 551]],
+  past: [[1090, 400], [1040, 452], [900, 498], [760, 531], [620, 563], [480, 597], [340, 642], [236, 690], [184, 738]],
+  end: [172, 748], pile: [[178, 872], [238, 852], [138, 908], [206, 918], [292, 880], [262, 930]],
+};
 
 // inside the kidney cell: four enzymes between the two folds, how wide one is, and
 // the lane between them, which is just as wide as the poison that nobody breaks
@@ -40,7 +50,9 @@ export const both = (tall) => {
   const line = 768, away = tall ? [185] : [182, 530];
   return { line, common: away.map((x) => line - x), changed: away.map((x) => line + x) };
 };
-export const SKIN = { pockets: [[888, 517], [650, 517], [1132, 517], [407, 517], [1373, 517], [163, 517]], hemolymph: 900 };
+// The skin from close by: six of the ten pockets, from the third on (`first`), how large the
+// grain is that fills one, and where a grain comes to a stop below those that are taken.
+export const SKIN = { pockets: [[1373, 517], [1132, 517], [888, 517], [650, 517], [407, 517], [163, 517]], first: 2, grain: 186, hemolymph: 900, under: 788, tries: [2, 3, 1, 4, 2, 3] };
 
 // four guests on one milkweed, and where the round window of each hangs
 export const GUESTS = [

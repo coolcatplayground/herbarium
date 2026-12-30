@@ -1,10 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { onSpriteError, thumbUrl } from "../api/pokeapi";
 import DoiLink from "./DoiLink";
 import MoreSources from "./MoreSources";
 import PoisonStory from "./poison/PoisonStory";
-import OneOf from "./stage/OneOf";
-import { MOST, SOURCES, WAYS } from "../data/poisonStory";
+import { SOURCES, WAYS } from "../data/poisonStory";
 
 // Three real, independently-evolved strategies insects use against toxic
 // plant compounds. None of the three cited papers studies Vileplume or
@@ -41,6 +40,10 @@ const STRATEGIES = [
         tag: "Trade-off",
         text: "Detox enzymes are metabolically expensive to run continuously and only work on toxins the enzyme has evolved to recognize \u2014 a new toxin structure can slip past entirely.",
       },
+      {
+        tag: "When it is too much",
+        text: "An enzyme can only work so fast. Nectar in nature holds up to 5 parts of nicotine in a million, and that does bees no harm. At ten times as much the studies disagree: one found fewer bees alive after three weeks (47 of 100 instead of 61), others saw no difference. At 400 times as much, half of the bees died within two days.",
+      },
     ],
     examples: [
       {
@@ -75,6 +78,10 @@ const STRATEGIES = [
         tag: "Trade-off",
         text: "This only closes off the one lock the toxin was using. The toxin is still absorbed into the body and still circulating in the hemolymph, the fluid insects have in place of blood \u2014 if it can harm the insect through any other route, insensitivity at this one site does nothing to stop it.",
       },
+      {
+        tag: "When it is too much",
+        text: "One study went looking, and found no limit. Milkweed bugs got food with none of the poison, or with one of three strengths of it, the last five times the first. On all three they grew faster than without, and the more there was, the more of it they stored in their bodies. A relative with the usual pump, the firebug, grew far worse on the same food. But there was a price: mothers that ate the poison all their lives had fewer young.",
+      },
     ],
     examples: [
       {
@@ -108,6 +115,10 @@ const STRATEGIES = [
       {
         tag: "Trade-off",
         text: "Sequestration isn't free \u2014 the 2021 study is explicit that heavier sequestration directly predicted slower caterpillar growth. Carrying the toxin costs something, even successfully stored.",
+      },
+      {
+        tag: "When it is too much",
+        text: "It fills up. Raised on milkweeds with little poison, monarchs hold more of it than the leaves do. On the most poisonous ones they stop at about 3 grams in every kilogram of their dry weight, and store no more. Some of the rest goes straight through and leaves with the droppings, some is turned into something else on the way.",
       },
     ],
     examples: [
@@ -180,14 +191,25 @@ function CohabitatPanel({ cohabitat, spriteIds }) {
 }
 
 // Three answers, each in an insect that lives by it. The stage (poison/PoisonStory.jsx)
-// tells how they work, and then the visitor picks one and gives it some poison: what
-// separates the three is what becomes of the poison, and that takes time to happen.
+// tells how they work, and then the visitor picks one. The poison comes to it by itself:
+// as much as it can take, and then more than that, because it is there that the three
+// differ. The two buttons show how far this has come, and go to either half of it.
+const HALVES = ["What it can take", "More than that"];
+
 export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {} }) {
   const [activeKey, setActiveKey] = useState("detox");
-  const [dose, setDose] = useState(0);
+  const [run, setRun] = useState({ n: 0, past: false });
+  const [part, setPart] = useState(0);
+  const bars = useRef(null);
   const active = STRATEGIES.find((s) => s.key === activeKey);
   const citation = manuscripts[active.manuscriptId];
-  const enough = dose >= MOST[activeKey];
+
+  // Where nothing moves, it does not come little by little: there it has come already.
+  const begin = (way, past, moves) => {
+    setActiveKey(way);
+    setRun((r) => ({ n: r.n + 1, past }));
+    setPart(moves ? (past ? 2 : 0) : past ? 3 : 1);
+  };
 
   return (
     <div className="plate-frame case-console">
@@ -198,8 +220,8 @@ export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {}
         select one to see how it actually works and the real study behind it.
       </p>
 
-      <PoisonStory way={activeKey} dose={dose} onStart={() => setDose(0)}>
-        {({ take, look, view, about }) => {
+      <PoisonStory way={activeKey} run={run} part={part} onPart={setPart} bars={bars} onStart={(moves) => begin(activeKey, false, moves)}>
+        {({ take, look, view, about, moves }) => {
           // from the flower, or out of the story, it goes to the insect; who is
           // already looking inside one looks inside the next
           const meet = () => {
@@ -218,9 +240,7 @@ export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {}
                       aria-pressed={s.key === activeKey}
                       onClick={() => {
                         meet();
-                        if (s.key === activeKey) return;
-                        setActiveKey(s.key);
-                        setDose(0);
+                        begin(s.key, false, moves);
                       }}
                     >
                       <img src={`${import.meta.env.BASE_URL}poison/${WAYS[s.key].animal}-small.webp`} alt="" width="108" height="72" />
@@ -230,27 +250,23 @@ export default function PollinatorResistanceRoster({ manuscripts, spriteIds = {}
                     </button>
                   ))}
                 </div>
-                <div className="poison__give">
-                  <button
-                    type="button"
-                    className="poison__main"
-                    disabled={enough}
-                    onClick={() => {
-                      meet();
-                      setDose((d) => d + 1);
-                    }}
-                  >
-                    <OneOf now={!enough ? 0 : activeKey === "sequestration" ? 2 : 1} of={["Give it poison", "That is enough", "It is full"]} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      take();
-                      setDose(0);
-                    }}
-                  >
-                    Reset
-                  </button>
+                {/* how full they are is the stage's to say, or the page's own where nothing moves */}
+                <div className="poison__give" ref={bars} role="group" aria-label="How much poison" style={moves ? undefined : { "--first": part > 0 ? 1 : 0, "--second": part > 1 ? 1 : 0 }}>
+                  {HALVES.map((name, i) => (
+                    <button
+                      key={name}
+                      type="button"
+                      aria-current={!about && view !== "flower" && part >> 1 === i ? "step" : undefined}
+                      onClick={() => {
+                        meet();
+                        begin(activeKey, i > 0, moves);
+                      }}
+                    >
+                      {name}
+                      {/* the same once more on red, laid over it as far as it has come */}
+                      <span className="poison__come" aria-hidden="true">{name}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 

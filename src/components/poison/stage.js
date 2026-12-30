@@ -6,9 +6,9 @@
 import { fetchPicture } from "../stage/easel";
 import { createPictures } from "../stage/pictures";
 import { BEE, BUG, CELL, GUESTS, NERVE, PARTS, STANDS, WORM, both, closer, on, stand } from "./places";
-import { atNerve, inBee, inBug, inCell, inSkin, inWorm, pumping } from "./life";
+import { atNerve, dropped, inBee, inBug, inCell, inSkin, inWorm, pumping } from "./life";
 
-const NOW = ["flower", "meadow", "bee", "parts"], LATER = ["cell", "nerve", "bug", "guests", "leaf", "worm", "skin"];
+const NOW = ["flower", "meadow", "bee", "parts"], LATER = ["cell", "nerve", "bug", "guests", "leaf", "worm", "skin", "drops"];
 const fetchAll = async (base, names) => Object.fromEntries(await Promise.all(names.map(async (n) => [n, await fetchPicture(`${base}poison/${n}`)])));
 export async function loadArt(base) {
   const art = await fetchAll(base, NOW), later = fetchAll(base, LATER);
@@ -123,12 +123,17 @@ export function createStage(canvas, art, { tall = false, onLost }) {
     worm: { ...beast("worm", WORM.door), needs: ["leaf", "worm"], paint(add, st, time) {
       animal(add, "leaf", place.worm, time);
       animal(add, "worm", place.worm, time);
-      const f = st.feeds?.worm;
-      if (f) for (const g of inWorm(f.now, f.born)) ball(add, g, (p) => on(place.worm, p), place.worm.w / 1536);
+      const f = st.feeds?.worm, k = place.worm.w / 1536;
+      if (!f) return;
+      for (const g of inWorm(f.now, f.born)) ball(add, g, (p) => on(place.worm, p), k);
+      for (const d of dropped(f.now, f.born)) {
+        const [x, y] = on(place.worm, d.at);
+        add.sprite("drops", PARTS.drops[d.n], { x, y, w: d.size * k, turn: d.turn, clear: d.clear });
+      }
     } },
     skin: {
       ground: "skin", needs: ["parts"], wave: 0.15,
-      camera: () => (tall ? { x: 769, y: 540, zoom: 1.05 } : { x: 768, y: 528, zoom: 1.5 }),
+      camera: () => (tall ? { x: 769, y: 540, zoom: 1.05 } : { x: 768, y: 572, zoom: 1.5 }),
       paint(add, st) {
         const f = st.feeds?.skin;
         if (f) for (const g of inSkin(f.now, f.born)) ball(add, g);
@@ -159,33 +164,32 @@ export function createStage(canvas, art, { tall = false, onLost }) {
   const stage = createPictures(canvas, art, { tall, onLost, scenes, doors });
   if (!stage) return null;
 
-  // When the poison comes from the visitor, the page only counts how often it was given.
+  // To the visitor's own insect the poison comes by itself, from the moment the insect is
+  // in sight; while the flower is, it waits. `st.n` counts the runs, so that the same one
+  // can begin again, and `st.held` is where it stands if nothing is to move.
   const CLOSE = { detox: ["bee", "cell"], insensitivity: ["bug", "nerve2"], sequestration: ["worm", "skin"] };
-  let given = 0, way = null, born = [], clock = 0;
-  function own(st) {
-    if (st.way !== way || st.dose < given) [way, given, born] = [st.way, st.dose === 0 ? 0 : Math.min(st.dose, given), []];
-    if (st.dose > given) {
-      const from = Math.max(clock, (born.at(-1) ?? -9) + 0.75);
-      for (let i = 0; i < (st.dose - given) * 5; i++) born.push(from + 0.15 + i * 0.75);
-      given = st.dose;
-    }
-    return { ...st, feeds: Object.fromEntries(CLOSE[st.way].map((n) => [n, { now: clock, born }])) };
+  let run = { way: null, n: null, t: 0 }, seen = null;
+  const other = (st) => st.way !== run.way || st.n !== run.n;
+  function full(st, dt = 0) {
+    if (!st.live) return st;
+    if (other(st)) run = { way: st.way, n: st.n, t: st.from };
+    else if (st.depth >= 1 || (st.depth > 0 && run.t > st.from)) run.t += dt;
+    if (st.held !== undefined) run.t = st.held;
+    return { ...st, feeds: Object.fromEntries(CLOSE[st.way].map((name) => [name, { now: run.t, born: st.born }])) };
   }
-  let seen = null;
-  const full = (st) => (st.live ? own(st) : st);
   // the stage with the visitor's own poison on it; everything else is as it was
   return Object.setPrototypeOf({
     step(dt, st) {
-      // another insect, or a fresh one: the last picture gives way to it
-      if (seen?.live && st.live && (st.way !== way || st.dose < given)) stage.cut(seen);
-      clock += dt;
-      seen = full(st);
+      // another insect, or the same one afresh: the last picture gives way to it
+      if (seen?.live && st.live && other(st)) stage.cut(seen);
+      seen = full(st, dt);
       stage.step(dt);
     },
     draw(st) { stage.draw(full(st)); },
     cut(st) { stage.cut(full(st)); },
     warm(st) { stage.warm(full(st)); },
-    // what the round window says: how much poison is in the animal now
-    get feed() { return seen?.live ? { way, now: clock, born } : null; },
+    // how far the run has come, and what the round window counts in it
+    get second() { return seen?.live ? run.t : 0; },
+    get feed() { return seen?.live ? { way: run.way, now: run.t, born: seen.born } : null; },
   }, stage);
 }

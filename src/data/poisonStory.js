@@ -9,8 +9,21 @@
 // butterflies the very same spot of it has changed (Dobler et al. 2012). A monarch
 // caterpillar that stores more grows less (Agrawal et al. 2021), and it stores it
 // in its skin (Dreisbach et al. 2023).
+//
+// Where each of them has its limit, and what happens past it, is from papers too:
+// - The bee's enzyme has a top speed, like every enzyme (measured by Haas et al. 2023).
+//   Nectar in nature holds up to 5 parts of nicotine in a million, and that does bees no
+//   harm; at 2000 parts half of them are dead after two days (du Rand et al. 2015 and
+//   Köhler et al. 2012, both with the figures of Detzel & Wink 1993).
+// - The milkweed bug grew faster on food with the poison than without it at each of three
+//   strengths, and kept more of it the more there was. It had fewer young when it ate it
+//   all its life (Pokharel et al. 2021). So no limit was found, and it stores as well.
+// - A monarch keeps up to about 3 micrograms for each milligram of its dry weight, and no
+//   more. The rest goes through it and out, or is turned into something else (Jones et
+//   al. 2019).
 
 import { STANDS, closer, on, stand } from "../components/poison/places.js";
+import { BROKEN, GONE, KEPT, ROOM } from "../components/poison/life.js";
 import { along, chapterIn, clamp, ease, layOut } from "./storyTools.js";
 
 // `say` is what stands in the picture and is read out; `aloud` is said before it
@@ -25,7 +38,7 @@ export const CHAPTERS = [
   { id: "same", title: "The same spot, again", seconds: 8, still: 7.6, say: "Beetles, bugs, flies and butterflies each found this on their own, by changing the very same spot." },
   { id: "keep", title: "3. Keep it", aloud: "Third: keep it.", seconds: 11.6, still: 10.9, say: "The monarch caterpillar goes further. It stores the poison in its skin. Whoever bites it gets a mouthful of poison." },
   { id: "price", title: "The price", seconds: 8.3, still: 7.6, say: "That is not free. The more poison a caterpillar stores, the more slowly it grows." },
-  { id: "yours", title: "Your turn", seconds: 8.2, still: 8.2, say: "Three ways, and none of them is the best one. Pick an insect below, and give it some poison." },
+  { id: "yours", title: "Your turn", seconds: 8.2, still: 8.2, say: "Three ways, and none of them is the best one. Pick an insect below, and see how much it can take." },
 ];
 export const { length: LENGTH, start } = layOut(CHAPTERS);
 
@@ -35,10 +48,6 @@ export const WAYS = {
   insensitivity: { animal: "bug", close: "nerve2", name: "Milkweed bug", inside: "Its pumps beside those of most animals" },
   sequestration: { animal: "worm", close: "skin", name: "Monarch caterpillar", inside: "Its skin" },
 };
-export const DOSE = 5; // grains each time it is given
-// How often it can be given: then the caterpillar's ten pockets are full, and what
-// waits its turn at the other two would only go on and on.
-export const MOST = { detox: 6, insensitivity: 6, sequestration: 2 };
 
 // ---- from place to place: into something, out of it, or across
 const { break: brk, old, key, lock, same, keep, price, yours: end } = start;
@@ -67,8 +76,9 @@ const BORN = {
   nerve: [key + 1.5, key + 2.6, key + 3.4, key + 4.2, key + 4.7],
   bug: every(lock + 1.1, 0.45, 8),
   nerve2: every(lock + 4.3, 0.66, 9),
-  worm: every(keep + 1.6, 0.26, 10),
-  skin: every(keep + 4.9, 0.32, 18),
+  // the same ten in the whole caterpillar and close by: some come before we go in, some after
+  worm: every(keep + 2, 0.77, 10),
+  skin: every(keep + 2, 0.77, 10),
 };
 const RUNS = Object.fromEntries(Object.entries(BORN).map(([place, born]) => [place, born.map((b) => b * TEMPO)]));
 // The usual pumps come into the bug's picture later: the first three grains were not for them.
@@ -94,14 +104,36 @@ export const LABELS = {
   keep: [["pockets in its skin", "worm", 700, 700, 2.8, 5.5, [700, 740]], ["stored poison", "skin", 1010, 676, 8.2, 11.4]],
   price: [["stores little", "pair", 0, 0, 2.5, 8.1], ["stores much", "pair", 1, 0, 2.5, 8.1]],
 };
-// The same once an insect is the visitor's own.
-const PLACES = {
-  cell: [["enzyme", "cell", 1320, 560]],
-  nerve2: LOCKS.map(([name, x, tall]) => [name, "nerve2", x, 258, 0, 0, tall]),
-  skin: [["pockets in its skin", "skin", 1010, 676]],
-  bee: [["kidney threads", "bee", 1085, 298, 0, 0, [1085, 236]]],
-  worm: [["pockets in its skin", "worm", 700, 700, 0, 0, [700, 740]]],
+
+// ---- the visitor's own insect. The poison comes to it by itself: at first as much as it
+// can take, and then more than that. `born` is when each grain sets out, in seconds from
+// the first moment; `limit`, `more` and `end` are when it has all it can take, when there
+// is more to come, and when it is clear what that leads to.
+export const RUN = {
+  // The bee's limit is a speed. Four enzymes, each with a grain for three seconds: one every
+  // 0.75 seconds is all they can do. Then twice as many come, for as long as anyone looks on.
+  detox: { born: [...every(0.7, 0.75, 14), ...every(11.2, 0.375, 3200)], limit: 5.8, more: 11.05, end: 18.7 },
+  // The bug has one that nobody has found.
+  insensitivity: { born: [...every(0.7, 0.5, 10), ...every(10.9, 0.4, 12)], limit: 5.6, more: 10.8, end: 16.8 },
+  // The caterpillar's is its room: ten pockets, ten grains.
+  sequestration: { born: [...every(0.7, 0.45, ROOM), ...every(12.7, 0.8, 6)], limit: 7.4, more: 12.6, end: 18.8 },
 };
+// which part of it we are in: 0 to 3
+export const partAt = (way, t) => ["limit", "more", "end"].filter((k) => t >= RUN[way][k]).length;
+// Where it stands when nothing moves: at its limit, or past it when all has come to rest.
+export const heldAt = (way, past) => (past ? RUN[way].end + 5 : RUN[way].more - 0.05);
+
+// What can be read off below the picture: how much there is, and what became of it.
+export function tally(way, t) {
+  const { born, more } = RUN[way], old = (age, list = born) => list.filter((b) => t - b >= age).length;
+  if (way === "detox") {
+    // a speed is counted by the minute
+    const each = (list) => Math.round(60 / (list[1] - list[0])), slow = each(born), fast = each(born.slice(-2)), late = t >= more;
+    return ["grains a minute", t < born[0] ? 0 : late ? fast : slow, `broken ${t < born[0] + BROKEN ? 0 : slow}${late ? `, whole ${t < more + 3 ? 0 : fast - slow}` : ""}`];
+  }
+  if (way === "insensitivity") return ["grains given", old(0), `in its body ${old(0.8)}`];
+  return ["grains given", old(0), `stored ${old(KEPT, born.slice(0, ROOM))}${t >= more ? `, dropped ${old(GONE, born.slice(ROOM))}` : ""}`];
+}
 
 // Everything the stage needs to know about one second of the story. `yours` is the
 // way the visitor has chosen: that is where the story leaves off.
@@ -129,28 +161,48 @@ export function storyAt(t, { yours } = {}) {
   };
 }
 
-// The stage as the page has it: which way was chosen, and how often poison was given.
-export function liveAt({ depth, values }) {
-  const { way: chosen = "detox", dose = 0 } = values ?? {}, { animal, close } = WAYS[chosen];
+// The stage as the page has it: which way was chosen, the how-manieth run this is (`n`),
+// whether it begins past the limit, and where it stands if nothing is to move (`held`).
+export function liveAt({ depth, values, still }) {
+  const { way: chosen = "detox", n = 0, past = false } = values ?? {}, { animal, close } = WAYS[chosen], { born, more } = RUN[chosen];
   const place = depth <= 0 ? ["flower"] : depth < 1 ? ["flower", animal, depth, "in"] : depth === 1 ? [animal] : depth < 2 ? [animal, close, depth - 1, "in"] : [close];
-  return { live: true, depth, place, way: chosen, dose, push: 1, lean: 0, beside: clamp((depth - 1.6) / 0.4) };
+  return { live: true, depth, place, way: chosen, n, born, from: past ? more : 0, held: still ? heldAt(chosen, past) : undefined, push: 1, lean: 0, beside: clamp((depth - 1.6) / 0.4) };
 }
 
-const SHORTLY = {
-  detox: ["Break it", "The enzyme takes every grain apart, as long as it knows the poison."],
-  insensitivity: ["Change the lock", "The poison goes round in its hemolymph, and finds no lock it could jam."],
-  sequestration: ["Keep it", "Grain by grain it goes into the skin, and stays there."],
+// What is said to it: while the poison comes, at the limit, past it, and in the end.
+export const SAYS = {
+  detox: [
+    ["Break it", "The enzyme takes every grain apart, as long as it knows the poison."],
+    ["Its limit", "Now all the enzymes are busy. Nectar in nature never asks for more."],
+    ["More than that", "What comes on top finds no free enzyme, and goes on to the brain."],
+    ["Too much", "At 400 times the strength of real nectar, half of the bees died."],
+  ],
+  insensitivity: [
+    ["Change the lock", "The poison goes round in its hemolymph, and finds no lock it could jam."],
+    ["No limit yet", "So much would have stopped the pumps of most animals. Its own run on."],
+    ["More than that", "It takes in all of this too, and keeps it. Its pumps still do not stop."],
+    ["No limit found", "In tests it even grew faster on such food. But it had fewer young."],
+  ],
+  sequestration: [
+    ["Keep it", "Grain by grain it goes into the skin, and stays there."],
+    ["Full", "Every pocket is taken. A bird that bites it now will not do so twice."],
+    ["More than that", "No pocket is free. What it cannot keep leaves with its droppings."],
+    ["The price", "The more poison a caterpillar holds, the more slowly it grows."],
+  ],
 };
-const BEFORE = {
-  detox: ["Honeybee", "Give it some poison, and watch the fine threads beside its gut."],
-  insensitivity: ["Milkweed bug", "Give it some poison, and look at its pumps."],
-  sequestration: ["Monarch caterpillar", "Give it some poison, and watch the pockets in its skin."],
-};
-
 // The bug's pumps stand beside the usual ones, so there is something to compare.
-const COMPARED = {
-  before: ["Milkweed bug", "Left: the pump most animals have. Right: its own. Give both some poison."],
-  after: ["Change the lock", "On the left the poison fits and jams the pump. On the right it does not fit."],
+const COMPARED = "On the left the poison fits and jams the pump. On the right it does not fit.";
+
+// The small paper labels there, from which second of the run on, and until when. Close by,
+// the pockets one sees are full a little sooner.
+const { detox: B, sequestration: W } = RUN;
+const PLACES = {
+  bee: [["kidney threads", "bee", 1085, 298, 0, Infinity, [1085, 236]], ["to its brain", "bee", 500, 104, B.more + 5, Infinity, [340, 44]]],
+  cell: [["enzyme", "cell", 1320, 568, 0, B.limit], ["every enzyme busy", "cell", 1320, 568, B.limit, Infinity], ["still whole", "cell", 1440, 412, B.more + 5, Infinity]],
+  bug: [["poison in its hemolymph", "bug", 800, 545, 2, Infinity, [900, 545]]],
+  nerve2: LOCKS.map(([name, x, tall]) => [name, "nerve2", x, 258, 0, Infinity, tall]),
+  worm: [["pockets in its skin", "worm", 700, 700, 0, W.limit, [700, 740]], ["every pocket full", "worm", 700, 700, W.limit, Infinity, [700, 740]], ["its droppings", "worm", 30, 800, W.born[ROOM] + GONE, Infinity, [420, 1010]]],
+  skin: [["pockets in its skin", "skin", 1010, 676, 0, W.limit], ["every pocket full", "skin", 1010, 676, W.limit, Infinity]],
 };
 
 // Everything the player needs to know about this story (see stage/CaseStory.jsx).
@@ -184,23 +236,25 @@ export const STORY = {
   keep: ".poison__give",
   words: { play: "Play the case", step: "Step through the case", minutes: "90 seconds", leave: "To the insects", short: "Insects" },
   // somebody who looks at an insect has begun, and needs no button in front of it
-  busy: (values, view) => values?.dose > 0 || view !== "flower",
+  busy: (values, view) => view !== "flower",
+  // what is said changes by itself while the poison comes
+  speaks: true,
   hint({ view, told, values }) {
-    const chosen = values?.way ?? "detox";
-    if (values?.dose >= MOST.sequestration && chosen === "sequestration") return ["Full", "Ten pockets, ten grains. A bird that bites it now will not do so twice."];
-    if (view === "inside" && chosen === "insensitivity") return values?.dose > 0 ? COMPARED.after : COMPARED.before;
-    if (values?.dose > 0) return SHORTLY[chosen];
-    if (view === "flower" && !told) return ["A toxic flower", "Three insects that can live with a poison like this, each in its own way."];
-    return BEFORE[chosen];
+    const { way: chosen = "detox", part = 0 } = values ?? {}, [title, text] = SAYS[chosen][part];
+    if (view === "flower") return ["A toxic flower", told ? "Pick an insect, and see how much of the poison it can take." : "Three insects that can live with a poison like this, each in its own way."];
+    return [title, view === "inside" && chosen === "insensitivity" && part === 0 ? COMPARED : text];
   },
   scene({ view, values }) {
     const { name, inside } = WAYS[values?.way ?? "detox"];
-    return { flower: "A giant red flower with white spots and golden pollen on the floor of a forest", insect: `${name}, seen from the side`, inside: `${name}: ${inside.toLowerCase()}, from very close` }[view] + (values?.dose ? `. It was given poison ${values.dose} time${values.dose === 1 ? "" : "s"}` : "");
+    return { flower: "A giant red flower with white spots and golden pollen on the floor of a forest", insect: `${name}, seen from the side`, inside: `${name}: ${inside.toLowerCase()}, from very close` }[view];
   },
 };
 
 // What it says beyond the case's own three papers, and where that can be checked.
 export const SOURCES = [
-  { says: "How a honeybee breaks down the nicotine in its food", who: "du Rand et al.", year: 2015, journal: "Scientific Reports", doi: "10.1038/srep11779" },
+  { says: "How a honeybee breaks down the nicotine in its food, and how much real nectar holds", who: "du Rand et al.", year: 2015, journal: "Scientific Reports", doi: "10.1038/srep11779" },
+  { says: "What more nicotine than that does to honeybees", who: "Köhler et al.", year: 2012, journal: "Journal of Insect Physiology", doi: "10.1016/j.jinsphys.2011.12.002" },
+  { says: "How the milkweed bug grows when there is more and more of the poison in its food", who: "Pokharel et al.", year: 2021, journal: "Ecology and Evolution", doi: "10.1002/ece3.8402" },
   { says: "Where a monarch caterpillar keeps the poison: in the cells of its skin", who: "Dreisbach et al.", year: 2023, journal: "Molecular Ecology Resources", doi: "10.1111/1755-0998.13786" },
+  { says: "How much of it a monarch can keep, and what becomes of the rest", who: "Jones et al.", year: 2019, journal: "Journal of Chemical Ecology", doi: "10.1007/s10886-019-01055-7" },
 ];
