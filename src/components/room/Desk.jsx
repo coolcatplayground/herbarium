@@ -33,8 +33,12 @@ export default function Desk({ play, log, pages, page, onPage, said, onFile, onA
     };
   }, [page, all, filed, guess, said, play]);
 
-  const stamp = () => {
+  const stamp = (e) => {
     if (!theory || stamping) return;
+    // from where it stands to the corner of the slide it is pressed on
+    const from = e.currentTarget.getBoundingClientRect(), to = paper.current.querySelector("[data-theory]").getBoundingClientRect(), way = [to.right - 62 - from.left - from.width / 2, to.top + 116 - from.bottom + from.height * 0.16];
+    e.currentTarget.style.setProperty("--dx", `${way[0].toFixed(0)}px`);
+    e.currentTarget.style.setProperty("--dy", `${way[1].toFixed(0)}px`);
     setStamping(true);
     // it comes down after 0.55 s, and that is when the ink is there
     setTimeout(() => {
@@ -67,6 +71,12 @@ export default function Desk({ play, log, pages, page, onPage, said, onFile, onA
                 </div>
                 <img src={painted(`plates/card/${ROOM.specimen}.webp`)} alt="" />
               </header>
+              {all && (
+                <div className="findings__ask">
+                  <h3>Which of them could live with Vileplume?</h3>
+                  <p>{filed ? "Nobody has tried it yet, so the case stays open, with your theory in it." : "Nobody has tried it yet. Choose one, and stamp the page."}</p>
+                </div>
+              )}
               <ul className="findings__three">
                 {ORDER.map((who) => {
                   const it = INSECTS[who], found = log.found.includes(who), mine = guess?.who === who;
@@ -86,26 +96,20 @@ export default function Desk({ play, log, pages, page, onPage, said, onFile, onA
                       {mine && <span className="findings__mine">{"\u201c"}{guess.name}{"\u201d"}: my guess</span>}
                       {all && (
                         <button type="button" className="findings__pick" aria-pressed={theory === who} disabled={filed} onClick={() => { sound("pencil"); setTheory(who); }}>
-                          {theory === who ? "My theory" : "This one"}
+                          {theory === who ? "My theory" : "I think this one"}
                         </button>
+                      )}
+                      {theory === who && (
+                        <span className="inkprint" data-on={filed || undefined} aria-hidden={!filed}>
+                          <b>Case open</b>
+                          <i>{log.filed ? dayInWords(log.filed, true) : ""}</i>
+                          <b>CC Herbarium</b>
+                        </span>
                       )}
                     </li>
                   );
                 })}
               </ul>
-              {all && (
-                <div className="findings__ask">
-                  <div>
-                    <h3>Which of them could live with Vileplume?</h3>
-                    <p>{filed ? "Nobody has tried it yet, so the case stays open, with your theory in it." : "Nobody has tried it yet. Choose one above, and stamp the page."}</p>
-                  </div>
-                  <span className="inkprint" data-on={filed || undefined} aria-hidden={!filed}>
-                    <b>Case open</b>
-                    <i>{log.filed ? dayInWords(log.filed) : ""}</i>
-                    <b>CC Herbarium</b>
-                  </span>
-                </div>
-              )}
               {filed && (
                 <div className="findings__row">
                   {onNext && <button type="button" className="enamel-button" onClick={onNext.go}>{onNext.name}</button>}

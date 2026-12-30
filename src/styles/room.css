@@ -36,9 +36,11 @@
   position: absolute;
   inset: 0;
   overflow: clip;
-  background: #22301f center / cover;
+  background: #22301f 100% 50% / cover;
   isolation: isolate;
 }
+/* its first picture, until it is drawn: the flower where the stage will have it */
+.caseroom[data-tall] .caseroom__stage { background-position: 89% 50%; }
 .caseroom__stage::before, .caseroom__stage::after { content: ""; position: absolute; inset: 0 0 auto; z-index: 1; height: 132px; background: linear-gradient(rgba(14, 18, 10, 0.5), transparent); pointer-events: none; }
 .caseroom__stage::after { inset: auto 0 0; height: 190px; background: linear-gradient(transparent, rgba(14, 18, 10, 0.34)); }
 .caseroom__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s ease; }
@@ -195,16 +197,19 @@
 .card[data-done] .card__row { gap: 8px; margin: 12px 0 0; }
 .card:not([data-done]) .slip-button { min-height: 32px; padding: 3px 12px 4px; border-radius: 7px; font-size: 0.86rem; }
 .card__row:empty { display: none; }
+/* the visitor's own hand */
+.card__mine { grid-row: 3; margin: 6px 0 0; font-family: var(--font-structural); font-size: 1.3rem; font-weight: 700; line-height: 1.1; color: #6b3a78; }
+.card:has(.card__mine) { grid-template: "title" auto "words" 1fr "mine" auto "row" auto / minmax(0, 1fr); }
 .card__row .enamel-button { min-height: 44px; padding: 9px 20px 10px; font-size: 0.95rem; }
 
 /* ---- the guess: three things to choose from ---- */
-.guesses { position: absolute; right: clamp(var(--edge), 5vw, 90px); bottom: clamp(60px, 13vh, 150px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: min(760px, 52vw); }
+.guesses { position: absolute; left: 50%; bottom: clamp(26px, 9vh, 110px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; width: min(880px, 66vw); transform: translateX(-50%); }
 .guess {
   position: relative;
   display: grid;
   justify-items: center;
-  align-content: end;
-  padding: 16px 12px 18px;
+  align-content: start;
+  padding: 20px 12px 20px;
   border: 0;
   border-radius: 6px 6px 14px 6px;
   background: var(--slip);
@@ -218,7 +223,7 @@
 .guess:nth-child(2) { animation-delay: 0.09s; }
 .guess:nth-child(3) { animation-delay: 0.18s; }
 .guess:hover { transform: translateY(-7px); box-shadow: 0 0 0 1px rgba(92, 70, 40, 0.3), 0 26px 40px -14px rgba(24, 16, 6, 0.7); }
-.guess img { width: auto; max-width: 88%; height: clamp(110px, 23vh, 210px); margin-bottom: 12px; object-fit: contain; filter: drop-shadow(0 8px 7px rgba(60, 40, 16, 0.32)); }
+.guess img { width: auto; max-width: 88%; height: clamp(110px, 27vh, 260px); margin-bottom: 12px; object-fit: contain; filter: drop-shadow(0 8px 7px rgba(60, 40, 16, 0.32)); }
 .guess strong { font-family: var(--font-display); font-size: 1.22rem; font-weight: 600; color: var(--botanical-green-deep); }
 .guess span { font-size: 0.92rem; color: var(--ink-soft); }
 /* a pencil goes round what was chosen */
@@ -278,6 +283,7 @@ button.pane:is(:hover, :focus-visible) { background: rgba(255, 246, 214, 0.2); o
 .scale__rail::before { content: ""; position: absolute; inset: 14px 0 auto; height: 8px; border-radius: 5px; background: linear-gradient(90deg, #a3286a calc(var(--at, 0) * 100%), #e2d8c0 0); box-shadow: inset 0 1px 2px rgba(60, 40, 10, 0.4), 0 0 0 1px #b8914a; }
 .scale__rail i { position: absolute; left: calc(var(--at, 0) * 100%); top: 18px; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff3c4, #d9ab54 42%, #8d6424 100%); box-shadow: 0 0 0 1px rgba(80, 52, 14, 0.7), 0 4px 8px rgba(30, 20, 6, 0.45); }
 .scale__rail b { position: absolute; top: 31px; padding-left: 7px; border-left: 1.5px solid #8d6424; font-size: 0.84rem; font-weight: 600; line-height: 1.2; color: var(--ink-soft); white-space: nowrap; }
+/* the mark between the two: up to here they can all take it */
 .scale__rail b:first-of-type { padding: 0 7px 0 0; border-right: 1.5px solid #8d6424; border-left: 0; transform: translateX(-100%); }
 .scale input { grid-area: 2 / 1; z-index: 1; width: calc(100% + 28px); height: 36px; margin: 0 -14px; opacity: 0; cursor: grab; }
 .scale input:disabled { cursor: default; }
@@ -302,9 +308,9 @@ button.desk__stamp[data-ready] span { opacity: 1; }
 @keyframes ready { 50% { transform: translateY(-9px); } }
 button.desk__stamp[data-down] { animation: stamping 1.25s cubic-bezier(0.4, 0, 0.3, 1); pointer-events: none; }
 button.desk__stamp[data-down] span { opacity: 0; }
-@keyframes stamping { 30% { transform: translate(-190px, -120px) scale(1.18); } 44%, 56% { transform: translate(-196px, -34px) scale(0.98); } 74% { transform: translate(-150px, -130px) scale(1.12); } 100% { transform: none; } }
+@keyframes stamping { 30% { transform: translate(var(--dx, -190px), calc(var(--dy, -34px) - 90px)) scale(1.18); } 44%, 56% { transform: translate(var(--dx, -190px), var(--dy, -34px)) scale(0.98); } 74% { transform: translate(calc(var(--dx, -190px) * 0.8), calc(var(--dy, -34px) - 96px)) scale(1.12); } 100% { transform: none; } }
 
-.folder-open { position: relative; z-index: 2; display: grid; grid-template-rows: minmax(0, 1fr); width: min(1240px, 100% - 300px); height: 100%; max-height: clamp(560px, 80vh, 780px); min-height: 0; border: 40px solid transparent; border-image-slice: 64 fill; border-image-width: 40px; filter: drop-shadow(0 26px 26px rgba(40, 22, 6, 0.55)); }
+.folder-open { position: relative; z-index: 2; display: grid; grid-template-rows: minmax(0, 1fr); width: min(1240px, 100% - 300px); height: 100%; max-height: min(100%, 780px); min-height: 0; border: 40px solid transparent; border-image-slice: 64 fill; border-image-width: 40px; filter: drop-shadow(0 26px 26px rgba(40, 22, 6, 0.55)); }
 .folder-open__tabs { position: absolute; left: 26px; right: 26px; bottom: calc(100% + 40px - 2px); display: flex; gap: 5px; }
 .folder-open__tabs button { min-height: 36px; padding: 5px 16px 7px; border: 0; border-radius: 9px 9px 0 0; background: #e2d2ab; color: #5b4526; font-family: var(--font-body); font-size: 0.9rem; font-weight: 700; cursor: pointer; box-shadow: inset 0 -6px 8px -6px rgba(60, 40, 12, 0.4); transition: background 0.16s ease; }
 .folder-open__tabs button:hover { background: #efe2c2; }
@@ -334,12 +340,12 @@ button.desk__stamp[data-down] span { opacity: 0; }
 .findings__pick[aria-pressed="true"] { border-color: transparent; background: #6b3a78; color: #fff8ff; }
 .findings__pick:disabled:not([aria-pressed="true"]) { visibility: hidden; }
 .findings__pick:disabled { cursor: default; }
-.findings__ask { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 104px; padding-top: 12px; border-top: 1px dashed #c9b68d; }
-.findings__ask h3 { margin: 0 0 3px; font-size: 1.24rem; }
-.findings__ask p { margin: 0; max-width: 38em; }
+.findings__ask { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin-top: -4px; padding: 10px 0 2px; border-top: 1px dashed #c9b68d; }
+.findings__ask h3 { margin: 0; font-size: 1.24rem; }
+.findings__ask p { margin: 0; }
 .findings__row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 /* the print of the stamp */
-.inkprint { flex: none; display: grid; place-content: center; justify-items: center; width: 108px; height: 108px; margin-right: 10px; border: 3px double #8c2438; border-radius: 50%; color: #8c2438; line-height: 1.2; opacity: 0; transform: rotate(-11deg); -webkit-mask: radial-gradient(circle at 30% 24%, rgba(0, 0, 0, 0.72), #000 34%, rgba(0, 0, 0, 0.86) 62%, #000); mask: radial-gradient(circle at 30% 24%, rgba(0, 0, 0, 0.72), #000 34%, rgba(0, 0, 0, 0.86) 62%, #000); }
+.inkprint { position: absolute; right: 4px; top: 56px; z-index: 2; display: grid; place-content: center; justify-items: center; width: 116px; height: 116px; pointer-events: none; border: 3px double #8c2438; border-radius: 50%; color: #8c2438; line-height: 1.2; opacity: 0; transform: rotate(-11deg); -webkit-mask: radial-gradient(circle at 30% 24%, rgba(0, 0, 0, 0.72), #000 34%, rgba(0, 0, 0, 0.86) 62%, #000); mask: radial-gradient(circle at 30% 24%, rgba(0, 0, 0, 0.72), #000 34%, rgba(0, 0, 0, 0.86) 62%, #000); }
 .inkprint[data-on] { opacity: 0.9; }
 .inkprint b { font-family: var(--font-display); font-size: 0.84rem; font-weight: 700; }
 .inkprint i { font-family: var(--font-mono); font-size: 0.6rem; font-style: normal; }
@@ -367,6 +373,13 @@ button.desk__stamp[data-down] span { opacity: 0; }
 .file-page .case-summary { margin: 0 0 20px; }
 .file-page .case-journal { margin: 0; }
 .file-page .plate-frame { background: none; }
+
+@media (min-aspect-ratio: 3/2) {
+  .caseroom[data-step="1"] .card { left: 50%; top: calc(76px + 2.6vh); bottom: auto; width: min(880px, 66vw); padding: 0; background: none; box-shadow: none; text-align: center; transform: translateX(-50%); animation-name: petal-come; }
+  .caseroom[data-step="1"] .card__title { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 0.86rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: #ecd394; }
+  .caseroom[data-step="1"] .card__words { margin-top: 8px; font-size: clamp(1.5rem, 2.5vw, 2.5rem); font-weight: 600; line-height: 1.16; color: #fff8e6; text-shadow: 0 2px 18px rgba(8, 12, 4, 0.85); text-wrap: balance; }
+  .caseroom[data-step="1"] .card__words[data-aloud="true"] span:not([data-said="true"]) { color: rgba(255, 248, 230, 0.62); }
+}
 
 /* ==== where the slips lie below the picture ================================ */
 @media (max-aspect-ratio: 3/2) {
@@ -404,7 +417,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .card__row .enamel-button { flex: 1 1 auto; min-height: 48px; }
 
   .caseroom[data-step="1"] .card { height: auto; padding-bottom: 10px; }
-  .guesses { position: static; width: auto; max-width: 640px; margin: 0 auto; padding: 4px 14px 0; gap: 10px; }
+  .guesses { position: static; width: auto; max-width: 640px; margin: 0 auto; padding: 4px 14px 0; gap: 10px; transform: none; }
   .guess { padding: 10px 4px 12px; border-radius: 5px 5px 10px 5px; }
   .guess img { height: clamp(66px, 11.5vh, 120px); margin-bottom: 6px; }
   .guess strong { font-size: clamp(0.84rem, 3.8vw, 1.1rem); line-height: 1.15; }
@@ -443,7 +456,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .folder-open__paper:has(.findings__ask) { padding-bottom: 92px; }
   .findings__three { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .findings__three li { padding: 8px; }
-  .findings__ask { align-items: flex-start; }
+  .findings__ask { padding-top: 8px; }
   .desk__ink { right: 8px; bottom: 6px; width: 92px; }
   /* there is no table left for the stamp, so it is brought when it is needed */
   .desk__ink, .desk__stamp:not([data-ready]) { display: none; }
@@ -470,6 +483,13 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .pick__name, .pick:is(:hover, :focus-visible) .pick__name { left: 50% !important; right: auto; top: auto; bottom: -4px; min-width: 0; transform: translateX(-50%); }
   .pane { background: center / cover; }
   .lens { display: none; }
+  .caseroom__still { position: absolute; left: 50%; top: 46%; max-width: 86%; max-height: 68%; transform: translate(-50%, -50%); }
+  .caseroom__still[data-round] { width: min(260px, 52vw); border: 7px solid #b98f45; border-radius: 50%; box-shadow: 0 0 0 1px rgba(74, 52, 20, 0.6), 0 18px 30px -8px rgba(20, 14, 6, 0.6); }
+}
+.caseroom[data-ready="never"][data-tall] {
+  .caseroom__picks { inset: 72px 16px 20px; flex-direction: column; gap: 6px; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; align-items: center; max-width: none; padding: 0; }
+  .pick .pick__name { position: static; justify-self: center; transform: none; }
 }
 
 /* a low, wide window: a phone on its side */
@@ -488,7 +508,10 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .opening-card { top: 58%; }
   .opening-card h2 { margin-bottom: 8px; font-size: 1.8rem; }
   .opening-card p:not(.opening-card__case) { margin-bottom: 12px; font-size: 0.92rem; line-height: 1.4; }
-  .guesses { width: 50vw; bottom: 14px; gap: 10px; }
+  .guesses { width: 62vw; bottom: 12px; gap: 10px; }
+  .caseroom[data-step="1"] .card { top: 66px; }
+  .caseroom[data-step="1"] .card__title { display: none; }
+  .caseroom[data-step="1"] .card__words { font-size: 1.3rem; }
   .guess { padding: 8px 6px 9px; }
   .guess img { height: 96px; margin-bottom: 4px; }
   .guess strong { font-size: 0.96rem; }
@@ -550,7 +573,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
 .case-panel__case { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: #ecd394; }
 .case-panel strong { font-family: var(--font-display); font-size: clamp(1.35rem, 1.9vw, 1.62rem); font-weight: 600; line-height: 1.16; color: #fff8e6; text-wrap: balance; }
 .case-panel__label { font-size: 0.96rem; }
-.case-panel__state { display: flex; align-items: center; gap: 10px; margin-top: 5px; font-size: 0.9rem; color: #ecd394; }
+.case-panel__state { display: flex; align-items: center; gap: 10px; min-height: 29px; margin-top: 5px; font-size: 0.9rem; color: #ecd394; }
 .case-panel__rings { display: flex; gap: 5px; }
 .case-panel__rings i { display: block; width: 25px; height: 25px; border: 2px solid #b98f45; border-radius: 50%; background: rgba(255, 253, 246, 0.14); overflow: hidden; }
 .case-panel__rings img { display: block; width: 100%; height: 100%; }
@@ -603,7 +626,8 @@ body.room-only .case-panels { opacity: 0; pointer-events: none; }
 
 /* the smallest phones */
 @media (max-width: 374px) {
-  .opening-card { padding: 18px 16px 12px; }
+  .opening-card { padding: 15px 16px 10px; }
+  .opening-card h2 { margin-bottom: 5px; font-size: 1.46rem; }
   .opening-card p:not(.opening-card__case) { margin-bottom: 12px; font-size: 0.94rem; line-height: 1.42; }
   .opening-card__row { gap: 8px; }
   .opening-card__row button { min-height: 44px; padding: 8px 13px 9px; font-size: 0.9rem; }

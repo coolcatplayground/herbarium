@@ -30,8 +30,8 @@ export const LINES = [
   { id: "try-2", title: "All they can take", say: "Now every enzyme of the bee is busy, and every pocket of the caterpillar is full." },
   { id: "try-3", title: "More than that", say: "And still more comes. In the bee it goes on to the brain. The caterpillar lets it out with its droppings." },
   { id: "try-4", title: "No limit found", say: "The bug takes it all in, and its pumps run on. Three strengths were tested on it, and none was too much." },
-  { id: "right", title: "The milkweed bug", say: "You saw it coming." },
-  { id: "wrong", title: "The milkweed bug", say: "It was not the one you thought." },
+  { id: "right", title: "It was the milkweed bug", say: "You saw it coming." },
+  { id: "wrong", title: "It was the milkweed bug", say: "It was not the one you thought." },
 
   { id: "end-break", title: "Three ways", say: "Three ways, and none of them is the best one. Your own was the honeybee's." },
   { id: "end-lock", title: "Three ways", say: "Three ways, and none of them is the best one. Your own was the milkweed bug's." },

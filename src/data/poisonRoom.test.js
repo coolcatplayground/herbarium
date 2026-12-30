@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { GUESSES, INSECTS, ORDER, ROOM, SPOTS, TRIAL, WATCH, around, farFrom, lasts, line, placeOf, stageAt, standing, tagsAt, trialLine } from "./poisonRoom";
+import { GUESSES, INSECTS, ORDER, ROOM, SPOTS, TRIAL, WATCH, around, farFrom, lasts, line, placeOf, plainAt, stageAt, standing, tagsAt, trialLine } from "./poisonRoom";
 import { LINES } from "./poisonRoomLines";
 import spoken from "./poisonRoomVoice.json";
 import { STRATEGIES } from "./poisonWays";
@@ -105,6 +105,12 @@ describe("the stage", () => {
       expect(st.place[0], id).toBeTruthy();
       expect(st.room, id).toBe(true);
       for (const x of [st.soft, st.push ?? 1]) expect(Number.isFinite(x), id).toBe(true);
+    }
+  });
+  it("has a painting for every beat where nothing can be drawn", () => {
+    for (const [id, who] of beats) {
+      const f = plainAt({ id, who });
+      if (f) expect(file(f), `${id}: ${f}`).toBe(true);
     }
   });
   it("opens the three windows without a gap", () => {

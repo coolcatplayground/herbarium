@@ -142,6 +142,7 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
     const heard = was.id === "drop" ? "slide" : { kept: "pencil", into: "through", guess: "paper", bet: "paper" }[next.id];
     if (heard) sound(heard);
     if (next.id === "bet") n.trial = 0;
+    if (TRIAL.starts[next.id] !== undefined) n.trial = Math.max(n.trial, TRIAL.starts[next.id]);
     if (next.id === "again") n.met = true;
     if (next.id === "watch") {
       n.t = WATCH.chapters[next.from ?? 0].from;
@@ -164,7 +165,7 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
       "bug-1": () => ({ id: "bug-2", who }), "bug-2": () => ({ id: "drop", who }), "bug-3": seen,
       "worm-1": () => ({ id: "drop", who }), "worm-2": seen,
       drop: () => (who === "bee" ? seen() : { id: `${who}-${who === "bug" ? 3 : 2}`, who }),
-      "try-1": () => ({ id: "try-2" }), "try-2": () => ({ id: "try-3" }), "try-3": () => ({ id: "try-4" }),
+      "try-1": () => ({ id: "try-2" }), "try-3": () => ({ id: "try-4" }),
       "try-4": () => ({ id: readCase(ROOM.key).bet === "bug" ? "right" : "wrong" }),
       watch: () => ({ id: WATCH.next }),
     }[from.id];
@@ -222,7 +223,8 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
         n.t += dt_;
         if (!p.still) n.clock += dt_;
         if (p.still && TRIAL.starts[id] !== undefined) n.trial = TRIAL.starts[id] + 3.6;
-        else if (id.startsWith("try-") || id === "right" || id === "wrong") n.trial = Math.min(TRIAL.end + 40, n.trial + dt_);
+        // up to where they can take no more, and past it when somebody gives them more
+        else if (id.startsWith("try-") || id === "right" || id === "wrong") n.trial = Math.min(id === "try-1" || id === "try-2" ? TRIAL.more - 0.05 : TRIAL.end + 40, n.trial + dt_);
         if (watching && c.id !== n.chapter) {
           n.chapter = c.id;
           setChapter(WATCH.chapters.indexOf(c));
@@ -380,6 +382,11 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
   };
   const shift = (e) => {
     const t = Number(e.target.value), n = now.current;
+    // pushed past the mark, it is given; before that the knob goes back by itself
+    if (beat.id === "try-2") {
+      if (t > TRIAL.more + 0.6) go({ id: "try-3" });
+      return;
+    }
     n.trial = t;
     hush();
     setScrub(t);
@@ -407,6 +414,7 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
         <button type="button" className="slip-button" onClick={() => go({ id: WATCH.next })}>Look for yourself</button>
       </>
     ),
+    more: <button type="button" className="enamel-button" onClick={() => go({ id: "try-3" })}>Give them more</button>,
     done: <button type="button" className="enamel-button" onClick={() => openFile()}>Put it in the case file</button>,
   };
 
@@ -440,6 +448,8 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
       >
         <canvas key={`${tall} ${again}`} ref={canvas} className="caseroom__canvas" role="img" aria-label={l.title ? `${l.title}. ${l.say}` : ROOM.asks} />
         {[0, 1, 2, 3].map((i) => <span key={i} ref={(el) => void (tags.current[i] = el)} className="petal__tag mono" data-on="false" aria-hidden="true" />)}
+
+        {plain && beat.who && <img className="caseroom__still" data-round={/-[123]$/.test(beat.id) || between || undefined} src={painted(play.stillOf(beat))} alt="" />}
 
         {(beat.id === "pick" || beat.id === "again") && (
           <div className="caseroom__picks">
@@ -516,11 +526,12 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
           </section>
         ) : (
           <div className="slips" aria-live={quiet ? "polite" : "off"}>
-            <section ref={slip} className="card" key={shown.replace("-hint", "-seek")} data-between={between || undefined} data-done={beat.id === "right" || beat.id === "wrong" || watching || undefined}>
+            <section ref={slip} className="card" key={shown.replace("-hint", "-seek")} data-between={between || undefined} data-done={beat.id === "try-2" || beat.id === "right" || beat.id === "wrong" || watching || undefined}>
               <h2 className="card__title">{l.title}</h2>
               <p key={watching ? chapter : shown} ref={scrub === null && !between ? said : null} className="card__words" data-aloud={!quiet && scrub === null && beat.id !== "drop"}>
                 {l.say?.split(" ").map((w, i) => <span key={i}>{w} </span>)}
               </p>
+              {beat.id === "wrong" && scrub === null && <p className="card__mine">my bet: the {INSECTS[log.bet]?.name.toLowerCase()}</p>}
               {watching && (
                 <ol className="petal__track" ref={track}>
                   {WATCH.chapters.map((x, i) => (
@@ -530,7 +541,7 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
                   ))}
                 </ol>
               )}
-              <div className="card__row">{watching ? actions.watch : seeking ? actions.seek : beat.id === "right" || beat.id === "wrong" ? actions.done : runs ? actions.runs : null}</div>
+              <div className="card__row">{watching ? actions.watch : seeking ? actions.seek : beat.id === "try-2" ? actions.more : beat.id === "right" || beat.id === "wrong" ? actions.done : runs ? actions.runs : null}</div>
             </section>
           </div>
         )}
@@ -552,8 +563,8 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
         {trial && (
           <label className="scale" ref={scale}>
             <span className="scale__name">How much of the poison</span>
-            <input type="range" min="0" max={TRIAL.end} step="0.05" value={scrub ?? undefined} defaultValue={undefined} aria-label="How much of the poison" disabled={beat.id !== "right" && beat.id !== "wrong"} onChange={shift} />
-            <span className="scale__rail" aria-hidden="true"><i /><b style={{ left: `${(TRIAL.limit / TRIAL.end) * 100}%` }}>their limit</b><b style={{ left: `${(TRIAL.more / TRIAL.end) * 100}%` }}>more</b></span>
+            <input type="range" min="0" max={TRIAL.end} step="0.05" value={scrub ?? undefined} defaultValue={undefined} aria-label="How much of the poison" disabled={!["try-2", "right", "wrong"].includes(beat.id)} onChange={shift} />
+            <span className="scale__rail" aria-hidden="true"><i /><b style={{ left: `${(TRIAL.more / TRIAL.end) * 100}%` }}>enough</b><b style={{ left: `${(TRIAL.more / TRIAL.end) * 100}%` }}>more</b></span>
           </label>
         )}
       </div>
@@ -589,7 +600,7 @@ function stepOf(id) {
   return 2;
 }
 // where it is the visitor's turn
-const waits = (id) => ["intro", "guess", "pick", "again", "bet", "right", "wrong"].includes(id) || id.endsWith("-seek") || id.endsWith("-hint");
+const waits = (id) => ["intro", "guess", "pick", "again", "bet", "try-2", "right", "wrong"].includes(id) || id.endsWith("-seek") || id.endsWith("-hint");
 // where the picture of one beat is the first of the next
 function leadsOn(was, next) {
   if (was.id === "intro" && next.id === "open") return true;

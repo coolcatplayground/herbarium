@@ -29,6 +29,7 @@ export default function CasePanels({ cases, now, onOpen, onNear }) {
                 <span className="case-panel__case mono">Case {number}</span>
                 <strong>{asks}</strong>
                 <span className="case-panel__label">{label}</span>
+                {!finds && <span className="case-panel__state" aria-hidden="true">&nbsp;</span>}
                 {finds && (
                   <span className="case-panel__state">
                     <span className="case-panel__rings" aria-hidden="true">

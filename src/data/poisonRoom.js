@@ -184,7 +184,10 @@ export const SPOTS = { bee: BEE.door, bug: BUG.knot, worm: WORM.door };
 
 // ---- and where nothing can be drawn: the painting that says the most in each beat
 export const plainAt = ({ id, who }) =>
-  /^(intro|open|guess|kept|watch)$/.test(id) ? null : `poison/${id === "bug-3" ? "guests" : /-[123]$/.test(id) || id === "drop" ? { bee: "cell", bug: "nerve", worm: "skin" }[who] : "meadow"}.webp`;
+  /^(intro|open|guess|kept|watch)$/.test(id) ? null : `poison/${id === "bug-3" ? "guests" : /^(bee|bug|worm)-[123]$/.test(id) || id === "drop" ? { bee: "cell", bug: "nerve", worm: "skin" }[who] : "meadow"}.webp`;
+
+// and what stands in it: the insect from outside, or what was found in it
+export const stillOf = ({ id, who }) => (/-(seek|hint)$/.test(id) || id === "come" ? `poison/${{ bee: "bee-shut", bug: "bug", worm: "worm-shut" }[who]}.webp` : `room/found-${who}.webp`);
 
 // ---- the same case told from beginning to end, for whoever would rather watch (poisonStory.js)
 export const WATCH = {
