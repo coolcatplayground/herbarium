@@ -42,7 +42,7 @@ const STRATEGIES = [
       },
       {
         tag: "When it is too much",
-        text: "An enzyme can only work so fast. Nectar in nature holds up to 5 parts of nicotine in a million, and that does bees no harm. At ten times as much the studies disagree: one found fewer bees alive after three weeks (47 of 100 instead of 61), others saw no difference. At 400 times as much, half of the bees died within two days.",
+        text: "An enzyme can only work so fast. Nectar in nature holds up to 5 parts of nicotine in a million, and that does bees no harm. At ten times as much the studies disagree: one found fewer bees alive after three weeks (47 of 100 instead of 61), others saw no difference. At 400 times as much, half of the bees died within two days. That the enzymes run out is our own conclusion from how fast they work. None of these studies watched it happen.",
       },
     ],
     examples: [
