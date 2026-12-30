@@ -102,6 +102,7 @@
 .caseroom:focus-visible, .caseroom h2:focus-visible { outline: none; }
 
 .caseroom__back { justify-self: start; min-height: 46px; padding: 9px 20px 10px; font-size: 0.96rem; }
+.twig { animation: petal-come 0.6s ease; }
 .twig { padding: 9px 14px 8px; border-radius: 12px; background: var(--enamel); box-shadow: var(--enamel-line), 0 10px 22px -8px rgba(6, 10, 6, 0.75); }
 .twig ol { position: relative; display: flex; margin: 0; padding: 0; list-style: none; }
 /* the twig itself, as far as one has come */
@@ -163,7 +164,11 @@
 .opening-card p:not(.opening-card__case) { max-width: 31em; margin: 0 0 24px; font-size: 1.1rem; line-height: 1.55; text-shadow: 0 1px 10px rgba(8, 12, 4, 0.9); }
 .opening-card__row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .opening-card .slip-button { min-height: 48px; }
-.caseroom[data-beat="intro"] .caseroom__stage::before { inset: 0 45% 0 0; height: auto; background: linear-gradient(90deg, rgba(10, 16, 8, 0.72), rgba(10, 16, 8, 0.44) 55%, transparent); }
+/* the left of the picture lies in dusk while words stand there */
+.caseroom__dusk { position: absolute; inset: 0 45% 0 0; z-index: 1; background: linear-gradient(90deg, rgba(10, 16, 8, 0.72), rgba(10, 16, 8, 0.44) 55%, transparent); opacity: 0; transition: opacity 0.7s ease; pointer-events: none; }
+.caseroom__dusk[data-on] { opacity: 1; }
+/* a copy of something that was just taken away, see Fading.jsx */
+.fading, .fading * { animation: none !important; pointer-events: none !important; }
 @keyframes rise { from { opacity: 0; transform: translateY(calc(-50% + 14px)); } }
 
 /* ---- what is said: a card like those beside an exhibit ---- */
@@ -234,8 +239,9 @@
 .guess[aria-pressed="true"] .guess__ring path { stroke-dashoffset: 0; }
 .guess[data-kept] .guess__ring path { animation: pencil 0.7s ease-out; }
 @keyframes pencil { from { stroke-dashoffset: 1; } }
-.caseroom[data-beat="kept"] .guess:not([aria-pressed="true"]) { opacity: 0.55; }
-.caseroom[data-beat="kept"] .guess { pointer-events: none; }
+.guess { transition: transform 0.28s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.28s ease, opacity 0.3s ease; }
+.guesses[data-kept] .guess:not([aria-pressed="true"]) { opacity: 0.55; }
+.guesses[data-kept] .guess { pointer-events: none; }
 
 /* ---- three insects to choose from ---- */
 .pick { position: absolute; padding: 0; border: 0; border-radius: 18px; background: none; cursor: pointer; animation: petal-come 0.6s ease 0.9s backwards; }
@@ -252,7 +258,7 @@
 .slide__glass { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 7px 7px rgba(20, 14, 6, 0.42)); }
 /* the ring's hole in slide.webp: its middle at 78.9 % and 50.2 %, as wide as 18.6 % of the slide */
 .slide__ring { position: absolute; left: 78.9%; top: 50.2%; width: 19%; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 253, 246, 0.34); overflow: hidden; transform: translate(-50%, -50%); }
-.slide__ring img { display: block; width: 100%; height: 100%; }
+.slide__ring img { display: block; width: 100%; height: 100%; animation: petal-come 0.35s ease; }
 .slide figcaption { position: absolute; left: 3.6%; right: 42%; top: 12%; bottom: 14%; display: grid; align-content: center; justify-items: center; line-height: 1.12; text-align: center; color: #4a3218; }
 .slide strong { font-family: var(--font-display); font-size: 5.1cqw; font-weight: 600; white-space: nowrap; }
 .slide figcaption span { font-family: var(--font-structural); font-size: 7.4cqw; font-weight: 600; line-height: 1; color: #7c5a48; }
@@ -376,10 +382,10 @@ button.desk__stamp[data-down] span { opacity: 0; }
 .file-page .plate-frame { background: none; }
 
 @media (min-aspect-ratio: 3/2) {
-  .caseroom[data-step="1"] .card { left: 50%; top: calc(76px + 2.6vh); bottom: auto; width: min(880px, 66vw); padding: 0; background: none; box-shadow: none; text-align: center; transform: translateX(-50%); animation-name: petal-come; }
-  .caseroom[data-step="1"] .card__title { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 0.86rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: #ecd394; }
-  .caseroom[data-step="1"] .card__words { margin-top: 8px; font-size: clamp(1.5rem, 2.5vw, 2.5rem); font-weight: 600; line-height: 1.16; color: #fff8e6; text-shadow: 0 2px 18px rgba(8, 12, 4, 0.85); text-wrap: balance; }
-  .caseroom[data-step="1"] .card__words[data-aloud="true"] span:not([data-said="true"]) { color: rgba(255, 248, 230, 0.62); }
+  .card[data-large] { left: 50%; top: calc(76px + 2.6vh); bottom: auto; width: min(880px, 66vw); padding: 0; background: none; box-shadow: none; text-align: center; transform: translateX(-50%); animation-name: petal-come; }
+  .card[data-large] .card__title { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 0.86rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: #ecd394; }
+  .card[data-large] .card__words { margin-top: 8px; font-size: clamp(1.5rem, 2.5vw, 2.5rem); font-weight: 600; line-height: 1.16; color: #fff8e6; text-shadow: 0 2px 18px rgba(8, 12, 4, 0.85); text-wrap: balance; }
+  .card[data-large] .card__words[data-aloud="true"] span:not([data-said="true"]) { color: rgba(255, 248, 230, 0.62); }
 }
 
 /* ==== where the slips lie below the picture ================================ */
@@ -403,7 +409,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .opening-card__case { color: var(--specimen-red); }
   .opening-card h2 { margin-bottom: 8px; font-size: clamp(1.6rem, 7.2vw, 2.7rem); color: var(--botanical-green-deep); text-shadow: none; }
   .opening-card p:not(.opening-card__case) { margin-bottom: 16px; font-size: 1rem; text-shadow: none; }
-  .caseroom[data-beat="intro"] .caseroom__stage::before { inset: 0 0 auto; height: 96px; background: linear-gradient(rgba(14, 18, 10, 0.5), transparent); }
+  .caseroom__dusk { display: none; }
 
   .slips { position: static; height: 100%; }
   .caseroom:is([data-step="1"], [data-step="3"]) .slips { height: auto; }
@@ -418,7 +424,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .card__row .slip-button { flex: 1 1 0; min-height: 46px; }
   .card__row .enamel-button { flex: 1 1 auto; min-height: 48px; }
 
-  .caseroom[data-step="1"] .card { height: auto; padding-bottom: 10px; }
+  .card[data-large] { height: auto; padding-bottom: 10px; }
   .guesses { position: static; width: auto; max-width: 640px; margin: 0 auto; padding: 4px 14px 0; gap: 10px; transform: none; }
   .guess { padding: 10px 4px 12px; border-radius: 5px 5px 10px 5px; }
   .guess img { height: clamp(66px, 11.5vh, 120px); margin-bottom: 6px; }
@@ -432,7 +438,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
      it is about from then on. What was found goes down to it, behind the edge of the sheet. */
   .tray { left: 0; right: 0; bottom: max(76px, calc(env(safe-area-inset-bottom) + 66px)); z-index: 6; justify-content: center; gap: 7px; animation: none; }
   .caseroom:has([data-seeking]) .tray { opacity: 1; }
-  .tray .slide { width: clamp(190px, 58vw, 300px); }
+  .tray .slide { width: clamp(190px, 58vw, 300px); animation: petal-come 0.45s ease; }
   .caseroom:not([data-beat="pick"], [data-beat="again"]) .tray .slide:not([data-here]) { display: none; }
   .caseroom:is([data-beat="pick"], [data-beat="again"]) .tray { bottom: max(18px, env(safe-area-inset-bottom)); }
   .caseroom:is([data-beat="pick"], [data-beat="again"]) .tray .slide { width: clamp(150px, 50vw, 250px); }
@@ -511,9 +517,9 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .opening-card h2 { margin-bottom: 8px; font-size: 1.8rem; }
   .opening-card p:not(.opening-card__case) { margin-bottom: 12px; font-size: 0.92rem; line-height: 1.4; }
   .guesses { width: 62vw; bottom: 12px; gap: 10px; }
-  .caseroom[data-step="1"] .card { top: 66px; }
-  .caseroom[data-step="1"] .card__title { display: none; }
-  .caseroom[data-step="1"] .card__words { font-size: 1.3rem; }
+  .card[data-large] { top: 66px; }
+  .card[data-large] .card__title { display: none; }
+  .card[data-large] .card__words { font-size: 1.3rem; }
   .guess { padding: 8px 6px 9px; }
   .guess img { height: 96px; margin-bottom: 4px; }
   .guess strong { font-size: 0.96rem; }

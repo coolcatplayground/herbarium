@@ -258,7 +258,7 @@ export function createPictures(canvas, first, { tall = false, onLost = () => {},
     if (!b || k <= 0 || !there(b)) return easel.show([[paint(there(a) ? a : good, {}), st.soft ?? 0, 0]], 0, st, time, to);
     good = b;
     if (k >= 1 || !there(a)) return easel.show([[paint(b, {}), 0, 0]], 0, st, time, to);
-    if (way === "over") return easel.show([[paint(a, {}), 0.8 * smooth(k * 2), 0], [paint(b, {}), 0.8 * smooth((1 - k) * 2), 0]], smooth((k - 0.22) / 0.56), st, time, to);
+    if (way === "over") return easel.show([[paint(a, {}), Math.max(st.soft ?? 0, 0.8 * smooth(k * 2)), 0], [paint(b, {}), 0.8 * smooth((1 - k) * 2), 0]], smooth((k - 0.22) / 0.56), st, time, to);
     // going out is going in, backwards
     if (way === "out") [a, b, k] = [b, a, 1 - k];
     const list = [];

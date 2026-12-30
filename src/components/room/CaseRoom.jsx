@@ -5,6 +5,7 @@ import { clamp, ease } from "../../data/storyTools";
 import OneOf from "../stage/OneOf";
 import { holdOthers } from "../stage/players";
 import Desk from "./Desk";
+import Fading from "./Fading";
 import { Glyph, Twig } from "./parts";
 import Slide from "./Slide";
 import { isQuiet, keepQuiet } from "./quiet";
@@ -137,7 +138,8 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
     if (next.id === "come") Object.assign(n, { clock: props.current.still ? 9 : 0, usual: null });
     if (next.id === "bug-1") n.usual = play.usualFrom(n.clock - (props.current.still ? 9 : 0));
     if (next.id.endsWith("-seek")) Object.assign(n.lens, begin(n.size, props.current.below));
-    if (next.id === "into") n.lens.from = { x: n.lens.x, y: n.lens.y, r: radiusOf(n.size) };
+    if (next.id === "into") n.lens.from = { x: n.lens.x, y: n.lens.y, r: radiusOf(n.size), into: n.lens.into };
+    if (was.id === "into") n.lens.on = 0; // it has been gone through
     if (next.id === "drop") note(ROOM.key, next.who);
     const heard = was.id === "drop" ? "slide" : { kept: "pencil", into: "through", guess: "paper", bet: "paper" }[next.id];
     if (heard) sound(heard);
@@ -278,7 +280,8 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
         for (const name of ORDER) write(states.current[name], play.standing(name, n.trial));
       }
 
-      const ends = { come: 1.2, into: 1.2, drop: 1.25, watch: WATCH.length }[id] ?? (waits(id) ? Infinity : play.lasts(id));
+      // into its slide: on a phone it is out of sight sooner, behind the edge of the sheet
+      const ends = { come: 1.2, into: 1.2, drop: p.below ? 0.95 : 1.45, watch: WATCH.length }[id] ?? (waits(id) ? Infinity : play.lasts(id));
       // nobody is led to a picture that is still on its way
       const there = !stage || id !== "come" || (stage.has(who) && stage.has(INSECTS[who].behind));
       if (!n.paused && !reading && there && n.t >= (p.still && ends < 1.3 ? 0.1 : ends)) onward(n.beat);
@@ -447,12 +450,13 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
         }}
       >
         <canvas key={`${tall} ${again}`} ref={canvas} className="caseroom__canvas" role="img" aria-label={l.title ? `${l.title}. ${l.say}` : ROOM.asks} />
+        <div className="caseroom__dusk" data-on={beat.id === "intro" || undefined} />
         {[0, 1, 2, 3].map((i) => <span key={i} ref={(el) => void (tags.current[i] = el)} className="petal__tag mono" data-on="false" aria-hidden="true" />)}
 
         {plain && beat.who && <img className="caseroom__still" data-round={/-[123]$/.test(beat.id) || between || undefined} src={painted(play.stillOf(beat))} alt="" />}
 
         {(beat.id === "pick" || beat.id === "again") && (
-          <div className="caseroom__picks">
+          <Fading className="caseroom__picks">
             {ORDER.map((who) => (
               <button key={who} ref={(el) => void (picks.current[who] = el)} type="button" className="pick" data-found={log.found.includes(who) || undefined} onClick={() => open(who)} onPointerEnter={() => (now.current.over = who)} onPointerLeave={() => (now.current.over = null)} onFocus={() => (now.current.over = who)} onBlur={() => (now.current.over = null)}>
                 {plain && <img src={painted(`poison/${who}-small.webp`)} alt="" />}
@@ -462,10 +466,10 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
                 </span>
               </button>
             ))}
-          </div>
+          </Fading>
         )}
         {trial && (
-          <div className="caseroom__panes">
+          <Fading className="caseroom__panes">
             {ORDER.map((who) => {
               const over = beat.id === "right" || beat.id === "wrong", Pane = beat.id === "bet" ? "button" : "div";
               return (
@@ -478,15 +482,15 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
                 </Pane>
               );
             })}
-          </div>
+          </Fading>
         )}
       </div>
       {step === 2 && !watching && (
-        <div className="tray" role="group" aria-label="What you have found">
+        <Fading className="tray" role="group" aria-label="What you have found">
           {ORDER.map((who) => (
             <Slide key={who} insect={INSECTS[who]} who={who} found={log.found.includes(who) && !(beat.id === "drop" && beat.who === who)} here={beat.who === who} ring={(el) => void (rings.current[who] = el)} />
           ))}
-        </div>
+        </Fading>
       )}
       <div ref={lens} className="lens" aria-hidden="true">
         <img src={painted("room/lens.webp")} alt="" width={LENS.size[0]} height={LENS.size[1]} />
@@ -514,7 +518,7 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
 
       <div className="caseroom__sheet">
         {beat.id === "intro" ? (
-          <section className="opening-card">
+          <Fading as="section" className="opening-card">
             <p className="opening-card__case">Case {ROOM.number}</p>
             <h2>{ROOM.asks}</h2>
             <p>{log.filed ? "You have put this case away once. It is still open, and so is your file." : ROOM.about}</p>
@@ -523,10 +527,10 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
               {log.filed && <button type="button" className="slip-button" onClick={() => openFile()}>My case file</button>}
               <button type="button" className="slip-button" onClick={() => { wake(); go({ id: "watch" }); }}>Just watch, 90 seconds</button>
             </div>
-          </section>
+          </Fading>
         ) : (
           <div className="slips" aria-live={quiet ? "polite" : "off"}>
-            <section ref={slip} className="card" key={shown.replace("-hint", "-seek")} data-between={between || undefined} data-done={beat.id === "try-2" || beat.id === "right" || beat.id === "wrong" || watching || undefined}>
+            <Fading as="section" ref={slip} className="card" key={shown.replace("-hint", "-seek")} data-large={step === 1 || undefined} data-between={between || undefined} data-done={beat.id === "try-2" || beat.id === "right" || beat.id === "wrong" || watching || undefined}>
               <h2 className="card__title">{l.title}</h2>
               <p key={watching ? chapter : shown} ref={scrub === null && !between ? said : null} className="card__words" data-aloud={!quiet && scrub === null && beat.id !== "drop"}>
                 {l.say?.split(" ").map((w, i) => <span key={i}>{w} </span>)}
@@ -543,12 +547,12 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
                 </ol>
               )}
               <div className="card__row">{watching ? actions.watch : seeking ? actions.seek : beat.id === "try-2" ? actions.more : beat.id === "right" || beat.id === "wrong" ? actions.done : runs ? actions.runs : null}</div>
-            </section>
+            </Fading>
           </div>
         )}
 
         {(beat.id === "guess" || beat.id === "kept") && (
-          <div className="guesses" role="group" aria-label="Your guess">
+          <Fading className="guesses" role="group" aria-label="Your guess" data-kept={beat.id === "kept" || undefined}>
             {GUESSES.map((g) => (
               <button key={g.key} type="button" className="guess" aria-pressed={log.guess === g.key} data-kept={(beat.id === "kept" && log.guess === g.key) || undefined} onClick={() => { writeCase(ROOM.key, { guess: g.key }); go({ id: "kept" }); }}>
                 <img src={painted(`room/way-${g.key}.webp`)} alt="" />
@@ -559,14 +563,14 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
                 <span>{g.about}</span>
               </button>
             ))}
-          </div>
+          </Fading>
         )}
         {trial && (
-          <label className="scale" ref={scale}>
+          <Fading as="label" className="scale" ref={scale}>
             <span className="scale__name">How much of the poison</span>
             <input type="range" min="0" max={TRIAL.end} step="0.05" value={scrub ?? undefined} defaultValue={undefined} aria-label="How much of the poison" disabled={!["try-2", "right", "wrong"].includes(beat.id)} onChange={shift} />
             <span className="scale__rail" aria-hidden="true"><i /><b style={{ left: `${(TRIAL.more / TRIAL.end) * 100}%` }}>enough</b><b style={{ left: `${(TRIAL.more / TRIAL.end) * 100}%` }}>more</b></span>
-          </label>
+          </Fading>
         )}
       </div>
 
@@ -621,13 +625,13 @@ function glassAt(n, play, r, rings, box) {
   if (!who || !["into", "drop"].includes(id) && !(id.endsWith("-seek") || id.endsWith("-hint"))) return null;
   const { behind, lens, slide } = play.INSECTS[who], close = (span, radius) => ((2 * radius) / span / h) * 1024, all = Math.hypot(w, h) * 1.04;
   if (id === "into") {
-    const k = clamp(n.t / 1.15), e = ease(k), f = L.from;
-    return { at: [f.x, f.y], radius: f.r * (all / f.r) ** (k * k * (1.6 - 0.6 * k)), scene: behind, spot: lens.spot, zoom: close(lens.span, f.r), into: 1, grown: e, thick: 1 - smoothstep(0.05, 0.55, k), dim: 0.3 * e };
+    const k = clamp(n.t / 1.15), e = ease(k), f = L.from, clear_ = f.into + (1 - f.into) * ease(n.t / 0.3);
+    return { at: [f.x, f.y], radius: f.r * (all / f.r) ** (k * k * (1.6 - 0.6 * k)), scene: behind, spot: lens.spot, zoom: close(lens.span, f.r), into: clear_, grown: e, thick: 1 - smoothstep(0.05, 0.55, k), dim: 0.16 * f.into + 0.2 * e };
   }
   if (id === "drop") {
     // into the ring of its slide: the whole picture, smaller and smaller
     const a = rings[who]?.getBoundingClientRect(), b = box?.getBoundingClientRect(), to = a ? [a.left + a.width / 2 - b.left, a.top + a.height / 2 - b.top] : [w * 0.9, h * 0.8], small = a ? a.width / 2 : 24;
-    const k = clamp(n.t / 1.1), e = ease(k), m = ease(clamp(k * 1.06)), radius = all * (small / all) ** (1 - (1 - m) ** 1.5);
+    const k = clamp(n.t / 1.3), e = ease(k), m = ease(clamp(k * 1.05)), radius = all * (small / all) ** (1 - (1 - m) ** 1.5);
     return { at: [w / 2 + (to[0] - w / 2) * e, h / 2 + (to[1] - h / 2) * e], radius, scene: behind, spot: slide.spot, zoom: close(slide.span, small), into: 1, grown: 1 - ease(clamp(k * 1.15)), thick: 0, rim: 5 - 2 * k, dim: 0 };
   }
   return { at: [L.x, L.y], radius: r, times: Math.min(2.6, 1.9 * Math.max(1, 520 / h)), scene: behind, spot: lens.spot, zoom: close(lens.span, r), into: L.into, thick: 1, dim: 0.16 * L.into };

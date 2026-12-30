@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { onSpriteError, thumbUrl } from "../../api/pokeapi";
 import { COMPANIONS } from "../../data/companions";
 import { dayInWords } from "../../data/notebook";
+import Fading from "./Fading";
 import Slide from "./Slide";
 import { sound } from "./sounds";
 
@@ -10,6 +11,7 @@ const painted = (f) => `${import.meta.env.BASE_URL}${f}`;
 // The case file, open on the workbench. Its first page is the visitor's: the three slides, their
 // guess, their bet, and one question nobody has answered. The others are the case's own texts.
 // The page is as large as the window lets it be, and what does not fit is scrolled inside it.
+const DOWN = [{ transform: "none" }, { transform: "translateY(102%)" }];
 const THINGS = ["twig", "twine", "shavings", "fern", "pencil", "knife"];
 
 export default function Desk({ play, log, pages, page, onPage, said, onFile, onAgain, onClose, onNext }) {
@@ -50,7 +52,7 @@ export default function Desk({ play, log, pages, page, onPage, said, onFile, onA
   };
 
   return (
-    <section className="desk" aria-label="The case file" style={{ backgroundImage: `image-set(url(${painted("room/wood.avif")}) type("image/avif"), url(${painted("room/wood.webp")}) type("image/webp"))` }}>
+    <Fading as="section" className="desk" leaves={DOWN} lasts={420} aria-label="The case file" style={{ backgroundImage: `image-set(url(${painted("room/wood.avif")}) type("image/avif"), url(${painted("room/wood.webp")}) type("image/webp"))` }}>
       {THINGS.map((name) => <img key={name} className={`desk__thing desk__thing--${name}`} src={painted(`room/${name}.webp`)} alt="" />)}
       <div className="folder-open" style={{ borderImageSource: `url(${painted("room/folder.webp")})` }}>
         <div className="folder-open__tabs" role="tablist" aria-label="Pages of the file">
@@ -133,6 +135,6 @@ export default function Desk({ play, log, pages, page, onPage, said, onFile, onA
           <span>Stamp it</span>
         </button>
       ) : <img className="desk__stamp" src={painted("room/stamp.webp")} alt="" data-page={page} />}
-    </section>
+    </Fading>
   );
 }

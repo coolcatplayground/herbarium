@@ -44,7 +44,7 @@ export const INSECTS = {
   },
   bug: {
     name: "Milkweed bug", way: "changed the lock", short: "Changed the lock",
-    find: [[710, 384], [760, 372]], behind: "nerve2", lens: { spot: [938, 548], span: 580 }, slide: { spot: [938, 500], span: 380 },
+    find: [[710, 384], [760, 372]], behind: "nerve2", lens: { spot: [938, 548], span: 580 }, slide: { spot: [1208, 500], span: 380 },
     after: "guests",
     limit: "none was found", price: "Its changed pumps work more slowly.", pokemon: ["butterfree"], strategy: "insensitivity",
   },
@@ -113,11 +113,12 @@ export function stageAt(beat, n, { tall }) {
   if (id === "pick" || id === "again") {
     // from the flower into the meadow; after a find it is there already
     const k = id === "pick" && !n.met ? clamp(t / 1.7) : 1;
-    return { ...base, place: k < 1 ? ["flower", "pick", k, "over"] : ["pick"], pick: { lift: n.lift, away: 0 } };
+    return { ...base, place: k < 1 ? ["flower", "pick", k, "over"] : ["pick"], soft: k < 1 ? 0.5 : 0, push: 1.035, pick: { lift: n.lift, away: 0 } };
   }
   if (id === "come") return { ...base, place: ["pick"], feeds, pick: { chosen: who, k: clamp(t / 1.15), lift: n.lift } };
   if (id.endsWith("-seek") || id.endsWith("-hint") || id === "into") return { ...base, place: [who], feeds, glass: n.glass };
-  if (id === "drop") return { ...base, place: [INSECTS[who].after], feeds, glass: n.glass, ...after(who, 0) };
+  // the picture that goes into the slide is the last one, with both walls in it
+  if (id === "drop") return { ...base, place: [INSECTS[who].after], feeds, glass: n.glass, beside: Number(who === "bug"), ...after(who, 0) };
   if (id === "bee-1" || id === "bee-2") return { ...base, place: ["cell"], feeds };
   if (id === "bug-1" || id === "bug-2") return { ...base, place: ["nerve2"], feeds, beside: id === "bug-2" ? 1 : ease((t - 0.2) / 1.1) };
   if (id === "bug-3") return { ...base, place: ["guests"], ...after("bug", t) };
