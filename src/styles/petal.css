@@ -91,7 +91,9 @@
   background: var(--paper-light);
   color: var(--ink);
   font-size: 0.74rem;
-  white-space: nowrap;
+  /* one line, or as many as it was written in */
+  white-space: pre;
+  text-align: center;
   opacity: 0;
   transition: opacity 0.45s ease, background 0.3s ease, color 0.3s ease;
   box-shadow: 0 1px 2px rgba(38, 30, 20, 0.16), 0 5px 12px -5px rgba(38, 30, 20, 0.4);

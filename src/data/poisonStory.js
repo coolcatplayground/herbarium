@@ -5,7 +5,7 @@
 // page: a honeybee breaks down nicotine (du Rand et al. 2015), and its enzyme for that
 // works mostly in the fine tubes beside the gut and in the brain (Haas et al. 2023; all
 // the bees, wasps and ants they tried have it, 281 million years apart). Milkweed's poison sits
-// down in the sodium pump from outside, and in beetles, bugs, flies and
+// down in the sodium pump of most animals from outside, and in beetles, bugs, flies and
 // butterflies the very same spot of it has changed (Dobler et al. 2012). A monarch
 // caterpillar that stores more grows less (Agrawal et al. 2021), and it stores it
 // in its skin (Dreisbach et al. 2023).
@@ -32,7 +32,7 @@ export const { length: LENGTH, start } = layOut(CHAPTERS);
 // The three ways, as the page names them, and what they are called on the stage.
 export const WAYS = {
   detox: { animal: "bee", close: "cell", name: "Honeybee", inside: "Its enzyme" },
-  insensitivity: { animal: "bug", close: "nerve2", name: "Milkweed bug", inside: "Its pumps" },
+  insensitivity: { animal: "bug", close: "nerve2", name: "Milkweed bug", inside: "Its pumps beside those of most animals" },
   sequestration: { animal: "worm", close: "skin", name: "Monarch caterpillar", inside: "Its skin" },
 };
 export const DOSE = 5; // grains each time it is given
@@ -71,6 +71,15 @@ const BORN = {
   skin: every(keep + 4.9, 0.32, 18),
 };
 const RUNS = Object.fromEntries(Object.entries(BORN).map(([place, born]) => [place, born.map((b) => b * TEMPO)]));
+// The usual pumps come into the bug's picture later: the first three grains were not for them.
+const BESIDE = RUNS.nerve2.map((b, i) => (i < 3 ? Infinity : b));
+
+// The two locks beside each other. Their names hang between the pumps, where no grain
+// comes by; on a phone there is only one pump on each side, so there they stand below it.
+const LOCKS = [
+  ["most animals\nusual lock", 412, [583, 868]],
+  ["milkweed bug\nchanged lock", 1124, [953, 868]],
+];
 
 // Small paper labels: what a thing is, where it is in its painting, and from when to
 // when in its chapter. On an animal the place is given in the animal's own painting,
@@ -80,7 +89,7 @@ export const LABELS = {
   break: [["nicotine", "bee", 950, 676, 2.6, 4.5, [1100, 690]], ["enzyme", "cell", 1320, 560, 7.1, 11]],
   old: [["an unknown poison", "cell", 1318, 332, 4.3, 9.2, [1150, 158]]],
   key: [["pump", "nerve", 1190, 826, 2.2, 9.6], ["jammed", "nerve", 840, 372, 4, 9.6, [840, 350]]],
-  lock: [["poison in its blood", "bug", 800, 545, 2.5, 4.1, [900, 545]], ["changed spot", "nerve2", 1015, 432, 6.6, 10.8, [840, 318]]],
+  lock: [["poison in its hemolymph", "bug", 800, 545, 2.5, 4.1, [900, 545]], ...LOCKS.map(([name, x, tall]) => [name, "nerve2", x, 258, 7.1, 10.8, tall])],
   same: [["leaf beetle", "guests", 622, 470, 2.5, 7.8], ["milkweed bug", "guests", 700, 912, 3, 7.8], ["fly", "guests", 1345, 895, 3.5, 7.8], ["monarch", "guests", 1118, 84, 4, 7.8, [1100, 60]]],
   keep: [["pockets in its skin", "worm", 700, 700, 2.8, 5.5, [700, 740]], ["stored poison", "skin", 1010, 676, 8.2, 11.4]],
   price: [["stores little", "pair", 0, 0, 2.5, 8.1], ["stores much", "pair", 1, 0, 2.5, 8.1]],
@@ -88,7 +97,7 @@ export const LABELS = {
 // The same once an insect is the visitor's own.
 const PLACES = {
   cell: [["enzyme", "cell", 1320, 560]],
-  nerve2: [["changed spot", "nerve2", 1015, 432, 0, 0, [840, 318]]],
+  nerve2: LOCKS.map(([name, x, tall]) => [name, "nerve2", x, 258, 0, 0, tall]),
   skin: [["pockets in its skin", "skin", 1010, 676]],
   bee: [["kidney threads", "bee", 1085, 298, 0, 0, [1085, 236]]],
   worm: [["pockets in its skin", "worm", 700, 700, 0, 0, [700, 740]]],
@@ -104,12 +113,14 @@ export function storyAt(t, { yours } = {}) {
     chapter: chapterIn(CHAPTERS, t),
     stage: {
       place, depth: DEEP[here],
-      feeds: { bee: feed("bee"), cell: feed("cell", { unknown: RUNS.unknown }), nerve: feed("nerve"), bug: feed("bug"), nerve2: feed("nerve2"), worm: feed("worm"), skin: feed("skin") },
+      feeds: { bee: feed("bee"), cell: feed("cell", { unknown: RUNS.unknown }), nerve: feed("nerve"), bug: feed("bug"), nerve2: feed("nerve2", { beside: t < end ? BESIDE : [] }), worm: feed("worm"), skin: feed("skin") },
       // slowly nearer to the flower, and to where the poison goes
       push: t < brk + 4 ? 1 + 0.05 * ease(t / brk) : 1 + 0.03 * ease((t - end) / 5.2),
       lean: t < end ? along([[brk + 2.2, 0], [brk + 4.9, 0.55], [key, 0.55], [key + 1.8, 0], [lock + 2.2, 0], [lock + 4.4, 0.25], [same, 0.25], [same + 1.8, 0], [keep + 2.5, 0], [keep + 5.8, 0.24], [price + 2.5, 0.24], [price + 4.8, 0]], t) : 0,
       windows: along([[same + 2.1, 0], [same + 4.5, 4]], t, clamp),
       same: along([[same + 4.7, 0], [same + 5.5, 1]], t),
+      // how far the usual pumps have come in beside the bug's
+      beside: along([[lock + 5.9, 0], [lock + 7, 1]], t, clamp),
       // two caterpillars of the same age, one of them with much in its skin
       grown: [along([[price + 1.5, 0.42], [price + 7.2, 0.98]], t), along([[price + 1.5, 0.42], [price + 7.2, 0.64]], t)],
       // how much is in the insect, as long as the whole of it is in sight
@@ -122,18 +133,24 @@ export function storyAt(t, { yours } = {}) {
 export function liveAt({ depth, values }) {
   const { way: chosen = "detox", dose = 0 } = values ?? {}, { animal, close } = WAYS[chosen];
   const place = depth <= 0 ? ["flower"] : depth < 1 ? ["flower", animal, depth, "in"] : depth === 1 ? [animal] : depth < 2 ? [animal, close, depth - 1, "in"] : [close];
-  return { live: true, depth, place, way: chosen, dose, push: 1, lean: 0 };
+  return { live: true, depth, place, way: chosen, dose, push: 1, lean: 0, beside: clamp((depth - 1.6) / 0.4) };
 }
 
 const SHORTLY = {
   detox: ["Break it", "The enzyme takes every grain apart, as long as it knows the poison."],
-  insensitivity: ["Change the lock", "The poison goes round in its blood, and finds no lock it could jam."],
+  insensitivity: ["Change the lock", "The poison goes round in its hemolymph, and finds no lock it could jam."],
   sequestration: ["Keep it", "Grain by grain it goes into the skin, and stays there."],
 };
 const BEFORE = {
   detox: ["Honeybee", "Give it some poison, and watch the fine threads beside its gut."],
   insensitivity: ["Milkweed bug", "Give it some poison, and look at its pumps."],
   sequestration: ["Monarch caterpillar", "Give it some poison, and watch the pockets in its skin."],
+};
+
+// The bug's pumps stand beside the usual ones, so there is something to compare.
+const COMPARED = {
+  before: ["Milkweed bug", "Left: the pump most animals have. Right: its own. Give both some poison."],
+  after: ["Change the lock", "On the left the poison fits and jams the pump. On the right it does not fit."],
 };
 
 // Everything the player needs to know about this story (see stage/CaseStory.jsx).
@@ -171,6 +188,7 @@ export const STORY = {
   hint({ view, told, values }) {
     const chosen = values?.way ?? "detox";
     if (values?.dose >= MOST.sequestration && chosen === "sequestration") return ["Full", "Ten pockets, ten grains. A bird that bites it now will not do so twice."];
+    if (view === "inside" && chosen === "insensitivity") return values?.dose > 0 ? COMPARED.after : COMPARED.before;
     if (values?.dose > 0) return SHORTLY[chosen];
     if (view === "flower" && !told) return ["A toxic flower", "Three insects that can live with a poison like this, each in its own way."];
     return BEFORE[chosen];

@@ -73,7 +73,7 @@ const STRATEGIES = [
       },
       {
         tag: "Trade-off",
-        text: "This only closes off the one lock the toxin was using. The toxin is still absorbed into the body and still circulating \u2014 if it can harm the insect through any other route, insensitivity at this one site does nothing to stop it.",
+        text: "This only closes off the one lock the toxin was using. The toxin is still absorbed into the body and still circulating in the hemolymph, the fluid insects have in place of blood \u2014 if it can harm the insect through any other route, insensitivity at this one site does nothing to stop it.",
       },
     ],
     examples: [

@@ -20,7 +20,7 @@ const window_ = () => (
 );
 
 // What has become of it so far. `n` grains are inside at this moment.
-const count = (way, dose, n) => ({ detox: `broken ${Math.max(0, dose * DOSE - n)}`, insensitivity: `in its blood ${n}`, sequestration: `stored ${n}` })[way];
+const count = (way, dose, n) => ({ detox: `broken ${Math.max(0, dose * DOSE - n)}`, insensitivity: `in its hemolymph ${n}`, sequestration: `stored ${n}` })[way];
 
 // way: which of the three; dose: how often it was given poison
 // onStart: the story begins, and ends at an insect that has not been given any yet

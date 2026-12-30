@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { CHAPTERS, DOSE, LABELS, LENGTH, MOST, SOURCES, STORY, WAYS, liveAt, start, storyAt } from "./poisonStory";
 import { BROKEN, KEPT, ROOM, STAYS, atNerve, inBee, inBug, inCell, inSkin, inWorm, inside, onWay, pumping } from "../components/poison/life";
-import { CELL, NERVE, SKIN, WORM } from "../components/poison/places";
+import { CELL, NERVE, SKIN, WORM, both } from "../components/poison/places";
 import recording from "./poisonVoice.json";
 
 const every = (from, gap, n) => Array.from({ length: n }, (_, i) => from + i * gap);
@@ -131,6 +131,44 @@ describe("the poison on its way", () => {
       expect(Math.max(...jam)).toBe(0);
       for (const b of balls) expect(b.at[1], `a grain at ${t.toFixed(1)}`).toBeLessThan(NERVE.seat - 40);
     }
+  });
+
+  it("comes to the usual pump and to the bug's own at once, and stays only in the usual one", () => {
+    const born = every(0, 0.75, 30), order = [0, 1, 2];
+    for (const tall of [false, true]) {
+      const { line, common, changed } = both(tall);
+      common.forEach((x, j) => expect(line - x).toBe(changed[j] - line));
+      for (let t = 0; t < 30; t += 0.1) {
+        const left = atNerve(t, born, { changed: false, pumps: common, order, mirror: -1 }), right = atNerve(t, born, { changed: true, pumps: changed, order });
+        // one grain in each lock, and never a second
+        expect(left.balls.length).toBeLessThanOrEqual(common.length);
+        expect(Math.max(...right.jam)).toBe(0);
+        // the two come down as in a mirror, and the one that fits gets a little deeper
+        if (t < 1.95) {
+          expect(line - left.balls[0].at[0]).toBeCloseTo(right.balls[0].at[0] - line);
+          expect(left.balls[0].at[1] - right.balls[0].at[1]).toBeLessThanOrEqual(NERVE.seat - NERVE.rim);
+        }
+        for (const b of left.balls) expect(b.at[0], `a grain on the left at ${t.toFixed(1)}`).toBeLessThan(line - 60);
+      }
+      expect(atNerve(30, born, { changed: false, pumps: common, order, mirror: -1 }).jam).toEqual(common.map(() => 1));
+    }
+  });
+
+  it("jams the usual pump while the voice says that the key no longer fits", () => {
+    const said = recording.words.lock.at(-1), look = (s) => storyAt(start.lock + s).stage, { common } = both(false);
+    const jammed = (s) => { const { now, beside } = look(s).feeds.nerve2; return atNerve(now, beside, { changed: false, pumps: common, order: [0, 1, 2], mirror: -1 }).jam; };
+    expect(look(5.8).beside).toBe(0);
+    expect(look(7.05).beside).toBe(1);
+    // the line has come to rest before the first grain gets there
+    expect(Math.max(...jammed(7.1))).toBe(0);
+    expect(jammed(said + 0.4)[0]).toBeGreaterThan(0.9);
+    expect(jammed(10.8)).toEqual([1, 1]);
+  });
+
+  it("speaks of hemolymph, because insects have no blood", () => {
+    const told = [CHAPTERS, LABELS, ...Object.keys(WAYS).flatMap((way) => [0, 1].flatMap((dose) => ["flower", "insect", "inside"].map((view) => STORY.hint({ view, values: { way, dose } }))))];
+    expect(JSON.stringify(told)).not.toMatch(/blood/i);
+    expect(JSON.stringify(told)).toMatch(/hemolymph/);
   });
 
   it("lets a pump send three out and two in, and nothing any more once it is jammed", () => {

@@ -145,7 +145,8 @@ export default function CaseStory({ story, spoken, engine: fetchEngine, paint = 
     const list = story.labels({ shape: p.tall ? "tall" : "wide", chapter: n.telling ? c.id : null, depth: n.telling ? st.depth : n.to, values: p.values });
     tags.current.forEach((el, i) => {
       if (!el) return;
-      const it = list[i], on = it && story.rests(st) && (!n.telling || (local > it[3] && local < it[4]));
+      // no names on a picture whose painting is still on its way
+      const it = list[i], on = it && story.rests(st) && engine.current.arrived !== false && (!n.telling || (local > it[3] && local < it[4]));
       el.dataset.on = Boolean(on);
       if (!on) return;
       // a label stays whole, also when what it names is half out of the picture

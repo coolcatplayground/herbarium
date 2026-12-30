@@ -5,7 +5,7 @@
 
 import { fetchPicture } from "../stage/easel";
 import { createPictures } from "../stage/pictures";
-import { BEE, BUG, CELL, GUESTS, NERVE, PARTS, STANDS, WORM, closer, on, stand } from "./places";
+import { BEE, BUG, CELL, GUESTS, NERVE, PARTS, STANDS, WORM, both, closer, on, stand } from "./places";
 import { atNerve, inBee, inBug, inCell, inSkin, inWorm, pumping } from "./life";
 
 const NOW = ["flower", "meadow", "bee", "parts"], LATER = ["cell", "nerve", "bug", "guests", "leaf", "worm", "skin"];
@@ -36,15 +36,13 @@ export function createStage(canvas, art, { tall = false, onLost }) {
       add.sprite("parts", changed ? PARTS.step : PARTS.half, { x: x + side * (w / 2 - 2 * k + Math.abs(a) * 60 * k), y, w, turn: a, flip: side > 0, grey: 0.7 * jam, bright: 1 - 0.22 * jam, clear });
     }
   }
-  const nerve = (changed) => ({
-    ground: "nerve", needs: ["parts"], wave: 0.25,
-    camera: () => (tall ? { x: 1015, y: 552, zoom: 1.03 } : { x: 768, y: 560, zoom: 1.5 }),
-    paint(add, st, time) {
-      const feed = st.feeds?.[changed ? "nerve2" : "nerve"] ?? { now: time, born: [] }, { jam, balls } = atNerve(feed.now, feed.born, { changed });
-      NERVE.pumps.forEach((x, j) => pump(add, x, NERVE.middle, { changed, jam: jam[j], ...pumping(feed.now, j, jam[j] > 0.02 ? -Infinity : Infinity) }));
-      for (const b of balls) ball(add, b);
-    },
-  });
+  // pumps in the wall of a nerve, at work, and the poison that comes to them
+  function wall(add, now, born, { pumps = NERVE.pumps, ...how }) {
+    const { jam, balls } = atNerve(now, born, { pumps, ...how });
+    pumps.forEach((x, j) => pump(add, x, NERVE.middle, { changed: how.changed, jam: jam[j], ...pumping(now, j, jam[j] > 0.02 ? -Infinity : Infinity) }));
+    for (const b of balls) ball(add, b);
+  }
+  const walls = both(tall), TURNS = [0, 1, 2];
   const beast = (name, near) => ({
     ground: "meadow", far: 0.4, needs: [name],
     camera({ st, aspect }) {
@@ -78,8 +76,28 @@ export function createStage(canvas, art, { tall = false, onLost }) {
         });
       },
     },
-    nerve: nerve(false),
-    nerve2: nerve(true),
+    nerve: {
+      ground: "nerve", needs: ["parts"], wave: 0.25,
+      camera: () => (tall ? { x: 1015, y: 552, zoom: 1.03 } : { x: 768, y: 560, zoom: 1.5 }),
+      paint(add, st, time) {
+        const { now, born } = st.feeds?.nerve ?? { now: time, born: [] };
+        wall(add, now, born, { changed: false });
+      },
+    },
+    // The bug's own, and then the usual one is drawn over the left of it, so that one sees
+    // what is different: the same pumps in the same time, and the same poison for both.
+    nerve2: {
+      ground: "nerve", needs: ["parts"], wave: 0.25,
+      // as much air at the edges of the picture as beside the line
+      camera: () => (tall ? { x: 768, y: 552, zoom: 1.35 } : { x: 768, y: 560, zoom: 1.44 }),
+      paint(add, st, time) {
+        const { now, born, beside = born } = st.feeds?.nerve2 ?? { now: time, born: [] }, { line, common, changed } = walls, k = smooth(st.beside ?? 0);
+        if (k < 1) wall(add, now, [], { changed: true, pumps: common });
+        // the name hangs between the two pumps: what does not fit goes off to the other sides
+        wall(add, now, born, { changed: true, pumps: changed, order: TURNS, off: tall ? undefined : [-1, 1] });
+        if (k > 0) add.beside(add.sides[0] - 12 + (line - add.sides[0] + 12) * k, () => wall(add, now, beside, { changed: false, pumps: common, order: TURNS, mirror: -1 }));
+      },
+    },
     bug: { ...beast("bug", BUG.door), paint(add, st, time) {
       animal(add, "bug", place.bug, time);
       const f = st.feeds?.bug;

@@ -82,12 +82,18 @@ export function inBug(now, born) {
   });
 }
 const DROP = 2.0; // seconds down to the pump
-// `changed`: the poison finds a step where it used to find a hollow
-export function atNerve(now, born, { changed }) {
-  const jam = NERVE.pumps.map(() => 0), balls = [], order = [2, 3, 1, 4, 0];
+// `changed`: the poison finds a step where it used to find a hollow. `order` says which of
+// the `pumps` each grain comes to, one after the other; where there is none, it passes by
+// out of sight. `mirror` -1 lets them come down the other way round, and `off` is the side
+// to which each pump sends off what does not fit (without it, now one and now the other).
+export function atNerve(now, born, { changed, pumps = NERVE.pumps, order = [2, 3, 1, 4, 0], mirror = 1, off }) {
+  const jam = pumps.map(() => 0), balls = [], taken = new Set();
   born.forEach((b, i) => {
-    const age = now - b, j = order[i % order.length], x = NERVE.pumps[j], from = [x + (own(i, 4) - 0.35) * 300, -70], goal = changed ? NERVE.rim : NERVE.seat;
-    if (age < 0) return;
+    const age = now - b, j = order[i % order.length], x = pumps[j], goal = changed ? NERVE.rim : NERVE.seat;
+    // a hollow holds one grain, and no other comes for it
+    if (age < 0 || x === undefined || taken.has(j)) return;
+    if (!changed) taken.add(j);
+    const from = [x + mirror * (own(i, 4) - 0.35) * 300, -70];
     if (age < DROP) {
       const k = age / DROP;
       balls.push({ at: [mix(from[0], x, smooth(k)), mix(from[1], goal, k * k * 0.35 + smooth(k) * 0.65)], turn: 0 });
@@ -101,7 +107,7 @@ export function atNerve(now, born, { changed }) {
     }
     // it cannot sit there: up again, over the side and off
     if (after > 5) return;
-    const side = own(i, 6) < 0.5 ? -1 : 1;
+    const side = off?.[j] ?? (own(i, 6) < 0.5 ? -1 : 1);
     balls.push({ at: [x + side * (24 + 74 * after) * smooth(after / 0.5), goal - 118 * Math.sin(Math.min(1, after / 1.1) * Math.PI) * Math.exp(-after * 0.5) - 58 * Math.max(0, after - 0.6)], turn: side * after * 0.6, clear: 1 - smooth((after - 3.4) / 1.6) });
   });
   return { jam, balls };
@@ -145,7 +151,7 @@ export function inSkin(now, born) {
   return born.slice(0, many * HEAP.length).flatMap((b, i) => {
     const age = now - b - 0.6, pocket = SKIN.pockets[i % many], next = i < many && born[i + many] !== undefined ? smooth((now - born[i + many] - KEPT + 0.5) / 0.5) : 0, [hx, hy] = HEAP[Math.floor(i / many)], [dx, dy] = i < many ? [mix(ALONE[0], hx, next), mix(ALONE[1], hy, next)] : [hx, hy], home = [pocket[0] + dx, pocket[1] + dy];
     if (age < 0) return [];
-    const k = clamp(age / (KEPT - 0.6)), from = [pocket[0] + (own(i, 8) - 0.5) * 260, SKIN.blood + 210], e = smooth(k);
+    const k = clamp(age / (KEPT - 0.6)), from = [pocket[0] + (own(i, 8) - 0.5) * 260, SKIN.hemolymph + 210], e = smooth(k);
     return [{ at: [mix(from[0], home[0], e) + 14 * Math.sin(age * 2.2 + i) * (1 - e), mix(from[1], home[1], k * 0.35 + e * 0.65)], size: 82, clear: 1 }];
   });
 }

@@ -21,7 +21,7 @@ export const BEE = {
   thread: [[980, 460], [984, 438], [992, 416], [1012, 396], [1048, 388], [1088, 394]],
   door: [1030, 402],
 };
-// round and round in the bug's blood
+// round and round in the bug's hemolymph, which insects have instead of blood
 export const BUG = { mouth: [455, 330], loop: [[520, 285], [660, 255], [850, 292], [1050, 352], [1195, 414], [1060, 424], [860, 392], [680, 332]], door: [760, 300] };
 // ten pockets under the caterpillar's skin, from its head to its tail
 export const WORM = { mouth: [1288, 418], bite: [1262, 440], neck: [1090, 400], pockets: [[973, 405], [910, 424], [845, 443], [780, 459], [713, 476], [647, 490], [580, 504], [510, 518], [441, 534], [374, 551]], door: [713, 476] };
@@ -33,7 +33,14 @@ export const CELL = { enzymes: [[600, 332], [840, 702], [1080, 332], [1320, 702]
 export const closer = (x) => 970 + (x - 960) * 0.86;
 // the pumps in the wall of a nerve
 export const NERVE = { pumps: [140, 490, 840, 1190, 1540], middle: 587, seat: 456, rim: 376 };
-export const SKIN = { pockets: [[888, 517], [650, 517], [1132, 517], [407, 517], [1373, 517], [163, 517]], blood: 900 };
+// Two walls side by side, parted by an upright line: on the left the pumps of most
+// animals, on the right the bug's own. They mirror each other, nearest the line first;
+// a phone sees one of each.
+export const both = (tall) => {
+  const line = 768, away = tall ? [185] : [182, 530];
+  return { line, common: away.map((x) => line - x), changed: away.map((x) => line + x) };
+};
+export const SKIN = { pockets: [[888, 517], [650, 517], [1132, 517], [407, 517], [1373, 517], [163, 517]], hemolymph: 900 };
 
 // four guests on one milkweed, and where the round window of each hangs
 export const GUESTS = [

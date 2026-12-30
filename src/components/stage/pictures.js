@@ -71,7 +71,8 @@ void main() {
 //   `far` is for a painting out of focus behind everything: it fills the stage whatever
 //   the camera does, and moves only so much along with it (0 to 1)
 //   `add` puts something into the picture: add.sprite(sheet, crop, { x, y, w, turn,
-//   clear, bright, grey, flip }) and add.disc(x, y, radius, clear)
+//   clear, bright, grey, flip }), add.disc(x, y, radius, clear) and add.beside(x, draw),
+//   a second picture up to an upright line; add.sides is where the picture ends
 // doors: where one scene is entered from another: { "bee>cell": [x, y] }
 export function createPictures(canvas, first, { tall = false, onLost = () => {}, scenes, doors, paper = [0.99, 0.98, 0.945], frame = [0.725, 0.56, 0.27] }) {
   const easel = createEasel(canvas, { ground: [FULL, GROUND], sprite: [SPRITE_V, SPRITE_F], disc: [SPRITE_V, DISC_F] }, { onLost });
@@ -118,8 +119,12 @@ export function createPictures(canvas, first, { tall = false, onLost = () => {},
       views[name] = uView;
       begin(s);
       const uGround = scene.far ? behind(uView, scene, { x: SIZE[0] / 2, y: SIZE[1] / 2, zoom: 1, ...scene.camera?.({ tall, aspect, st: {}, time }) }) : uView;
-      full(P.ground, { ...base, uView: uGround, uPic: pics[scene.ground] ?? always, uSize: SIZE, uTime: time, uWave: scene.wave ?? 0, uLight: scene.light ?? 1 });
-      over();
+      const ground = () => {
+        gl.disable(gl.BLEND);
+        full(P.ground, { ...base, uView: uGround, uPic: pics[scene.ground] ?? always, uSize: SIZE, uTime: time, uWave: scene.wave ?? 0, uLight: scene.light ?? 1 });
+        over();
+      };
+      ground();
       // things on one sheet that follow each other are drawn together
       const flush = () => {
         if (!list.length) return;
@@ -144,6 +149,25 @@ export function createPictures(canvas, first, { tall = false, onLost = () => {},
         disc(x, y, r, clear = 1) {
           if (clear > 0.004) put("disc", [x, y, r * 2.3, r * 2.3, 0, clear, 1, 0, 0, 0, 1, 1]);
         },
+        // The same ground once more, laid over all this from the left up to the upright
+        // line at x, with what `draw` adds. A bar parts the two, framed like the discs.
+        beside(x, draw) {
+          flush();
+          const { W } = easel.size, at = Math.round((0.5 + ((x - uView[0]) * uView[2]) / aspect) * W);
+          gl.enable(gl.SCISSOR_TEST);
+          gl.scissor(0, 0, Math.max(0, at), H);
+          ground();
+          draw();
+          flush();
+          for (const [wide, [r, g, b]] of [[4.5, frame], [3, paper]]) {
+            const half = Math.max(1, Math.round((wide * W) / css[0]));
+            gl.scissor(at - half, 0, half * 2, H);
+            gl.clearColor(r, g, b, 0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+          }
+          gl.disable(gl.SCISSOR_TEST);
+        },
+        sides: [-0.5, 0.5].map((k) => uView[0] + (k * aspect) / uView[2]),
       }, st, time);
       flush();
       end(s);
@@ -152,12 +176,16 @@ export function createPictures(canvas, first, { tall = false, onLost = () => {},
 
   // ---- one frame. `st.place` says where we are: [scene], or [from, to, how far, way],
   // where the way is "in" (into something), "out" (back from it) or "over" (across)
-  const there = (name) => pics[scenes[name].ground] && (scenes[name].needs ?? []).every((n) => pics[n]);
+  const missing = (name) => [scenes[name].ground, ...(scenes[name].needs ?? [])].filter((n) => !pics[n]), there = (name) => !missing(name).length;
+  // Until a scene has all its paintings, the last one that had them stands in for it.
+  let good = Object.keys(scenes)[0];
   function draw(st, to = null) {
     shown = st;
     views = {};
     let [a, b, k = 0, way = "over"] = st.place;
-    if (!b || k <= 0 || !there(b)) return easel.show([[paint(a, {}), 0, 0]], 0, st, time, to);
+    if (there(a)) good = a;
+    if (!b || k <= 0 || !there(b)) return easel.show([[paint(there(a) ? a : good, {}), 0, 0]], 0, st, time, to);
+    good = b;
     if (k >= 1 || !there(a)) return easel.show([[paint(b, {}), 0, 0]], 0, st, time, to);
     if (way === "over") return easel.show([[paint(a, {}), 0.8 * smooth(k * 2), 0], [paint(b, {}), 0.8 * smooth((1 - k) * 2), 0]], smooth((k - 0.22) / 0.56), st, time, to);
     // going out is going in, backwards
@@ -171,12 +199,19 @@ export function createPictures(canvas, first, { tall = false, onLost = () => {},
   return {
     prepared, resize, draw,
     get inside() { return all; },
+    // whether the place that was asked for is really the one in sight
+    get arrived() { return !shown || there(shown.place[0]); },
     step(dt) {
       time += dt;
       since += dt;
       if (came && !all && since > 0.06) {
         since = 0;
-        if (waiting.length) hang(...waiting.shift());
+        if (waiting.length) {
+          const [name, img] = waiting.shift(), wanted = shown?.place.find((x) => scenes[x] && !there(x));
+          // the scene somebody waits for comes up through the one that stood in for it
+          if (wanted && missing(wanted).join() === name) easel.keep((to) => draw(shown, to));
+          hang(name, img);
+        }
         all = !waiting.length;
       }
       easel.fade(dt);
