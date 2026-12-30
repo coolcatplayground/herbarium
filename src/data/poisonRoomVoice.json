@@ -62,129 +62,129 @@
    "words": [0, 0.48, 0.66, 0.92, 1.04, 1.14, 1.54, 1.8, 2.18, 2.82, 3.04, 3.2, 3.52, 3.86, 4.08, 4.64, 5, 5.2]
   },
   "bug-hint": {
-   "said": "Its nerves begin at a small pale knot in its chest. Hold the lens there.",
+   "said": "Its nerves meet in a small pale knot in its chest. Hold the lens there.",
    "from": 57.59,
-   "to": 62.67,
-   "words": [0, 0.2, 0.5, 0.88, 1.08, 1.18, 1.48, 1.94, 2.34, 2.56, 2.7, 3.58, 3.92, 4.06, 4.46]
+   "to": 62.55,
+   "words": [0, 0.2, 0.54, 0.88, 1.02, 1.12, 1.42, 1.86, 2.24, 2.42, 2.58, 3.45, 3.79, 3.93, 4.33]
   },
   "bug-1": {
    "said": "In most animals the poison fits into these pumps like a key, and jams them.",
-   "from": 63.67,
-   "to": 68.14,
+   "from": 63.55,
+   "to": 68.02,
    "words": [0, 0.14, 0.36, 0.96, 1.02, 1.4, 1.78, 1.98, 2.18, 2.52, 2.78, 2.9, 3.22, 3.64, 4.04]
   },
   "bug-2": {
    "said": "The milkweed bug lets the poison in. But its pumps have a slightly different shape, and the key no longer fits.",
-   "from": 69.14,
-   "to": 75.77,
+   "from": 69.02,
+   "to": 75.64,
    "words": [0, 0.14, 0.6, 0.96, 1.26, 1.46, 1.88, 2.71, 2.83, 2.97, 3.27, 3.49, 3.61, 4.01, 4.31, 4.85, 5.09, 5.19, 5.37, 5.61, 5.95]
   },
   "bug-3": {
    "said": "Beetles, bugs, flies and butterflies each found this on their own, by changing the very same spot.",
-   "from": 76.77,
-   "to": 82.47,
+   "from": 76.64,
+   "to": 82.34,
    "words": [0, 0.5, 0.98, 1.52, 1.58, 2.02, 2.5, 2.8, 2.96, 3.1, 3.26, 3.74, 4, 4.42, 4.6, 4.84, 5.14]
   },
   "worm-seek": {
    "said": "This caterpillar eats milkweed all day long. Where does all the poison go?",
-   "from": 83.47,
-   "to": 88.41,
+   "from": 83.34,
+   "to": 88.28,
    "words": [0, 0.18, 0.72, 1.06, 1.62, 2, 2.24, 3.09, 3.23, 3.41, 3.67, 3.83, 4.27]
   },
   "worm-hint": {
    "said": "Look along its side, just under the skin.",
-   "from": 89.41,
-   "to": 91.91,
+   "from": 89.28,
+   "to": 91.78,
    "words": [0, 0.22, 0.46, 0.72, 1.26, 1.54, 1.74, 1.9]
   },
   "worm-1": {
    "said": "It stores the poison in its skin. Whoever bites it gets a mouthful of poison.",
-   "from": 92.91,
-   "to": 98.22,
+   "from": 92.78,
+   "to": 98.1,
    "words": [0, 0.16, 0.54, 0.74, 1.22, 1.5, 1.66, 2.59, 2.91, 3.27, 3.49, 3.71, 3.89, 4.43, 4.59]
   },
   "worm-2": {
    "said": "That is not free. The more poison a caterpillar stores, the more slowly it grows.",
-   "from": 99.22,
-   "to": 104.8,
+   "from": 99.1,
+   "to": 104.68,
    "words": [0, 0.26, 0.48, 0.82, 1.83, 1.94, 2.12, 2.63, 2.83, 3.42, 4.05, 4.17, 4.31, 4.73, 4.92]
   },
   "bet": {
    "said": "Now all three get more and more of it. One of them shows no limit. Which one?",
-   "from": 105.8,
-   "to": 111.67,
+   "from": 105.68,
+   "to": 111.54,
    "words": [0, 0.26, 0.56, 0.86, 1.16, 1.5, 1.62, 1.86, 2.02, 2.65, 2.87, 2.95, 3.15, 3.53, 3.93, 4.88, 5.22]
   },
   "try-1": {
    "said": "This much they can all take.",
-   "from": 112.67,
-   "to": 114.51,
+   "from": 112.54,
+   "to": 114.38,
    "words": [0, 0.24, 0.54, 0.7, 0.88, 1.16]
   },
   "try-2": {
    "said": "Now every enzyme of the bee is busy, and every pocket of the caterpillar is full.",
-   "from": 115.51,
-   "to": 120.2,
+   "from": 115.38,
+   "to": 120.07,
    "words": [0, 0.24, 0.62, 1.06, 1.24, 1.34, 1.54, 1.74, 2.26, 2.54, 2.84, 3.24, 3.38, 3.48, 4.02, 4.2]
   },
   "try-3": {
    "said": "And still more comes. In the bee it goes on to the brain. The caterpillar lets it out with its droppings.",
-   "from": 121.2,
-   "to": 128.05,
+   "from": 121.07,
+   "to": 127.93,
    "words": [0, 0.16, 0.46, 0.72, 1.81, 1.97, 2.09, 2.29, 2.47, 2.73, 3.03, 3.17, 3.27, 4.21, 4.33, 4.91, 5.19, 5.39, 5.63, 5.87, 6.03]
   },
   "try-4": {
    "said": "The bug takes it all in, and its pumps run on. Three strengths were tested on it, and none was too much.",
-   "from": 129.05,
-   "to": 135.18,
+   "from": 128.93,
+   "to": 135.05,
    "words": [0, 0.12, 0.36, 0.68, 0.82, 1.02, 1.36, 1.54, 1.68, 2.02, 2.28, 3.06, 3.26, 3.66, 3.84, 4.2, 4.48, 4.74, 4.94, 5.16, 5.4, 5.56]
   },
   "right": {
    "said": "You saw it coming.",
-   "from": 136.18,
-   "to": 137.57,
+   "from": 136.05,
+   "to": 137.44,
    "words": [0, 0.18, 0.48, 0.66]
   },
   "wrong": {
    "said": "It was not the one you thought.",
-   "from": 138.57,
-   "to": 140.36,
+   "from": 138.44,
+   "to": 140.23,
    "words": [0, 0.14, 0.3, 0.6, 0.78, 0.96, 1.16]
   },
   "end-break": {
    "said": "Three ways, and none of them is the best one. Your own was the honeybee's.",
-   "from": 141.36,
-   "to": 146.11,
+   "from": 141.23,
+   "to": 145.98,
    "words": [0, 0.24, 0.6, 0.86, 1.06, 1.22, 1.4, 1.66, 1.82, 2.12, 2.88, 3.08, 3.44, 3.7, 3.84]
   },
   "end-lock": {
    "said": "Three ways, and none of them is the best one. Your own was the milkweed bug's.",
-   "from": 147.11,
-   "to": 152.12,
+   "from": 146.98,
+   "to": 152,
    "words": [0, 0.24, 0.6, 0.86, 1.06, 1.22, 1.4, 1.66, 1.82, 2.12, 2.88, 3.06, 3.4, 3.6, 3.76, 4.29]
   },
   "end-keep": {
    "said": "Three ways, and none of them is the best one. Your own was the caterpillar's.",
-   "from": 153.12,
-   "to": 158,
+   "from": 153,
+   "to": 157.87,
    "words": [0, 0.24, 0.6, 0.86, 1.06, 1.22, 1.4, 1.66, 1.82, 2.12, 2.88, 3.08, 3.44, 3.7, 3.82]
   },
   "end": {
    "said": "Three ways, and none of them is the best one.",
-   "from": 159,
-   "to": 161.58,
+   "from": 158.87,
+   "to": 161.46,
    "words": [0, 0.24, 0.6, 0.86, 1.06, 1.22, 1.4, 1.66, 1.82, 2.12]
   },
   "ask": {
    "said": "Which of them could live with Vileplume? Nobody has tried it yet. What do you think?",
-   "from": 162.58,
-   "to": 168.55,
+   "from": 162.46,
+   "to": 168.43,
    "words": [0, 0.26, 0.44, 0.66, 0.92, 1.22, 1.44, 2.58, 3.1, 3.4, 3.75, 3.95, 4.83, 5.05, 5.17, 5.27]
   },
   "filed": {
    "said": "Then the case stays open, with your theory in it.",
-   "from": 169.55,
-   "to": 172.28,
+   "from": 169.43,
+   "to": 172.15,
    "words": [0, 0.2, 0.34, 0.56, 0.86, 1.3, 1.66, 1.8, 2.2, 2.42]
   }
  }

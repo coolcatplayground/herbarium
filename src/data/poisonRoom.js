@@ -3,9 +3,10 @@
 // uses it is the same for every case (components/room/CaseRoom.jsx).
 //
 // The facts are those of the told story and of the page's own texts, with the same papers
-// behind them (see poisonStory.js). Two things are said here that are not said there: in the
-// bug the nerves begin at a knot in the chest, which is where all true bugs have it, and the
-// bug was tested at three strengths of the poison (Pokharel et al. 2021).
+// behind them (see poisonStory.js). Three things are said here that are not said there. The
+// nerves of the bug meet in one knot in its chest, and its changed pumps are slower ones: "the
+// strongly resistant subunits have reduced ion pumping activity" (both Herbertz et al. 2022).
+// And it was tested at three strengths of the poison (Pokharel et al. 2021).
 
 import { BEE, BUG, WORM, closer, on, row, seat } from "../components/poison/places.js";
 import { ROOM as POCKETS } from "../components/poison/life.js";
@@ -39,13 +40,13 @@ export const INSECTS = {
     name: "Honeybee", way: "breaks it", short: "Breaks it",
     find: [[1012, 398], [1062, 386]], behind: "cell", lens: { spot: [840, 640], span: 440 }, slide: { spot: [840, 702], span: 250 },
     after: "pick",
-    limit: "its speed", price: "It only breaks the poisons it knows.", pokemon: ["beedrill"], strategy: "detox",
+    limit: "its speed (our own conclusion)", price: "It only breaks the poisons it knows.", pokemon: ["beedrill"], strategy: "detox",
   },
   bug: {
     name: "Milkweed bug", way: "changed the lock", short: "Changed the lock",
     find: [[710, 384], [760, 372]], behind: "nerve2", lens: { spot: [938, 548], span: 580 }, slide: { spot: [938, 500], span: 380 },
     after: "guests",
-    limit: "none was found", price: "Mothers that ate it all their lives had fewer young.", pokemon: ["butterfree"], strategy: "insensitivity",
+    limit: "none was found", price: "Its changed pumps work more slowly.", pokemon: ["butterfree"], strategy: "insensitivity",
   },
   worm: {
     name: "Monarch caterpillar", way: "keeps it", short: "Keeps it",

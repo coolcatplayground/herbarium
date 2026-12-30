@@ -197,9 +197,10 @@
 .card[data-done] .card__row { gap: 8px; margin: 12px 0 0; }
 .card:not([data-done]) .slip-button { min-height: 32px; padding: 3px 12px 4px; border-radius: 7px; font-size: 0.86rem; }
 .card__row:empty { display: none; }
+.card__note { grid-area: mine; margin: 6px 0 0; font-size: 0.84rem; line-height: 1.35; color: var(--ink-soft); }
 /* the visitor's own hand */
-.card__mine { grid-row: 3; margin: 6px 0 0; font-family: var(--font-structural); font-size: 1.3rem; font-weight: 700; line-height: 1.1; color: #6b3a78; }
-.card:has(.card__mine) { grid-template: "title" auto "words" 1fr "mine" auto "row" auto / minmax(0, 1fr); }
+.card__mine { grid-area: mine; margin: 6px 0 0; font-family: var(--font-structural); font-size: 1.3rem; font-weight: 700; line-height: 1.1; color: #6b3a78; }
+.card:has(.card__mine, .card__note) { grid-template: "title" auto "words" 1fr "mine" auto "row" auto / minmax(0, 1fr); }
 .card__row .enamel-button { min-height: 44px; padding: 9px 20px 10px; font-size: 0.95rem; }
 
 /* ---- the guess: three things to choose from ---- */
@@ -409,6 +410,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .card { position: static; width: auto; max-width: 640px; height: 100%; margin: 0 auto; padding: 20px 22px max(16px, env(safe-area-inset-bottom)); background: none; box-shadow: none; }
   .card[data-between] { display: grid; }
   .card, .card[data-done], .card:has(.petal__track) { grid-template: "title" auto "words" 1fr "track" auto "row" auto / minmax(0, 1fr); min-height: 0; }
+  .card:has(.card__mine, .card__note) { grid-template: "title" auto "words" auto "mine" 1fr "row" auto / minmax(0, 1fr); }
   .card__row, .card[data-done] .card__row { gap: 8px; margin: 12px 0 0; }
   .card:not([data-done]) .slip-button { font-size: 0.95rem; }
   .card__title { margin-bottom: 6px; font-size: clamp(1.24rem, 6vw, 1.7rem); }

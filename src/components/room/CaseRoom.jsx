@@ -531,6 +531,7 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
               <p key={watching ? chapter : shown} ref={scrub === null && !between ? said : null} className="card__words" data-aloud={!quiet && scrub === null && beat.id !== "drop"}>
                 {l.say?.split(" ").map((w, i) => <span key={i}>{w} </span>)}
               </p>
+              {l.note && <p className="card__note">{l.note}</p>}
               {beat.id === "wrong" && scrub === null && <p className="card__mine">my bet: the {INSECTS[log.bet]?.name.toLowerCase()}</p>}
               {watching && (
                 <ol className="petal__track" ref={track}>

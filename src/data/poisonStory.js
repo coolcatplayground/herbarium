@@ -254,6 +254,7 @@ export const STORY = {
 export const SOURCES = [
   { says: "How a honeybee breaks down the nicotine in its food, and how much real nectar holds", who: "du Rand et al.", year: 2015, journal: "Scientific Reports", doi: "10.1038/srep11779" },
   { says: "What more nicotine than that does to honeybees", who: "Köhler et al.", year: 2012, journal: "Journal of Insect Physiology", doi: "10.1016/j.jinsphys.2011.12.002" },
+  { says: "Where the nerves of the milkweed bug meet, which pumps are in them, and that the changed ones work more slowly", who: "Herbertz et al.", year: 2022, journal: "Cell and Tissue Research", doi: "10.1007/s00441-022-03580-6" },
   { says: "How the milkweed bug grows when there is more and more of the poison in its food", who: "Pokharel et al.", year: 2021, journal: "Ecology and Evolution", doi: "10.1002/ece3.8402" },
   { says: "Where a monarch caterpillar keeps the poison: in the cells of its skin", who: "Dreisbach et al.", year: 2023, journal: "Molecular Ecology Resources", doi: "10.1111/1755-0998.13786" },
   { says: "How much of it a monarch can keep, and what becomes of the rest", who: "Jones et al.", year: 2019, journal: "Journal of Chemical Ecology", doi: "10.1007/s10886-019-01055-7" },
