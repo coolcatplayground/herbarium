@@ -11,6 +11,12 @@ import { clamp, createEasel, mix } from "./easel";
 
 export const SIZE = [1536, 1024];
 const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
+// Above and below, the painting ends, and past its edge there would only be stripes. So no
+// camera looks further than that, whatever its scene asks for, nor where water moves it.
+export function within(y, zoom, wave = 0) {
+  const half = Math.min(SIZE[1] / 2, SIZE[1] / 2 / zoom + 4.2 * wave);
+  return clamp(y, half, SIZE[1] - half);
+}
 
 const GROUND = `${HEAD}${NOISE}
 in vec2 vUv; out vec4 o;
@@ -105,7 +111,8 @@ export function createPictures(canvas, first, { tall = false, onLost = () => {},
   function view(name, st, { near = 0, door = null, come = 0 } = {}) {
     const c = { x: SIZE[0] / 2, y: SIZE[1] / 2, zoom: 1, ...scenes[name].camera?.({ tall, aspect, st, time }) }, z = c.zoom * Math.exp(Math.log(5) * smooth(near)) * (1 + 1.1 * come * come), aim = door ? 1 - (c.zoom / z) ** 1.7 : 0;
     const x = mix(c.x, door?.[0] ?? c.x, aim) + 2.2 * Math.sin(time * 0.23), y = mix(c.y, door?.[1] ?? c.y, aim) + 1.6 * Math.cos(time * 0.19);
-    return [x, y, z / SIZE[1]];
+    // what is far behind everything has its own way of filling the stage
+    return [x, scenes[name].far ? y : within(y, z, scenes[name].wave), z / SIZE[1]];
   }
   function behind([x, y, k], { far }, rest) {
     const cover = Math.max(1, (aspect * SIZE[1]) / SIZE[0]) * 1.04, near = (k * SIZE[1]) / rest.zoom, zoom = cover * near ** far, room = [SIZE[0] / 2 - (512 * aspect) / zoom, SIZE[1] / 2 - 512 / zoom];
