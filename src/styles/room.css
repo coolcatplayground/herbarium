@@ -277,9 +277,12 @@ button.pane:is(:hover, :focus-visible) { background: rgba(255, 246, 214, 0.2); o
 .pane__plate span { font-size: 0.95rem; }
 .pane__plate .pane__choose { font-family: var(--font-structural); font-size: 1.2rem; font-weight: 700; line-height: 1.15; color: #6b3a78; }
 .pane__mine { position: absolute; left: calc(50% + 78px); top: 148px; padding: 0 12px 2px; border-radius: 3px; background: #efe6f2; color: #6b3a78; font-family: var(--font-structural); font-size: 1.24rem; font-weight: 700; line-height: 1.3; white-space: nowrap; box-shadow: 0 4px 8px rgba(24, 16, 6, 0.25); transform: translateX(-50%) rotate(-3deg); }
-/* what came of it: the slip becomes a plate of enamel */
-.pane__plate { transition: background 0.4s ease; }
-.pane__plate[data-over] { border-radius: 9px; background: var(--enamel); box-shadow: var(--enamel-line), 0 12px 22px -8px rgba(6, 10, 6, 0.8); }
+/* the verdict: the paper turns to enamel */
+.pane__plate { isolation: isolate; transition: border-radius 0.45s ease; }
+.pane__plate::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--enamel); box-shadow: var(--enamel-line), 0 12px 22px -8px rgba(6, 10, 6, 0.8); opacity: 0; transition: opacity 0.45s ease; }
+.pane__plate :is(strong, span) { transition: color 0.45s ease; }
+.pane__plate[data-over] { border-radius: 9px; }
+.pane__plate[data-over]::before { opacity: 1; }
 .pane__plate[data-over] strong { color: #ecd394; }
 .pane__plate[data-over] span { font-weight: 700; color: #fff8e6; }
 

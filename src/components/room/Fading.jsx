@@ -20,6 +20,7 @@ export default function Fading({ as: Piece = "div", ref: outer, leaves = FADE, l
       copy.classList.add("fading");
       Object.assign(copy.style, { position: "absolute", left: `${left}px`, top: `${top}px`, right: "auto", bottom: "auto", width: `${width}px`, height: `${height}px`, margin: 0 });
       home.append(copy);
+      queueMicrotask(() => it.isConnected && copy.remove()); // it did not leave after all (StrictMode tries every effect twice)
       const gone = () => copy.remove();
       copy.animate(how.current.leaves, { duration: how.current.lasts, easing: "ease-out", fill: "forwards" }).finished.then(gone, gone);
     };

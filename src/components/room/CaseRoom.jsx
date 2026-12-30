@@ -395,6 +395,8 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
     setScrub(t);
   };
 
+  // all paper is one sheet on a phone: old words are off it before the new ones can be read
+  const away = below ? 120 : undefined;
   const seeking = beat.id.endsWith("-seek") || beat.id.endsWith("-hint"), trial = step === 3, watching = beat.id === "watch", between = beat.id === "come" || beat.id === "into" || beat.id === "drop";
   const shown = scrub !== null ? play.trialLine(scrub) : between ? play.around(beat) : beat.id, l = watching ? WATCH.chapters[chapter] : play.line(shown), plain = ready === "never";
   const runs = !watching && !between && beat.id !== "kept" && !waits(beat.id);
@@ -486,7 +488,7 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
         )}
       </div>
       {step === 2 && !watching && (
-        <Fading className="tray" role="group" aria-label="What you have found">
+        <Fading className="tray" lasts={away} role="group" aria-label="What you have found">
           {ORDER.map((who) => (
             <Slide key={who} insect={INSECTS[who]} who={who} found={log.found.includes(who) && !(beat.id === "drop" && beat.who === who)} here={beat.who === who} ring={(el) => void (rings.current[who] = el)} />
           ))}
@@ -518,7 +520,7 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
 
       <div className="caseroom__sheet">
         {beat.id === "intro" ? (
-          <Fading as="section" className="opening-card">
+          <Fading as="section" className="opening-card" lasts={away}>
             <p className="opening-card__case">Case {ROOM.number}</p>
             <h2>{ROOM.asks}</h2>
             <p>{log.filed ? "You have put this case away once. It is still open, and so is your file." : ROOM.about}</p>
@@ -530,7 +532,7 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
           </Fading>
         ) : (
           <div className="slips" aria-live={quiet ? "polite" : "off"}>
-            <Fading as="section" ref={slip} className="card" key={shown.replace("-hint", "-seek")} data-large={step === 1 || undefined} data-between={between || undefined} data-done={beat.id === "try-2" || beat.id === "right" || beat.id === "wrong" || watching || undefined}>
+            <Fading as="section" ref={slip} className="card" lasts={away} key={shown.replace("-hint", "-seek")} data-large={step === 1 || undefined} data-between={between || undefined} data-done={beat.id === "try-2" || beat.id === "right" || beat.id === "wrong" || watching || undefined}>
               <h2 className="card__title">{l.title}</h2>
               <p key={watching ? chapter : shown} ref={scrub === null && !between ? said : null} className="card__words" data-aloud={!quiet && scrub === null && beat.id !== "drop"}>
                 {l.say?.split(" ").map((w, i) => <span key={i}>{w} </span>)}
@@ -552,7 +554,7 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
         )}
 
         {(beat.id === "guess" || beat.id === "kept") && (
-          <Fading className="guesses" role="group" aria-label="Your guess" data-kept={beat.id === "kept" || undefined}>
+          <Fading className="guesses" lasts={away} role="group" aria-label="Your guess" data-kept={beat.id === "kept" || undefined}>
             {GUESSES.map((g) => (
               <button key={g.key} type="button" className="guess" aria-pressed={log.guess === g.key} data-kept={(beat.id === "kept" && log.guess === g.key) || undefined} onClick={() => { writeCase(ROOM.key, { guess: g.key }); go({ id: "kept" }); }}>
                 <img src={painted(`room/way-${g.key}.webp`)} alt="" />
@@ -566,7 +568,7 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
           </Fading>
         )}
         {trial && (
-          <Fading as="label" className="scale" ref={scale}>
+          <Fading as="label" className="scale" ref={scale} lasts={away}>
             <span className="scale__name">How much of the poison</span>
             <input type="range" min="0" max={TRIAL.end} step="0.05" value={scrub ?? undefined} defaultValue={undefined} aria-label="How much of the poison" disabled={!["try-2", "right", "wrong"].includes(beat.id)} onChange={shift} />
             <span className="scale__rail" aria-hidden="true"><i /><b style={{ left: `${(TRIAL.more / TRIAL.end) * 100}%` }}>enough</b><b style={{ left: `${(TRIAL.more / TRIAL.end) * 100}%` }}>more</b></span>
