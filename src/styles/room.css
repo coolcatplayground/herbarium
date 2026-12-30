@@ -270,8 +270,10 @@
 /* ---- the trial: three windows side by side ---- */
 .caseroom__panes { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); }
 .pane { position: relative; padding: 0; border: 0; background: none; color: var(--ink); font-family: var(--font-body); text-align: center; }
-.pane__press { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer; transition: background 0.25s ease; }
-.pane__press:is(:hover, :focus-visible) { background: rgba(255, 246, 214, 0.2); outline-offset: -8px; }
+.pane__press { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer; outline-offset: -8px; }
+/* the light on the one that is pointed at: it lies on the window, so it can still fade when the button has gone */
+.pane::before { content: ""; position: absolute; inset: 0; background: rgba(255, 246, 214, 0.2); opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+.pane:has(.pane__press:is(:hover, :focus-visible))::before { opacity: 1; }
 .pane__plate { position: absolute; left: 50%; top: 100px; display: grid; width: max-content; max-width: calc(100% - 32px); min-width: 208px; padding: 9px 20px 11px; border-radius: 4px 4px 10px 4px; background: var(--slip); box-shadow: var(--slip-shadow); line-height: 1.25; transform: translateX(-50%); animation: card-in 0.5s ease 0.9s backwards; }
 .pane__plate strong { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; color: var(--botanical-green-deep); }
 .pane__plate span { font-size: 0.95rem; line-height: var(--line, 1.4rem); animation: petal-come 0.35s ease; }
