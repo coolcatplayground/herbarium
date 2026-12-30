@@ -270,12 +270,12 @@
 /* ---- the trial: three windows side by side ---- */
 .caseroom__panes { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); }
 .pane { position: relative; padding: 0; border: 0; background: none; color: var(--ink); font-family: var(--font-body); text-align: center; }
-button.pane { cursor: pointer; transition: background 0.25s ease; }
-button.pane:is(:hover, :focus-visible) { background: rgba(255, 246, 214, 0.2); outline-offset: -8px; }
+.pane__press { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: none; cursor: pointer; transition: background 0.25s ease; }
+.pane__press:is(:hover, :focus-visible) { background: rgba(255, 246, 214, 0.2); outline-offset: -8px; }
 .pane__plate { position: absolute; left: 50%; top: 100px; display: grid; width: max-content; max-width: calc(100% - 32px); min-width: 208px; padding: 9px 20px 11px; border-radius: 4px 4px 10px 4px; background: var(--slip); box-shadow: var(--slip-shadow); line-height: 1.25; transform: translateX(-50%); animation: card-in 0.5s ease 0.9s backwards; }
 .pane__plate strong { font-family: var(--font-display); font-size: 1.12rem; font-weight: 600; color: var(--botanical-green-deep); }
-.pane__plate span { font-size: 0.95rem; }
-.pane__plate .pane__choose { font-family: var(--font-structural); font-size: 1.2rem; font-weight: 700; line-height: 1.15; color: #6b3a78; }
+.pane__plate span { font-size: 0.95rem; line-height: var(--line, 1.4rem); animation: petal-come 0.35s ease; }
+.pane__plate .pane__choose { font-family: var(--font-structural); font-size: 1.2rem; font-weight: 700; color: #6b3a78; }
 .pane__mine { position: absolute; left: calc(50% + 78px); top: 148px; padding: 0 12px 2px; border-radius: 3px; background: #efe6f2; color: #6b3a78; font-family: var(--font-structural); font-size: 1.24rem; font-weight: 700; line-height: 1.3; white-space: nowrap; box-shadow: 0 4px 8px rgba(24, 16, 6, 0.25); transform: translateX(-50%) rotate(-3deg); }
 /* the verdict: the paper turns to enamel */
 .pane__plate { isolation: isolate; transition: border-radius 0.45s ease; }
@@ -534,7 +534,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .pick:nth-child(3) .pick__name { left: 16%; }
   /* no room for both of them beside the slip */
   .caseroom:is([data-beat="bug-1"], [data-beat="bug-2"]) .petal__tag { visibility: hidden; }
-  .pane__plate { top: 68px; min-width: 0; padding: 4px 12px 5px; }
+  .pane__plate { --line: 1.15rem; top: 68px; min-width: 0; padding: 4px 12px 5px; }
   .pane__plate strong { font-size: 0.92rem; }
   .pane__plate span { font-size: 0.8rem; }
   .pane__mine { top: 104px; }
@@ -618,7 +618,7 @@ body.room-only .case-panels { opacity: 0; pointer-events: none; }
   .pick:nth-child(odd) .pick__name { left: calc(100% + 6px); }
   .pick:nth-child(even) .pick__name { left: auto; right: calc(100% + 4px); }
   .caseroom__panes { grid-template-columns: none; grid-template-rows: 42% 29% 29%; }
-  .pane__plate { left: 10px; top: auto; bottom: 8px; min-width: 0; padding: 4px 11px 5px; text-align: left; transform: none; }
+  .pane__plate { --line: 1.25rem; left: 10px; top: auto; bottom: 8px; min-width: 0; padding: 4px 11px 5px; text-align: left; transform: none; }
   .pane__plate strong { font-size: 0.94rem; }
   .pane__plate span { font-size: 0.84rem; }
   .pane__mine { left: auto; right: 10px; top: auto; bottom: 10px; font-size: 1.06rem; transform: rotate(-3deg); }
@@ -648,7 +648,7 @@ body.room-only .case-panels { opacity: 0; pointer-events: none; }
   .caseroom__to { display: none; }
   .scale__name { display: none; }
   .card__note { margin-top: 3px; font-size: 0.76rem; }
-  .pane__plate { padding: 3px 9px 4px; }
+  .pane__plate { --line: 1.2rem; padding: 3px 9px 4px; }
   .pane__plate strong { font-size: 0.84rem; }
   .pane__plate span { font-size: 0.74rem; }
   .folder-open__tabs button { padding: 5px 3px 7px; font-size: 0.8rem; }

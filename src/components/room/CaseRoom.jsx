@@ -473,15 +473,17 @@ export default function CaseRoom({ play, pages, origin, engine: fetchEngine, onC
         {trial && (
           <Fading className="caseroom__panes">
             {ORDER.map((who) => {
-              const over = beat.id === "right" || beat.id === "wrong", Pane = beat.id === "bet" ? "button" : "div";
+              const over = beat.id === "right" || beat.id === "wrong";
               return (
-                <Pane key={who} className="pane" style={plain ? { backgroundImage: `url(${painted(play.plainAt({ id: `${who}-1`, who }))})` } : undefined} {...(beat.id === "bet" && { type: "button", onClick: () => { writeCase(ROOM.key, { bet: who }); go({ id: "try-1" }); } })}>
+                <div key={who} className="pane" style={plain ? { backgroundImage: `url(${painted(play.plainAt({ id: `${who}-1`, who }))})` } : undefined}>
                   <span className="pane__plate" data-over={(over && scrub === null) || undefined}>
                     <strong>{INSECTS[who].name}</strong>
                     {beat.id === "bet" ? <span className="pane__choose">this one?</span> : over && scrub === null ? <span>{play.VERDICT[who]}</span> : <span key="now" ref={(el) => void (states.current[who] = el)}>{play.standing(who, scrub ?? 0)}</span>}
                   </span>
                   {log.bet === who && beat.id !== "bet" && <span className="pane__mine">my bet</span>}
-                </Pane>
+                  {/* over all of it, and gone once the bet is made: the plate itself stays */}
+                  {beat.id === "bet" && <button type="button" className="pane__press" aria-label={`${INSECTS[who].name}, this one`} onClick={() => { writeCase(ROOM.key, { bet: who }); go({ id: "try-1" }); }} />}
+                </div>
               );
             })}
           </Fading>
