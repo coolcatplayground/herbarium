@@ -243,18 +243,16 @@ export function createStage(canvas, art, { tall = false, light = false, lens = f
   // ---- nine plants on one plain: where each stands ([x, y] in stage heights) and how large
   // it is. On an upright stage they stand in three rows, and the ground goes up higher.
   function fieldOf(a = aspect) {
-    if (tall && css[1] < 330) {
-      // the smallest phones: hardly room for three rows with a name over each
-      const gap = Math.min(0.36, (a * 0.9) / 3), k = 0.138 / 622;
-      return { ground: groundAt([0, 0], k, 1, a, Math.max(0.00218, (a * 1.03) / 1536)), spots: [0.125, -0.132, -0.388].flatMap((y) => [-1, 0, 1].map((i) => ({ foot: [i * gap + 0.03, y], k }))) };
-    }
     if (tall) {
-      const gap = Math.min(0.34, (a * 0.94) / 3), rows = [[0.13, 0.92], [-0.15, 0.96], [-0.432, 1]], k = Math.min(gap * 0.76, 0.215) / 622;
-      return { ground: groundAt([0, 0], k, 1, a, Math.max(0.00218, (a * 1.03) / 1536)), spots: rows.flatMap(([y, size]) => [-1, 0, 1].map((i) => ({ foot: [i * gap, y], k: k * size }))) };
+      // between the bar above and the sheet below three rows, in each a line for the name of the
+      // walls, the plants, and a line for what becomes of them; the lines are as high as letters
+      const [w, h] = css, small = w < 375 || h < 300, from = w > 600 ? 78 : 48, pitch = (h - 20 - from) / 3, under = small ? 17 : 21, over = small ? 14 : 18;
+      const gap = Math.min(0.34, (a * 0.94) / 3), k = Math.min(gap * 0.76, 0.215, (pitch - under - over) / 1.06 / h) / 622;
+      return { ground: groundAt([0, 0], k, 1, a, Math.max(0.00218, (a * 1.03) / 1536)), spots: [1, 2, 3].flatMap((r) => [-1, 0, 1].map((i) => ({ foot: [i * gap, 0.5 - (from + pitch * r - under) / h], k }))) };
     }
-    // on a phone on its side they stand higher, for the words take a third of the picture
-    const flat = css[1] < 480, group = (a * 0.95) / 3, gap = Math.min(0.27, group * 0.32), k = (gap * (flat ? 0.8 : 0.92)) / 622, up = flat ? 0.18 : 0;
-    return { ground: groundAt([0, 0], k, 1, a, Math.max((a * 1.03) / 1536, flat ? 0.00168 : 0.00126)), spots: [0.84, 0.92, 1].flatMap((size, g) => [-1, 0, 1].map((i) => ({ foot: [(g - 1) * group + i * gap, (i ? -0.175 : -0.135) + up], k: k * size * (i ? 1 : 0.94) }))) };
+    // the lower the window, the higher they stand, for the words take more and more of it
+    const low = clamp((770 - css[1]) / 220), group = (a * 0.95) / 3, gap = Math.min(0.27, group * 0.32), k = (gap * (0.92 - 0.12 * low)) / 622, up = 0.18 * low;
+    return { ground: groundAt([0, 0], k, 1, a, Math.max((a * 1.03) / 1536, 0.00126 + 0.00042 * low)), spots: [0.84, 0.92, 1].flatMap((size, g) => [-1, 0, 1].map((i) => ({ foot: [(g - 1) * group + i * gap, (i ? -0.175 : -0.135) + up], k: k * size * (i ? 1 : 0.94) }))) };
   }
   // from far away, or closer to one of them (7.5 is between the last two)
   const fieldCam = (near = 0, i = 8, a = aspect) => {

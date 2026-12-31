@@ -34,7 +34,7 @@ const asks = (query) => window.matchMedia?.(query).matches ?? false;
 export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, engine: fetchEngine, onClose, onNext }) {
   const { ROOM, THINGS, ORDER, GUESSES, WATCH } = play;
   const log = useCase(ROOM.key), dialog = useRef(null), box = useRef(null), canvas = useRef(null), lens = useRef(null), hold = useRef(null);
-  const rings = useRef({}), picks = useRef({}), tags = useRef([]), said = useRef(null), slip = useRef(null), voice = useRef(null), told = useRef([]), track = useRef(null);
+  const rings = useRef({}), picks = useRef({}), tags = useRef([]), said = useRef(null), slip = useRef(null), voice = useRef(null), told = useRef([]), track = useRef(null), shelf = useRef(null);
   const engine = useRef(null), below = useMediaQuery("(max-aspect-ratio: 3/2)"), still = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   const [beat, setBeat] = useState({ id: "intro" });
@@ -86,7 +86,7 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
     const el = box.current;
     const look = () => {
       now.current.size = [el.clientWidth, el.clientHeight];
-      setTall(el.clientWidth / el.clientHeight < 1.35);
+      setTall(el.clientWidth / el.clientHeight < (el.clientWidth < 600 ? 1.6 : 1.35));
       now.current.fit?.();
     };
     look();
@@ -262,7 +262,7 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
         stage.step(dt, st);
         if (!reading || n.drawn !== n.beat) stage.draw(st);
         n.drawn = n.beat;
-        hang(n, stage, play, p, tags.current, picks.current, slip.current, watching ? [WATCH.tags(st, c, p.tall), n.t - c.from] : [play.tagsAt(n.beat, p.tall, found), n.t]);
+        hang(n, stage, play, p, tags.current, picks.current, [slip.current, shelf.current], watching ? [WATCH.tags(st, c, p.tall), n.t - c.from] : [play.tagsAt(n.beat, p.tall, found), n.t]);
       }
       light(said.current, l, watching ? n.t - c.from : n.t - play.LEAD);
       if (watching) track.current?.style.setProperty("--along", ((n.t - c.from) / c.seconds).toFixed(3));
@@ -283,12 +283,14 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
     if (!dialog.current.contains(document.activeElement)) dialog.current.focus({ preventScroll: true });
   }, [beat, desk]);
 
-  // The desk the case ends on comes from below, and its wood and its folder should be there by
-  // then: they are fetched while the visitor is still looking around.
+  // What comes next should be there when it is shown: the three guesses at once, and the desk the
+  // case ends on, with its wood and its folder, while the visitor is still looking around.
   useEffect(() => {
-    const t = setTimeout(() => ["wood.avif", "folder.webp", "stamp.webp", "ink.webp", "twig.webp", "twine.webp"].forEach((f) => (new Image().src = painted(`room/${f}`))), 5000);
+    const fetch = (files) => files.forEach((f) => (new Image().src = painted(f)));
+    fetch(GUESSES.map((g) => g.picture));
+    const t = setTimeout(() => fetch(["wood.avif", "folder.webp", "stamp.webp", "ink.webp", "twig.webp", "twine.webp"].map((f) => `room/${f}`)), 5000);
     return () => clearTimeout(t);
-  }, []);
+  }, [GUESSES]);
 
   // Only in a build made for testing (vite build --mode lab): any moment of the case, held still.
   useEffect(() => {
@@ -441,7 +443,7 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
               <button key={who} ref={(el) => void (picks.current[who] = el)} type="button" className="pick" data-found={log.found.includes(who) || undefined} onClick={() => choose(who)} onPointerEnter={() => (now.current.over = who)} onPointerLeave={() => (now.current.over = null)} onFocus={() => (now.current.over = who)} onBlur={() => (now.current.over = null)}>
                 {plain && <img src={painted(THINGS[who].picture)} alt="" />}
                 <span className="pick__name">
-                  {THINGS[who].place ?? THINGS[who].name}
+                  <span>{(THINGS[who].place ?? THINGS[who].name).split(", ").map((part, i) => <b key={part}>{i > 0 && <i>, </i>}{part}</b>)}</span>
                   <small>{log.found.includes(who) ? THINGS[who].way : "look closely"}</small>
                 </span>
               </button>
@@ -451,7 +453,7 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
         {trial && <Over {...over} />}
       </div>
       {step === 2 && !watching && (
-        <Fading className="tray" lasts={away} role="group" aria-label="What you have found" data-all={play.trayOf(beat.id) || undefined}>
+        <Fading className="tray" ref={shelf} lasts={away} role="group" aria-label="What you have found" data-all={play.trayOf(beat.id) || undefined}>
           {ORDER.map((who) => (
             <Slide key={who} thing={THINGS[who]} who={who} found={log.found.includes(who) && !(beat.id === "drop" && beat.who === who)} here={beat.who === who} ring={(el) => void (rings.current[who] = el)} />
           ))}
@@ -557,9 +559,9 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
 const sceneOf = (play, beat, n, tall) => (beat.id === "watch" ? play.WATCH.at(n.t, tall) : play.stageAt(beat, n, { tall }));
 
 // ---- what hangs on the picture: labels, and the boxes round what can be chosen
-function hang(n, stage, play, { tall, below }, tags, picks, slip, [list, t]) {
+function hang(n, stage, play, { tall, below }, tags, picks, [slip, shelf], [list, t]) {
   // the sheet lies a little over the foot of the picture, and the bar over its head
-  const [w, h] = [n.size[0], n.size[1] - (below ? 14 : 0)], head = below ? 50 : Math.min(84, h * 0.14);
+  const [w, h] = [n.size[0], n.size[1] - (below ? 14 : 0)], head = below ? (w > 600 ? 74 : 50) : Math.min(84, Math.max(66, h * 0.14));
   tags.forEach((el, i) => {
     if (!el) return;
     const it = list[i], on = Boolean(it) && stage.arrived && t > it.from && t < it.to;
@@ -571,8 +573,10 @@ function hang(n, stage, play, { tall, below }, tags, picks, slip, [list, t]) {
     }
     const at = stage.where(it.at[0], it.at[1], it.scene), y = Math.min(h - el.half[1], Math.max(head + el.half[1], at[1]));
     let x = Math.min(w - el.half[0], Math.max(el.half[0], at[0]));
-    // the slip of paper lies in the lower left of a wide picture, and no label under it
+    // the slip of paper lies in the lower left of a wide picture, the glass slides in the lower
+    // right, and no label under them
     if (!below && slip && y + el.half[1] > slip.offsetTop) x = Math.max(x, slip.offsetLeft + slip.offsetWidth + el.half[0]);
+    if (!below && shelf && y + el.half[1] > shelf.offsetTop) x = Math.min(x, shelf.offsetLeft - el.half[0]);
     el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
   });
   if (!play.picks(n.beat.id)) return;

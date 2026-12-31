@@ -87,7 +87,7 @@ export const STEPS = [() => ({ id: "open" }), () => ({ id: "guess" }), () => ({ 
 export const hint = ({ id, who }) => (id.endsWith("-seek") ? { id: `${who}-hint`, who } : null);
 // what there is to press, where it is more than "Next"
 export const action = (id) => (id === "try-2" ? { name: "Give them more", to: { id: "try-3" } } : id === "right" || id === "wrong" ? { name: "Put it in the case file", file: true } : null);
-export const mine = ({ id }, { bet }) => (id === "wrong" && bet ? `my bet: the ${THINGS[bet].name.toLowerCase()}` : null);
+export const mine = ({ id }, { bet }) => (id === "wrong" && THINGS[bet] ? `my bet: the ${THINGS[bet].name.toLowerCase()}` : null);
 // how long it takes to come nearer
 export const TAKES = { come: 1.2 };
 export const HEARD = {};

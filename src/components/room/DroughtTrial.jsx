@@ -17,7 +17,7 @@ export function Over({ play, beat, log, go, now, plain }) {
     NINE.forEach((p, i) => {
       const el = plants.current[p.key], tag = tags.current[p.key];
       if (!el) return;
-      write(tag, betting ? play.HOURS[p.schedule] : play.standing(p, day));
+      write(tag, betting ? "" : play.standing(p, day));
       el.toggleAttribute("data-gone", !betting && p.dead && day >= p.day);
       el.toggleAttribute("data-lives", !betting && !p.dead && day >= play.MAX_DAYS);
       if (!stage) return;
@@ -30,9 +30,9 @@ export function Over({ play, beat, log, go, now, plain }) {
     Object.keys(WALLS).forEach((wall, g) => {
       const el = walls.current[wall];
       if (!el) return;
-      const { foot: [x, y], high, wide } = spots[g * 3 + (tall ? 0 : 1)], [px, py] = tall ? stage.where(x - wide * 0.62, y + high * 1.12, "field") : stage.where(x, y + high * 1.5, "field");
-      el.style.transform = `translate(${(tall ? Math.max(10, px) : px).toFixed(1)}px, ${(tall ? py : Math.max(bar + (flat ? 14 : 18), py)).toFixed(1)}px) translate(${tall ? "0" : "-50%"}, -50%)`;
-      el.style.opacity = (tall ? clamp((py - bar - 2) / 10) : seen(px, flat ? 62 : 110)).toFixed(2);
+      const { foot: [x, y], high, wide } = spots[g * 3 + (tall ? 0 : 1)], [px, head] = stage.where(tall ? x - wide * 0.62 : x, y + high * (tall ? 1.06 : 1.5), "field"), py = tall ? head - (w < 375 || h < 300 ? 6 : 8) : head;
+      el.style.transform = `translate(${px.toFixed(1)}px, ${(tall ? py : Math.max(bar + (flat ? 14 : 18), py)).toFixed(1)}px) translate(${tall ? "0" : "-50%"}, -50%)`;
+      el.style.opacity = (tall ? clamp((py - bar - 2) / 10) * clamp((px - 4) / 12) : seen(px, flat ? 62 : 110)).toFixed(2);
     });
   });
   return (
@@ -41,7 +41,7 @@ export function Over({ play, beat, log, go, now, plain }) {
       {NINE.map((p) => (
         <div key={p.key} ref={(el) => void (plants.current[p.key] = el)} className="field__plant" data-wall={p.build}>
           {plain && <img src={painted("cases/cactus-full.webp")} alt="" />}
-          <span className="field__tag" ref={(el) => void (tags.current[p.key] = el)}>{play.HOURS[p.schedule]}</span>
+          <span className="field__tag"><b ref={(el) => void (tags.current[p.key] = el)} /><i>{play.HOURS[p.schedule]}</i></span>
           {log.bet === p.key && !betting && <span className="field__mine">my bet</span>}
           {betting && (
             <button

@@ -70,7 +70,7 @@ export default function droughtPages({ summary, manuscripts, spriteIds }) {
       ),
     },
     {
-      key: "how", name: "How it works", short: "How", title: "Where Each Mechanism Comes From",
+      key: "how", name: "How it works", short: "Ways", title: "Where Each Mechanism Comes From",
       body: (
         <>
           <Notes
@@ -85,7 +85,7 @@ export default function droughtPages({ summary, manuscripts, spriteIds }) {
       ),
     },
     {
-      key: "nine", name: "Nine plants", short: "Nine", title: "Run the Drought",
+      key: "nine", name: "Nine plants", short: "Plants", title: "Run the Drought",
       body: (
         <>
           <p>

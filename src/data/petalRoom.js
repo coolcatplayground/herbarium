@@ -213,10 +213,10 @@ export const PLATES = {
   tall: { make: [0.27, 0.86], keep: [0.27, 0.71], move: [0.27, 0.27], pigment: [0.27, 0.83], sap: [0.27, 0.2], clear: [0.27, 0.33], rival: [0.27, 0.83] },
   // a phone on its side: words and petals along the foot of the picture
   flat: { make: [0.135, 0.29], keep: [0.33, 0.5], move: [0.585, 0.68], pigment: [0.15, 0.4], sap: [0.555, 0.725], clear: [0.8, 0.725], rival: [0.15, 0.4] },
-  // the picture of the smallest phones is only some 270 pixels high
+  // the picture of a phone whose browser shows its bars, some 350 to 450 pixels high, and less on small ones
   low: { make: [0.24, 0.84], keep: [0.24, 0.585], move: [0.24, 0.33], pigment: [0.24, 0.84], sap: [0.24, 0.33], clear: [0.24, 0.585], rival: [0.24, 0.84] },
 };
-export const LOW_PICTURE = 330;
+export const LOW_PICTURE = 460;
 const FLAT_PICTURE = 480; // a phone on its side
 export const platesOf = ([, h], tall) => PLATES[!tall ? (h < FLAT_PICTURE ? "flat" : "wide") : h < LOW_PICTURE ? "low" : "tall"];
 // whether they are given in parts of the stage, and not in the cell

@@ -122,6 +122,7 @@ describe("the nine", () => {
         full = now.full;
       }
       expect(standing(p, MAX_DAYS)).toBe(p.dead ? `day ${p.day}, ${p.torn ? "torn" : "dry"}` : "it lives");
+      expect(standing(p, 0)).toBe("");
     }
   });
 });

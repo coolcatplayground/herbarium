@@ -70,7 +70,7 @@ export const leadsTo = ({ id }) => (id === "come" ? ["inside"] : []);
 export const STEPS = [() => ({ id: "open" }), () => ({ id: "guess" }), () => ({ id: "pick" }), () => ({ id: "bet" })];
 export const hint = ({ id, who }) => (id.endsWith("-seek") ? { id: `${who}-hint`, who } : null);
 export const action = (id) => (id === "right" || id === "wrong" ? { name: "Put it in the case file", file: true } : null);
-export const mine = ({ id }, { bet }) => (id === "wrong" && bet ? `my bet: ${nameOf(bet).toLowerCase()}` : null);
+export const mine = ({ id }, { bet }) => (id === "wrong" && NINE.some((p) => p.key === bet) ? `my bet: ${nameOf(bet).toLowerCase()}` : null);
 export const TAKES = { come: 1.25 };
 export const HEARD = { "try-4": "rain" };
 
@@ -122,7 +122,8 @@ export function plantAt(p, t) {
   const i = Math.min(p.days.length - 1, Math.floor(day)), at = (k) => p.days[Math.min(p.days.length - 1, k)].water / p.capacity;
   return { full: at(i) + (at(i + 1) - at(i)) * (day - i), husk: 0 };
 }
-export const standing = (p, day) => (p.dead && day >= p.day ? `day ${p.day}, ${p.torn ? "torn" : "dry"}` : day >= MAX_DAYS && !p.dead ? "it lives" : HOURS[p.schedule]);
+// what has become of it by then, if anything has
+export const standing = (p, day) => (p.dead && day >= p.day ? `day ${p.day}, ${p.torn ? "torn" : "dry"}` : day >= MAX_DAYS && !p.dead ? "it lives" : "");
 
 // ---- what the clock has to know: which hour it is on the plain, how much of the picture is the
 // cactus's own beside the usual one, and how far the drought has come

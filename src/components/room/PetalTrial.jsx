@@ -70,7 +70,7 @@ export function Over({ play, beat, log, go, now }) {
 
 // Three petals without colour lie on the paper. Each takes on what has been mixed for it.
 const PETAL = `url(${painted("room/petal.webp")})`;
-const PETALS = [["red", "Red hand", "deep pink"], ["blue", "Blue hand", "blue"], ["black", "Shiny, right hand", "almost black"]];
+const PETALS = [["red", "Red hand", "deep pink"], ["blue", "Blue hand", "blue"], ["black", "Shiny hand", "almost black"]];
 export function Paper({ play, beat, go, now, away }) {
   const petals = useRef({}), { id } = beat, act = PETALS.findIndex(([key]) => key === play.actOf(id)), done = { all: 1, "blue-4": 2, "black-2": 3, end: 3 }[id] ?? (id.startsWith("free-") ? 3 : act), free = id === "end" || id.startsWith("free-");
   useTick(now, (n) => {
