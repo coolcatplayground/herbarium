@@ -244,7 +244,7 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
           if (hint) go(hint);
         }
       }
-      const look = (seeking || id === "into" || id === "drop") && play.behind(who ?? L.who, n.beat);
+      const look = (seeking || id === "into" || id === "drop") && play.behind(who ?? L.who, n.beat, p);
       n.glass = look ? glassAt(n, look, r, rings.current[who], box.current) : null;
       if (lens.current) {
         // gone through, it is out of the picture in a moment
@@ -259,6 +259,8 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
 
       if (stage) {
         const st = sceneOf(play, n.beat, n, p.tall);
+        // a graphics card takes a moment over what it draws for the first time: better now
+        if (id === "intro" && n.since > 1) stage.warm(st);
         stage.step(dt, st);
         if (!reading || n.drawn !== n.beat) stage.draw(st);
         n.drawn = n.beat;

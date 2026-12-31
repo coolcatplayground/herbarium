@@ -36,6 +36,8 @@ export const LINES = [
   { id: "black-2", title: "Almost black", say: "With the rival line shut, every piece becomes pigment. That is what happened in most black dahlias." },
   { id: "end", title: "Three colours", say: "There they are. The same few helpers, turned up or shut, and three different colours." },
 
+  { id: "free", title: "The knobs are yours", say: "Now the knobs are yours. Turn any of them, and watch what becomes of the colour." },
+
   { id: "end-pigment", title: "Your guess", say: "Another pigment: that was right, and only half of it. The sap has to change as well." },
   { id: "end-sap", title: "Your guess", say: "Another sap: that was right, and only half of it. It takes another pigment as well." },
   { id: "end-plant", title: "Your guess", say: "Another plant: nobody can rule that out. It is one of the two answers left." },

@@ -3,10 +3,17 @@
 // we are, how far each stage of the case is turned up, which colours the blooms
 // have) and it draws exactly that. What happens by itself is in cellLife.js; how
 // everything looks is in shaders.js. Loaded only when somebody gets this far.
+//
+// The same stage shows the story as it is told, and the room in which the visitor looks for
+// themself. There one sees the rose, or the cell, and through a lens (`st.glass`) the petal of
+// the one and the helpers of the other from close by; and a round window in the cell shows
+// what the rose looks like from outside.
 
 import * as S from "./shaders";
 import { FULL } from "../stage/glsl";
 import { clamp, createEasel, fetchPicture, mix, rgb } from "../stage/easel";
+import { between, holding, magnify } from "../stage/views";
+import { DEEP_RED, PALE as PALE_ROSE } from "../../data/pigmentModel";
 import { CellLife, skinAt, smooth } from "./cellLife";
 
 const sure = (base, name) => fetchPicture(`${base}petal/${name}`);
@@ -18,6 +25,7 @@ export async function loadArt(base, tall) {
   later.catch(() => {});
   return { spray, mask, bench, later };
 }
+export const loadRoom = loadArt;
 
 const WATER = [192, 128];
 const SAP = [480, 320];
@@ -27,15 +35,15 @@ const SEEN = [0.52, 0.28]; // the share of it that comes in where we can watch: 
 const POUR = 0.3; // seconds in which a gate lets go of one guest's colour
 const LAKE = 0.7; // how large the vacuole is on the painting, in its own units
 
-export function createStage(canvas, art, { tall = false, light = false, pale, deep, onLost = () => {} }) {
+export function createStage(canvas, art, { tall = false, light = false, lens = false, pale = PALE_ROSE, deep = DEEP_RED, onLost = () => {} }) {
   const easel = createEasel(canvas, {
     room: [FULL, S.ROOM], spray: [S.SPRAY_V, S.SPRAY_F], star: [S.STAR_V, S.STAR_F],
     sky: [FULL, S.SKY], dome: [S.DOME_V, S.DOME_F],
     cell: [FULL, S.CELL], helper: [S.HELPER_V, S.HELPER_F], ring: [S.RING_V, S.RING_F], grain: [S.GRAIN_V, S.GRAIN_F], speck: [S.SPECK_V, S.SPECK_F],
     flow: [FULL, S.FLOW], spread: [FULL, S.SPREAD], press: [FULL, S.PRESS], settle: [FULL, S.SETTLE], ink: [FULL, S.INK], mist: [FULL, S.MIST],
-  }, { onLost });
+  }, { onLost, lens });
   if (!easel) return null;
-  const { gl, P, fine, use, texture, sheet, full, shape, net, send, none, begin, end, over, prepared } = easel;
+  const { gl, P, fine, use, texture, sheet, full, shape, net, send, none, begin, boxOf, end, over, prepared } = easel;
   const PALE = rgb(pale), DEEP = rgb(deep);
   // The colours a story asks for: the hand's own, and the same pigment packed
   // twice as close. Part one never gets there, it only shades off a little.
@@ -112,8 +120,11 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
   const skinLine = life.plate.skin;
   let time = 0, mean = 0, awake = false, hand = null, pours = [];
 
-  const cam = { u: 0.75, v: 0.5, k: 1 };
-  const place = () => ({ uCam: [cam.u, cam.v, cam.k, aspect], uTall: tall ? 1 : 0, uTime: time, uSkin: skinLine });
+  // how one looks at the cell; `cam` is what the whole stage shows of it, and labels hang on that
+  let cam = { u: 0.75, v: 0.5, k: 1 };
+  const place = (c = cam) => ({ uCam: [c.u, c.v, c.k, aspect], uTall: tall ? 1 : 0, uTime: time, uSkin: skinLine });
+  // the same as a view, to the right and upwards (stage/views.js), and back
+  const flat = ({ u, v, k }) => (tall ? [v, u, k] : [u, v, k]), round = ([x, y, k]) => (tall ? { u: y, v: x, k } : { u: x, v: y, k });
 
   function calm(level) {
     mean = level;
@@ -172,11 +183,15 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
   }
 
   // ---- cameras
-  const spray = () => {
-    // both blooms in the frame: on a wide stage the stems run out at the bottom
-    const w = tall ? aspect * 0.99 : Math.min(1.3 * 1.294, aspect * 0.86), h = w / 1.294;
-    return [0, tall ? 0.03 : 0.47 - h / 2, w, h];
+  // `aside` is how far they make room for the words at the left, 0 to 1
+  const spray = (aside = 0) => {
+    // both blooms in the frame: on a wide stage the stems run out at the bottom, and in the room
+    // there is something along the top
+    const wide = tall ? aspect * 0.99 : Math.min(lens ? 1.5 : 1.3 * 1.294, aspect * 0.86), w = tall ? wide : mix(wide, Math.min(1.2, aspect * 0.55), aside), h = w / 1.294;
+    return [tall ? 0 : aspect * 0.205 * aside, tall ? (lens ? -0.05 : 0.03) : mix(lens ? 0.385 : 0.47, 0.36, aside) - h / 2, w, h];
   };
+  // a spot of the two blooms, given in their painting, and how large one bloom is in it
+  const onSpray = ([x, y], s = spray()) => [s[0] + (x - 0.5) * s[2], s[1] - (y - 0.5) * s[3]], BLOOM = { at: [[0.265, 0.25], [0.77, 0.25]], wide: 0.5 };
   // straight at a petal in the front of the bloom we are going into
   const FRONT = { left: [0.213, 0.31], right: [0.735, 0.29] };
   function roseCam(depth, lean, hand = "left") {
@@ -198,22 +213,24 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
     const focus = mix(y / Math.max(Math.sin(pitch), 0.2), mix(6.2, 0.6, b), a);
     return { eye, F, R, U, see: new Float32Array(see), tan: [tan * aspect, tan], focus: [focus, mix(1.2, 2.7, a)] };
   }
-  function cellCam(focus, depth) {
-    const over = tall ? Math.max(aspect * 1.05, 1.05 / 1.5) : Math.max((aspect * 1.05) / 1.5, 1.05), come = 1 - smooth((depth - 1.48) / 0.52);
-    const k = over * focus.zoom * (1 + 0.008 * Math.sin(time * 0.31)) * (1 + 2.2 * come * come);
+  const whole = () => (tall ? Math.max(aspect * 1.05, 1.05 / 1.5) : Math.max((aspect * 1.05) / 1.5, 1.05));
+  // never past the edge of its painting
+  function kept({ u, v, k }) {
     const half = tall ? [1 / (2 * k), aspect / (2 * k)] : [aspect / (2 * k), 1 / (2 * k)];
-    cam.k = k;
-    cam.u = clamp(mix(focus.u + 0.006 * Math.sin(time * 0.23), 1.06, come), half[0], 1.5 - half[0]);
-    cam.v = clamp(mix(focus.v + 0.006 * Math.cos(time * 0.19), 0.52, come), half[1], 1 - half[1]);
+    return { k, u: clamp(u, half[0], 1.5 - half[0]), v: clamp(v, half[1], 1 - half[1]) };
+  }
+  function cellCam(focus, depth) {
+    const come = 1 - smooth((depth - 1.48) / 0.52), k = whole() * focus.zoom * (1 + 0.008 * Math.sin(time * 0.31)) * (1 + 2.2 * come * come);
+    return kept({ k, u: mix(focus.u + 0.006 * Math.sin(time * 0.23), 1.06, come), v: mix(focus.v + 0.006 * Math.cos(time * 0.19), 0.52, come) });
   }
 
   // ---- the three scenes
   const SUN = [-0.62, 0.4, -0.675];
   const px = () => H / (tall ? 420 : 500);
 
-  function rose(s, st) {
-    begin(s);
-    const uCam = roseCam(st.depth, st.lean ?? 1, st.hand), uSpray = spray(), base = { uCam, uAspect: aspect, uTime: time };
+  function rose(s, st, uCam = roseCam(st.depth, st.lean ?? 1, st.hand), box) {
+    begin(s, box);
+    const uSpray = spray(st.aside), base = { uCam, uAspect: aspect, uTime: time };
     full(P.room, { ...base, uPic: pics.bench, uTall: tall ? 1 : 0, uDawn: st.dawn });
     over();
     const blooms = { ...base, uSpray, uPic: pics.spray, uMask: pics.mask, uTint: st.tints.flatMap(rgb), uFront: st.front, uPx: px(), uShine: st.shine, uDawn: st.dawn };
@@ -228,8 +245,8 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
     end(s);
   }
 
-  function petal(s, st) {
-    begin(s);
+  function petal(s, st, box) {
+    begin(s, box);
     const c = carpetCam(st.depth), level = mix(st.wave[0], st.wave[1], smooth(st.wave[2] / 12)), ink = inks(st), mist = inkAt(ink, level), haze = [0, 1, 2].map((i) => mix([0.99, 0.905, 0.84][i], mist[i], 0.10 + 0.12 * Math.min(level, 1.4)));
     full(P.sky, { uF: c.F, uR: c.R, uU: c.U, uSun: SUN, uHaze: haze, uTan: c.tan });
     gl.enable(gl.DEPTH_TEST);
@@ -251,7 +268,7 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
     if (st.fork) {
       for (const r of life.rivals) {
         const size = (0.066 + 0.007 * r.work) * big * (0.86 + 0.14 * r.awake);
-        add(r.u, r.v + 0.003 * Math.sin(time * 0.9 + r.seed * 30), size, size, -0.5 + 0.12 * Math.sin(time * 0.5 + r.seed * 20), 6 + r.kind, 0.24 + 0.76 * r.awake, r.work);
+        add(r.u, r.v + 0.003 * Math.sin(time * 0.9 + r.seed * 30), size, size, -0.5 + 0.12 * Math.sin(time * 0.5 + r.seed * 20), 6 + r.kind, (0.24 + 0.76 * r.awake) * Number(st.fork), r.work);
       }
     }
     for (const m of life.makers) {
@@ -271,7 +288,6 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
         add(g.u - Math.sin(a) * off, g.v + Math.cos(a) * off, size, size * side, a, 4, 0.45 + 0.55 * g.awake, g.work * 0.8);
       }
     }
-    send(helperShape, helperData, n * 8);
     return n;
   }
 
@@ -308,18 +324,26 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
       if (all > 0.01) put(2, col, all);
       if (p.sugar > 0.01) put(3, AMBER, p.sugar);
     }
-    send(ringShape, ringData, n * 14);
     return n;
   }
+  // Whoever is in the cell is reckoned once for a frame, however often one looks at it in it.
+  const crowd = { at: -1, helpers: 0, rings: 0 };
+  function gather(st) {
+    if (crowd.at === time) return;
+    Object.assign(crowd, { at: time, helpers: helpers(st), rings: rings(st) });
+    send(helperShape, helperData, crowd.helpers * 8);
+    send(ringShape, ringData, crowd.rings * 14);
+    send(grainShape, life.grains.data, life.grains.n * 10);
+  }
 
-  function inside(s, st) {
-    begin(s);
+  function inside(s, st, c, box) {
+    gather(st);
+    begin(s, box);
     if (!wet) {
       gl.bindTexture(gl.TEXTURE_2D, plain);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([(mean / 3) * 255, 0, 0, 255]));
     }
-    cellCam(st.focus, st.depth);
-    const here = place(), zoom = cam.k / (tall ? Math.max(aspect * 1.05, 0.7) : Math.max((aspect * 1.05) / 1.5, 1.05)), uPx = px() * Math.min(zoom, 2.4);
+    const here = place(c), uPx = px() * Math.min(c.k / whole(), 2.4);
     full(P.cell, { ...here, uPic: pics.cell, uDye: wet ? sap.now.t : plain, uFar: wet ? haze.t : plain, uSap: mean, uLight: tall ? 1 / 0.871 : 1 / 0.902, uPacked: st.packed ?? -1, uInk: wet ? 1 : 3, uCool: st.blue ?? 0, ...inks(st) });
     over();
     use(P.speck, { ...here, uPx });
@@ -327,11 +351,10 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
     gl.drawArrays(gl.POINTS, 0, light ? 40 : 80);
     use(P.helper, { ...here, uPic: pics.helpers });
     gl.bindVertexArray(helperShape);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, helpers(st));
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, crowd.helpers);
     use(P.ring, here);
     gl.bindVertexArray(ringShape);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, rings(st));
-    send(grainShape, life.grains.data, life.grains.n * 10);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, crowd.rings);
     use(P.grain, { ...here, uPx: uPx * (tall ? 1.2 : 1), uPigment: pigment(st) });
     gl.bindVertexArray(grainShape);
     gl.drawArrays(gl.POINTS, 0, life.grains.n);
@@ -362,14 +385,43 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
     flow(dt, st.sap, st.move, st.haste);
   }
 
+  // The cell as the whole stage shows it: labels hang on that.
+  const cell = (s, st) => inside(s, st, (cam = cellCam(st.focus, st.depth)));
+
+  // Through a lens, or a round window: what lies there closer by, and behind that what one goes
+  // into. st.glass: { at: its middle on the stage, radius: both in the page's pixels, times: how
+  // much closer, scene: what lies behind ("carpet", "cell" or "rose"), spot: which place of that,
+  // k: how close to it, into: how far it has cleared, grown: how far one has gone through it,
+  // thick, rim, dim }, and for the cell `focus`, for the rose `hand`, from 0 (left) to 1
+  function drawGlass(st, to) {
+    const g = st.glass, { scene, spot, k = 1, into = 0, grown = 0, times = 1.9, thick = 1, rim = 0, dim = 0, soft = 0 } = g, c = [g.at[0] / css[0], 1 - g.at[1] / css[1]], box = boxOf(g);
+    const deep = into > 0 && scene && (scene !== "cell" || canGoIn()), living = st.depth > 1.44 && canGoIn();
+    if (living) cam = cellCam(st.focus, st.depth);
+    const here = living ? flat(cam) : roseCam(st.depth, st.lean ?? 1, st.hand), look = (s, q, v, part) => (living ? inside(s, q, round(v), part) : rose(s, q, v, part));
+    const behind = {
+      carpet: (s, q) => petal(s, { ...q, depth: mix(0.66, 0.8, grown) }, box),
+      cell: (s, q) => inside(s, q, kept(round(between(holding(tall ? [spot[1], spot[0]] : spot, c, k, aspect, 1), flat(cellCam(g.focus, 2)), grown))), box),
+      rose(s, q) {
+        const own = spray(), [a, b] = BLOOM.at.map((x) => onSpray(x, own)), at = [0, 1].map((i) => mix(a[i], b[i], g.hand ?? 0)), near = (2 * g.radius) / css[1] / (BLOOM.wide * own[2]);
+        rose(s, { ...q, depth: 0 }, between(holding(at, c, near, aspect, 1), roseCam(0, 1), grown), box);
+      },
+    };
+    easel.through([
+      [(s, q) => look(s, q, here), soft],
+      into < 1 || !deep ? [(s, q) => look(s, q, living ? flat(kept(round(magnify(here, c, times, aspect, 1)))) : magnify(here, c, times, aspect, 1), box), 0.35 * smooth(into)] : null,
+      deep ? [behind[scene]] : null,
+    ], { at: c, radius: g.radius / css[1], into: smooth(into), thick, rim: rim / g.radius, dim }, st, time, to);
+  }
+
   function draw(st, to = null) {
+    if (st.glass) return drawGlass(st, to);
     const d = canGoIn() ? st.depth : Math.min(st.depth, 1.4), S0 = smooth;
     const seenA = d < 0.52, seenB = d > 0.42 && d < 1.54, seenC = d > 1.44;
     const shown = [];
     const s = { ...st, depth: d };
-    if (seenA) shown.push([rose, 0.9 * S0((d - 0.19) / 0.25), 0]);
-    if (seenB) shown.push([petal, Math.max(0.86 * (1 - S0((d - 0.5) / 0.24)), 0.9 * S0((d - 1.34) / 0.14)), 0.62]);
-    if (seenC) shown.push([inside, 0.9 * (1 - S0((d - 1.5) / 0.3)), 0]);
+    if (seenA) shown.push([(a, q) => rose(a, q), Math.max(0.9 * S0((d - 0.19) / 0.25), st.soft ?? 0), 0]);
+    if (seenB) shown.push([(a, q) => petal(a, q), Math.max(0.86 * (1 - S0((d - 0.5) / 0.24)), 0.9 * S0((d - 1.34) / 0.14)), 0.62]);
+    if (seenC) shown.push([cell, 0.9 * (1 - S0((d - 1.5) / 0.3)), 0]);
     easel.show(shown, shown.length < 2 ? 0 : seenA ? S0((d - 0.42) / 0.1) : S0((d - 1.44) / 0.1), s, time, to);
   }
 
@@ -382,13 +434,14 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
       petal(easel.scenes[1], { ...st, depth: 1 });
       warmed = 1;
     } else if (canGoIn()) {
-      const was = { ...cam };
-      inside(easel.scenes[1], { ...st, depth: 2 });
+      const was = cam;
+      cell(easel.scenes[1], { ...st, depth: 2 });
+      crowd.at = -1;
       if (wet) {
         flow(1 / 60, st.sap, st.move);
         calm(st.sap);
       }
-      Object.assign(cam, was);
+      cam = was;
       warmed = 2;
     }
   }
@@ -397,6 +450,8 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
     prepared, resize, step, warm,
     draw(st) { draw(st); },
     get inside() { return canGoIn(); },
+    has: (scene) => scene !== "cell" || canGoIn(),
+    get arrived() { return true; },
     get mean() { return mean; },
     // hold on to this picture and let the next one come up through it
     cut(st) { easel.keep((to) => draw(st, to)); },
@@ -405,8 +460,13 @@ export function createStage(canvas, art, { tall = false, light = false, pale, de
     fade: easel.fade,
     // start the life of the cell over, already going
     restart() { awake = false; },
-    // where a spot in the cell is on the stage, in its own pixels
-    where(u, v) {
+    // where a spot in the cell is on the stage, in its own pixels; or one on the two blooms, given
+    // in their painting
+    where(u, v, scene) {
+      if (scene === "rose") {
+        const [x, y] = onSpray([u, v]), [cx, cy, k] = roseCam(0, 1);
+        return [css[0] / 2 + (x - cx) * k * css[1], css[1] / 2 - (y - cy) * k * css[1]];
+      }
       let d = [u - cam.u, v - cam.v];
       if (tall) d = [d[1], d[0]];
       return [css[0] / 2 + d[0] * cam.k * css[1], css[1] / 2 - d[1] * cam.k * css[1]];

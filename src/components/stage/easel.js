@@ -189,17 +189,27 @@ export function createEasel(canvas, rules, { onLost = () => {}, lens = false }) 
     return true;
   }
 
-  // ---- drawing one scene
-  function begin(s) {
+  // ---- drawing one scene, or only the part of it that lies in `box` (left, foot, width and
+  // height in points of the stage): of what is seen through a lens the rest would be for nothing
+  function begin(s, box) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, s.f);
     gl.viewport(0, 0, size.W, size.H);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
+    if (!box) return;
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(...box);
+  }
+  // the box round a lens, with some air for the light that spills over its rim
+  function boxOf({ at: [x, y], radius }) {
+    const { W, H, css } = size, k = W / css[0], r = (radius * 1.12 + 40) * k, l = Math.max(0, Math.floor(x * k - r)), f = Math.max(0, Math.floor(H - y * k - r));
+    return [l, f, Math.max(0, Math.min(W, Math.ceil(x * k + r)) - l), Math.max(0, Math.min(H, Math.ceil(H - y * k + r)) - f)];
   }
   function end(s) {
     const { W, H } = size;
+    gl.disable(gl.SCISSOR_TEST);
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, s.f);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, s.out.f);
     gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST);
@@ -237,7 +247,7 @@ export function createEasel(canvas, rules, { onLost = () => {}, lens = false }) 
   }
 
   return {
-    gl, P, fine, size, prepared, use, texture, sheet, full, shape, net, send, resize, begin, end, over, show, through,
+    gl, P, fine, size, prepared, use, texture, sheet, full, shape, net, send, resize, begin, boxOf, end, over, show, through,
     none: gl.createVertexArray(),
     get scenes() { return scenes; },
     get gone() { return gone; },

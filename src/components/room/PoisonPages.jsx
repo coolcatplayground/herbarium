@@ -1,22 +1,7 @@
-import { onSpriteError, thumbUrl } from "../../api/pokeapi";
 import { SOURCES, WAYS } from "../../data/poisonStory";
 import { STRATEGIES } from "../../data/poisonWays";
-import DoiLink from "../DoiLink";
 import MoreSources from "../MoreSources";
-
-function SpeciesChip({ name, pokemonName, spriteIds }) {
-  const id = spriteIds[pokemonName];
-  return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2px", width: "64px" }}>
-      {id ? (
-        <img src={thumbUrl(id)} alt={name} width={48} height={48} style={{ objectFit: "contain" }} onError={onSpriteError} />
-      ) : (
-        <div style={{ width: 48, height: 48 }} />
-      )}
-      <span className="mono" style={{ fontSize: "0.7rem", color: "var(--ink-soft)", textAlign: "center" }}>{name}</span>
-    </div>
-  );
-}
+import { Papers, SpeciesChip, Study } from "./pages";
 
 function CohabitatPanel({ cohabitat, spriteIds }) {
   if (!cohabitat) return null;
@@ -46,42 +31,13 @@ function CohabitatPanel({ cohabitat, spriteIds }) {
   );
 }
 
-// One paper, with the way to it.
-function Paper({ paper }) {
-  if (!paper) return <p className="mono" style={{ fontSize: "0.8rem", color: "var(--ink-soft)", margin: 0 }}>Loading citation&hellip;</p>;
-  return (
-    <div className="paper-entry">
-      <p style={{ margin: "0 0 4px", fontWeight: 600, fontSize: "0.95rem" }}>{paper.title}</p>
-      <p className="mono" style={{ fontSize: "0.74rem", color: "var(--ink-soft)", margin: "0 0 4px" }}>
-        {[paper.authors, paper.year, paper.journal].filter(Boolean).join(" \u00b7 ")}
-      </p>
-      <p style={{ margin: 0 }}>
-        <DoiLink doi={paper.doi} />{" "}
-        <a href={paper.link} target="_blank" rel="noreferrer" className="mono paper-entry__link">Read the paper &#8599;</a>
-      </p>
-    </div>
-  );
-}
-
 // The texts of Case 03, as the pages of its file (Desk.jsx). Every word of them stood on the
 // page of the Grafting Bench before; only where they stand is new.
 export default function poisonPages({ summary, journal, manuscripts, spriteIds }) {
   return [
     {
       key: "study", name: "The study", short: "Study", title: "What this case is about",
-      body: (
-        <>
-          <div className="case-summary">
-            {summary.map((s) => (
-              <p key={s.tag}><span className="eyebrow">{s.tag}</span>{s.text}</p>
-            ))}
-          </div>
-          <div className="case-journal">
-            <p className="eyebrow">From the Field Journal</p>
-            <p>{journal}</p>
-          </div>
-        </>
-      ),
+      body: <Study summary={summary} specimen="vileplume">{journal}</Study>,
     },
     {
       key: "ways", name: "Three ways", short: "Ways", title: "Three Real Answers to One Problem",
@@ -131,12 +87,7 @@ export default function poisonPages({ summary, journal, manuscripts, spriteIds }
       key: "papers", name: "Papers", short: "Papers", title: "Where All This Comes From",
       body: (
         <>
-          {STRATEGIES.map((s) => (
-            <div key={s.key} className="file-paper">
-              <p className="eyebrow">{s.label}</p>
-              <Paper paper={manuscripts[s.manuscriptId]} />
-            </div>
-          ))}
+          <Papers of={STRATEGIES.map((s) => [s.label, s.manuscriptId])} manuscripts={manuscripts} />
           <MoreSources of={SOURCES} />
         </>
       ),
