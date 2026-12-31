@@ -35,7 +35,8 @@ export function follow(now, dt, st) {
     const went = st.clock - now.clock, lost = now.full - st.full;
     now.drain += ((st.drain ?? clamp((lost / Math.max(dt, 1e-3)) * 5)) - now.drain) * (1 - Math.exp(-dt * 4));
     now.lapse = st.lapse ?? 0;
-    if (Math.abs(went) < 0.6) turn(now, went);
+    if (st.turn !== undefined) now.turn = st.turn;
+    else if (Math.abs(went) < 0.6) turn(now, went);
     for (const key of ["clock", "full", "stiff", "tear", "husk", "rain", "open", "acid", "out", "take", "use", "cut", "lean"]) now[key] = st[key] ?? WHOLE[key] ?? 0;
     // the plant seen from outside, where that is not what its cells are shown as
     now.outside = st.outside ?? now.full;

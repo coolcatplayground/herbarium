@@ -217,6 +217,12 @@ void main() {
   o = vec4(c * a, a);
 }`;
 
+// the shadow of a plant on the sand, where many stand on it
+export const SHADE_F = `${HEAD}
+in vec2 vUv; out vec4 o;
+uniform float uDark;
+void main() { o = vec4(0., 0., 0., uDark * smoothstep(1., .25, length((vUv - .5) * 2.))); }`;
+
 // a single picture off the sheet of small parts
 export const PART_V = `${HEAD}
 uniform vec4 uBox, uCrop;            // middle and size on the stage; from where to where on the sheet

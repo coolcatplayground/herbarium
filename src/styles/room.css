@@ -251,6 +251,10 @@
 .pick[data-found] .pick__name small { color: #6b5a7a; }
 .pick:is(:hover, :focus-visible) .pick__name { transform: translate(-50%, -4px); }
 
+/* three windows side by side: each name hangs under its plant */
+.caseroom[data-case="succulence"] .pick { border-radius: 0; outline-offset: -8px; }
+.caseroom[data-case="succulence"] .pick__name { top: 58.5%; bottom: auto; }
+
 /* ---- what was found: glass slides ---- */
 .tray { position: absolute; right: var(--edge); bottom: var(--edge); z-index: 1; display: grid; gap: 9px; pointer-events: none; animation: tray-in 0.6s ease; transition: opacity 0.5s ease; }
 @keyframes tray-in { from { opacity: 0; transform: translateX(30px); } }
@@ -292,7 +296,7 @@
 .scale { position: absolute; right: var(--edge); bottom: var(--edge); left: calc(var(--edge) * 2 + min(446px, 36vw)); display: grid; gap: 4px; padding: 14px 26px 18px; border-radius: 4px 4px 12px 4px; background: var(--slip); box-shadow: var(--slip-shadow); }
 .scale__name { font-weight: 700; color: var(--botanical-green-deep); }
 .scale__rail { grid-area: 2 / 1; position: relative; height: 54px; pointer-events: none; }
-.scale__rail::before { content: ""; position: absolute; inset: 14px 0 auto; height: 8px; border-radius: 5px; background: linear-gradient(90deg, #a3286a calc(var(--at, 0) * 100%), #e2d8c0 0); box-shadow: inset 0 1px 2px rgba(60, 40, 10, 0.4), 0 0 0 1px #b8914a; }
+.scale__rail::before { content: ""; position: absolute; inset: 14px 0 auto; height: 8px; border-radius: 5px; background: linear-gradient(90deg, var(--rail, #a3286a) calc(var(--at, 0) * 100%), #e2d8c0 0); box-shadow: inset 0 1px 2px rgba(60, 40, 10, 0.4), 0 0 0 1px #b8914a; }
 .scale__rail i { position: absolute; left: calc(var(--at, 0) * 100%); top: 18px; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff3c4, #d9ab54 42%, #8d6424 100%); box-shadow: 0 0 0 1px rgba(80, 52, 14, 0.7), 0 4px 8px rgba(30, 20, 6, 0.45); }
 .scale__rail b { position: absolute; top: 31px; padding-left: 7px; border-left: 1.5px solid #8d6424; font-size: 0.84rem; font-weight: 600; line-height: 1.2; color: var(--ink-soft); white-space: nowrap; }
 /* the mark between the two: up to here they can all take it */
@@ -300,6 +304,22 @@
 .scale input { grid-area: 2 / 1; z-index: 1; width: calc(100% + 28px); height: 36px; margin: 0 -14px; opacity: 0; cursor: grab; }
 .scale input:disabled { cursor: default; }
 .scale:has(input:focus-visible) .scale__rail i { outline: 2.5px solid #ffdf8e; outline-offset: 3px; }
+
+/* ---- Case 02: nine plants on one plain ---- */
+.field { position: absolute; inset: 0; z-index: 2; overflow: clip; pointer-events: none; }
+.field__wall { position: absolute; left: 0; top: 0; padding: 7px 20px 9px; border-radius: 9px; background: var(--enamel); box-shadow: var(--enamel-line), 0 12px 22px -8px rgba(6, 10, 6, 0.75); color: #fbf3dd; font-family: var(--font-display); font-size: 1.06rem; font-weight: 600; line-height: 1.25; white-space: nowrap; animation: petal-come 0.5s ease 0.3s backwards; }
+.field__plant { position: absolute; }
+.field__press { position: absolute; inset: -8% -7% -30px; border: 0; border-radius: 14px; background: none; cursor: pointer; pointer-events: auto; }
+.field__tag { position: absolute; left: 50%; top: calc(100% + 9px); padding: 2px 10px 3px; border-radius: 3px 3px 8px 3px; background: var(--slip); box-shadow: 0 0 0 1px rgba(92, 70, 40, 0.22), 0 5px 10px -3px rgba(24, 16, 6, 0.5); color: var(--ink); font-family: var(--font-body); font-size: 0.86rem; font-weight: 700; line-height: 1.3; white-space: nowrap; transform: translateX(-50%); transition: background 0.3s ease, color 0.3s ease; }
+.field__plant:has(.field__press:is(:hover, :focus-visible)) .field__tag { background: #6b3a78; color: #fff8ff; }
+.field__plant[data-gone] .field__tag { background: #f3dcd3; color: #8c2438; }
+.field__plant[data-lives] .field__tag { background: #2f6b45; color: #fffbe9; }
+.field__mine { position: absolute; left: 50%; top: calc(100% + 34px); padding: 0 10px 1px; border-radius: 3px; background: #efe6f2; color: #6b3a78; font-family: var(--font-structural); font-size: 1.14rem; font-weight: 700; line-height: 1.3; white-space: nowrap; box-shadow: 0 4px 8px rgba(24, 16, 6, 0.25); transform: translateX(-50%) rotate(-3deg); }
+.scale--days { --rail: #b98a3e; }
+.scale--days .scale__name span { display: inline-block; min-width: 3.6em; font-variant-numeric: tabular-nums; }
+/* a small mark for every plant that has fallen, and the rain at the end */
+.scale__rail s { position: absolute; top: 27px; width: 1.5px; height: 9px; background: #8d6424; }
+.scale--days .scale__rail .scale__end { left: 100%; top: 36px; padding: 0; border: 0; color: #2f6b45; transform: translateX(-100%); }
 
 /* ---- Case 01: the helpers' plates, each with a brass knob ---- */
 .caseroom__knobs { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
@@ -437,6 +457,15 @@ button.desk__stamp[data-down] span { opacity: 0; }
 .file-lever h3 { margin: 0 0 4px; font-size: 1.16rem; }
 .file-lever h3 .mono { font-size: 0.78rem; font-weight: 400; color: var(--ink-soft); }
 .file-lever p { max-width: var(--measure); margin: 0; }
+.file-page__part { margin: 22px 0 8px; font-size: 1.3rem; }
+.file-page__small { font-size: 0.8rem; color: var(--ink-soft); }
+.file-page .drying { margin: 6px 0 0; }
+.file-table { overflow-x: auto; margin: 0 0 8px; }
+.file-table table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.95rem; line-height: 1.35; }
+.file-table :is(th, td) { padding: 9px 12px 10px; border-top: 1px dashed #c9b68d; text-align: left; vertical-align: top; }
+.file-table thead th { border-top: 0; color: var(--botanical-green-deep); }
+.file-table td strong { display: block; }
+.file-table td[data-lives] { background: rgba(70, 130, 84, 0.14); color: #23563a; }
 .file-page .rose-arms { justify-content: flex-start; margin: 0; padding-top: 12px; border-top: 1px dashed #c9b68d; }
 
 @media (min-aspect-ratio: 3/2) {
@@ -507,6 +536,10 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .scale__name { font-size: 0.88rem; }
   .caseroom[data-step="3"] .card { height: auto; }
 
+  .field__wall { padding: 2px 10px 3px; border-radius: 6px; font-size: 0.8rem; }
+  .field__tag { top: calc(100% + 3px); padding: 0 6px 1px; font-size: 0.7rem; }
+  .field__mine { top: -8px; padding: 0 7px 1px; font-size: 0.92rem; }
+  .field__press { inset: -4% -4% -22px; }
   .knob-plate { gap: 0 8px; padding: 5px 12px 6px 6px; }
   .knob { width: 38px; height: 38px; }
   .knob-plate strong { font-size: 0.88rem; }
@@ -567,6 +600,10 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .pick img { display: block; width: 100%; height: auto; }
   .pick__name, .pick:is(:hover, :focus-visible) .pick__name { left: 50% !important; right: auto; top: auto; bottom: -4px; min-width: 0; transform: translateX(-50%); }
   .pane { background: center / cover; }
+  .field { display: grid; grid-template-columns: repeat(9, 1fr); align-items: end; gap: 6px; padding: 100px 24px 190px; }
+  .field__wall { position: static; grid-column: span 3; justify-self: center; align-self: start; }
+  .field__plant { position: relative; }
+  .field__plant img { display: block; width: 100%; height: auto; }
   .lens { display: none; }
   .caseroom__still { position: absolute; left: 50%; top: 46%; max-width: 86%; max-height: 68%; transform: translate(-50%, -50%); }
   .caseroom__still[data-round] { width: min(260px, 52vw); border: 7px solid #b98f45; border-radius: 50%; box-shadow: 0 0 0 1px rgba(74, 52, 20, 0.6), 0 18px 30px -8px rgba(20, 14, 6, 0.6); }
@@ -704,6 +741,8 @@ body.room-only .case-panels { opacity: 0; pointer-events: none; }
   .pick:is(:hover, :focus-visible) .pick__name { transform: translateY(-50%); }
   .pick:nth-child(odd) .pick__name { left: calc(100% + 6px); }
   .pick:nth-child(even) .pick__name { left: auto; right: calc(100% + 4px); }
+  &[data-case="succulence"] .pick:nth-child(n) .pick__name { left: 6px; right: 6px; top: 66%; padding: 5px 4px 7px; transform: none; }
+  &[data-case="succulence"] .pick__name small { font-size: 0.98rem; line-height: 1; }
   .caseroom__panes { grid-template-columns: none; grid-template-rows: 42% 29% 29%; }
   .pane__plate { --line: 1.25rem; left: 10px; top: auto; bottom: 8px; min-width: 0; padding: 4px 11px 5px; text-align: left; transform: none; }
   .pane__plate strong { font-size: 0.94rem; }

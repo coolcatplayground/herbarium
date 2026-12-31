@@ -253,7 +253,7 @@ export class Tissue {
       this.body.set([gx, gy, 0, 0, 0], centre * 13);
       for (let k = centre; k < ring + m; k++) this.body.set([c.seed, c.green ? 1 : 0, c.lost, far, gx, gy, halfX, halfY], k * 13 + 5);
       this.shown.push({ x: gx, y: gy, r: far, green: c.green, seed: c.seed, cell: c });
-      if (light && this.shown.length > 60) break;
+      if (light && this.shown.length > 120) break;
     }
   }
 

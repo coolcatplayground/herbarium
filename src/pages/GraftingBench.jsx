@@ -54,6 +54,7 @@ const TRAITS = {
     specimenName: "cacnea",
     manuscriptId: "fraderasoler-2022-succulent-cell-walls",
     interactionType: "succulence",
+    finds: ["fold", "night", "shut"],
     also: DROUGHT,
     summary: [
       {
@@ -97,7 +98,7 @@ const TRAITS = {
 
 // Cases that open into a room of their own, where one finds out for oneself. The others are
 // still read below the panels.
-const fetchRoom = { pigment: () => import("../components/room/PetalRoom"), toxinResistance: () => import("../components/room/PoisonRoom") };
+const fetchRoom = { pigment: () => import("../components/room/PetalRoom"), succulence: () => import("../components/room/DroughtRoom"), toxinResistance: () => import("../components/room/PoisonRoom") };
 const ROOMS = Object.fromEntries(Object.entries(fetchRoom).map(([key, get]) => [key, lazy(get)]));
 const ASKS = Object.fromEntries(Object.values(graftingCases).map((c) => [c.caseKey, c.asks]));
 const PANELS = Object.entries(TRAITS).map(([key, t]) => ({ key, number: t.caseNumber, label: t.label, asks: ASKS[key], picture: `cases/panel-${key}`, wide: t.wide && `cases/panel-${key}-wide`, finds: t.finds }));

@@ -132,7 +132,7 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
     hush();
     // most pictures lead into the next; where one does not, it gives way to it
     if (stage && !play.leads(was, next)) stage.cut(sceneOf(play, was, n, props.current.tall));
-    Object.assign(n, { beat: next, t: 0, spoke: false, paused: false });
+    Object.assign(n, { beat: next, t: 0, spoke: false, paused: false, held: false });
     if (play.seeks(next.id) && !play.seeks(was.id)) Object.assign(n.lens, begin(n.size, props.current.below));
     if (next.id === "into") n.lens.from = { x: n.lens.x, y: n.lens.y, r: radiusOf(n.size), into: n.lens.into };
     if (was.id === "into") n.lens.on = 0; // it has been gone through
@@ -374,7 +374,7 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
     L.to = [Math.max(0, Math.min(w, x + by[0] * 28)), Math.max(0, Math.min(h, y + by[1] * 28))];
   };
   const goBack = (t) => {
-    now.current.trial = t;
+    Object.assign(now.current, { trial: t, held: true });
     hush();
     setScrub(t);
   };

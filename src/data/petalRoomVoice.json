@@ -1,1 +1,209 @@
-{ "voice": "am_echo", "lines": {} }
+{
+ "voice": "am_echo",
+ "lines": {
+  "open": {
+   "said": "Roselia holds a red rose in one hand, and a blue one in the other. No real rose has ever been that blue.",
+   "from": 0.5,
+   "to": 7.51,
+   "words": [0, 0.54, 0.94, 1.12, 1.38, 1.74, 1.94, 2.16, 2.54, 2.92, 3.04, 3.22, 3.44, 3.6, 3.7, 4.45, 4.71, 5.05, 5.49, 5.75, 6.01, 6.23, 6.47]
+  },
+  "guess": {
+   "said": "What is different in the blue hand?",
+   "from": 8.51,
+   "to": 10.62,
+   "words": [0, 0.22, 0.4, 0.82, 1.1, 1.2, 1.46]
+  },
+  "kept": {
+   "said": "I will write that down. We will come back to it.",
+   "from": 11.62,
+   "to": 15.13,
+   "words": [0, 0.16, 0.36, 0.64, 0.94, 1.92, 2.1, 2.26, 2.54, 2.84, 3.06]
+  },
+  "petal-seek": {
+   "said": "Let us begin with the red one. Hold the lens on a petal, and see what its colour is made of.",
+   "from": 16.13,
+   "to": 21.75,
+   "words": [0, 0.24, 0.44, 0.76, 1.14, 1.3, 1.54, 2.32, 2.52, 2.66, 2.98, 3.16, 3.32, 3.66, 3.96, 4.18, 4.38, 4.52, 4.82, 5.06, 5.28]
+  },
+  "petal-hint": {
+   "said": "Any petal of the red rose will do. Hold the lens still on it for a moment.",
+   "from": 22.75,
+   "to": 27.64,
+   "words": [0, 0.22, 0.6, 0.76, 0.86, 1.1, 1.52, 1.8, 2.57, 2.81, 2.93, 3.23, 3.57, 3.87, 3.99, 4.19, 4.33]
+  },
+  "petal-1": {
+   "said": "A petal is a carpet of tiny domes, and every dome is one living cell.",
+   "from": 28.64,
+   "to": 33.05,
+   "words": [0, 0.14, 0.4, 0.54, 0.64, 0.98, 1.22, 1.58, 2.22, 2.5, 2.8, 3.12, 3.38, 3.62, 3.86]
+  },
+  "petal-2": {
+   "said": "Almost all of it is one store of clear sap, the vacuole. Pigment only shows once it is in there.",
+   "from": 34.05,
+   "to": 40.55,
+   "words": [0, 0.4, 0.62, 0.74, 0.84, 1.02, 1.26, 1.58, 1.76, 2.04, 2.64, 2.84, 3.85, 4.27, 4.63, 5.05, 5.49, 5.69, 5.85, 6.03]
+  },
+  "cell-seek": {
+   "said": "Three kinds of helpers bring the colour in. Take the lens, and find them.",
+   "from": 41.55,
+   "to": 46.15,
+   "words": [0, 0.22, 0.5, 0.64, 1.12, 1.42, 1.56, 1.86, 2.67, 2.95, 3.11, 3.49, 3.75, 4.15]
+  },
+  "cell-again": {
+   "said": "Who else is at work in here?",
+   "from": 47.15,
+   "to": 48.99,
+   "words": [0, 0.14, 0.42, 0.58, 0.74, 1.14, 1.3]
+  },
+  "make-hint": {
+   "said": "Something is being built along the folded ribbons. Hold the lens there.",
+   "from": 49.99,
+   "to": 54.78,
+   "words": [0, 0.4, 0.6, 0.82, 1.22, 1.58, 1.82, 2.22, 3.27, 3.61, 3.75, 4.16]
+  },
+  "keep-hint": {
+   "said": "Hold the lens on one of the golden ones, and see what it adds.",
+   "from": 55.78,
+   "to": 59.15,
+   "words": [0, 0.22, 0.34, 0.66, 0.86, 0.98, 1.06, 1.16, 1.52, 1.96, 2.26, 2.46, 2.64, 2.74]
+  },
+  "move-hint": {
+   "said": "The bright line is the skin of the store. Green gates sit in it. Hold the lens on one.",
+   "from": 60.15,
+   "to": 66.42,
+   "words": [0, 0.12, 0.34, 0.76, 1, 1.16, 1.44, 1.64, 1.76, 2.65, 3.04, 3.46, 3.84, 3.99, 4.63, 4.95, 5.09, 5.45, 5.77]
+  },
+  "make-1": {
+   "said": "Enzymes sit in a row, and build the pigment ring by ring. Only the last step gives it a colour.",
+   "from": 67.42,
+   "to": 73.45,
+   "words": [0, 0.56, 0.82, 0.94, 1.06, 1.3, 1.66, 1.9, 2.02, 2.4, 2.74, 2.92, 3.75, 4.07, 4.23, 4.55, 4.89, 5.21, 5.35, 5.49]
+  },
+  "keep-1": {
+   "said": "Left as it is, the pigment falls apart almost at once. This helper clips a sugar on, and now it holds.",
+   "from": 74.45,
+   "to": 81.17,
+   "words": [0, 0.24, 0.48, 0.64, 0.98, 1.06, 1.36, 1.74, 2.16, 2.62, 2.9, 3.79, 3.98, 4.29, 4.62, 4.79, 5.04, 5.47, 5.66, 5.89, 6.07]
+  },
+  "move-1": {
+   "said": "Gates in the skin of the store let it in, piece by piece, and the sap takes on colour.",
+   "from": 82.17,
+   "to": 86.76,
+   "words": [0, 0.28, 0.44, 0.56, 0.8, 0.96, 1.06, 1.32, 1.54, 1.64, 2.08, 2.36, 2.54, 3.08, 3.26, 3.36, 3.62, 3.88, 4.06]
+  },
+  "bet": {
+   "said": "A pale rose has too little of all three. Turn up only one of them. Which one makes it deep pink?",
+   "from": 87.76,
+   "to": 94.49,
+   "words": [0, 0.16, 0.42, 0.82, 1.06, 1.3, 1.56, 1.8, 1.96, 2.86, 3.1, 3.3, 3.68, 3.96, 4.08, 4.83, 5.03, 5.29, 5.53, 5.71, 5.99]
+  },
+  "one-make": {
+   "said": "More pigment is built now. But most of it never gets a sugar, and falls apart.",
+   "from": 95.49,
+   "to": 100.69,
+   "words": [0, 0.24, 0.6, 0.9, 1.2, 2.14, 2.26, 2.52, 2.62, 2.74, 3, 3.28, 3.42, 3.76, 4.1, 4.46]
+  },
+  "one-keep": {
+   "said": "Every sugar helper is awake now. But hardly any pigment comes by.",
+   "from": 101.69,
+   "to": 106.53,
+   "words": [0, 0.3, 0.66, 1.04, 1.34, 1.7, 2.57, 2.73, 3.09, 3.39, 3.83, 4.21]
+  },
+  "one-move": {
+   "said": "Every gate is at work now. But hardly any pigment comes to them.",
+   "from": 107.53,
+   "to": 112,
+   "words": [0, 0.3, 0.6, 0.88, 1.04, 1.32, 2.21, 2.35, 2.69, 3.04, 3.46, 3.91, 4.07]
+  },
+  "two": {
+   "said": "A little better. But the one that is still turned down holds everything up.",
+   "from": 113,
+   "to": 117.55,
+   "words": [0, 0.2, 0.38, 1.43, 1.54, 1.63, 1.79, 1.95, 2.06, 2.31, 2.65, 2.99, 3.5, 3.99]
+  },
+  "all": {
+   "said": "Now the colour comes. In the real rose, too, all three had been turned up together.",
+   "from": 118.55,
+   "to": 123.85,
+   "words": [0, 0.32, 0.56, 0.86, 1.95, 2.09, 2.17, 2.41, 3.03, 3.49, 3.69, 3.97, 4.15, 4.29, 4.53, 4.69]
+  },
+  "blue-1": {
+   "said": "Now the blue hand. Real roses lack the enzyme for blue pigment. Suppose this one had it.",
+   "from": 124.85,
+   "to": 131.78,
+   "words": [0, 0.32, 0.54, 0.78, 1.78, 2.12, 2.6, 3.1, 3.28, 3.67, 3.96, 4.21, 5.21, 5.77, 6.05, 6.29, 6.57]
+  },
+  "blue-2": {
+   "said": "That is the right pigment, and it still looks reddish. The sap of a rose is too sour for blue.",
+   "from": 132.78,
+   "to": 138.54,
+   "words": [0, 0.2, 0.34, 0.48, 0.72, 1.32, 1.52, 1.64, 1.92, 2.2, 3.2, 3.32, 3.56, 3.68, 3.8, 4.14, 4.4, 4.62, 5.04, 5.26]
+  },
+  "blue-3": {
+   "said": "Less sour, and it turns lavender. The blue roses that growers have made look like this.",
+   "from": 139.54,
+   "to": 144.97,
+   "words": [0, 0.24, 0.58, 0.82, 0.94, 1.24, 2.35, 2.47, 2.69, 3.15, 3.45, 3.85, 4.15, 4.41, 4.63, 4.89]
+  },
+  "blue-4": {
+   "said": "Clear away the last red as well, and it is a clean blue. None of the studies tried that.",
+   "from": 145.97,
+   "to": 151.44,
+   "words": [0, 0.22, 0.5, 0.72, 1.08, 1.34, 1.54, 1.92, 2.12, 2.22, 2.34, 2.44, 2.74, 3.6, 3.88, 4, 4.14, 4.53, 4.98]
+  },
+  "black-1": {
+   "said": "Shiny Roselia has a rose that looks black. In here, one rival line takes half-made pieces away.",
+   "from": 152.44,
+   "to": 158.89,
+   "words": [0, 0.36, 0.98, 1.36, 1.5, 1.8, 2.06, 2.3, 3.11, 3.25, 3.69, 3.85, 4.21, 4.59, 4.96, 5.49, 5.83]
+  },
+  "black-2": {
+   "said": "With the rival line shut, every piece becomes pigment. That is what happened in most black dahlias.",
+   "from": 159.89,
+   "to": 166.03,
+   "words": [0, 0.16, 0.3, 0.6, 0.96, 1.56, 1.84, 2.14, 2.52, 3.54, 3.75, 3.86, 4.06, 4.46, 4.75, 4.96, 5.34]
+  },
+  "end": {
+   "said": "There they are. The same few helpers, turned up or shut, and three different colours.",
+   "from": 167.03,
+   "to": 172.09,
+   "words": [0, 0.3, 0.52, 1.4, 1.54, 1.72, 1.98, 2.54, 2.88, 3.08, 3.21, 3.54, 3.81, 4.05, 4.38]
+  },
+  "end-pigment": {
+   "said": "Another pigment: that was right, and only half of it. The sap has to change as well.",
+   "from": 173.09,
+   "to": 178.51,
+   "words": [0, 0.36, 0.78, 1.1, 1.3, 1.64, 1.96, 2.22, 2.5, 2.68, 3.3, 3.44, 3.78, 3.98, 4.17, 4.6, 4.88]
+  },
+  "end-sap": {
+   "said": "Another sap: that was right, and only half of it. It takes another pigment as well.",
+   "from": 179.51,
+   "to": 184.72,
+   "words": [0, 0.38, 0.76, 0.98, 1.18, 1.54, 1.8, 2.04, 2.36, 2.5, 3.04, 3.19, 3.5, 3.84, 4.3, 4.68]
+  },
+  "end-plant": {
+   "said": "Another plant: nobody can rule that out. It is one of the two answers left.",
+   "from": 185.72,
+   "to": 190.81,
+   "words": [0, 0.36, 0.86, 1.32, 1.54, 1.82, 2.1, 2.97, 3.15, 3.29, 3.47, 3.55, 3.67, 3.89, 4.41]
+  },
+  "end-open": {
+   "said": "Blue takes another pigment, and sap that is less sour. One question is left.",
+   "from": 191.81,
+   "to": 197.16,
+   "words": [0, 0.18, 0.5, 0.8, 1.44, 1.66, 1.92, 2.12, 2.3, 2.5, 3.43, 3.73, 4.25, 4.67]
+  },
+  "ask": {
+   "said": "How can one plant carry both colours? Nobody knows. What do you think?",
+   "from": 198.16,
+   "to": 203.84,
+   "words": [0, 0.18, 0.38, 0.66, 0.98, 1.34, 1.78, 2.81, 3.42, 4.54, 4.76, 4.88, 4.98]
+  },
+  "filed": {
+   "said": "Then the case stays open, with your theory in it.",
+   "from": 204.84,
+   "to": 207.56,
+   "words": [0, 0.2, 0.34, 0.56, 0.86, 1.3, 1.66, 1.8, 2.2, 2.42]
+  }
+ }
+}

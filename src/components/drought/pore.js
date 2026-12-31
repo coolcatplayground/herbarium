@@ -40,7 +40,9 @@ const SPOTS = STORES.map(([x, y, w, h], c) => {
 export const ROOM = SPOTS.map((s) => s.length);
 
 export class PoreLife {
-  constructor({ reach = [0, 1536], light = false, seed = 9 } = {}) {
+  // `banks` is whether it puts away what comes in; an ordinary leaf uses it at once
+  constructor({ reach = [0, 1536], light = false, seed = 9, banks = true } = {}) {
+    this.banks = banks;
     // only the cells that can be seen take part
     this.stores = STORES.map((_, i) => i).filter((i) => STORES[i][0] > reach[0] - 20 && STORES[i][0] < reach[1] + 20);
     this.room = this.stores.reduce((s, i) => s + ROOM[i], 0);
@@ -106,6 +108,7 @@ export class PoreLife {
     // a few are always about in the air
     if (this.grains.filter((g) => g.kind === 1 && g.idle).length < (this.light ? 7 : 16)) add({ kind: 1, idle: true, x: PORE.x + this.between(-760, 760), y: this.between(-300, 10), u: 0, v: 0, age: 0, life: this.between(5, 11), size: this.between(0.75, 1.05), w: this.between(0, 50), stage: 9, a: 0 });
 
+    const sparks = [];
     this.coming = STORES.map(() => 0);
     for (const g of this.grains) if (g.to !== null && g.to !== undefined) this.coming[g.to]++;
     for (const g of this.grains) {
@@ -155,7 +158,8 @@ export class PoreLife {
           g.to = this.next();
           this.passed.in++;
         } else if (g.stage === 2 && d < 9) {
-          this.lay(g.to, 0.35);
+          if (this.banks) this.lay(g.to, 0.35);
+          else for (let i = 0; i < 3; i++) sparks.push({ kind: 3, x: g.x, y: g.y, u: 0, v: 0, du: this.between(-50, 50), dv: this.between(-60, 10), age: 0, life: this.between(0.7, 1.3), size: this.between(0.6, 1), w: 0, stage: 0, a: 0 });
           g.age = 99;
           g.to = null;
         }
@@ -173,7 +177,7 @@ export class PoreLife {
       g.x += g.u * dt;
       g.y += g.v * dt;
     }
-    this.grains = this.grains.filter((g) => g.age < g.life || (g.kind === 1 && !g.idle && g.age < 90));
+    this.grains = this.grains.filter((g) => g.age < g.life || (g.kind === 1 && !g.idle && g.age < 90)).concat(sparks);
 
     // by day the beads go, one after another, each with a spark
     this.due.spend += dt * use * this.room * 0.3;
