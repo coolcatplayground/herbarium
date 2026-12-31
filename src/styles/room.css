@@ -309,10 +309,9 @@
 .field { position: absolute; inset: 0; z-index: 2; overflow: clip; pointer-events: none; }
 .field__wall { position: absolute; left: 0; top: 0; padding: 7px 20px 9px; border-radius: 9px; background: var(--enamel); box-shadow: var(--enamel-line), 0 12px 22px -8px rgba(6, 10, 6, 0.75); color: #fbf3dd; font-family: var(--font-display); font-size: 1.06rem; font-weight: 600; line-height: 1.25; white-space: nowrap; animation: petal-come 0.5s ease 0.3s backwards; }
 .field__plant { position: absolute; }
-:is(.field__wall[data-away], .field__plant[data-away] :is(.field__tag, .field__mine)) { opacity: 0; }
 .field__press { position: absolute; inset: -8% -7% -30px; border: 0; border-radius: 14px; background: none; cursor: pointer; pointer-events: auto; }
 .field__tag { position: absolute; left: 50%; top: calc(100% + 9px); padding: 2px 10px 3px; border-radius: 3px 3px 8px 3px; background: var(--slip); box-shadow: 0 0 0 1px rgba(92, 70, 40, 0.22), 0 5px 10px -3px rgba(24, 16, 6, 0.5); color: var(--ink); font-family: var(--font-body); font-size: 0.86rem; font-weight: 700; line-height: 1.3; white-space: nowrap; transform: translateX(-50%); }
-:is(.field__wall, .field__tag, .field__mine) { transition: opacity 0.35s ease, background 0.3s ease, color 0.3s ease; }
+:is(.field__tag, .field__mine) { opacity: var(--seen, 1); transition: background 0.3s ease, color 0.3s ease; }
 .field__plant:has(.field__press:is(:hover, :focus-visible)) .field__tag { background: #6b3a78; color: #fff8ff; }
 .field__plant[data-gone] .field__tag { background: #f3dcd3; color: #8c2438; }
 .field__plant[data-lives] .field__tag { background: #2f6b45; color: #fffbe9; }

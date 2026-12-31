@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { writeCase } from "../../data/caseLog";
+import { clamp } from "../../data/storyTools";
 import Fading from "./Fading";
 import useTick, { write } from "./ticks";
 
@@ -11,8 +12,8 @@ export function Over({ play, beat, log, go, now, plain }) {
   const { NINE, WALLS } = play, plants = useRef({}), tags = useRef({}), walls = useRef({}), betting = beat.id === "bet";
   useTick(now, (n, stage, { tall }) => {
     const day = play.dayAt(n.trial), spots = stage?.spots(), [w, h] = n.size;
-    // when the picture goes closer, a name is gone before its edge can cut it
-    const cut = (x, half) => x < half || x > w - half;
+    // when the picture goes closer, a name is gone before its edge or the bar above can cut it
+    const flat = h < 480, bar = tall ? (w > 600 ? 74 : 46) : flat ? 66 : 106, seen = (x, half) => clamp((Math.min(x, w - x) - half) / 30);
     NINE.forEach((p, i) => {
       const el = plants.current[p.key], tag = tags.current[p.key];
       if (!el) return;
@@ -22,17 +23,16 @@ export function Over({ play, beat, log, go, now, plain }) {
       if (!stage) return;
       const { foot: [x, y], high, wide } = spots[i], [l, t] = stage.where(x - wide * 0.5, y + high * 1.06, "field"), [r, b] = stage.where(x + wide * 0.5, y, "field");
       Object.assign(el.style, { left: `${l.toFixed(1)}px`, top: `${t.toFixed(1)}px`, width: `${(r - l).toFixed(1)}px`, height: `${(b - t).toFixed(1)}px` });
-      el.toggleAttribute("data-away", cut((l + r) / 2, tall || h < 480 ? 56 : 92));
+      el.style.setProperty("--seen", (seen((l + r) / 2, tall || flat ? 34 : 48) * (tall ? clamp((t - bar - 6) / 10) : 1)).toFixed(2));
     });
     if (!stage) return;
-    // the walls' names hang over the three plants, but never behind the bar with the steps
-    const roof = tall ? 58 : h < 480 ? 80 : 124;
+    // the walls' names hang over the three plants, and never behind that bar
     Object.keys(WALLS).forEach((wall, g) => {
       const el = walls.current[wall];
       if (!el) return;
       const { foot: [x, y], high, wide } = spots[g * 3 + (tall ? 0 : 1)], [px, py] = tall ? stage.where(x - wide * 0.62, y + high * 1.12, "field") : stage.where(x, y + high * 1.5, "field");
-      el.style.transform = `translate(${(tall ? Math.max(10, px) : px).toFixed(1)}px, ${Math.max(roof, py).toFixed(1)}px) translate(${tall ? "0" : "-50%"}, -50%)`;
-      el.toggleAttribute("data-away", tall ? py < roof - 6 : cut(px, h < 480 ? 100 : 130));
+      el.style.transform = `translate(${(tall ? Math.max(10, px) : px).toFixed(1)}px, ${(tall ? py : Math.max(bar + (flat ? 14 : 18), py)).toFixed(1)}px) translate(${tall ? "0" : "-50%"}, -50%)`;
+      el.style.opacity = (tall ? clamp((py - bar - 2) / 10) : seen(px, flat ? 62 : 110)).toFixed(2);
     });
   });
   return (
