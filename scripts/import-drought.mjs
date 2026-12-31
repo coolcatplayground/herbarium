@@ -1,11 +1,12 @@
 // Turns the paintings behind Case 02's animation into what the page loads.
 //
-//   node scripts/import-drought.mjs      reads plates-art/drought/, writes public/drought/
+//   node scripts/import-drought.mjs [names]      reads plates-art/drought/, writes public/drought/
 //
 // Painted by Codex:
 //   whole.png   the cactus before it is cut open
 //   land.png    the dry plain, without a sky: the page draws sky and weather
 //   skin.png    a slice through the skin, with room for a pore
+//   leaf.png    the same through an ordinary leaf, its pore in the same place
 //   parts.png   one of the two cells that open the pore, a heap of sand, a tuft of grass, a drop
 //   cells-a.png, cells-b.png   a water cell: full, (half full, not used: a cell holds no air), slack, dead
 // and from what the case already has:
@@ -23,7 +24,9 @@ import { fileURLToPath } from "node:url";
 const at = (f) => fileURLToPath(new URL(`../${f}`, import.meta.url));
 await mkdir(at("public/drought"), { recursive: true });
 
+const only = process.argv.slice(2); // names, or nothing for all of them
 async function write(name, img, avif, webp) {
+  if (only.length && !only.includes(name)) return;
   const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
   const again = () => sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } });
   const a = await again().avif({ quality: avif, effort: 6, chromaSubsampling: "4:4:4" }).toFile(at(`public/drought/${name}.avif`));
@@ -90,7 +93,7 @@ const STATES = [
 
 // ---- the plain and the skin: only the part with something on it
 await write("land", sharp(at("plates-art/drought/land.png")).extract({ left: 0, top: 560, width: 1536, height: 464 }), 60, 82);
-await write("skin", sharp(at("plates-art/drought/skin.png")).extract({ left: 0, top: 424, width: 1536, height: 600 }), 62, 84);
+for (const name of ["skin", "leaf"]) await write(name, sharp(at(`plates-art/drought/${name}.png`)).extract({ left: 0, top: 424, width: 1536, height: 600 }), 62, 84);
 
 // ---- the plain picture for a browser that cannot draw: the plain on a clear morning
 {

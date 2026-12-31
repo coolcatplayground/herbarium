@@ -245,7 +245,7 @@
 
 /* ---- three insects to choose from ---- */
 .pick { position: absolute; padding: 0; border: 0; border-radius: 18px; background: none; cursor: pointer; animation: petal-come 0.6s ease 0.9s backwards; }
-.caseroom[data-beat="again"] .pick { animation-delay: 0.1s; }
+.caseroom__picks[data-again] .pick { animation-delay: 0.1s; }
 .pick__name { position: absolute; left: 50%; bottom: 22px; display: grid; min-width: 176px; padding: 7px 18px 9px; border-radius: 4px 4px 10px 4px; background: var(--slip); box-shadow: var(--slip-shadow); color: var(--botanical-green-deep); font-family: var(--font-display); font-size: 1.08rem; font-weight: 600; line-height: 1.2; white-space: nowrap; transform: translateX(-50%); transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .pick__name small { font-family: var(--font-structural); font-size: 1.12rem; font-weight: 600; color: var(--specimen-red); }
 .pick[data-found] .pick__name small { color: #6b5a7a; }
@@ -444,9 +444,9 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .tray { left: 0; right: 0; bottom: max(76px, calc(env(safe-area-inset-bottom) + 66px)); z-index: 6; justify-content: center; gap: 7px; animation: none; }
   .caseroom:has([data-seeking]) .tray { opacity: 1; }
   .tray .slide { width: clamp(190px, 58vw, 300px); animation: petal-come 0.45s ease; }
-  .caseroom:not([data-beat="pick"], [data-beat="again"]) .tray .slide:not([data-here]) { display: none; }
-  .caseroom:is([data-beat="pick"], [data-beat="again"]) .tray { bottom: max(18px, env(safe-area-inset-bottom)); }
-  .caseroom:is([data-beat="pick"], [data-beat="again"]) .tray .slide { width: clamp(150px, 50vw, 250px); }
+  .tray:not([data-all]) .slide:not([data-here]) { display: none; }
+  .tray[data-all] { bottom: max(18px, env(safe-area-inset-bottom)); }
+  .tray[data-all] .slide { width: clamp(150px, 50vw, 250px); }
 
   .caseroom:not([data-tall]) .pane__plate { top: 78px; min-width: 0; }
   .caseroom:not([data-tall]) .pane__mine { top: 124px; }
@@ -483,8 +483,8 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .twig { padding: 6px 12px 8px; }
   .twig ol::before { top: 24.4px; }
   .guess span { display: block; }
-  .caseroom:is([data-beat="pick"], [data-beat="again"]) .tray { grid-auto-flow: column; gap: 14px; }
-  .caseroom:is([data-beat="pick"], [data-beat="again"]) .tray .slide { width: 224px; }
+  .tray[data-all] { grid-auto-flow: column; gap: 14px; }
+  .tray[data-all] .slide { width: 224px; }
   .findings { gap: 20px; font-size: 1.06rem; }
 }
 

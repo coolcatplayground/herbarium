@@ -9,6 +9,8 @@
 //   wood.png     the workbench with nothing on it
 //   things.png   what lies about there, eight things in a grid
 //   ways.png     three things that stand for the three guesses of Case 03
+//   ways-petal.png, ways-drought.png     the same for Cases 01 and 02
+//   extras.png   one rose stem with a red and a blue bud, a petal without colour, a brass knob
 import sharp from "sharp";
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -78,11 +80,23 @@ await write("folder", sharp(from("desk")).removeAlpha().extract({ left: 193, top
   }
 }
 
-// ---- the three guesses, all standing on one line and drawn to one scale
+// ---- the three guesses of each case, all standing on one line and drawn to one scale
+const WAYS = {
+  ways: [196, 672, { "way-break": [46, 446], "way-lock": [522, 1006], "way-keep": [1052, 1500] }],
+  "ways-petal": [116, 778, { "way-pigment": [36, 486], "way-sap": [486, 970], "way-plant": [996, 1524] }],
+  "ways-drought": [157, 672, { "way-carry": [32, 464], "way-night": [480, 1014], "way-shut": [1056, 1490] }],
+};
+for (const [sheet, [top, height, things]] of Object.entries(WAYS)) {
+  if (only.length && !Object.keys(things).some((name) => only.includes(name))) continue;
+  const buffer = await (await clean(sheet, 16, 200)).png().toBuffer();
+  for (const [name, [x0, x1]] of Object.entries(things)) await write(name, sharp(await sharp(buffer).extract({ left: x0, top, width: x1 - x0, height }).resize({ height: 440 }).png().toBuffer()), 84);
+}
+
+// ---- Case 01: the two answers to its last question (the second is the grafted rose of the
+// guesses), a petal that is given its colour by the page, and the knob on its plates
 {
-  const buffer = await (await clean("ways", 16, 200)).png().toBuffer();
-  const WAYS = { "way-break": [46, 446], "way-lock": [522, 1006], "way-keep": [1052, 1500] };
-  for (const [name, [x0, x1]] of Object.entries(WAYS)) await write(name, sharp(await sharp(buffer).extract({ left: x0, top: 196, width: x1 - x0, height: 672 }).resize({ height: 440 }).png().toBuffer()), 84);
+  const buffer = await (await clean("extras", 16, 200)).png().toBuffer();
+  for (const [name, [x0, y0, x1, y1], height] of [["theory-one", [14, 100, 496, 954], 440], ["petal", [507, 255, 989, 751], 240], ["knob", [1030, 264, 1484, 731], 176]]) await write(name, sharp(await sharp(buffer).extract({ left: x0, top: y0, width: x1 - x0, height: y1 - y0 }).resize({ height }).png().toBuffer()), 86);
 }
 
 // ---- the cases as they hang on the bench: a tall piece of each case's own first picture. Two

@@ -3,9 +3,9 @@
 //   node scripts/record-voice.mjs <folder of the voice tool> <story> [voice] [--pace <1 is natural>] [--to <folder>]
 //
 // The stories are `pigment` and `shiny` (Case 01, part one and two), `drought`
-// (Case 02) and `poison` (Case 03). `room` is what is said in Case 03 where the visitor
-// looks for themself: single lines, each of them as long as it takes, one after the other in
-// one recording.
+// (Case 02) and `poison` (Case 03). `petal-room`, `drought-room` and `room` (Case 03) are
+// what is said where the visitor looks for themself: single lines, each of them as long as it
+// takes, one after the other in one recording.
 //
 // The voice tool is Kokoro (free, Apache 2.0) in a folder of its own, with
 // say.mjs, which speaks, and hear.py, which listens and gives every word its
@@ -25,13 +25,16 @@ import { STORY as pigment } from "../src/data/petalStory.js";
 import { STORY as shiny } from "../src/data/shinyStory.js";
 import { STORY as drought } from "../src/data/droughtStory.js";
 import { STORY as poison } from "../src/data/poisonStory.js";
-import { LINES } from "../src/data/poisonRoomLines.js";
+import { LINES as PETAL } from "../src/data/petalRoomLines.js";
+import { LINES as DROUGHT } from "../src/data/droughtRoomLines.js";
+import { LINES as POISON } from "../src/data/poisonRoomLines.js";
 
 const at = (f) => fileURLToPath(new URL(`../${f}`, import.meta.url));
 const args = process.argv.slice(2), take = (k) => (args.includes(k) ? args.splice(args.indexOf(k), 2)[1] : null), to = take("--to"), asked = Number(take("--pace"));
-const [tool, part, voice = "am_echo"] = args, room = { chapters: LINES, voice: "poison/room" }, story = { pigment, shiny, drought, poison, room }[part];
-if (!tool || !story) throw new Error("say where the voice tool is, and which story: pigment, shiny, drought, poison or room");
-const { chapters: CHAPTERS } = story, single = story === room, NOTES = { pigment: "src/data/petalVoice.json", shiny: "src/data/petalVoiceShiny.json", drought: "src/data/droughtVoice.json", poison: "src/data/poisonVoice.json", room: "src/data/poisonRoomVoice.json" }[part];
+const ROOMS = { "petal-room": { chapters: PETAL, voice: "petal/room" }, "drought-room": { chapters: DROUGHT, voice: "drought/room" }, room: { chapters: POISON, voice: "poison/room" } };
+const [tool, part, voice = "am_echo"] = args, STORIES = { pigment, shiny, drought, poison, ...ROOMS }, story = STORIES[part];
+if (!tool || !story) throw new Error(`say where the voice tool is, and which story: ${Object.keys(STORIES).join(", ")}`);
+const { chapters: CHAPTERS } = story, single = part in ROOMS, NOTES = { pigment: "src/data/petalVoice.json", shiny: "src/data/petalVoiceShiny.json", drought: "src/data/droughtVoice.json", poison: "src/data/poisonVoice.json", "petal-room": "src/data/petalRoomVoice.json", "drought-room": "src/data/droughtRoomVoice.json", room: "src/data/poisonRoomVoice.json" }[part];
 const PACE = asked || ({ am_echo: 1.05, am_michael: 0.98, bm_george: 0.98, bf_emma: 0.88, af_heart: 0.93 }[voice] ?? 0.92);
 
 const LEAD = 0.4; // seconds of picture before the voice begins a chapter

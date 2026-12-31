@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SIZE, between, holding, magnify, within } from "./pictures";
+import { SIZE, within } from "./pictures";
+import { between, holding, magnify } from "./views";
 
 // What a camera sees of a painting, from its upper to its lower edge.
 const seen = (y, zoom, wave) => {
@@ -50,6 +51,11 @@ describe("the lens", () => {
     const c = [0.3, 0.25], v = holding([840, 640], c, 0.9 / 1024, aspect);
     expect(at(v, c)[0]).toBeCloseTo(840);
     expect(at(v, c)[1]).toBeCloseTo(640);
+  });
+  it("does the same where a picture counts its height upwards", () => {
+    const c = [0.63, 0.7], up = [0.4, 0.1, 1.2], spot = ([x, y, k]) => [x + ((c[0] - 0.5) * aspect) / k, y + (c[1] - 0.5) / k], near = magnify(up, c, 1.9, aspect, 1);
+    spot(near).forEach((x, i) => expect(x).toBeCloseTo(spot(up)[i]));
+    spot(holding([0.7, -0.2], c, 3, aspect, 1)).forEach((x, i) => expect(x).toBeCloseTo([0.7, -0.2][i]));
   });
   it("goes from the one to the other without a jerk, and arrives", () => {
     const a = holding([840, 640], [0.3, 0.25], 0.9 / 1024, aspect), b = [978, 500, 1.5 / 1024];

@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { GUESSES, INSECTS, ORDER, ROOM, SPOTS, TRIAL, WATCH, around, farFrom, lasts, line, placeOf, plainAt, stageAt, standing, tagsAt, trialLine } from "./poisonRoom";
+import { FILE, GUESSES, ORDER, ROOM, SPOTS, THINGS, TRIAL, WATCH, around, behind, lasts, line, lineAt, next, plainAt, stageAt, standing, step, tagsAt, targets, waits } from "./poisonRoom";
 import { LINES } from "./poisonRoomLines";
 import spoken from "./poisonRoomVoice.json";
 import { STRATEGIES } from "./poisonWays";
 import { COMPANIONS } from "./companions";
 import { row, seat } from "../components/poison/places";
+import { middleOf, nearest } from "../components/room/glass";
 
 const file = (f) => existsSync(new URL(`../../public/${f}`, import.meta.url));
 
@@ -38,26 +39,48 @@ describe("the case", () => {
   it("has a way, a guess and a page of the file for each of the three", () => {
     expect(GUESSES.map((g) => g.who).sort()).toEqual([...ORDER].sort());
     for (const who of ORDER) {
-      const it_ = INSECTS[who];
+      const it_ = THINGS[who];
       for (const n of ["seek", "hint", "1"]) expect(line(`${who}-${n}`).say, `${who}-${n}`).toBeTruthy();
       expect(STRATEGIES.map((s) => s.key)).toContain(it_.strategy);
       // the Pokémon on the slides are those of the case's own text
       const { examples } = STRATEGIES.find((s) => s.key === it_.strategy);
       expect(it_.pokemon).toEqual(examples.map((e) => e.pokemonName));
       for (const name of it_.pokemon) expect(COMPANIONS[name]).toBeGreaterThan(0);
-      for (const f of [`room/found-${who}.webp`]) expect(file(f), f).toBe(true);
+      for (const f of [`room/found-${who}.webp`, it_.picture]) expect(file(f), f).toBe(true);
     }
     for (const g of GUESSES) expect(file(`room/way-${g.key}.webp`)).toBe(true);
     for (const g of GUESSES) expect(line(`end-${g.key}`).say).toBeTruthy();
-    for (const f of [ROOM.voice, WATCH.voice, "room/lens.webp", "room/slide.webp", "room/folder.webp"]) expect(file(f), f).toBe(true);
+    for (const f of [ROOM.voice, ROOM.plain, ...WATCH.voices, "room/lens.webp", "room/slide.webp", "room/folder.webp"]) expect(file(f), f).toBe(true);
   });
   it("shows the right place to whoever asks for it, and only there", () => {
+    const where = (x, y) => [x, y];
     for (const tall of [false, true]) for (const who of ORDER) {
-      expect(farFrom(who, placeOf(who, tall), tall)).toBeLessThan(1);
+      const places = targets({ who }, { tall }), far = (at) => nearest(places, at, where).far;
+      expect(far(middleOf(places[0], where))).toBeLessThan(1);
       const { x, y, w } = seat(who, tall), k = w / 1536, spot = SPOTS[who];
-      expect(farFrom(who, [x + (spot[0] - 768) * k, y + (spot[1] - 512) * k], tall)).toBeLessThan(60 * k);
-      expect(farFrom(who, [x - 700 * k, y + 480 * k], tall)).toBeGreaterThan(200 * k);
+      expect(far([x + (spot[0] - 768) * k, y + (spot[1] - 512) * k])).toBeLessThan(60 * k);
+      expect(far([x - 700 * k, y + 480 * k])).toBeGreaterThan(200 * k);
+      expect(behind(who).scene).toBeTruthy();
     }
+  });
+  it("leads from the question to the file, and never into nothing", () => {
+    const log = { found: [], bet: "bee" }, way = [];
+    let at = { id: "open" };
+    for (let i = 0; i < 60 && at; i++) {
+      way.push(at.id);
+      if (at.id === "drop") log.found.push(at.who);
+      if (waits(at.id)) at = { guess: { id: "kept" }, pick: { id: "come", who: "bee" }, again: { id: "come", who: ORDER.find((x) => !log.found.includes(x)) }, bet: { id: "try-1" }, "try-2": { id: "try-3" } }[at.id] ?? (at.id.endsWith("-seek") ? { id: "into", who: at.who } : null);
+      else at = next(at, log);
+    }
+    expect(way.at(-1)).toBe("wrong");
+    expect(log.found).toEqual(ORDER);
+    for (const id of ["bee-2", "bug-3", "worm-2", "try-4"]) expect(way).toContain(id);
+    way.map(step).reduce((a, b) => (expect(b).toBeGreaterThanOrEqual(a), b));
+    expect(line(FILE.endOf({ guess: "keep" })).say).toBeTruthy();
+  });
+  it("is told without the chapter that speaks of the old page", () => {
+    expect(WATCH.chapters.map((c) => c.id)).not.toContain("yours");
+    for (const c of WATCH.chapters) expect(WATCH.at(c.from + 0.1, false).place, c.id).toBeTruthy();
   });
   it("keeps three insects apart, and inside the picture, however wide it is", () => {
     for (const aspect of [1.4, 1.48, 1.8, 2.1, 2.6]) {
@@ -87,8 +110,8 @@ describe("the trial", () => {
   it("speaks of each moment when it has come", () => {
     expect(TRIAL.starts["try-2"]).toBeGreaterThanOrEqual(TRIAL.limit);
     expect(TRIAL.more).toBeGreaterThanOrEqual(TRIAL.starts["try-3"]);
-    expect(trialLine(0)).toBe("try-1");
-    expect(trialLine(TRIAL.end)).toBe("try-4");
+    expect(lineAt(0)).toBe("try-1");
+    expect(lineAt(TRIAL.end)).toBe("try-4");
     for (const id of Object.keys(TRIAL.starts)) expect(lasts(id)).toBeGreaterThan(2);
   });
   it("never says of the bug that anything was too much", () => {

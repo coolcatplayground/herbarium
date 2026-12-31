@@ -8,6 +8,7 @@
 
 import { FULL, HEAD, NOISE } from "./glsl";
 import { clamp, createEasel, mix } from "./easel";
+import { between, holding, magnify } from "./views";
 
 export const SIZE = [1536, 1024];
 const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
@@ -72,18 +73,6 @@ void main() {
   vec3 c = mix(uPaper * (1.02 - .05 * p.y), uFrame, edge);
   o = vec4(c * a, a + shadow * (1. - a)) * vLook.x;
 }`;
-
-// Three ways of looking, as sums only: each view is [x, y, stage heights in a pixel of the
-// painting], and c a spot of the stage, from 0 to 1 and counted from below.
-// - the same through a lens held at c, so many times closer;
-export const magnify = ([x, y, k], [cx, cy], times, aspect) => [x + ((cx - 0.5) * aspect * (1 - 1 / times)) / k, y - ((cy - 0.5) * (1 - 1 / times)) / k, k * times];
-// - such that the spot q of the painting lies at c;
-export const holding = ([x, y], [cx, cy], k, aspect) => [x - ((cx - 0.5) * aspect) / k, y + (cy - 0.5) / k, k];
-// - from one of them to another in one straight move, closer and to the side at once.
-export function between(a, b, t) {
-  const k = Math.exp(mix(Math.log(a[2]), Math.log(b[2]), t)), s = Math.abs(a[2] / b[2] - 1) < 1e-4 ? t : (1 / a[2] - 1 / k) / (1 / a[2] - 1 / b[2]);
-  return [mix(a[0], b[0], s), mix(a[1], b[1], s), k];
-}
 
 // scenes: { name: { ground, light, wave, far, camera({ tall }), paint(add, st, time, under) } }
 //   `under` is true for what is seen through the lens: it shows what the skin hides
@@ -250,10 +239,10 @@ export function createPictures(canvas, first, { tall = false, onLost = () => {},
     if (there(a)) good = a;
     if (st.glass && there(a)) {
       // the lens: { at: its middle on the stage, radius: both in the page's pixels, times: how
-      // much closer, scene: what lies behind, spot: which place of that, zoom: how close to it,
+      // much closer, scene: what lies behind, spot: which place of that, k: how close to it,
       // into: how far it has cleared, grown: how far we have gone through it, thick, rim, dim, soft }
-      const { at, radius, times = 1.9, scene, spot, zoom = 1, into = 0, grown = 0, thick = 1, rim = 0, dim = 0, soft = 0 } = st.glass, c = [at[0] / css[0], 1 - at[1] / css[1]], deep = into > 0 && scene && there(scene);
-      return easel.through([[paint(a, {}), soft], into < 1 || !deep ? [paint(a, { lens: [c, times] }), 0.35 * smooth(into)] : null, deep ? [paint(scene, { in: { spot, c, k: zoom / SIZE[1], grown } })] : null], { at: c, radius: radius / css[1], into: smooth(into), thick, rim: rim / radius, dim }, st, time, to);
+      const { at, radius, times = 1.9, scene, spot, k: near = 1 / SIZE[1], into = 0, grown = 0, thick = 1, rim = 0, dim = 0, soft = 0 } = st.glass, c = [at[0] / css[0], 1 - at[1] / css[1]], deep = into > 0 && scene && there(scene);
+      return easel.through([[paint(a, {}), soft], into < 1 || !deep ? [paint(a, { lens: [c, times] }), 0.35 * smooth(into)] : null, deep ? [paint(scene, { in: { spot, c, k: near, grown } })] : null], { at: c, radius: radius / css[1], into: smooth(into), thick, rim: rim / radius, dim }, st, time, to);
     }
     if (!b || k <= 0 || !there(b)) return easel.show([[paint(there(a) ? a : good, {}), st.soft ?? 0, 0]], 0, st, time, to);
     good = b;
