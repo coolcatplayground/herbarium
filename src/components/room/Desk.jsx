@@ -30,7 +30,7 @@ function Print({ filed }) {
 export default function Desk({ play, log, pages, page, onPage, said, onFile, onAgain, onClose, onNext }) {
   const { ROOM, THINGS, ORDER, GUESSES, FILE } = play, paper = useRef(null), title = useRef(null);
   const [theory, setTheory] = useState(log.theory ?? null), [stamping, setStamping] = useState(false);
-  const all = ORDER.every((who) => log.found.includes(who)), guess = GUESSES.find((g) => g.key === log.guess), filed = Boolean(log.filed), first = FILE.endOf(log);
+  const all = ORDER.every((who) => log.found.includes(who)), guess = GUESSES.find((g) => g.key === log.guess), filed = Boolean(log.filed), first = FILE.endOf({ guess: guess?.key });
 
   useEffect(() => {
     paper.current.scrollTop = 0;
@@ -91,6 +91,10 @@ export default function Desk({ play, log, pages, page, onPage, said, onFile, onA
                 </div>
                 <img src={painted(`plates/card/${ROOM.specimen}.webp`)} alt="" />
               </header>
+              {/* a guess that is none of the three finds: what became of it */}
+              {all && guess && !guess.who && (
+                <p className="findings__guess"><span>My guess: {guess.name.toLowerCase()}.</span>{play.line(first).say.replace(/^[^:]+: ./, (s) => s.at(-1).toUpperCase())}</p>
+              )}
               {all && (
                 <div className="findings__ask">
                   <h3>{FILE.ask}</h3>
@@ -136,10 +140,6 @@ export default function Desk({ play, log, pages, page, onPage, said, onFile, onA
                   );
                 })}
               </ul>
-              {/* a guess that is none of the three finds stands under them, with what became of it */}
-              {all && guess && !guess.who && (
-                <p className="findings__guess"><span>My guess: {guess.name.toLowerCase()}.</span> {play.line(first).say.replace(/^[^:]+: ./, (s) => s.at(-1).toUpperCase())}</p>
-              )}
               {filed && (
                 <div className="findings__row">
                   {onNext && <button type="button" className="enamel-button" onClick={onNext.go}>{onNext.name}</button>}

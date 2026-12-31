@@ -282,11 +282,11 @@ export function createStage(canvas, art, { tall = false, light = false, lens = f
     gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);
   };
   const small = new Float32Array(1500 * 6);
-  // the water cells, as they are with this much water behind walls of this kind
-  function flesh(uCam, { full: water, stiff = 0, tear = 0 }, tissue_ = tissue, stream = grains) {
+  // the water cells, as they are with this much water behind walls of this kind. They are laid
+  // out for `shapeOf`, which is wider than the stage where one looks from further away.
+  function flesh(uCam, { full: water, stiff = 0, tear = 0 }, tissue_ = tissue, stream = grains, shapeOf = aspect) {
     const base = { uCam, uAspect: aspect, uTime: time, uFull: water, uStiff: stiff, uHigh: H }, n = tissue_.count;
-    // looked at from further away, more of it has to be there
-    tissue_.shape({ full: water, stiff, tear, time, aspect: aspect / Math.min(1, uCam[2]), tall: upright, light });
+    tissue_.shape({ full: water, stiff, tear, time, aspect: shapeOf, tall: upright, light });
     full(P.back, base);
     gl.disable(gl.BLEND);
     use(P.flesh, { ...base, uPic: pics.cells, uTall: upright ? 1 : 0 });
@@ -331,7 +331,7 @@ export function createStage(canvas, art, { tall = false, light = false, lens = f
 
   // ---- in the room: the cactus's own cells or its own pore, alone or beside the usual ones.
   // `own` is how much of the stage they have, from a half to all of it. `g` is for whoever
-  // comes in through the lens, or leaves into a slide: { spot, c, k, grown }.
+  // comes in through the lens, or leaves into a slide: { spot, c, k, grown, radius }.
   const partsOf = (own) => (tall ? [[0, own, 1, 1 - own], [0, 0, 1, own]] : [[0, 0, 1 - own, 1], [1 - own, 0, own, 1]]);
   // a narrow picture shows the cells from a little further away
   const fleshCam = (a = aspect) => {
@@ -345,15 +345,22 @@ export function createStage(canvas, art, { tall = false, light = false, lens = f
     if (own < 0.999) {
       within(a, () => {
         pore = roomPore();
-        if (kind === "cells") flesh(fleshCam(), other, usual.tissue, []);
+        if (kind === "cells") flesh(fleshCam(), other, usual.tissue, [], aspect / fleshCam()[2]);
         else opening([0, 0, 1], other, usual.life, pics.leaf ?? pics.skin);
       });
     }
     within(b, () => {
       pore = roomPore();
       const whole = kind === "cells" ? fleshCam() : [0, 0, 1], unit = kind === "cells" ? 1 : pore.k;
-      const view = g ? between(holding(spotIn(kind, g.spot), [(g.c[0] - b[0]) / b[2], (g.c[1] - b[1]) / b[3]], g.k / unit / b[3], aspect, 1), whole, g.grown) : whole;
-      if (kind === "cells") flesh(view, mine);
+      let view = whole;
+      if (g) {
+        const c = [(g.c[0] - b[0]) / b[2], (g.c[1] - b[1]) / b[3]];
+        view = between(holding(spotIn(kind, g.spot), c, g.k / unit / b[3], aspect, 1), whole, g.grown);
+        // there are only so many cells above and below: never so far away that they end in the glass
+        const near = Math.min(g.radius / b[3], 0.62) / 0.7;
+        if (kind === "cells" && view[2] < near) view = holding([view[0] + ((c[0] - 0.5) * aspect) / view[2], view[1] + (c[1] - 0.5) / view[2]], c, near, aspect, 1);
+      }
+      if (kind === "cells") flesh(view, mine, tissue, grains, aspect / whole[2]);
       else opening(view, mine);
     });
     if (own < 0.999) bars([tall ? own : 1 - own], tall);
@@ -408,16 +415,16 @@ export function createStage(canvas, art, { tall = false, light = false, lens = f
     } else if (awake === 1) awake = 0;
     if (st.depth < -0.4) {
       // water on its way from the tank to the green cells
-      const deep = tall ? 0.5 : aspect / 2, wide = tall ? aspect / 2 : 0.5;
+      const deep = upright ? 0.5 : aspect / 2, wide = upright ? aspect / 2 : 0.5;
       for (let due = now.drain * dt * (light ? 30 : 60) + chance(); due > 1; due--) {
-        const p = deep - 0.32 - chance() * (tall ? 0.7 : 1.7), q = (chance() * 2 - 1) * wide;
-        grains.push({ x: tall ? q : p, y: tall ? p : q, u: 0, v: 0, age: 0, life: 2.4 + chance() * 1.4, size: 0.7 + chance() * 0.7, w: chance() });
+        const p = deep - 0.32 - chance() * (upright ? 0.7 : 1.7), q = (chance() * 2 - 1) * wide;
+        grains.push({ x: upright ? q : p, y: upright ? p : q, u: 0, v: 0, age: 0, life: 2.4 + chance() * 1.4, size: 0.7 + chance() * 0.7, w: chance() });
       }
       for (const g of grains) {
         g.age += dt;
         const go = 0.15 + 0.06 * g.w, a = 0.05 * Math.sin(g.y * 17 + time + g.w * 40), b = 0.05 * Math.cos(g.x * 15 - time + g.w * 30), k = 1 - Math.exp(-dt * 3);
-        g.u += ((tall ? a : go) - g.u) * k;
-        g.v += ((tall ? go : b) - g.v) * k;
+        g.u += ((upright ? a : go) - g.u) * k;
+        g.v += ((upright ? go : b) - g.v) * k;
         g.x += g.u * dt;
         g.y += g.v * dt;
       }
@@ -438,7 +445,7 @@ export function createStage(canvas, art, { tall = false, light = false, lens = f
     easel.through([
       [outside, g.soft ?? 0],
       into < 1 || !deep ? [(s, q) => plain(s, q, magnify(plainCam(0), c, times, aspect, 1), box, 1), 0.35 * smooth(into)] : null,
-      deep ? [(s) => inside(s, behind, { spot, c, k, grown }, box)] : null,
+      deep ? [(s) => inside(s, behind, { spot, c, k, grown, radius: g.radius / css[1] }, box)] : null,
     ], { at: c, radius: g.radius / css[1], into: smooth(into), thick, rim: rim / g.radius, dim }, st, time, to);
   }
 

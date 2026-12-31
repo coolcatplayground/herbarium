@@ -1,18 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import GeneExpressionConsole from "../components/GeneExpressionConsole";
-import SucculenceConsole from "../components/SucculenceConsole";
-import { SOURCES as SHINY } from "../data/shinyStory";
-import { SOURCES as DROUGHT } from "../data/droughtStory";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { SPECIMENS } from "../data/collection";
 import { COMPANIONS } from "../data/companions";
 import graftingCases from "../data/graftingCases";
-import { specimenName } from "../data/specimenName";
+import { readCase } from "../data/caseLog";
 import { loadManuscripts } from "../data/manuscriptsLoader";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import RoomBackdrop from "../components/RoomBackdrop";
-import DoiLink from "../components/DoiLink";
-import MoreSources from "../components/MoreSources";
 import CasePanels from "../components/room/CasePanels";
 
 // Every picture a case can show, by picture number: the specimens held here and
@@ -21,18 +15,14 @@ const SPRITE_IDS = { ...COMPANIONS, ...Object.fromEntries(SPECIMENS.map((s) => [
 
 // Each case is grounded in a real specimen's own field note (see
 // public/field-notes.txt) and real, open-access research — not invented
-// placeholders. Each case's supporting citation is fetched live from
-// manuscripts.txt (see manuscriptId below) rather than duplicated here
-// as hardcoded text.
+// placeholders. The papers behind it are fetched live from manuscripts.txt
+// (see the pages of its file, components/room/) rather than duplicated here
+// as hardcoded text. `finds` are the three things to be found in it.
 const TRAITS = {
   pigment: {
     label: "Roselia's Flower Pigment",
     caseNumber: "01",
-    specimenName: "roselia",
-    manuscriptId: "lu-2021-rose-anthocyanin",
-    interactionType: "expression",
     finds: ["make", "keep", "move"],
-    also: SHINY,
     summary: [
       {
         tag: "Abstract",
@@ -51,11 +41,7 @@ const TRAITS = {
   succulence: {
     label: "Cacnea's Water Economy",
     caseNumber: "02",
-    specimenName: "cacnea",
-    manuscriptId: "fraderasoler-2022-succulent-cell-walls",
-    interactionType: "succulence",
     finds: ["fold", "night", "shut"],
-    also: DROUGHT,
     summary: [
       {
         tag: "Abstract",
@@ -74,8 +60,6 @@ const TRAITS = {
   toxinResistance: {
     label: "Vileplume's Toxic Pollen",
     caseNumber: "03",
-    specimenName: "vileplume",
-    manuscriptId: "haas-2023-cyp336-detox",
     finds: ["bee", "bug", "worm"],
     wide: true, // it is the last of them, see CasePanels
     summary: [
@@ -96,8 +80,8 @@ const TRAITS = {
   },
 };
 
-// Cases that open into a room of their own, where one finds out for oneself. The others are
-// still read below the panels.
+// Every case opens into a room of its own, where one finds out for oneself. Its file is
+// fetched when somebody comes near it.
 const fetchRoom = { pigment: () => import("../components/room/PetalRoom"), succulence: () => import("../components/room/DroughtRoom"), toxinResistance: () => import("../components/room/PoisonRoom") };
 const ROOMS = Object.fromEntries(Object.entries(fetchRoom).map(([key, get]) => [key, lazy(get)]));
 const ASKS = Object.fromEntries(Object.values(graftingCases).map((c) => [c.caseKey, c.asks]));
@@ -107,15 +91,13 @@ export default function GraftingBench() {
   useDocumentTitle("The Grafting Bench");
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  // The address says which case is open: ?case=pigment. One with a room of its own opens over
-  // the bench; the others open below the panels.
-  const asked = searchParams.get("case"), requested = TRAITS[asked] ? asked : null;
-  const Room = ROOMS[requested], traitKey = Room ? null : requested;
+  // The address says which case is open, over the bench: ?case=pigment.
+  const asked = searchParams.get("case"), open = TRAITS[asked] ? asked : null, Room = ROOMS[open];
   const [manuscripts, setManuscripts] = useState({});
   const [origin, setOrigin] = useState(null); // the panel a room opened out of
   const pushed = useRef(false); // whether going back leads to the bench
 
-  const open = (key, from = null) => {
+  const enter = (key, from = null) => {
     setOrigin(from);
     pushed.current = true;
     navigate(`/grafting-bench?case=${key}`);
@@ -125,13 +107,20 @@ export default function GraftingBench() {
     else navigate("/grafting-bench", { replace: true });
     pushed.current = false;
   };
+  // the next case that has not been put away yet: it takes the place of this one, so that
+  // going back still leads to the bench
+  const KEYS = Object.keys(TRAITS), later = open && [...KEYS.slice(KEYS.indexOf(open) + 1), ...KEYS.slice(0, KEYS.indexOf(open))].find((key) => !readCase(key).filed);
+  const onNext = later && {
+    name: `On to Case ${TRAITS[later].caseNumber}`,
+    go: () => {
+      setOrigin(null);
+      navigate(`/grafting-bench?case=${later}`, { replace: true });
+    },
+  };
 
-  // A case below the panels comes into view when it is asked for, also with the bench
-  // already open, when the page itself does not change.
-  const drawer = useRef(null);
   useEffect(() => {
-    if (traitKey) drawer.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [traitKey]);
+    if (later) fetchRoom[later]();
+  }, [later]);
 
   useEffect(() => {
     let cancelled = false;
@@ -147,9 +136,6 @@ export default function GraftingBench() {
       cancelled = true;
     };
   }, []);
-
-  const trait = TRAITS[traitKey];
-  const citation = trait && manuscripts[trait.manuscriptId];
 
   return (
     <div className="container threshold grafting-page" style={{ padding: "40px 24px 100px" }}>
@@ -177,128 +163,17 @@ export default function GraftingBench() {
           answers, others with better questions.
         </p>
       </section>
-      <CasePanels cases={PANELS} now={traitKey} onOpen={open} onNear={(key) => fetchRoom[key]?.()} />
+      <CasePanels cases={PANELS} onOpen={enter} onNear={(key) => fetchRoom[key]()} />
       {Room && (
         <Suspense fallback={null}>
           <Room
-            key={requested}
+            key={open}
             origin={origin}
             onClose={shut}
-            file={{ summary: TRAITS[requested].summary, journal: TRAITS[requested].journal, manuscripts, spriteIds: SPRITE_IDS }}
+            onNext={onNext}
+            file={{ summary: TRAITS[open].summary, journal: TRAITS[open].journal, manuscripts, spriteIds: SPRITE_IDS }}
           />
         </Suspense>
-      )}
-
-      {trait && (
-        <div ref={drawer} className="plate-frame case-file bench-case">
-          <div style={{ marginBottom: "20px" }}>
-            <p className="eyebrow" style={{ marginBottom: "4px" }}>
-              Case {trait.caseNumber} &mdash; {trait.label}
-            </p>
-            <Link
-              to={`/specimen/${trait.specimenName}`}
-              className="mono"
-              style={{ fontSize: "0.7rem", color: "var(--specimen-red)", textDecoration: "none" }}
-            >
-              &rarr; see {specimenName(trait.specimenName)}&rsquo;s full field note
-            </Link>
-          </div>
-
-          {/* The instrument comes before the argument for it.
-              Measured in the browser rather than judged by eye: with the
-              Abstract/Hypothesis/Result block sitting above, the first control on
-              this page was at 1467px and the specimen diagram at 1761px — past
-              two full screens at a 720px viewport, with nothing touchable visible
-              on the first one. A visitor decided whether to stay before reaching
-              anything they could press. Each console carries its own one-line
-              framing, so nothing is orphaned by the move.
-
-              It also stops the case spoiling itself: "Result" describes what the
-              console is about to show you. Read before, it is a spoiler; read
-              after, it is the payoff. */}
-          {trait.interactionType === "expression" ? <GeneExpressionConsole /> : <SucculenceConsole spriteIds={SPRITE_IDS} />}
-
-          <div className="case-summary">
-            {trait.summary.map((s) => (
-              <p key={s.tag} style={{ fontSize: "0.9rem", color: "var(--ink-soft)", margin: 0 }}>
-                <span className="eyebrow">{s.tag}</span>
-                {s.text}
-              </p>
-            ))}
-          </div>
-
-          {/* The way from what is said here to the papers behind it: a claim nobody can check is
-              exactly what this project's Reading Room exists to avoid. */}
-          <div style={{ marginTop: "24px", padding: "16px 18px", background: "var(--paper)", borderRadius: "10px", border: "1px solid var(--paper-shadow)" }}>
-            <p className="eyebrow" style={{ margin: "0 0 8px" }}>Supporting Literature</p>
-            {citation ? (
-              <>
-                <p style={{ margin: "0 0 4px", fontWeight: 600, fontSize: "0.9rem" }}>{citation.title}</p>
-                <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-soft)", margin: "0 0 4px" }}>
-                  {[citation.authors, citation.year, citation.journal].filter(Boolean).join(" \u00b7 ")}
-                </p>
-                <p style={{ margin: "0 0 10px" }}>
-                  <DoiLink doi={citation.doi} />
-                </p>
-                <div style={{ display: "flex", gap: "14px", flexWrap: "wrap" }}>
-                  <a
-                    href={citation.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mono"
-                    style={{
-                      fontSize: "0.72rem",
-                      color: "var(--botanical-green-deep)",
-                      textDecoration: "none",
-                      border: "1px solid var(--botanical-green)",
-                      borderRadius: "999px",
-                      padding: "4px 12px",
-                    }}
-                  >
-                    Read the paper &#8599;
-                  </a>
-                  <Link to={`/manuscripts?paper=${citation.id}`} className="mono" style={{ fontSize: "0.72rem", color: "var(--specimen-red)", textDecoration: "none" }}>
-                    &rarr; full entry in the Reading Room
-                  </Link>
-                </div>
-              </>
-            ) : (
-              <p className="mono" style={{ fontSize: "0.8rem", color: "var(--ink-soft)", margin: 0 }}>Loading citation&hellip;</p>
-            )}
-            {/* what the animation says beyond that paper */}
-            {trait.also && <MoreSources of={trait.also} />}
-          </div>
-
-          <div className="case-journal">
-            <p className="eyebrow" style={{ marginBottom: "8px" }}>From the Field Journal</p>
-            {trait.interactionType === "expression" ? (
-              <p style={{ margin: 0 }}>
-                Notice that pushing any single slider to 100 doesn't guarantee a deep color if the
-                other two stay low &mdash; the bottleneck label tracks whichever stage is currently
-                most limiting. That's how real biosynthetic pathways behave: output is capped by the
-                most restrictive step, not the average of all of them, which is exactly why the real
-                paper singles out CHS as "the primary rate-limiting enzyme" rather than treating all
-                fifteen differentially expressed genes as equally important.
-              </p>
-            ) : (
-              <p style={{ margin: 0 }}>
-                Run a rigid cortex on an obligate CAM schedule and watch what actually kills it: it
-                ruptures on day nine with 13% of its water still in the tank. Flawless stomatal timing
-                doesn&rsquo;t save tissue that can&rsquo;t fold as it empties &mdash; the two
-                mechanisms fail in genuinely different ways, and only one of those failures is about
-                running out of water. Then try every combination. Exactly one reaches the rains: deep
-                elastic parenchyma committed to nocturnal uptake from day one. The facultative build
-                misses by three days, which is the honest result rather than a tuned one &mdash; in an
-                unbroken drought, commitment beats flexibility, and the reason real facultative CAM
-                plants exist is that most climates aren&rsquo;t unbroken droughts. They&rsquo;re
-                variable, and switching only pays when there&rsquo;s something to switch back to.
-                Worth noting what the winner actually earned: it survives by spending most of the
-                season sealed shut, gaining nothing. Surviving and growing come apart entirely, and a
-                real desert plant spends most of its life on the wrong side of that gap.
-              </p>
-            )}
-          </div>
-        </div>
       )}
     </div>
   );

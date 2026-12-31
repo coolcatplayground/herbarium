@@ -7,8 +7,8 @@ const painted = (f) => `${import.meta.env.BASE_URL}${f}`;
 const TWO = "(min-width: 680px) and (max-width: 999px)";
 
 // The cases on the bench, each as a window into its own first picture. Pressed, it opens into
-// the case; `finds` is how many things there are to find in one that can be investigated.
-export default function CasePanels({ cases, now, onOpen, onNear }) {
+// the case; `finds` are the things there are to find in it, and those found lie in the rings.
+export default function CasePanels({ cases, onOpen, onNear }) {
   const log = useCases();
   return (
     <ul className="case-panels">
@@ -19,7 +19,6 @@ export default function CasePanels({ cases, now, onOpen, onNear }) {
             <button
               type="button"
               className="case-panel"
-              aria-current={now === key || undefined}
               onPointerEnter={() => onNear(key)}
               onFocus={() => onNear(key)}
               onClick={(e) => onOpen(key, e.currentTarget.querySelector(".case-panel__picture").getBoundingClientRect())}
@@ -31,15 +30,12 @@ export default function CasePanels({ cases, now, onOpen, onNear }) {
                 <span className="case-panel__case mono">Case {number}</span>
                 <strong>{asks}</strong>
                 <span className="case-panel__label">{label}</span>
-                {!finds && <span className="case-panel__state" aria-hidden="true">&nbsp;</span>}
-                {finds && (
-                  <span className="case-panel__state">
-                    <span className="case-panel__rings" aria-hidden="true">
-                      {finds.map((who) => <i key={who}>{found.includes(who) && <img src={painted(`room/found-${who}.webp`)} alt="" />}</i>)}
-                    </span>
-                    {filed ? `Filed on ${dayInWords(filed)}` : found.length ? `${found.length} of ${finds.length} found` : "Nobody has looked yet"}
+                <span className="case-panel__state">
+                  <span className="case-panel__rings" aria-hidden="true">
+                    {finds.map((who) => <i key={who}>{found.includes(who) && <img src={painted(`room/found-${who}.webp`)} alt="" />}</i>)}
                   </span>
-                )}
+                  {filed ? `Filed on ${dayInWords(filed)}` : found.length ? `${found.length} of ${finds.length} found` : "Nobody has looked yet"}
+                </span>
               </span>
               <span className="framed__moulding" aria-hidden="true" style={{ borderImageSource: `url(${painted("frames/green.webp")})` }} />
             </button>

@@ -6,8 +6,9 @@ export const smoothstep = (a, b, x) => ease((x - a) / (b - a));
 
 // two fifths of the picture's height from rim to rim, or less
 export const radiusOf = ([w, h]) => Math.round(Math.max(62, Math.min(h * 0.205, w * 0.19, 172)));
-// It is handed in from the lower right, and waits there until somebody takes it.
-export const begin = ([w, h], below) => ({ x: w + 160, y: h * 0.86, vx: 0, into: 0, hold: 0, who: null, to: [w * 0.8, h * (below ? 0.62 : 0.4)] });
+// It is handed in from the lower right, and waits there until somebody takes it: before that
+// it finds nothing, wherever it lies.
+export const begin = ([w, h], below) => ({ x: w + 160, y: h * 0.86, vx: 0, into: 0, hold: 0, who: null, taken: false, to: [w * 0.8, h * (below ? 0.62 : 0.4)] });
 
 // Which of the places is nearest to the lens, and how far away it is, in the page's pixels.
 // Each comes as { who, line, scene }: a line through the picture of that scene.

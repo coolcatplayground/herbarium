@@ -3,7 +3,6 @@ import useMediaQuery from "../../hooks/useMediaQuery";
 import { file as putAway, found as note, readCase, useCase, writeCase } from "../../data/caseLog";
 import { clamp } from "../../data/storyTools";
 import OneOf from "../stage/OneOf";
-import { holdOthers } from "../stage/players";
 import Desk from "./Desk";
 import Fading from "./Fading";
 import { begin, glassAt, middleOf, nearest, radiusOf, smoothstep } from "./glass";
@@ -173,7 +172,6 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
   }, [play, WATCH]);
   // A phone lets a voice speak later only if a press has woken it.
   const wake = () => {
-    holdOthers();
     wakeSounds();
     if (!quiet) for (const v of [voice.current, ...told.current]) v?.play().then(() => v.pause(), () => {});
   };
@@ -235,7 +233,7 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
         const spot = stage ? nearest(play.targets(n.beat, { tall: p.tall, found }), [L.x, L.y], stage.where) : { who: null, far: Infinity };
         // from one place to the next it has to cloud over first
         if (spot.who !== L.who && L.into < 0.04) L.who = spot.who;
-        const near = spot.who === L.who ? 1 - smoothstep(0.4 * r, 0.92 * r, spot.far) : 0;
+        const near = L.taken && spot.who === L.who ? 1 - smoothstep(0.4 * r, 0.92 * r, spot.far) : 0;
         L.into += (near - L.into) * (1 - Math.exp(-dt * 6));
         L.hold = clamp(L.hold + (L.into > 0.7 && n.t > 0.6 ? dt / 0.9 : -dt / 0.35));
         if (L.hold >= 1) go({ id: "into", who: L.who });
@@ -293,7 +291,7 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
       show(next, { lens: glass, ...state } = {}) {
         go(next);
         Object.assign(now.current, state, { paused: true, spoke: true });
-        if (glass) Object.assign(now.current.lens, { to: [glass.x, glass.y], on: 1 }, glass);
+        if (glass) Object.assign(now.current.lens, { to: [glass.x, glass.y], on: 1, taken: true }, glass);
       },
       open: setDesk,
       stage: () => engine.current,
@@ -319,12 +317,12 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
   const seeking = play.seeks(beat.id), watching = beat.id === "watch", between = beat.id in play.TAKES || beat.id === "into" || beat.id === "drop";
   const reach = (e) => {
     const n = now.current, r = box.current.getBoundingClientRect(), [w, h] = n.size, touch = e.pointerType !== "mouse", up = touch ? radiusOf(n.size) * 0.95 : 0;
-    n.lens.to = [Math.max(0, Math.min(w, e.clientX - r.left)), Math.max(0, Math.min(h, e.clientY - r.top - up))];
+    Object.assign(n.lens, { taken: true, to: [Math.max(0, Math.min(w, e.clientX - r.left)), Math.max(0, Math.min(h, e.clientY - r.top - up))] });
   };
   const showMe = () => {
     const [place] = play.targets(beat, { tall, found: log.found });
     if (ready === "never") go(play.next({ id: "into", who: place.who }, log));
-    else now.current.lens.to = middleOf(place, engine.current.where);
+    else Object.assign(now.current.lens, { taken: true, to: middleOf(place, engine.current.where) });
   };
   const pause = () => {
     const n = now.current;
@@ -371,7 +369,7 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
     if (!by || desk !== null || !seeking) return;
     e.preventDefault();
     const L = now.current.lens, [w, h] = now.current.size, [x, y] = L.to ?? [L.x, L.y];
-    L.to = [Math.max(0, Math.min(w, x + by[0] * 28)), Math.max(0, Math.min(h, y + by[1] * 28))];
+    Object.assign(L, { taken: true, to: [Math.max(0, Math.min(w, x + by[0] * 28)), Math.max(0, Math.min(h, y + by[1] * 28))] });
   };
   const goBack = (t) => {
     Object.assign(now.current, { trial: t, held: true });
@@ -553,8 +551,8 @@ const sceneOf = (play, beat, n, tall) => (beat.id === "watch" ? play.WATCH.at(n.
 
 // ---- what hangs on the picture: labels, and the boxes round what can be chosen
 function hang(n, stage, play, { tall, below }, tags, picks, slip, [list, t]) {
-  // the sheet lies a little over the foot of the picture
-  const [w, h] = [n.size[0], n.size[1] - (below ? 14 : 0)];
+  // the sheet lies a little over the foot of the picture, and the bar over its head
+  const [w, h] = [n.size[0], n.size[1] - (below ? 14 : 0)], head = below ? 50 : Math.min(84, h * 0.14);
   tags.forEach((el, i) => {
     if (!el) return;
     const it = list[i], on = Boolean(it) && stage.arrived && t > it.from && t < it.to;
@@ -564,7 +562,7 @@ function hang(n, stage, play, { tall, below }, tags, picks, slip, [list, t]) {
       el.textContent = it.name;
       el.half = [el.offsetWidth / 2 + 8, el.offsetHeight / 2 + 8];
     }
-    const at = stage.where(it.at[0], it.at[1], it.scene), y = Math.min(h - el.half[1], Math.max(el.half[1], at[1]));
+    const at = stage.where(it.at[0], it.at[1], it.scene), y = Math.min(h - el.half[1], Math.max(head + el.half[1], at[1]));
     let x = Math.min(w - el.half[0], Math.max(el.half[0], at[0]));
     // the slip of paper lies in the lower left of a wide picture, and no label under it
     if (!below && slip && y + el.half[1] > slip.offsetTop) x = Math.max(x, slip.offsetLeft + slip.offsetWidth + el.half[0]);

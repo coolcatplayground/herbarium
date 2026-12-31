@@ -101,7 +101,7 @@ export default function droughtPages({ summary, manuscripts, spriteIds }) {
                     <th scope="row">{b.label}</th>
                     {SCHEDULES.map((s) => {
                       const p = NINE.find((x) => x.build === b.key && x.schedule === s.key);
-                      return <td key={s.key} data-lives={!p.dead || undefined}><strong>Day {p.day}</strong> {p.dead ? (p.torn ? `ruptured, ${p.left}% still in the tank` : "desiccated") : "reached the rains"}</td>;
+                      return <td key={s.key} data-name={s.label} data-lives={!p.dead || undefined}><strong>Day {p.day}</strong> {p.dead ? (p.torn ? `ruptured, ${p.left}% still in the tank` : "desiccated") : "reached the rains"}</td>;
                     })}
                   </tr>
                 ))}

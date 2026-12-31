@@ -111,9 +111,12 @@ export function secondOf(day) {
   return a + ((b - a) * (day - p)) / (q - p || 1);
 }
 export const lineAt = (t) => Object.keys(TRIAL.starts).findLast((id) => t >= TRIAL.starts[id]);
-// how each of the nine is on a day: how full, how far gone
-export function plantAt(p, day) {
-  if (day >= p.day && p.dead) return { full: p.torn ? p.left / 100 : 0, husk: ease((day - p.day) / 1.6) };
+// how each of the nine is in a second of the trial: how full, how far gone. The days fly past,
+// but a plant takes about a second to wilt.
+const falls = Object.fromEntries(NINE.filter((p) => p.dead).map((p) => [p.key, secondOf(p.day)]));
+export function plantAt(p, t) {
+  const day = dayAt(t);
+  if (day >= p.day && p.dead) return { full: p.days.at(-1).water / p.capacity, husk: ease((t - falls[p.key]) / 1.1) };
   const i = Math.min(p.days.length - 1, Math.floor(day)), at = (k) => p.days[Math.min(p.days.length - 1, k)].water / p.capacity;
   return { full: at(i) + (at(i + 1) - at(i)) * (day - i), husk: 0 };
 }
@@ -153,10 +156,10 @@ function windowsAt(lift, open = 1, chosen = null, k = 0) {
     return { from: mid - half, to: mid + half, clock: THINGS[who].clock, full: THINGS[who].full, lift: ease(lift[who] ?? 0) * (1 - k), near: who === chosen ? k : 0 };
   });
 }
-// The usual one and the cactus's own at one hour of the day.
-function poresAt(clock, acid, full) {
-  const { day } = hour(clock), night = 1 - day;
-  return { usual: { open: ease(day * 1.3), out: day, take: 0.4, use: 1, full: 1 }, mine: { open: ease(night * 1.3 - 0.1), out: 0.22, take: 1, use: day, acid, full } };
+// The usual pore and the cactus's own, each open so far, at one hour of the day.
+function poresAt(clock, usual, mine, acid, full) {
+  const { day } = hour(clock);
+  return { usual: { open: usual, out: day, take: 0.4, use: 1, full: 1 }, mine: { open: mine, out: 0.22, take: 1, use: day, acid, full } };
 }
 // what is seen behind the glass, and in the lines told there
 function insideAt(id, who, t, own) {
@@ -166,7 +169,9 @@ function insideAt(id, who, t, own) {
   }
   if (who === "night") {
     const acid = id === "night-1" ? along([[1.4, 0.6], [5, 0.22]], t) : id === "night-2" ? along([[2.2, 0.22], [5.6, 0.85]], t) : id === "drop" ? 0.85 : 0.6;
-    return { kind: "pore", own, ...poresAt(clockAt(id, who, t), acid, 0.65) };
+    // the usual one opens as the sun comes up, and the cactus's own when it is gone
+    const [usual, mine] = id === "night-1" ? [along([[2.1, 0], [3.1, 1]], t), along([[1.8, 1], [2.8, 0]], t)] : id === "night-2" ? [along([[1, 1], [2, 0]], t), along([[1.5, 0], [2.6, 1]], t)] : [0, 1];
+    return { kind: "pore", own, ...poresAt(clockAt(id, who, t), usual, mine, acid, 0.65) };
   }
   const { day } = hour(clockAt(id, who, t));
   return { kind: "pore", own, usual: null, mine: { open: 0, out: 0.2, take: 0, use: day, acid: 0.14 * (1 - day), full: 0.09 } };
@@ -192,7 +197,7 @@ export function stageAt(beat, n, { tall }) {
   if (step(id) === 3) {
     const day = dayAt(n.trial), rain = ease((n.trial - TRIAL.rain) / 1.6) * Number(id !== "bet"), run = id === "bet" ? 0 : along([[0.4, 0], [1.3, 1], [TRIAL.rain - 0.6, 1], [TRIAL.rain + 0.5, 0]], n.trial);
     const plants = NINE.map((p) => {
-      const at = plantAt(p, day);
+      const at = plantAt(p, id === "bet" ? 0 : n.trial);
       return { ...at, full: !p.dead && rain > 0 ? Math.max(at.full, 0.92 * ease((n.trial - TRIAL.rain - 0.8) / 4)) : at.full, lift: n.lift[p.key] ?? 0 };
     });
     // one long exposure while the days fly past, and an evening when the rain comes

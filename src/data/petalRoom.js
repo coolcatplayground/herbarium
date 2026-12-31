@@ -166,7 +166,7 @@ export function stageAt(beat, n, { tall }) {
   // the trial: the cell, and in a round window what it looks like from outside
   const levels = levelsOf(n.v), { left, right } = coloursOf(levels), act = actOf(id), other = redOf(act, n);
   const st = other ? redAt({ depth: 2, levels, left, right: DEEP, focus: all, tall }) : blueAt({ depth: 2, levels, left: PURPLE, right, focus: all, tall });
-  const look = { ...st, tints: [left, left, right, right], hand: other ? "left" : "right", fork: other ? 0 : n.dark, rival: other ? 0 : n.dark * (1 - n.v.rival), packed: other ? 0.88 : 0.88 + (st.packed - 0.88) * n.hand, haste: 2.2 };
+  const look = { ...st, make: other ? st.make : HIGH / 100 + (st.make - HIGH / 100) * n.hand, tints: [left, left, right, right], hand: other ? "left" : "right", fork: other ? 0 : n.dark, rival: other ? 0 : n.dark * (1 - n.v.rival), packed: other ? 0.88 : 0.88 + (st.packed - 0.88) * n.hand, haste: 2.2 };
   if (id !== "end") return { ...look, glass: windowOf(n, tall) };
   // out through the round window, to the finished rose: first the shiny one, and then its sister
   const grown = clamp((t - 0.2) / 1.5), f = along([[3, 0], [4.8, 1]], t), end = { tints: [PURPLE, DEEP, DARK, CLEAN], front: [f, f], shine: clamp((t - 2.6) / 2.2) };
@@ -193,7 +193,7 @@ const TAGS = {
   "keep-1": { wide: [["sugar helper", 0.44, 0.565, 1, 99], ["sugar", 0.63, 0.42, 4.6, 99]], tall: [["sugar helper", 0.4, 0.5, 1, 99], ["sugar", 0.6, 0.7, 4.6, 99]] },
   "move-1": { wide: [["gate", 0.82, 0.56, 1, 99], ["sap", 0.95, 0.44, 2.6, 99]], tall: [["gate", 0.62, 0.5, 1, 99], ["sap", 0.93, 0.5, 2.6, 99]] },
 };
-const DONE = { make: ["build it", [0.13, 0.86], [0.12, 0.5]], keep: ["make it last", [0.545, 0.62], [0.47, 0.36]], move: ["let it in", [0.82, 0.62], [0.8, 0.62]] };
+const DONE = { make: ["build it", [0.33, 0.58], [0.1, 0.5]], keep: ["make it last", [0.545, 0.62], [0.47, 0.36]], move: ["let it in", [0.82, 0.62], [0.8, 0.62]] };
 export function tagsAt({ id }, tall, found = []) {
   // who has been found already is marked in the picture
   if (/^cell-|^(make|keep|move)-hint/.test(id)) return found.filter((who) => DONE[who]).map((who) => ({ name: DONE[who][0], at: DONE[who][tall ? 2 : 1], from: 0.4, to: 1e4 }));
@@ -202,7 +202,7 @@ export function tagsAt({ id }, tall, found = []) {
 // where the plates of the trial hang: on a wide stage where each helper is in the cell, and on
 // an upright one in parts of the stage, for there is no room beside them
 export const PLATES = {
-  wide: { make: PLACES.wide[0].slice(1), keep: PLACES.wide[1].slice(1), move: PLACES.wide[2].slice(1), pigment: [0.24, 0.5], sap: [0.95, 0.335], clear: [1.27, 0.335], rival: FORK.wide[0].slice(1) },
+  wide: { make: PLACES.wide[0].slice(1), keep: [0.5, 0.42], move: PLACES.wide[2].slice(1), pigment: [0.24, 0.5], sap: [0.95, 0.372], clear: [1.27, 0.372], rival: FORK.wide[0].slice(1) },
   tall: { make: [0.27, 0.86], keep: [0.27, 0.71], move: [0.27, 0.27], pigment: [0.27, 0.83], sap: [0.27, 0.2], clear: [0.27, 0.33], rival: [0.27, 0.83] },
 };
 
