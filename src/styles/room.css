@@ -930,6 +930,8 @@ button > .oneof { display: inline-grid; justify-items: center; }
   .findings__answers p { font-size: 0.9rem; line-height: 1.32; }
   .findings__answers li { padding-right: 108px; }
   .findings__answers div { gap: 3px; }
+  .tray { gap: 7px; }
+  .tray .slide { width: 222px; }
   .findings__answers .inkprint { top: calc(50% - 48px); }
   .inkprint { width: 96px; height: 96px; }
   .inkprint b { font-size: 0.72rem; }
@@ -983,6 +985,7 @@ button > .oneof { display: inline-grid; justify-items: center; }
 @media (max-aspect-ratio: 3/2) and (max-height: 640px) { .caseroom:not(:has([data-seeking])) .tray, .tray:not([data-all]) { display: none; } }
 /* where there is room for it, the guesses say a little more */
 @media (max-aspect-ratio: 3/2) and (min-width: 375px) and (min-height: 641px) {
+  .guess img { height: clamp(62px, 9.6vh, 120px); }
   .guess span { display: block; margin-top: 3px; padding: 0 2px; font-size: 0.78rem; line-height: 1.22; text-wrap: balance; }
 }
 

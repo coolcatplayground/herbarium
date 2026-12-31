@@ -211,13 +211,13 @@ export function tagsAt({ id }, tall, found = []) {
 export const PLATES = {
   wide: { make: [0.22, 0.56], keep: [0.5, 0.42], move: PLACES.wide[2].slice(1), pigment: [0.24, 0.5], sap: [0.95, 0.372], clear: [1.27, 0.372], rival: FORK.wide[0].slice(1) },
   tall: { make: [0.27, 0.86], keep: [0.27, 0.71], move: [0.27, 0.27], pigment: [0.27, 0.83], sap: [0.27, 0.2], clear: [0.27, 0.33], rival: [0.27, 0.83] },
-  // a phone on its side: words and petals along the foot of the picture
-  flat: { make: [0.135, 0.29], keep: [0.33, 0.5], move: [0.585, 0.68], pigment: [0.15, 0.4], sap: [0.555, 0.725], clear: [0.8, 0.725], rival: [0.15, 0.4] },
+  // a phone on its side, or a low window: words and petals along the foot of the picture
+  flat: { make: [0.135, 0.29], keep: [0.33, 0.5], move: [0.585, 0.68], pigment: [0.15, 0.4], sap: [0.555, 0.7], clear: [0.8, 0.7], rival: [0.15, 0.4] },
   // the picture of a phone whose browser shows its bars, some 350 to 450 pixels high, and less on small ones
   low: { make: [0.24, 0.84], keep: [0.24, 0.585], move: [0.24, 0.33], pigment: [0.24, 0.84], sap: [0.24, 0.33], clear: [0.24, 0.585], rival: [0.24, 0.84] },
 };
 export const LOW_PICTURE = 460;
-const FLAT_PICTURE = 480; // a phone on its side
+const FLAT_PICTURE = 640; // a phone on its side, or a low window
 export const platesOf = ([, h], tall) => PLATES[!tall ? (h < FLAT_PICTURE ? "flat" : "wide") : h < LOW_PICTURE ? "low" : "tall"];
 // whether they are given in parts of the stage, and not in the cell
 export const inParts = ([, h], tall) => tall || h < FLAT_PICTURE;

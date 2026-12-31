@@ -286,9 +286,9 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
   // What comes next should be there when it is shown: the three guesses at once, and the desk the
   // case ends on, with its wood and its folder, while the visitor is still looking around.
   useEffect(() => {
-    const fetch = (files) => files.forEach((f) => (new Image().src = painted(f)));
-    fetch(GUESSES.map((g) => g.picture));
-    const t = setTimeout(() => fetch(["wood.avif", "folder.webp", "stamp.webp", "ink.webp", "twig.webp", "twine.webp"].map((f) => `room/${f}`)), 5000);
+    const ahead = (files) => files.forEach((f) => (new Image().src = painted(`room/${f}`)));
+    ahead(GUESSES.map((g) => `way-${g.key}.webp`));
+    const t = setTimeout(() => ahead(["wood.avif", "folder.webp", "stamp.webp", "ink.webp", "twig.webp", "twine.webp"]), 5000);
     return () => clearTimeout(t);
   }, [GUESSES]);
 
