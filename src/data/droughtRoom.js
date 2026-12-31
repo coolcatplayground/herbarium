@@ -236,7 +236,7 @@ export function boxOf(who, { size: [w, h] }) {
 }
 
 // ---- and where nothing can be drawn
-export const plainAt = () => null;
+export const plainAt = ({ id }) => (/^(pick|again|bet|try|right|wrong)/.test(id) ? "drought/plain.webp" : null);
 export const stillOf = ({ id, who }) => (!who ? null : seeks(id) || id === "come" ? "cases/cactus-full.webp" : `room/found-${who}.webp`);
 
 // ---- the same case told from beginning to end

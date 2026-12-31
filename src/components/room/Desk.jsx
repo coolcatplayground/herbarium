@@ -50,8 +50,8 @@ export default function Desk({ play, log, pages, page, onPage, said, onFile, onA
 
   const stamp = (e) => {
     if (!theory || stamping) return;
-    // from where it stands to the corner of the answer it is pressed on
-    const from = e.currentTarget.getBoundingClientRect(), to = paper.current.querySelector("[data-theory]").getBoundingClientRect(), way = [to.right - 62 - from.left - from.width / 2, to.top + 116 - from.bottom + from.height * 0.16];
+    // from where it stands to where its ink will be
+    const from = e.currentTarget.getBoundingClientRect(), to = paper.current.querySelector("[data-theory] .inkprint").getBoundingClientRect(), way = [to.left + to.width / 2 - from.left - from.width / 2, to.top + to.height / 2 - from.bottom + from.height * 0.16];
     e.currentTarget.style.setProperty("--dx", `${way[0].toFixed(0)}px`);
     e.currentTarget.style.setProperty("--dy", `${way[1].toFixed(0)}px`);
     setStamping(true);

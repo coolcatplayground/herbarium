@@ -253,13 +253,13 @@ export function createStage(canvas, art, { tall = false, light = false, lens = f
       return { ground: groundAt([0, 0], k, 1, a, Math.max(0.00218, (a * 1.03) / 1536)), spots: rows.flatMap(([y, size]) => [-1, 0, 1].map((i) => ({ foot: [i * gap, y], k: k * size }))) };
     }
     // on a phone on its side they stand higher, for the words take a third of the picture
-    const flat = css[1] < 480, group = (a * 0.95) / 3, gap = Math.min(0.27, group * 0.32), k = (gap * (flat ? 0.8 : 0.92)) / 622, up = flat ? 0.155 : 0;
+    const flat = css[1] < 480, group = (a * 0.95) / 3, gap = Math.min(0.27, group * 0.32), k = (gap * (flat ? 0.8 : 0.92)) / 622, up = flat ? 0.18 : 0;
     return { ground: groundAt([0, 0], k, 1, a, Math.max((a * 1.03) / 1536, flat ? 0.00168 : 0.00126)), spots: [0.84, 0.92, 1].flatMap((size, g) => [-1, 0, 1].map((i) => ({ foot: [(g - 1) * group + i * gap, (i ? -0.175 : -0.135) + up], k: k * size * (i ? 1 : 0.94) }))) };
   }
   // from far away, or closer to one of them (7.5 is between the last two)
   const fieldCam = (near = 0, i = 8, a = aspect) => {
-    const { spots } = fieldOf(a), z = 1 + (tall ? 0.42 : 1.05) * near, room = [(a / 2) * (1 - 1 / z), 0.5 * (1 - 1 / z)], [x, y] = [0, 1].map((c) => (spots[Math.floor(i)].foot[c] + spots[Math.ceil(i)].foot[c]) / 2);
-    return [clamp(x * near, -room[0], room[0]), clamp((y + (css[1] < 480 && !tall ? 0.015 : 0.07)) * near, -room[1], room[1]), z];
+    const flat = !tall && css[1] < 480, { spots } = fieldOf(a), z = 1 + (tall ? 0.42 : flat ? 0.88 : 1.05) * near, room = [(a / 2) * (1 - 1 / z), 0.5 * (1 - 1 / z)], [x, y] = [0, 1].map((c) => (spots[Math.floor(i)].foot[c] + spots[Math.ceil(i)].foot[c]) / 2);
+    return [clamp(x * near, -room[0], room[0]), clamp((y + (flat ? 0.015 : 0.07)) * near, -room[1], room[1]), z];
   };
   let fieldView = [0, 0, 1];
   function field(s, st) {

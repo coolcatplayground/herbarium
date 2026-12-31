@@ -283,6 +283,13 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
     if (!dialog.current.contains(document.activeElement)) dialog.current.focus({ preventScroll: true });
   }, [beat, desk]);
 
+  // The desk the case ends on comes from below, and its wood and its folder should be there by
+  // then: they are fetched while the visitor is still looking around.
+  useEffect(() => {
+    const t = setTimeout(() => ["wood.avif", "folder.webp", "stamp.webp", "ink.webp", "twig.webp", "twine.webp"].forEach((f) => (new Image().src = painted(`room/${f}`))), 5000);
+    return () => clearTimeout(t);
+  }, []);
+
   // Only in a build made for testing (vite build --mode lab): any moment of the case, held still.
   useEffect(() => {
     if (import.meta.env.MODE !== "lab") return;

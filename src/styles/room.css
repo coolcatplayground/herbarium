@@ -309,8 +309,10 @@
 .field { position: absolute; inset: 0; z-index: 2; overflow: clip; pointer-events: none; }
 .field__wall { position: absolute; left: 0; top: 0; padding: 7px 20px 9px; border-radius: 9px; background: var(--enamel); box-shadow: var(--enamel-line), 0 12px 22px -8px rgba(6, 10, 6, 0.75); color: #fbf3dd; font-family: var(--font-display); font-size: 1.06rem; font-weight: 600; line-height: 1.25; white-space: nowrap; animation: petal-come 0.5s ease 0.3s backwards; }
 .field__plant { position: absolute; }
+:is(.field__wall[data-away], .field__plant[data-away] :is(.field__tag, .field__mine)) { opacity: 0; }
 .field__press { position: absolute; inset: -8% -7% -30px; border: 0; border-radius: 14px; background: none; cursor: pointer; pointer-events: auto; }
-.field__tag { position: absolute; left: 50%; top: calc(100% + 9px); padding: 2px 10px 3px; border-radius: 3px 3px 8px 3px; background: var(--slip); box-shadow: 0 0 0 1px rgba(92, 70, 40, 0.22), 0 5px 10px -3px rgba(24, 16, 6, 0.5); color: var(--ink); font-family: var(--font-body); font-size: 0.86rem; font-weight: 700; line-height: 1.3; white-space: nowrap; transform: translateX(-50%); transition: background 0.3s ease, color 0.3s ease; }
+.field__tag { position: absolute; left: 50%; top: calc(100% + 9px); padding: 2px 10px 3px; border-radius: 3px 3px 8px 3px; background: var(--slip); box-shadow: 0 0 0 1px rgba(92, 70, 40, 0.22), 0 5px 10px -3px rgba(24, 16, 6, 0.5); color: var(--ink); font-family: var(--font-body); font-size: 0.86rem; font-weight: 700; line-height: 1.3; white-space: nowrap; transform: translateX(-50%); }
+:is(.field__wall, .field__tag, .field__mine) { transition: opacity 0.35s ease, background 0.3s ease, color 0.3s ease; }
 .field__plant:has(.field__press:is(:hover, :focus-visible)) .field__tag { background: #6b3a78; color: #fff8ff; }
 .field__plant[data-gone] .field__tag { background: #f3dcd3; color: #8c2438; }
 .field__plant[data-lives] .field__tag { background: #2f6b45; color: #fffbe9; }
@@ -377,7 +379,7 @@ button.desk__stamp[data-down] { animation: stamping 1.25s cubic-bezier(0.4, 0, 0
 button.desk__stamp[data-down] span { opacity: 0; }
 @keyframes stamping { 30% { transform: translate(var(--dx, -190px), calc(var(--dy, -34px) - 90px)) scale(1.18); } 44%, 56% { transform: translate(var(--dx, -190px), var(--dy, -34px)) scale(0.98); } 74% { transform: translate(calc(var(--dx, -190px) * 0.8), calc(var(--dy, -34px) - 96px)) scale(1.12); } 100% { transform: none; } }
 
-.folder-open { position: relative; z-index: 2; display: grid; grid-template-rows: minmax(0, 1fr); width: min(1240px, 100% - 300px); height: 100%; max-height: min(100%, 780px); min-height: 0; border: 40px solid transparent; border-image-slice: 64 fill; border-image-width: 40px; filter: drop-shadow(0 26px 26px rgba(40, 22, 6, 0.55)); }
+.folder-open { position: relative; z-index: 2; display: grid; grid-template-rows: minmax(0, 1fr); width: min(1240px, 100% - 300px); height: 100%; max-height: min(100%, 780px); min-height: 0; border: 40px solid transparent; border-image-slice: 64 fill; border-image-width: 40px; background: #f3e9d2 padding-box; filter: drop-shadow(0 26px 26px rgba(40, 22, 6, 0.55)); }
 .folder-open__tabs { position: absolute; left: 26px; right: 26px; bottom: calc(100% + 40px - 2px); display: flex; gap: 5px; }
 .folder-open__tabs button { min-height: 36px; padding: 5px 16px 7px; border: 0; border-radius: 9px 9px 0 0; background: #e2d2ab; color: #5b4526; font-family: var(--font-body); font-size: 0.9rem; font-weight: 700; cursor: pointer; box-shadow: inset 0 -6px 8px -6px rgba(60, 40, 12, 0.4); transition: background 0.16s ease; }
 .folder-open__tabs button:hover { background: #efe2c2; }
@@ -386,6 +388,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
 .folder-open__paper { min-height: 0; margin: -8px -12px -10px -6px; padding: 8px 20px 10px 14px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #bda77c transparent; }
 
 .findings { display: grid; gap: 14px; }
+.findings :is(dd, p) { text-wrap: pretty; }
 .findings__head { display: flex; justify-content: space-between; gap: 20px; }
 .findings__head h2 { margin: 0; font-size: clamp(1.4rem, 2.3vw, 2rem); line-height: 1.12; }
 .findings__head img { width: 128px; height: 88px; margin: -6px 0; object-fit: contain; }
@@ -397,9 +400,9 @@ button.desk__stamp[data-down] span { opacity: 0; }
 .findings dl { display: grid; align-content: start; gap: 8px; margin: 0; }
 .findings dt { font-family: var(--font-mono); font-size: 0.74rem; color: var(--specimen-red); }
 .findings dd { margin: 0; font-size: 0.96rem; line-height: 1.4; }
-.findings__game dd { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: -3px; }
-.findings__game span { display: inline-flex; align-items: center; gap: 4px; }
-.findings__game img { width: 40px; height: 40px; object-fit: contain; }
+.findings__game dd { display: flex; flex-wrap: wrap; gap: 0 9px; margin-top: -3px; }
+.findings__game span { display: inline-flex; align-items: center; gap: 3px; }
+.findings__game img { width: 36px; height: 40px; object-fit: contain; }
 .findings__open { margin: 0; font-size: 0.94rem; color: var(--ink-soft); }
 .findings__mine { position: absolute; right: 6px; top: -9px; z-index: 1; padding: 0 10px 1px; border-radius: 3px; background: #efe6f2; color: #6b3a78; font-family: var(--font-structural); font-size: 1.16rem; font-weight: 700; line-height: 1.3; box-shadow: 0 3px 7px rgba(60, 40, 12, 0.25); transform: rotate(2.5deg); }
 .findings__pick { justify-self: start; min-height: 38px; padding: 6px 15px 7px; border: 1px solid rgba(92, 70, 40, 0.38); border-radius: 8px; background: #fffdf6; color: var(--botanical-green-deep); font-family: var(--font-body); font-size: 0.92rem; font-weight: 700; cursor: pointer; }
@@ -413,18 +416,20 @@ button.desk__stamp[data-down] span { opacity: 0; }
 .findings__row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 /* answers of their own, where the finds are none: each a small picture and a sentence */
 .findings__answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
-.findings__answers li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 12px 112px 12px 16px; border-radius: 8px; background: rgba(255, 255, 255, 0.42); box-shadow: 0 0 0 1px rgba(150, 120, 70, 0.32); transition: background 0.25s ease, box-shadow 0.25s ease; }
+.findings__answers li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 12px 128px 12px 16px; border-radius: 8px; background: rgba(255, 255, 255, 0.42); box-shadow: 0 0 0 1px rgba(150, 120, 70, 0.32); transition: background 0.25s ease, box-shadow 0.25s ease; }
 .findings__answers li[data-theory] { background: rgba(255, 255, 255, 0.7); box-shadow: 0 0 0 1.5px #a98ab5; }
 .findings__answers li > img { width: auto; height: 150px; filter: drop-shadow(0 6px 6px rgba(60, 40, 16, 0.3)); }
 .findings__answers div { display: grid; justify-items: start; gap: 6px; }
 .findings__answers strong { font-family: var(--font-display); font-size: 1.26rem; font-weight: 600; color: var(--botanical-green-deep); }
 .findings__answers p { margin: 0 0 4px; font-size: 1rem; line-height: 1.45; }
 .findings__answers .inkprint { top: calc(50% - 58px); right: 4px; }
+/* the stamp stands at the foot of the answer, where no words are */
+.findings:not([data-answers]) .findings__three dl > div:last-child { padding-right: 104px; }
 .findings[data-answers] .findings__three li { padding-block: 4px 6px; }
 .findings__guess { margin: -6px 0 0; font-size: 1rem; }
 .findings__guess span { margin-right: 8px; font-family: var(--font-structural); font-size: 1.3rem; font-weight: 700; color: #6b3a78; }
 /* the print of the stamp */
-.inkprint { position: absolute; right: 4px; top: 56px; z-index: 2; display: grid; place-content: center; justify-items: center; width: 116px; height: 116px; pointer-events: none; border: 3px double #8c2438; border-radius: 50%; color: #8c2438; line-height: 1.2; opacity: 0; transform: rotate(-11deg); -webkit-mask: radial-gradient(circle at 30% 24%, rgba(0, 0, 0, 0.72), #000 34%, rgba(0, 0, 0, 0.86) 62%, #000); mask: radial-gradient(circle at 30% 24%, rgba(0, 0, 0, 0.72), #000 34%, rgba(0, 0, 0, 0.86) 62%, #000); }
+.inkprint { position: absolute; right: 6px; bottom: 8px; z-index: 2; display: grid; place-content: center; justify-items: center; width: 116px; height: 116px; pointer-events: none; border: 3px double #8c2438; border-radius: 50%; color: #8c2438; line-height: 1.2; opacity: 0; transform: rotate(-11deg); -webkit-mask: radial-gradient(circle at 30% 24%, rgba(0, 0, 0, 0.72), #000 34%, rgba(0, 0, 0, 0.86) 62%, #000); mask: radial-gradient(circle at 30% 24%, rgba(0, 0, 0, 0.72), #000 34%, rgba(0, 0, 0, 0.86) 62%, #000); }
 .inkprint[data-on] { opacity: 0.9; }
 .inkprint b { font-family: var(--font-display); font-size: 0.84rem; font-weight: 700; }
 .inkprint i { font-family: var(--font-mono); font-size: 0.6rem; font-style: normal; }
@@ -576,7 +581,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .findings__ask { padding-top: 8px; }
   .findings__answers { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .findings__answers li { gap: 14px; padding: 10px 12px; }
-  .findings__answers .inkprint { top: auto; bottom: 6px; }
+  .findings__answers .inkprint { top: auto; }
   /* a table has no room here: each way to build it is a paragraph, with its three hours in it */
   .file-table table { min-width: 0; }
   .file-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -613,7 +618,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .pick img { display: block; width: 100%; height: auto; }
   .pick__name, .pick:is(:hover, :focus-visible) .pick__name { left: 50% !important; right: auto; top: auto; bottom: -4px; min-width: 0; transform: translateX(-50%); }
   .pane { background: center / cover; }
-  .field { display: grid; grid-template-columns: repeat(9, 1fr); align-items: end; gap: 6px; padding: 100px 24px 190px; }
+  .field { display: grid; grid-template-columns: repeat(9, 1fr); align-items: end; gap: 6px; padding: 100px 24px 236px; }
   .field__wall { position: static; grid-column: span 3; justify-self: center; align-self: start; }
   .field__plant { position: relative; }
   .field__plant img { display: block; width: 100%; height: auto; }
@@ -625,6 +630,12 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .caseroom__picks { inset: 72px 16px 20px; flex-direction: column; gap: 6px; }
   .pick { display: grid; grid-template-columns: 1fr 1fr; align-items: center; max-width: none; padding: 0; }
   .pick .pick__name { position: static; justify-self: center; transform: none; }
+  .field { grid-template-columns: 84px repeat(3, 1fr); align-items: center; gap: 4px; padding: 56px 10px 12px 12px; }
+  .field__wall { grid-column: 1; align-self: center; padding: 4px 8px 5px; font-size: 0.76rem; line-height: 1.2; text-align: center; white-space: normal; }
+  .field__plant { width: 50px; margin-bottom: 20px; justify-self: center; }
+  :is(.field__wall:nth-child(1), .field__plant:nth-child(-n+6)) { grid-row: 1; }
+  :is(.field__wall:nth-child(2), .field__plant:nth-child(n+7):nth-child(-n+9)) { grid-row: 2; }
+  :is(.field__wall:nth-child(3), .field__plant:nth-child(n+10)) { grid-row: 3; }
 }
 
 /* a low, wide window: a phone on its side */
@@ -832,6 +843,55 @@ button > .oneof { display: inline-grid; justify-items: center; }
   .pane:last-child :is(.pane__plate, .pane__mine) { bottom: 20px; }
 }
 
+/* the window of a laptop: the first page of the file is to be seen whole, without scrolling.
+   With answers of its own it holds more, and is set closer sooner. */
+@media (min-aspect-ratio: 3/2) and (min-height: 561px) and (max-height: 820px) {
+  .desk { padding: 78px 30px 16px; }
+  .folder-open { border-width: 34px; border-image-width: 34px; }
+  .folder-open__tabs { bottom: calc(100% + 34px - 2px); }
+  .findings[data-answers] { gap: 9px; }
+  .findings[data-answers] .findings__head h2 { font-size: 1.7rem; }
+  .findings[data-answers] .findings__head img { width: 100px; height: 68px; }
+  .findings[data-answers] .findings__ask { margin-top: 0; padding: 7px 0 0; }
+  .findings[data-answers] dl { gap: 4px; }
+  .findings[data-answers] dt { font-size: 0.72rem; line-height: 1.3; }
+  .findings[data-answers] dd { font-size: 0.93rem; line-height: 1.33; }
+  .findings[data-answers] .findings__three li { gap: 6px; padding-block: 2px 3px; }
+  .findings__row :is(.enamel-button, .slip-button) { min-height: 38px; padding-block: 5px 6px; }
+  .findings[data-answers] .findings__pick { min-height: 34px; padding: 4px 14px 5px; }
+  .findings__answers li { padding-block: 7px; }
+  .findings__answers li > img { height: 118px; }
+  .findings__answers p { font-size: 0.95rem; line-height: 1.38; }
+}
+@media (min-aspect-ratio: 3/2) and (min-height: 561px) and (max-height: 700px) {
+  .desk { padding: 70px 30px 10px; }
+  .findings { gap: 7px; }
+  .findings[data-answers] { gap: 5px; }
+  .findings__case { display: none; }
+  :is(.findings, .findings[data-answers]) .findings__head h2 { font-size: 1.5rem; }
+  :is(.findings, .findings[data-answers]) .findings__head img { width: 100px; height: 58px; }
+  .findings__ask { margin-top: 0; padding: 7px 0 0; }
+  .findings__ask h3 { font-size: 1.14rem; }
+  .findings__ask p, .findings__guess { font-size: 0.94rem; }
+  .findings__three li { gap: 7px; padding: 9px 12px 10px; }
+  .findings dl { gap: 5px; }
+  .findings dt { font-size: 0.72rem; line-height: 1.3; }
+  .findings dd { font-size: 0.92rem; line-height: 1.34; }
+  .findings__pick { min-height: 34px; padding: 4px 14px 5px; }
+  .findings__answers li > img { height: 104px; }
+  .findings__answers strong { font-size: 1.12rem; }
+  .findings__answers p { font-size: 0.9rem; line-height: 1.32; }
+  .findings__answers li { padding-right: 108px; }
+  .findings__answers div { gap: 3px; }
+  .findings__answers .inkprint { top: calc(50% - 48px); }
+  .inkprint { width: 96px; height: 96px; }
+  .inkprint b { font-size: 0.72rem; }
+  .inkprint i { font-size: 0.54rem; }
+  .findings:not([data-answers]) .findings__three dl > div:last-child { padding-right: 88px; }
+}
+@media (min-aspect-ratio: 3/2) and (max-height: 640px) {
+  .findings__row { position: sticky; bottom: -10px; z-index: 3; margin: 0 -14px -10px; padding: 6px 14px 10px; background: linear-gradient(rgba(243, 230, 205, 0), #f3e6cd 12px); }
+}
 @media (min-aspect-ratio: 3/2) and (max-height: 690px) { .desk__thing--pencil, .desk__thing--knife { display: none; } }
 @media (min-aspect-ratio: 3/2) and (max-width: 1180px) {
   .twig button { width: 78px; }
