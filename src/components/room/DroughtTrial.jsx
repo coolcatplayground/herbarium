@@ -23,8 +23,10 @@ export function Over({ play, beat, log, go, now, plain }) {
     });
     if (!stage) return;
     Object.keys(WALLS).forEach((wall, g) => {
+      const el = walls.current[wall];
+      if (!el) return;
       const { foot: [x, y], high, wide } = spots[g * 3 + (tall ? 0 : 1)], [px, py] = tall ? stage.where(x - wide * 0.62, y + high * 1.12, "field") : stage.where(x, y + high * 1.5, "field");
-      walls.current[wall].style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) translate(${tall ? "0" : "-50%"}, -50%)`;
+      el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) translate(${tall ? "0" : "-50%"}, -50%)`;
     });
   });
   return (
@@ -64,6 +66,7 @@ export function Paper({ play, beat, now, scrub, onScrub, away }) {
   return (
     <Fading as="label" className="scale scale--days" ref={scale} lasts={away}>
       <span className="scale__name"><span ref={count}>Day 0</span> without rain</span>
+      <span className="scale__note">{play.SUMS[0]} <span>{play.SUMS[1]}</span></span>
       <input type="range" min="0" max={MAX_DAYS} step="0.1" value={scrub !== null ? play.dayAt(scrub) : undefined} defaultValue={undefined} aria-label="Day of the drought" disabled={!["right", "wrong"].includes(beat.id)} onChange={(e) => onScrub(play.secondOf(Number(e.target.value)))} />
       <span className="scale__rail" aria-hidden="true"><i />{play.NINE.filter((p) => p.dead).map((p) => <s key={p.key} style={{ left: `${(p.day / MAX_DAYS) * 100}%` }} />)}<b className="scale__end">rain</b></span>
     </Fading>

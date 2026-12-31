@@ -34,7 +34,7 @@ export function Over({ play, beat, log, go, now }) {
     for (const [k] of list) {
       const el = plates.current[k];
       if (!el) continue;
-      const [u, v] = play.PLATES[tall ? "tall" : "wide"][k], [x, y] = tall ? [u * w, v * h] : stage?.where(u, v) ?? [w * (0.2 + 0.3 * list.findIndex((p) => p[0] === k)), h * 0.5], half = [el.offsetWidth / 2 + 10, el.offsetHeight / 2 + 10];
+      const [u, v] = play.platesOf(n.size, tall)[k], [x, y] = play.inParts(n.size, tall) ? [u * w, v * h] : stage?.where(u, v) ?? [w * (0.2 + 0.3 * list.findIndex((p) => p[0] === k)), h * 0.5], half = [el.offsetWidth / 2 + 10, el.offsetHeight / 2 + 10];
       el.style.transform = `translate(${Math.min(w - half[0], Math.max(half[0], x)).toFixed(1)}px, ${Math.min(h - half[1] - (below ? 16 : 0), Math.max(half[1], y)).toFixed(1)}px) translate(-50%, -50%)`;
       el.style.setProperty("--turn", `${(-132 + 264 * n.v[k]).toFixed(1)}deg`);
       el.toggleAttribute("data-stuck", stuck === k && !["bet", "all"].includes(id));
@@ -52,7 +52,7 @@ export function Over({ play, beat, log, go, now }) {
   return (
     <Fading className="caseroom__knobs">
       {list.map(([k, how]) => (
-        <div key={k} ref={(el) => void (plates.current[k] = el)} className="knob-plate" data-how={how} data-knob={k}>
+        <Fading key={k} ref={(el) => void (plates.current[k] = el)} className="knob-plate" data-how={how} data-knob={k}>
           <img className="knob" src={painted("room/knob.webp")} alt="" />
           <span className="knob-plate__words">
             <strong>{NAMES[k][0]}</strong>
@@ -62,7 +62,7 @@ export function Over({ play, beat, log, go, now }) {
           {how === "free" && <input type="range" min="0" max="1" step="0.01" defaultValue={now.current.on[k]} aria-label={NAMES[k][0]} onChange={(e) => (now.current.on[k] = Number(e.target.value))} onPointerUp={() => sound("knob")} />}
           {log.bet === k && !["bet", "all"].includes(id) && play.actOf(id) === "red" && how !== "free" && <span className="knob-plate__mine">my bet</span>}
           {(how === "bet" || how === "press") && <button type="button" className="knob-plate__button" aria-label={how === "bet" ? `${NAMES[k][0]}, this one` : `${NAMES[k][0]}: ${NAMES[k][1]}`} onClick={() => press(k)} />}
-        </div>
+        </Fading>
       ))}
     </Fading>
   );

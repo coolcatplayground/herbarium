@@ -294,7 +294,7 @@
 
 /* how much of the poison: a brass rail with a knob that goes by itself, and by hand afterwards */
 .scale { position: absolute; right: var(--edge); bottom: var(--edge); left: calc(var(--edge) * 2 + min(446px, 36vw)); display: grid; gap: 4px; padding: 14px 26px 18px; border-radius: 4px 4px 12px 4px; background: var(--slip); box-shadow: var(--slip-shadow); }
-.scale__name { font-weight: 700; color: var(--botanical-green-deep); }
+.scale__name { grid-area: 1 / 1; justify-self: start; font-weight: 700; color: var(--botanical-green-deep); }
 .scale__rail { grid-area: 2 / 1; position: relative; height: 54px; pointer-events: none; }
 .scale__rail::before { content: ""; position: absolute; inset: 14px 0 auto; height: 8px; border-radius: 5px; background: linear-gradient(90deg, var(--rail, #a3286a) calc(var(--at, 0) * 100%), #e2d8c0 0); box-shadow: inset 0 1px 2px rgba(60, 40, 10, 0.4), 0 0 0 1px #b8914a; }
 .scale__rail i { position: absolute; left: calc(var(--at, 0) * 100%); top: 18px; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff3c4, #d9ab54 42%, #8d6424 100%); box-shadow: 0 0 0 1px rgba(80, 52, 14, 0.7), 0 4px 8px rgba(30, 20, 6, 0.45); }
@@ -317,6 +317,7 @@
 .field__mine { position: absolute; left: 50%; top: calc(100% + 34px); padding: 0 10px 1px; border-radius: 3px; background: #efe6f2; color: #6b3a78; font-family: var(--font-structural); font-size: 1.14rem; font-weight: 700; line-height: 1.3; white-space: nowrap; box-shadow: 0 4px 8px rgba(24, 16, 6, 0.25); transform: translateX(-50%) rotate(-3deg); }
 .scale--days { --rail: #b98a3e; }
 .scale--days .scale__name span { display: inline-block; min-width: 3.6em; font-variant-numeric: tabular-nums; }
+.scale__note { grid-area: 1 / 1; justify-self: end; align-self: baseline; font-size: 0.84rem; color: var(--ink-soft); }
 /* a small mark for every plant that has fallen, and the rain at the end */
 .scale__rail s { position: absolute; top: 27px; width: 1.5px; height: 9px; background: #8d6424; }
 .scale--days .scale__rail .scale__end { left: 100%; top: 36px; padding: 0; border: 0; color: #2f6b45; transform: translateX(-100%); }
@@ -536,6 +537,7 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .scale { left: 20px; right: 20px; bottom: max(12px, env(safe-area-inset-bottom)); max-width: 600px; margin: 0 auto; padding: 4px 14px 0; background: none; box-shadow: none; }
   .scale__name { font-size: 0.88rem; }
   .caseroom[data-step="3"] .card { height: auto; }
+  .scale__note { grid-area: 3 / 1; justify-self: start; margin-top: -8px; padding-right: 44px; font-size: 0.76rem; line-height: 1.3; }
 
   .field__wall { padding: 2px 10px 3px; border-radius: 6px; font-size: 0.8rem; }
   .field__tag { top: calc(100% + 3px); padding: 0 6px 1px; font-size: 0.7rem; }
@@ -654,6 +656,9 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .pick__name { bottom: -12px; min-width: 0; padding: 3px 12px 4px; font-size: 0.86rem; }
   .pick__name small { font-size: 0.94rem; }
   .pick:nth-child(3) .pick__name { left: 16%; }
+  .caseroom[data-case="succulence"] .pick .pick__name { left: 50%; top: 54%; padding: 2px 11px 3px; }
+  .scale__note { font-size: 0.7rem; }
+  .scale__note span { display: none; }
   /* no room for both of them beside the slip */
   .caseroom:is([data-beat="bug-1"], [data-beat="bug-2"]) .petal__tag { visibility: hidden; }
   .pane__plate { --line: 1.15rem; top: 68px; min-width: 0; padding: 4px 12px 5px; }
@@ -661,6 +666,22 @@ button.desk__stamp[data-down] span { opacity: 0; }
   .pane__plate span { font-size: 0.8rem; }
   .pane__mine { top: 104px; }
   .scale { padding: 7px 16px 6px; left: calc(40vw + 24px); }
+  .petals { left: calc(40vw + 24px); gap: 4px; padding: 5px 8px; }
+  .petals__spot { gap: 7px; padding: 3px 6px; }
+  .petals__one { width: 28px; height: 29px; }
+  .petals__name strong { font-size: 0.8rem; line-height: 1.1; }
+  .petals__name span { display: none; }
+  .knob-plate { gap: 0 8px; padding: 4px 12px 5px 5px; }
+  .knob { width: 34px; height: 34px; }
+  .knob-plate strong { font-size: 0.84rem; }
+  .knob-plate__words > span { font-size: 0.72rem; line-height: 1.15; }
+  .knob-plate__words > .knob-plate__ask { font-size: 1rem; }
+  .knob-plate__mine { bottom: -13px; font-size: 0.94rem; }
+  .knob-plate::after { top: -11px; right: 8px; font-size: 0.62rem; }
+  .knob-plate input { min-width: 84px; height: 14px; }
+  .field__wall { padding: 2px 11px 3px; border-radius: 6px; font-size: 0.8rem; }
+  .field__tag { top: calc(100% + 4px); padding: 0 6px 1px; font-size: 0.66rem; }
+  .field__mine { top: calc(100% + 20px); padding: 0 7px 1px; font-size: 0.86rem; }
   .desk { padding: 62px 16px 10px; }
   .desk__thing--pencil, .desk__thing--knife { display: none; }
   .folder-open { width: min(1080px, 100% - 200px); border-width: 24px; border-image-width: 24px; }
@@ -817,8 +838,14 @@ button > .oneof { display: inline-grid; justify-items: center; }
   .caseroom__plate { padding: 8px 15px 10px; }
   .caseroom__plate strong { font-size: 0.94rem; }
 }
-/* too low for the slides below the words */
-@media (max-aspect-ratio: 3/2) and (max-height: 640px) { .tray { display: none; } }
+/* too low for the slides below the words, and for petals with more than their names */
+@media (max-aspect-ratio: 3/2) and (max-height: 640px) {
+  .tray { display: none; }
+  .petals__spot { grid-template-columns: auto auto; justify-content: center; gap: 6px; padding: 3px 4px; }
+  .petals__one { width: 26px; height: 27px; }
+  .petals__name strong { font-size: 0.76rem; }
+  .petals__name span { display: none; }
+}
 
 /* the smallest phones */
 @media (max-width: 374px) {
@@ -837,6 +864,14 @@ button > .oneof { display: inline-grid; justify-items: center; }
   .pane__plate strong { font-size: 0.84rem; }
   .pane__plate span { font-size: 0.74rem; }
   .folder-open__tabs button { padding: 5px 3px 7px; font-size: 0.8rem; }
+  .field__wall { padding: 0 8px 1px; font-size: 0.74rem; }
+  .field__tag { top: calc(100% + 2px); padding: 0 5px; font-size: 0.64rem; }
+  .knob-plate { padding: 4px 10px 5px 5px; }
+  .knob { width: 32px; height: 32px; }
+  .knob-plate strong { font-size: 0.8rem; }
+  .knob-plate__words > span { font-size: 0.7rem; line-height: 1.15; }
+  .knob-plate__mine { left: auto; right: -8px; bottom: -9px; padding: 0 6px; font-size: 0.86rem; }
+  .knob-plate[data-how="free"] .knob-plate__words > span { display: none; }
   .findings__head img { width: 92px; }
 }
 

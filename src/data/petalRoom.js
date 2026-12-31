@@ -184,6 +184,7 @@ const redOf = (act, n) => act === "red" || n.hand < 0.02;
 
 // ---- the round window of the trial: where it hangs, and how large it is
 export function placeOf([w, h], tall) {
+  if (tall && h < LOW_PICTURE) return { at: [w * 0.79, h * 0.47], r: Math.min(h * 0.25, w * 0.19) };
   const r = tall ? Math.min(h * 0.145, w * 0.19, 120) : Math.min(h * 0.235, w * 0.13, 210);
   return { at: tall ? [w * 0.77, h * 0.265] : [w * 0.815, h * 0.4], r };
 }
@@ -208,9 +209,18 @@ export function tagsAt({ id }, tall, found = []) {
 // where the plates of the trial hang: on a wide stage where each helper is in the cell, and on
 // an upright one in parts of the stage, for there is no room beside them
 export const PLATES = {
-  wide: { make: PLACES.wide[0].slice(1), keep: [0.5, 0.42], move: PLACES.wide[2].slice(1), pigment: [0.24, 0.5], sap: [0.95, 0.372], clear: [1.27, 0.372], rival: FORK.wide[0].slice(1) },
+  wide: { make: [0.22, 0.56], keep: [0.5, 0.42], move: PLACES.wide[2].slice(1), pigment: [0.24, 0.5], sap: [0.95, 0.372], clear: [1.27, 0.372], rival: FORK.wide[0].slice(1) },
   tall: { make: [0.27, 0.86], keep: [0.27, 0.71], move: [0.27, 0.27], pigment: [0.27, 0.83], sap: [0.27, 0.2], clear: [0.27, 0.33], rival: [0.27, 0.83] },
+  // a phone on its side: words and petals along the foot of the picture
+  flat: { make: [0.135, 0.29], keep: [0.33, 0.5], move: [0.585, 0.68], pigment: [0.15, 0.4], sap: [0.555, 0.725], clear: [0.8, 0.725], rival: [0.15, 0.4] },
+  // the picture of the smallest phones is only some 270 pixels high
+  low: { make: [0.24, 0.84], keep: [0.24, 0.585], move: [0.24, 0.33], pigment: [0.24, 0.84], sap: [0.24, 0.33], clear: [0.24, 0.585], rival: [0.24, 0.84] },
 };
+export const LOW_PICTURE = 330;
+const FLAT_PICTURE = 480; // a phone on its side
+export const platesOf = ([, h], tall) => PLATES[!tall ? (h < FLAT_PICTURE ? "flat" : "wide") : h < LOW_PICTURE ? "low" : "tall"];
+// whether they are given in parts of the stage, and not in the cell
+export const inParts = ([, h], tall) => tall || h < FLAT_PICTURE;
 
 // ---- where to hold the lens: on any petal of the red rose, or on whoever is still to be found
 const PETALS = [[0.16, 0.3], [0.24, 0.16], [0.34, 0.24], [0.27, 0.36], [0.18, 0.24], [0.3, 0.3]];
@@ -250,7 +260,7 @@ export const FILE = {
   missing: "Find them in the cell first.",
   answers: [
     { key: "one", name: "One plant", about: "The genes for blue are switched on in one hand only.", picture: "room/theory-one.webp" },
-    { key: "two", name: "Two plants", about: "Two roses grown into one body, each with genes of its own.", picture: "room/way-plant.webp" },
+    { key: "two", name: "Two plants", about: "Two roses grown into one body, each with its own genes. One real tree is made like that.", picture: "room/way-plant.webp" },
   ],
   endOf: ({ guess }) => (guess ? `end-${guess}` : "end-open"),
 };

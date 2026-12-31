@@ -33,7 +33,7 @@ describe("what is said", () => {
     // "two are left"
     expect(NINE.filter((p) => !p.dead || p.day > 24)).toHaveLength(2);
     expect(line("try-2").title).toContain(String(days.at(-2).day));
-    expect(line("try-1").note).toMatch(/our own/);
+    expect(room.SUMS[0]).toMatch(/our own/);
   });
 });
 

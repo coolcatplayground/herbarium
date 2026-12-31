@@ -110,6 +110,8 @@ export function secondOf(day) {
   const [[a, p], [b, q]] = [TRIAL.days[i - 1], TRIAL.days[i]];
   return a + ((b - a) * (day - p)) / (q - p || 1);
 }
+// what the page says of these days, next to their count
+export const SUMS = ["The days are from our own sums.", "What counts is their order."];
 export const lineAt = (t) => Object.keys(TRIAL.starts).findLast((id) => t >= TRIAL.starts[id]);
 // how each of the nine is in a second of the trial: how full, how far gone. The days fly past,
 // but a plant takes about a second to wilt.

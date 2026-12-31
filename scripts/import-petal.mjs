@@ -6,7 +6,7 @@
 //   cell-wide.png, cell-tall.png   the inside of one petal cell, for a wide and an upright stage
 //   helpers.png                    three makers, the sugar-fixer, half a gate and a bubble, on clear ground
 // and, from what the site already has:
-//   plates-art/cases/rose.png      the spray, larger than the console's own copy because the view goes into it
+//   plates-art/cases/rose.png      the spray, with petals in neutral grey, for the stage to colour
 //   grafting-bench.png             the room it stands in, far out of focus
 //
 // Every picture is written twice: AVIF, and WebP for a browser that cannot show it.

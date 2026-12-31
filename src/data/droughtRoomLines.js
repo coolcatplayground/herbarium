@@ -26,7 +26,7 @@ export const LINES = [
   { id: "shut-2", title: "It waits", say: "It gains nothing like this, and it does not grow. But it loses next to nothing, and it can wait." },
 
   { id: "bet", title: "Your bet", say: "Nine plants, each built in another way. Which one will still be alive when the rain comes?" },
-  { id: "try-1", title: "The first nine days", say: "The three with stiff walls go first. Two of them tear, with water still inside.", note: "The days are from our own sums. What counts is their order." },
+  { id: "try-1", title: "The first nine days", say: "The three with stiff walls go first. Two of them tear, with water still inside." },
   { id: "try-2", title: "Up to day 24", say: "Then go those that open by day, and those whose walls give only a little. Only two are left." },
   { id: "try-3", title: "Day 42", say: "It opened by day for as long as it had plenty. That water is missing now, three days before the rain." },
   { id: "try-4", title: "Rain", say: "Rain. One is left: its walls fold, and it opened only at night, from the first day on." },

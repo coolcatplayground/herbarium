@@ -5,7 +5,7 @@ import { LINES } from "./petalRoomLines";
 import spoken from "./petalRoomVoice.json";
 import { above, middleOf, nearest } from "../components/room/glass";
 
-const { FILE, GUESSES, KNOBS, MIXED, ORDER, PLATES, ROOM, THINGS, WATCH, action, actOf, around, begin, behind, coloursOf, crewOf, hint, lasts, levelsOf, line, next, placeOf, plainAt, run, seeks, stageAt, start, step, stuckAt, tagsAt, targets, waits } = room;
+const { FILE, GUESSES, KNOBS, MIXED, ORDER, PLATES, ROOM, THINGS, WATCH, action, actOf, around, begin, behind, coloursOf, crewOf, hint, lasts, levelsOf, line, next, placeOf, plainAt, platesOf, run, seeks, stageAt, start, step, stuckAt, tagsAt, targets, waits } = room;
 const file = (f) => existsSync(new URL(`../../public/${f}`, import.meta.url));
 const clock = (more) => ({ t: 0, since: 0, clock: 0, trial: 0, glass: null, lift: {}, size: [1536, 730], ...start(), ...more });
 
@@ -143,9 +143,14 @@ describe("the knobs", () => {
     expect(seen[4].toLowerCase()).toBe(MIXED.black.toLowerCase());
   });
   it("hang inside the picture", () => {
-    for (const [k, [x, y]] of Object.entries(PLATES.tall)) for (const p of [x, y]) expect(p > 0.1 && p < 0.95, k).toBe(true);
+    for (const kind of ["tall", "low", "flat"]) for (const [k, [x, y]] of Object.entries(PLATES[kind])) for (const p of [x, y]) expect(p > 0.1 && p < 0.95, k).toBe(true);
+    // on the smallest phones too no plate lies on another
+    for (const list of Object.values(KNOBS)) {
+      const at = list.map((k) => platesOf([320, 268], true)[k][1] * 268).sort((a, b) => a - b);
+      at.slice(1).forEach((y, i) => expect(y - at[i]).toBeGreaterThan(58));
+    }
     for (const k of Object.values(KNOBS).flat()) expect(PLATES.wide[k]).toHaveLength(2);
-    for (const [size, tall] of [[[1536, 730], false], [[390, 448], true], [[960, 650], false]]) {
+    for (const [size, tall] of [[[1536, 730], false], [[390, 448], true], [[320, 268], true], [[960, 650], false]]) {
       const { at: [x, y], r } = placeOf(size, tall);
       expect(x + r).toBeLessThan(size[0]);
       expect(y - r).toBeGreaterThan(40);
