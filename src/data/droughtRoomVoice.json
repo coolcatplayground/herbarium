@@ -1,1 +1,191 @@
-{ "voice": "am_echo", "lines": {} }
+{
+ "voice": "am_echo",
+ "lines": {
+  "open": {
+   "said": "No rain for forty-five days. A cactus cannot walk to the water, and still it gets through.",
+   "from": 0.5,
+   "to": 6.42,
+   "words": [0, 0.26, 0.62, 0.86, 1.36, 2.55, 2.69, 3.05, 3.39, 3.77, 3.89, 3.97, 4.43, 4.67, 4.95, 5.11, 5.35]
+  },
+  "guess": {
+   "said": "No rain, and you cannot walk away. What would you do?",
+   "from": 7.42,
+   "to": 11.29,
+   "words": [0, 0.24, 0.62, 0.88, 1.02, 1.3, 1.72, 2.57, 2.81, 3.01, 3.19]
+  },
+  "kept": {
+   "said": "I will write that down. We will come back to it.",
+   "from": 12.29,
+   "to": 15.8,
+   "words": [0, 0.16, 0.36, 0.64, 0.94, 1.92, 2.1, 2.26, 2.54, 2.84, 3.06]
+  },
+  "pick": {
+   "said": "Here are three moments of one drought. Pick one, and look closely.",
+   "from": 16.8,
+   "to": 21.16,
+   "words": [0, 0.24, 0.38, 0.68, 1.14, 1.38, 1.64, 2.59, 2.81, 3.15, 3.35, 3.55]
+  },
+  "again": {
+   "said": "Which one is next?",
+   "from": 22.16,
+   "to": 23.66,
+   "words": [0, 0.28, 0.56, 0.8]
+  },
+  "fold-seek": {
+   "said": "The last rain has just gone, and the cactus is full. Take the lens, and find its water.",
+   "from": 24.66,
+   "to": 30.35,
+   "words": [0, 0.12, 0.42, 0.74, 0.94, 1.18, 1.7, 1.88, 2, 2.34, 2.68, 3.49, 3.75, 3.91, 4.25, 4.54, 4.85, 5.07]
+  },
+  "fold-hint": {
+   "said": "Through the lens you see it cut open. The water is in the pale middle. Hold the lens there.",
+   "from": 31.35,
+   "to": 37.59,
+   "words": [0, 0.16, 0.34, 0.88, 0.94, 1.18, 1.34, 1.6, 2.52, 2.67, 3, 3.33, 3.44, 3.56, 3.87, 4.73, 5.07, 5.21, 5.61]
+  },
+  "fold-1": {
+   "said": "Inside, a cactus is mostly one big tank: soft cells, filled with water.",
+   "from": 38.59,
+   "to": 43.12,
+   "words": [0, 0.42, 0.62, 0.98, 1.22, 1.56, 1.84, 2.06, 2.6, 3, 3.4, 3.78, 3.98]
+  },
+  "fold-2": {
+   "said": "When the water goes, its thin walls fold up like a paper fan. Stiff walls cannot do that, and tear.",
+   "from": 44.12,
+   "to": 50.37,
+   "words": [0, 0.14, 0.22, 0.42, 1.02, 1.18, 1.42, 1.82, 2.18, 2.34, 2.52, 2.64, 2.96, 3.81, 4.09, 4.42, 4.71, 5.04, 5.36, 5.66]
+  },
+  "fold-3": {
+   "said": "When the rain comes, the folded cells fill up again. The torn ones are lost.",
+   "from": 51.37,
+   "to": 56.38,
+   "words": [0, 0.14, 0.22, 0.46, 1.12, 1.24, 1.58, 2, 2.32, 2.5, 3.32, 3.44, 3.8, 4.08, 4.28]
+  },
+  "night-seek": {
+   "said": "Now it is dark and cool, and the cactus takes in air. Find the place where it gets in.",
+   "from": 57.38,
+   "to": 62.77,
+   "words": [0, 0.2, 0.38, 0.5, 0.84, 1.06, 1.58, 1.78, 1.86, 2.24, 2.6, 2.82, 3.6, 3.84, 3.96, 4.26, 4.53, 4.63, 4.84]
+  },
+  "night-hint": {
+   "said": "Air gets in through the green skin, not through the middle. Hold the lens there.",
+   "from": 63.77,
+   "to": 68.65,
+   "words": [0, 0.24, 0.54, 0.7, 0.88, 1.04, 1.32, 1.98, 2.24, 2.48, 2.62, 3.37, 3.71, 3.85, 4.25]
+  },
+  "night-1": {
+   "said": "The skin is full of tiny pores. Most plants open them by day, and hot, dry air pulls their water out.",
+   "from": 69.65,
+   "to": 76.53,
+   "words": [0, 0.12, 0.42, 0.66, 0.96, 1.16, 1.52, 2.58, 2.82, 3.12, 3.48, 3.58, 3.76, 4.28, 4.38, 4.86, 5.24, 5.54, 5.86, 6.08, 6.32]
+  },
+  "night-2": {
+   "said": "The cactus waits for the dark. Then it takes in carbon dioxide, and stores it until morning.",
+   "from": 77.53,
+   "to": 83.46,
+   "words": [0, 0.12, 0.48, 1, 1.22, 1.32, 2.19, 2.31, 2.4, 2.65, 2.83, 3.19, 3.77, 4.39, 4.78, 5.01, 5.25]
+  },
+  "shut-seek": {
+   "said": "Forty days without rain, and it has shrunk. Night is coming. Look at its pores again.",
+   "from": 84.46,
+   "to": 90.74,
+   "words": [0, 0.22, 0.5, 0.82, 1.42, 1.6, 1.7, 1.84, 2.74, 3.14, 3.38, 4.44, 4.74, 4.96, 5.16, 5.58]
+  },
+  "shut-hint": {
+   "said": "They are in the green skin, as before. Hold the lens there.",
+   "from": 91.74,
+   "to": 96.04,
+   "words": [0, 0.16, 0.38, 0.54, 0.64, 0.94, 1.56, 1.84, 2.79, 3.13, 3.27, 3.67]
+  },
+  "shut-1": {
+   "said": "The tank is nearly empty. Now the pores stay shut, by day and by night.",
+   "from": 97.04,
+   "to": 102.02,
+   "words": [0, 0.14, 0.44, 0.76, 1.04, 2.14, 2.38, 2.54, 2.8, 3.06, 3.54, 3.76, 4.02, 4.2, 4.42]
+  },
+  "shut-2": {
+   "said": "It gains nothing like this, and it does not grow. But it loses next to nothing, and it can wait.",
+   "from": 103.02,
+   "to": 109.01,
+   "words": [0, 0.16, 0.52, 0.88, 1.24, 1.58, 1.8, 1.94, 2.1, 2.38, 3.28, 3.4, 3.52, 3.84, 4.22, 4.4, 4.9, 5.1, 5.22, 5.38]
+  },
+  "bet": {
+   "said": "Nine plants, each built in another way. Which one will still be alive when the rain comes?",
+   "from": 110.01,
+   "to": 115.35,
+   "words": [0, 0.32, 0.78, 1.08, 1.46, 1.64, 1.9, 2.73, 2.9, 3.03, 3.17, 3.46, 3.67, 4.08, 4.31, 4.39, 4.63]
+  },
+  "try-1": {
+   "said": "The three with stiff walls go first. Two of them tear, with water still inside.",
+   "from": 116.35,
+   "to": 121.72,
+   "words": [0, 0.16, 0.4, 0.64, 0.94, 1.4, 1.66, 2.67, 2.85, 2.96, 3.08, 3.45, 3.71, 4.14, 4.49]
+  },
+  "try-2": {
+   "said": "Then go those that open by day, and those whose walls give only a little. Only two are left.",
+   "from": 122.72,
+   "to": 128.85,
+   "words": [0, 0.18, 0.38, 0.68, 0.86, 1.24, 1.46, 1.9, 2.18, 2.46, 2.68, 3.08, 3.36, 3.72, 3.88, 4.58, 4.92, 5.21, 5.49]
+  },
+  "try-3": {
+   "said": "It opened by day for as long as it had plenty. That water is missing now, three days before the rain.",
+   "from": 129.85,
+   "to": 136.23,
+   "words": [0, 0.16, 0.54, 0.8, 1.1, 1.4, 1.58, 1.78, 2, 2.12, 2.28, 3.27, 3.45, 3.79, 4.01, 4.35, 4.89, 5.09, 5.39, 5.73, 5.87]
+  },
+  "try-4": {
+   "said": "Rain. One is left: its walls fold, and it opened only at night, from the first day on.",
+   "from": 137.23,
+   "to": 143.03,
+   "words": [0, 1.05, 1.23, 1.38, 1.71, 1.98, 2.35, 2.83, 3.16, 3.25, 3.55, 3.96, 4.12, 4.43, 4.74, 4.83, 5.09, 5.29]
+  },
+  "right": {
+   "said": "You saw it coming.",
+   "from": 144.03,
+   "to": 145.42,
+   "words": [0, 0.18, 0.48, 0.66]
+  },
+  "wrong": {
+   "said": "It was not the one you thought.",
+   "from": 146.42,
+   "to": 148.21,
+   "words": [0, 0.14, 0.3, 0.6, 0.78, 0.96, 1.16]
+  },
+  "end-carry": {
+   "said": "Carry water: that comes first. But open by day, even the biggest tank was dry on day 19.",
+   "from": 149.21,
+   "to": 155.57,
+   "words": [0, 0.28, 0.64, 0.96, 1.26, 2.32, 2.46, 2.78, 3.04, 3.54, 3.82, 3.96, 4.26, 4.56, 4.84, 5.2, 5.46, 5.64]
+  },
+  "end-night": {
+   "said": "Wait for the night: that saves most of the water. But with stiff walls it was over on day 9.",
+   "from": 156.57,
+   "to": 162.37,
+   "words": [0, 0.28, 0.44, 0.58, 0.92, 1.22, 1.62, 1.96, 2.08, 2.18, 3, 3.13, 3.26, 3.58, 4.17, 4.3, 4.45, 4.76, 5, 5.19]
+  },
+  "end-shut": {
+   "said": "Shut everything: nothing saves more water. But whoever is always shut never grows.",
+   "from": 163.37,
+   "to": 168.87,
+   "words": [0, 0.24, 0.98, 1.2, 1.62, 1.9, 2.83, 2.97, 3.25, 3.53, 3.91, 4.31, 4.75]
+  },
+  "end-open": {
+   "said": "Three things carried it through, and it needed all of them.",
+   "from": 169.87,
+   "to": 172.84,
+   "words": [0, 0.22, 0.56, 0.92, 1.1, 1.56, 1.76, 1.88, 2.1, 2.46, 2.58]
+  },
+  "ask": {
+   "said": "A cactus does all this because it cannot walk. But Cacnea can walk. Which of the three does it still need?",
+   "from": 173.84,
+   "to": 181.1,
+   "words": [0, 0.14, 0.52, 0.8, 1.04, 1.36, 1.66, 1.86, 2.12, 3.17, 3.35, 3.88, 4.13, 5.1, 5.34, 5.46, 5.6, 5.86, 6.13, 6.3, 6.63]
+  },
+  "filed": {
+   "said": "Then the case stays open, with your theory in it.",
+   "from": 182.1,
+   "to": 184.83,
+   "words": [0, 0.2, 0.34, 0.56, 0.86, 1.3, 1.66, 1.8, 2.2, 2.42]
+  }
+ }
+}

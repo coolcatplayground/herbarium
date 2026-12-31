@@ -143,8 +143,14 @@ export const crewOf = (levels, tall) => Object.fromEntries(CREW[tall ? "tall" : 
 const DEEP = roseColor(HIGH), CLEAN = blueArm(HIGH, 100, 100, 100).color, PURPLE = shinyRed(HIGH), DARK = shinyBlue(HIGH, 100, 100, 100, 100);
 const pair = { tints: [DEEP, DEEP, CLEAN, CLEAN], front: [0, 0] }, FULL_LEVELS = levelsOf({ ...zero(), make: 1, keep: 1, move: 1 });
 const shapeOf = (tall) => (tall ? "tall" : "wide");
+// Where one looks in the cell when one sees all of it. While the lens is in the hand, an upright
+// picture is a little higher up, so that nobody has to search at its lower edge.
+const homeOf = (tall, shown = 0) => {
+  const { all } = FOCUS[shapeOf(tall)];
+  return tall ? { ...all, u: 0.585 + (all.u - 0.585) * ease(shown) } : all;
+};
 export function stageAt(beat, n, { tall }) {
-  const { id, who } = beat, t = n.t, all = FOCUS[shapeOf(tall)].all, red = redAt({ depth: 0, levels: FULL_LEVELS, left: DEEP, right: CLEAN, focus: all, tall });
+  const { id, who } = beat, t = n.t, all = homeOf(tall, n.shown), red = redAt({ depth: 0, levels: FULL_LEVELS, left: DEEP, right: CLEAN, focus: all, tall });
   const out = { ...red, ...pair }, inside = { ...red, ...pair, depth: 2, hand: "left" };
   if (id === "intro") return { ...out, aside: 1, lean: 1 + 0.03 * ease(n.since / 14) };
   if (id === "open") return { ...out, aside: 1 - ease((t - 0.1) / 1.5), lean: 1.03 };

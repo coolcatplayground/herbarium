@@ -5,7 +5,7 @@ import { clamp } from "../../data/storyTools";
 import OneOf from "../stage/OneOf";
 import Desk from "./Desk";
 import Fading from "./Fading";
-import { begin, glassAt, middleOf, nearest, radiusOf, smoothstep } from "./glass";
+import { above, begin, glassAt, middleOf, nearest, radiusOf, smoothstep } from "./glass";
 import { Glyph, Twig } from "./parts";
 import Slide from "./Slide";
 import { isQuiet, keepQuiet } from "./quiet";
@@ -172,7 +172,7 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
   }, [play, WATCH]);
   // A phone lets a voice speak later only if a press has woken it.
   const wake = () => {
-    wakeSounds();
+    wakeSounds(Object.values(play.HEARD));
     if (!quiet) for (const v of [voice.current, ...told.current]) v?.play().then(() => v.pause(), () => {});
   };
 
@@ -316,8 +316,8 @@ export default function CaseRoom({ play, pages, trial: { Over, Paper }, origin, 
   // ---- what the visitor can do
   const seeking = play.seeks(beat.id), watching = beat.id === "watch", between = beat.id in play.TAKES || beat.id === "into" || beat.id === "drop";
   const reach = (e) => {
-    const n = now.current, r = box.current.getBoundingClientRect(), [w, h] = n.size, touch = e.pointerType !== "mouse", up = touch ? radiusOf(n.size) * 0.95 : 0;
-    Object.assign(n.lens, { taken: true, to: [Math.max(0, Math.min(w, e.clientX - r.left)), Math.max(0, Math.min(h, e.clientY - r.top - up))] });
+    const n = now.current, r = box.current.getBoundingClientRect(), [w, h] = n.size, y = Math.min(h, e.clientY - r.top);
+    Object.assign(n.lens, { taken: true, to: [Math.max(0, Math.min(w, e.clientX - r.left)), Math.max(0, e.pointerType === "mouse" ? y : above(y, n.size))] });
   };
   const showMe = () => {
     const [place] = play.targets(beat, { tall, found: log.found });

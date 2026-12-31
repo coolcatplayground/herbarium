@@ -72,7 +72,7 @@ export const hint = ({ id, who }) => (id.endsWith("-seek") ? { id: `${who}-hint`
 export const action = (id) => (id === "right" || id === "wrong" ? { name: "Put it in the case file", file: true } : null);
 export const mine = ({ id }, { bet }) => (id === "wrong" && bet ? `my bet: ${nameOf(bet).toLowerCase()}` : null);
 export const TAKES = { come: 1.25 };
-export const HEARD = {};
+export const HEARD = { "try-4": "rain" };
 
 // ---- the trial: nine plants, each built in its own way, and one drought for all of them
 export const WALLS = { rigid: "Stiff walls", moderate: "Walls that give a little", elastic: "Folding walls" };

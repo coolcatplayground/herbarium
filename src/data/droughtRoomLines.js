@@ -27,7 +27,7 @@ export const LINES = [
 
   { id: "bet", title: "Your bet", say: "Nine plants, each built in another way. Which one will still be alive when the rain comes?" },
   { id: "try-1", title: "The first nine days", say: "The three with stiff walls go first. Two of them tear, with water still inside.", note: "The days are from our own sums. What counts is their order." },
-  { id: "try-2", title: "Up to day 24", say: "Then go those that open by day, and those whose walls give only a little. Two are left." },
+  { id: "try-2", title: "Up to day 24", say: "Then go those that open by day, and those whose walls give only a little. Only two are left." },
   { id: "try-3", title: "Day 42", say: "It opened by day for as long as it had plenty. That water is missing now, three days before the rain." },
   { id: "try-4", title: "Rain", say: "Rain. One is left: its walls fold, and it opened only at night, from the first day on." },
   { id: "right", title: "Folding walls, open at night", say: "You saw it coming." },
@@ -37,6 +37,6 @@ export const LINES = [
   { id: "end-night", title: "Your guess", say: "Wait for the night: that saves most of the water. But with stiff walls it was over on day 9." },
   { id: "end-shut", title: "Your guess", say: "Shut everything: nothing saves more water. But whoever is always shut never grows." },
   { id: "end-open", title: "Three ways to save water", say: "Three things carried it through, and it needed all of them." },
-  { id: "ask", title: "Your theory", say: "A cactus does all this because it cannot walk. Cacnea can. Which of the three does it still need?" },
+  { id: "ask", title: "Your theory", say: "A cactus does all this because it cannot walk. But Cacnea can walk. Which of the three does it still need?" },
   { id: "filed", title: "Filed", say: "Then the case stays open, with your theory in it." },
 ];

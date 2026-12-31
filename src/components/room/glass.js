@@ -10,6 +10,13 @@ export const radiusOf = ([w, h]) => Math.round(Math.max(62, Math.min(h * 0.205, 
 // it finds nothing, wherever it lies.
 export const begin = ([w, h], below) => ({ x: w + 160, y: h * 0.86, vx: 0, into: 0, hold: 0, who: null, taken: false, to: [w * 0.8, h * (below ? 0.62 : 0.4)] });
 
+// Under a finger one would see nothing of it, so there it floats above it; but the nearer the
+// finger is to the lower edge, the less, or nobody could look at what lies down there.
+export const above = (y, [w, h]) => {
+  const r = radiusOf([w, h]);
+  return y - 0.95 * r * clamp(0.1 + (h - y) / (2.4 * r));
+};
+
 // Which of the places is nearest to the lens, and how far away it is, in the page's pixels.
 // Each comes as { who, line, scene }: a line through the picture of that scene.
 export function nearest(places, [x, y], where) {

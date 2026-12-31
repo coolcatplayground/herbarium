@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import * as room from "./petalRoom";
 import { LINES } from "./petalRoomLines";
 import spoken from "./petalRoomVoice.json";
-import { middleOf, nearest } from "../components/room/glass";
+import { above, middleOf, nearest } from "../components/room/glass";
 
 const { FILE, GUESSES, KNOBS, MIXED, ORDER, PLATES, ROOM, THINGS, WATCH, action, actOf, around, begin, behind, coloursOf, crewOf, hint, lasts, levelsOf, line, next, placeOf, plainAt, run, seeks, stageAt, start, step, stuckAt, tagsAt, targets, waits } = room;
 const file = (f) => existsSync(new URL(`../../public/${f}`, import.meta.url));
@@ -69,7 +69,7 @@ describe("the case", () => {
 
 describe("the lens", () => {
   // the cell on a stage of 1536 by 730, without the drift of its camera
-  const wide = (u, v) => [768 + (u - 0.76) * 1075, 365 - (v - 0.512) * 1075], high = (u, v) => [195 + (v - 0.5) * 410, 220 - (u - 0.66) * 410];
+  const wide = (u, v) => [768 + (u - 0.76) * 1075, 365 - (v - 0.512) * 1075], high = (u, v) => [195 + (v - 0.5) * 410, 220 - (u - 0.585) * 410];
   it("finds each helper where it is, and tells them apart", () => {
     for (const [tall, where, r] of [[false, wide, 150], [true, high, 74]]) {
       for (const who of ORDER) {
@@ -79,6 +79,19 @@ describe("the lens", () => {
         expect(all.who).toBe(who);
         expect(all.far).toBeLessThan(0.2 * r);
       }
+    }
+  });
+  it("can be held on every one of them with a finger, which stays inside the picture", () => {
+    const size = [390, 448];
+    for (const { who, line: points } of targets({ id: "cell-seek" }, { tall: true, found: [] })) for (const [u, v] of points) {
+      const [, y] = high(u, v), reach = Array.from({ length: 435 }, (_, i) => above(i, size));
+      expect(Math.min(...reach.map((x) => Math.abs(x - y))), `${who} at ${y.toFixed(0)}`).toBeLessThan(30);
+    }
+    // and it goes down as the finger does, without a jump
+    for (let y = 1; y < 448; y++) {
+      const step = above(y, size) - above(y - 1, size);
+      expect(step).toBeGreaterThan(0);
+      expect(step).toBeLessThan(1.6);
     }
   });
   it("shows whoever asks somebody who is still missing", () => {
