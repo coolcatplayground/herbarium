@@ -890,6 +890,17 @@ button > .oneof { display: inline-grid; justify-items: center; }
   .pane:last-child :is(.pane__plate, .pane__mine) { bottom: 20px; }
 }
 
+/* a large window: the page is large too, and so are its letters */
+@media (min-aspect-ratio: 3/2) and (min-height: 821px) and (min-width: 1300px) {
+  .findings:not([data-answers]) { gap: 18px; }
+  .findings:not([data-answers]) .findings__ask h3 { font-size: 1.36rem; }
+  .findings:not([data-answers]) .findings__ask p { font-size: 1.04rem; }
+  .findings:not([data-answers]) .findings__three li { gap: 13px; padding: 14px 15px 16px; }
+  .findings:not([data-answers]) dl { gap: 11px; }
+  .findings:not([data-answers]) dt { font-size: 0.8rem; }
+  .findings:not([data-answers]) dd { font-size: 1.07rem; line-height: 1.42; }
+  .findings:not([data-answers]) .findings__pick { min-height: 44px; padding-inline: 18px; font-size: 1.02rem; }
+}
 /* the window of a laptop: the first page of the file is to be seen whole, without scrolling.
    With answers of its own it holds more, and is set closer sooner. */
 @media (min-aspect-ratio: 3/2) and (min-height: 561px) and (max-height: 820px) {
